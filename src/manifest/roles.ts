@@ -20,7 +20,7 @@
  *
  * Q24 A (a second factor for every role that reaches minors or money, which is
  * every role here): Adminium has an install-wide "require a second factor"
- * (`auth.require2fa`), not a per-role one. Until the engine has the per-role (LA23)
+ * (`auth.require2fa`), not a per-role one. Until the engine has one by role (LA23),
  * word, the set-up (O11) turns the install-wide one on.
  */
 import { CLASS_ROWS, COURSE_ROWS } from "./belongs.ts";
