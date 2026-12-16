@@ -343,14 +343,6 @@
             "default": 7
           },
           {
-            "ref": "recordings_keep_days",
-            "type": "int",
-            "label": {
-              "en-US": "Keep recordings (days)"
-            },
-            "default": 90
-          },
-          {
             "ref": "release_day",
             "type": "enum",
             "enum": [
@@ -8807,6 +8799,157 @@
           "via": "person_id"
         }
       ]
+    }
+  ],
+  "recordClasses": [
+    {
+      "key": "student-work",
+      "label": {
+        "en-US": "Students' work and marks"
+      },
+      "tables": [
+        "attempts",
+        "submissions",
+        "grades"
+      ],
+      "person": {
+        "attempts": "person_id",
+        "submissions": "person_id",
+        "grades": "person_id"
+      },
+      "keep": {
+        "n": 3,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "attendance-notes",
+      "label": {
+        "en-US": "Absence notes"
+      },
+      "tables": [
+        "absence_notes"
+      ],
+      "person": {
+        "absence_notes": "person_id"
+      },
+      "keep": {
+        "n": 2,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "course-talk",
+      "label": {
+        "en-US": "Questions and posts"
+      },
+      "tables": [
+        "posts",
+        "reports"
+      ],
+      "person": {
+        "posts": "person_id",
+        "reports": "reporter_id"
+      },
+      "keep": {
+        "n": 2,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "messages",
+      "label": {
+        "en-US": "Messages with the school"
+      },
+      "tables": [
+        "conversations"
+      ],
+      "person": {
+        "conversations": "person_id"
+      },
+      "keep": {
+        "n": 2,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "report-cards",
+      "label": {
+        "en-US": "Report cards"
+      },
+      "tables": [
+        "report_cards"
+      ],
+      "person": {
+        "report_cards": "person_id"
+      },
+      "keep": {
+        "n": 10,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "mail",
+      "label": {
+        "en-US": "E-mails sent"
+      },
+      "tables": [
+        "outbox"
+      ],
+      "person": {
+        "outbox": "person_id"
+      },
+      "keep": {
+        "n": 1,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "money",
+      "label": {
+        "en-US": "Purchases, payments and withdrawals"
+      },
+      "tables": [
+        "purchases",
+        "withdrawals"
+      ],
+      "person": {
+        "purchases": "buyer_id",
+        "withdrawals": "person_id"
+      },
+      "keep": {
+        "n": 10,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete",
+      "law": "tax"
     }
   ]
 }

@@ -16,6 +16,7 @@ import { untranslated } from "./labels.ts";
 import { MODULES } from "./modules.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { PEOPLE } from "./people.ts";
+import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
@@ -64,6 +65,7 @@ export function buildManifest(): Record<string, unknown> {
     pages: pages(),
     roles: ROLES,
     people: PEOPLE,
+    recordClasses: RECORD_CLASSES,
   };
 }
 

@@ -41,8 +41,6 @@ export const SETTINGS: Table = table(
     // Keep me signed in (Q20, LA13): at most 30 days, at most 7 idle.
     int("keep_signed_in_days", "Keep me signed in (days)", { default: 30 }),
     int("idle_days", "Signed out after idle (days)", { default: 7 }),
-    // Recordings are removed after this many days (D28, SP23).
-    int("recordings_keep_days", "Keep recordings (days)", { default: 90 }),
     choice("release_day", "Weekly release day", { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }, { default: "mon" }),
     hhmm("release_time", "Release time"),
     // Prices include VAT at this rate unless a course says otherwise (D12: the rate comes from the setting and the buyer's country).
