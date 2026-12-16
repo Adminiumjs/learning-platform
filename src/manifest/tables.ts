@@ -3,6 +3,7 @@
  * Each group is its own module under `tables/`.
  */
 import type { Table } from "./columns.ts";
+import { STATES } from "./states.ts";
 import { ACCESS_TABLES } from "./tables/access.ts";
 import { MONEY_TABLES } from "./tables/money.ts";
 import { PEOPLE_TABLES } from "./tables/people.ts";
@@ -11,4 +12,7 @@ import { TEACHING_TABLES } from "./tables/teaching.ts";
 
 export type { Column, Table } from "./columns.ts";
 
-export const TABLES: Table[] = [...PEOPLE_TABLES, ...TEACHING_TABLES, ...STRUCTURE_TABLES, ...ACCESS_TABLES, ...MONEY_TABLES];
+const ALL: Table[] = [...PEOPLE_TABLES, ...TEACHING_TABLES, ...STRUCTURE_TABLES, ...ACCESS_TABLES, ...MONEY_TABLES];
+
+/** Every table, with its life (`states.ts`) where it has one. */
+export const TABLES: Table[] = ALL.map((t) => (STATES[t.ref] === undefined || t.states !== undefined ? t : { ...t, states: STATES[t.ref] }));

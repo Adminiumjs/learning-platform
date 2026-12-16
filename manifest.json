@@ -1318,7 +1318,26 @@
             },
             "nullable": true
           }
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "applied",
+          "moves": {
+            "applied": [
+              "active",
+              "ended"
+            ],
+            "active": [
+              "paused",
+              "ended"
+            ],
+            "paused": [
+              "active",
+              "ended"
+            ],
+            "ended": []
+          }
+        }
       },
       {
         "ref": "consents",
@@ -1870,7 +1889,30 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "states": {
+          "column": "state",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              "review",
+              "published"
+            ],
+            "review": [
+              "draft",
+              "published"
+            ],
+            "published": [
+              "review",
+              "retiring"
+            ],
+            "retiring": [
+              "published",
+              "retired"
+            ],
+            "retired": []
+          }
+        }
       },
       {
         "ref": "course_staff",
@@ -2128,7 +2170,25 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "states": {
+          "column": "state",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              "on_sale"
+            ],
+            "on_sale": [
+              "paused",
+              "ended"
+            ],
+            "paused": [
+              "on_sale",
+              "ended"
+            ],
+            "ended": []
+          }
+        }
       },
       {
         "ref": "offer_courses",
@@ -2988,7 +3048,30 @@
             "person_id",
             "n"
           ]
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "open",
+          "moves": {
+            "open": [
+              "handed_in",
+              "void"
+            ],
+            "handed_in": [
+              "scored",
+              "graded",
+              "void"
+            ],
+            "scored": [
+              "graded",
+              "void"
+            ],
+            "graded": [
+              "void"
+            ],
+            "void": []
+          }
+        }
       },
       {
         "ref": "submissions",
@@ -3149,7 +3232,27 @@
             "assignment_id",
             "person_id"
           ]
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              "handed_in"
+            ],
+            "handed_in": [
+              "returned",
+              "graded"
+            ],
+            "returned": [
+              "handed_in",
+              "graded"
+            ],
+            "graded": [
+              "returned"
+            ]
+          }
+        }
       },
       {
         "ref": "peer_assignments",
@@ -3624,7 +3727,25 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "states": {
+          "column": "state",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              "open",
+              "running"
+            ],
+            "open": [
+              "running",
+              "ended"
+            ],
+            "running": [
+              "ended"
+            ],
+            "ended": []
+          }
+        }
       },
       {
         "ref": "year_levels",
@@ -3973,7 +4094,21 @@
             }
           }
         ],
-        "keyField": "name"
+        "keyField": "name",
+        "states": {
+          "column": "state",
+          "initial": "planned",
+          "moves": {
+            "planned": [
+              "running",
+              "ended"
+            ],
+            "running": [
+              "ended"
+            ],
+            "ended": []
+          }
+        }
       },
       {
         "ref": "class_members",
@@ -4253,7 +4388,19 @@
             "assignment_id",
             "person_id"
           ]
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "asked",
+          "moves": {
+            "asked": [
+              "granted",
+              "refused"
+            ],
+            "granted": [],
+            "refused": []
+          }
+        }
       },
       {
         "ref": "timetable_slots",
@@ -4622,7 +4769,25 @@
             "class_id",
             "n"
           ]
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "planned",
+          "moves": {
+            "planned": [
+              "live",
+              "done",
+              "cancelled"
+            ],
+            "live": [
+              "done"
+            ],
+            "done": [],
+            "cancelled": [
+              "planned"
+            ]
+          }
+        }
       },
       {
         "ref": "recordings",
@@ -5089,7 +5254,21 @@
               "staff": true
             }
           }
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "sent",
+          "moves": {
+            "sent": [
+              "accepted",
+              "refused",
+              "withdrawn"
+            ],
+            "accepted": [],
+            "refused": [],
+            "withdrawn": []
+          }
+        }
       },
       {
         "ref": "report_cards",
@@ -5270,7 +5449,23 @@
             }
           }
         ],
-        "module": "school"
+        "module": "school",
+        "states": {
+          "column": "state",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              "published"
+            ],
+            "published": []
+          },
+          "lock": {
+            "when": [
+              "published"
+            ],
+            "except": []
+          }
+        }
       },
       {
         "ref": "report_card_lines",
@@ -5710,7 +5905,22 @@
             "person_id",
             "course_id"
           ]
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "active",
+          "moves": {
+            "active": [
+              "paused",
+              "ended"
+            ],
+            "paused": [
+              "active",
+              "ended"
+            ],
+            "ended": []
+          }
+        }
       },
       {
         "ref": "course_unlocks",
@@ -5911,7 +6121,21 @@
             }
           }
         ],
-        "keyField": "company"
+        "keyField": "company",
+        "states": {
+          "column": "state",
+          "initial": "waiting",
+          "moves": {
+            "waiting": [
+              "open",
+              "ended"
+            ],
+            "open": [
+              "ended"
+            ],
+            "ended": []
+          }
+        }
       },
       {
         "ref": "seat_holders",
@@ -6109,7 +6333,24 @@
             "course_id",
             "person_id"
           ]
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "waiting",
+          "moves": {
+            "waiting": [
+              "offered",
+              "left"
+            ],
+            "offered": [
+              "taken",
+              "waiting",
+              "left"
+            ],
+            "taken": [],
+            "left": []
+          }
+        }
       },
       {
         "ref": "saved_courses",
@@ -6392,7 +6633,21 @@
             "nullable": true
           }
         ],
-        "module": "school"
+        "module": "school",
+        "states": {
+          "column": "state",
+          "initial": "waiting",
+          "moves": {
+            "waiting": [
+              "approved",
+              "refused",
+              "expired"
+            ],
+            "approved": [],
+            "refused": [],
+            "expired": []
+          }
+        }
       },
       {
         "ref": "year_moves",
@@ -6806,7 +7061,17 @@
               }
             }
           }
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "open",
+          "moves": {
+            "open": [
+              "decided"
+            ],
+            "decided": []
+          }
+        }
       },
       {
         "ref": "report_decisions",
@@ -7098,7 +7363,19 @@
             }
           }
         ],
-        "keyField": "subject"
+        "keyField": "subject",
+        "states": {
+          "column": "state",
+          "initial": "open",
+          "moves": {
+            "open": [
+              "closed"
+            ],
+            "closed": [
+              "open"
+            ]
+          }
+        }
       },
       {
         "ref": "conversation_messages",
@@ -7553,6 +7830,42 @@
         "keyField": "ref",
         "keep": {
           "law": "tax"
+        },
+        "states": {
+          "column": "state",
+          "initial": "waiting",
+          "moves": {
+            "waiting": [
+              "paid",
+              "part_paid"
+            ],
+            "part_paid": [
+              "paid",
+              "refunded",
+              "withdrawn",
+              "disputed"
+            ],
+            "paid": [
+              "refunded",
+              "withdrawn",
+              "disputed"
+            ],
+            "disputed": [
+              "paid",
+              "refunded"
+            ],
+            "refunded": [],
+            "withdrawn": []
+          },
+          "noDelete": {
+            "when": [
+              "paid",
+              "part_paid",
+              "refunded",
+              "withdrawn",
+              "disputed"
+            ]
+          }
         }
       },
       {
@@ -7898,6 +8211,18 @@
         ],
         "keep": {
           "law": "contract"
+        },
+        "states": {
+          "column": "state",
+          "initial": "received",
+          "moves": {
+            "received": [
+              "refunded",
+              "refused"
+            ],
+            "refunded": [],
+            "refused": []
+          }
         }
       },
       {
@@ -8083,7 +8408,21 @@
             },
             "nullable": true
           }
-        ]
+        ],
+        "states": {
+          "column": "state",
+          "initial": "clicked",
+          "moves": {
+            "clicked": [
+              "bought",
+              "refused"
+            ],
+            "bought": [
+              "refused"
+            ],
+            "refused": []
+          }
+        }
       },
       {
         "ref": "outbox",
@@ -8453,7 +8792,21 @@
       "email": "email",
       "name": "name",
       "firstName": "firstWordOfName",
-      "language": "language"
+      "language": "language",
+      "copies": [
+        {
+          "table": "seat_holders",
+          "column": "email",
+          "holds": "email",
+          "via": "person_id"
+        },
+        {
+          "table": "outbox",
+          "column": "to_address",
+          "holds": "email",
+          "via": "person_id"
+        }
+      ]
     }
   ]
 }

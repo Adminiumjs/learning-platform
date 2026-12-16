@@ -1,0 +1,54 @@
+/**
+ * The life of every row that has one (`table.states`), kept by Adminium for
+ * every writer: a move not listed here is refused, whoever sends it.
+ *
+ * Kept in one place so the moves of the whole school read together. The
+ * money moves (paid, refunded, withdrawn, disputed) are the payments engine's
+ * and the withdrawal flow's; a role-only move names its roles in slice 7.
+ */
+const states = (column: string, initial: string, moves: Record<string, string[]>, more: Record<string, unknown> = {}) => ({ column, initial, moves, ...more });
+
+export const STATES: Record<string, Record<string, unknown>> = {
+  // An open-teaching instructor's edit after approval goes back to review (D50); a sold course retires with notice (D56).
+  courses: states("state", "draft", {
+    draft: ["review", "published"],
+    review: ["draft", "published"],
+    published: ["review", "retiring"],
+    retiring: ["published", "retired"],
+    retired: [],
+  }),
+  offers: states("state", "draft", { draft: ["on_sale"], on_sale: ["paused", "ended"], paused: ["on_sale", "ended"], ended: [] }),
+  programmes: states("state", "draft", { draft: ["open", "running"], open: ["running", "ended"], running: ["ended"], ended: [] }),
+  classes: states("state", "planned", { planned: ["running", "ended"], running: ["ended"], ended: [] }),
+  sessions: states("state", "planned", { planned: ["live", "done", "cancelled"], live: ["done"], done: [], cancelled: ["planned"] }),
+  // A paused enrolment (a failed part, an overdue fee the school chose to pause on, D36, D38) opens again; an ended one stays ended.
+  enrolments: states("state", "active", { active: ["paused", "ended"], paused: ["active", "ended"], ended: [] }),
+  purchases: states(
+    "state",
+    "waiting",
+    {
+      waiting: ["paid", "part_paid"],
+      part_paid: ["paid", "refunded", "withdrawn", "disputed"],
+      paid: ["refunded", "withdrawn", "disputed"],
+      disputed: ["paid", "refunded"],
+      refunded: [],
+      withdrawn: [],
+    },
+    { noDelete: { when: ["paid", "part_paid", "refunded", "withdrawn", "disputed"] } },
+  ),
+  withdrawals: states("state", "received", { received: ["refunded", "refused"], refunded: [], refused: [] }),
+  attempts: states("state", "open", { open: ["handed_in", "void"], handed_in: ["scored", "graded", "void"], scored: ["graded", "void"], graded: ["void"], void: [] }),
+  submissions: states("state", "draft", { draft: ["handed_in"], handed_in: ["returned", "graded"], returned: ["handed_in", "graded"], graded: ["returned"] }),
+  extensions: states("state", "asked", { asked: ["granted", "refused"], granted: [], refused: [] }),
+  applications: states("state", "sent", { sent: ["accepted", "refused", "withdrawn"], accepted: [], refused: [], withdrawn: [] }),
+  seats: states("state", "waiting", { waiting: ["open", "ended"], open: ["ended"], ended: [] }),
+  waiting_list: states("state", "waiting", { waiting: ["offered", "left"], offered: ["taken", "waiting", "left"], taken: [], left: [] }),
+  // Nothing is charged before an approval (D39); an expired one is asked again as a new row.
+  approvals: states("state", "waiting", { waiting: ["approved", "refused", "expired"], approved: [], refused: [], expired: [] }),
+  reports: states("state", "open", { open: ["decided"], decided: [] }),
+  // A published report card is locked; a correction is a new card.
+  report_cards: states("state", "draft", { draft: ["published"], published: [] }, { lock: { when: ["published"], except: [] } }),
+  referrals: states("state", "clicked", { clicked: ["bought", "refused"], bought: ["refused"], refused: [] }),
+  affiliates: states("state", "applied", { applied: ["active", "ended"], active: ["paused", "ended"], paused: ["active", "ended"], ended: [] }),
+  conversations: states("state", "open", { open: ["closed"], closed: ["open"] }),
+};
