@@ -1,0 +1,78 @@
+/**
+ * `manifest.json`, assembled from the modules beside this file.
+ *
+ * The manifest is what Adminium installs: the tables and their rules, the
+ * pages, the roles, the doors, the e-mails. It is written from typed modules
+ * because it is long and mostly the same eight languages over and over. The
+ * file is still the product's input, checked in; `manifest-drift.test.ts`
+ * fails when it and the modules disagree (`npm run manifest` re-writes it).
+ *
+ * Plan 92 T13 builds it in slices on the engine's newest rc, with fixtures for
+ * what the engine has not built yet (LA1–LA21): a word the engine does not know
+ * stays out of this file until the rc that carries it.
+ */
+import { untranslated } from "./labels.ts";
+import { MODULES } from "./modules.ts";
+import { NAV_GROUPS, pages } from "./pages.ts";
+import { PEOPLE } from "./people.ts";
+import { ROLES } from "./roles.ts";
+import { TABLES } from "./tables.ts";
+
+/** This release: the reworked app (D1, start clean: 0.1.0 was never released, so nothing migrates). */
+export const VERSION = "0.2.0";
+
+/**
+ * The Adminium release that first reads everything below. Raised to the rc
+ * that carries plan 92's core asks as they land (T07–T11); the validator pin
+ * (`@adminiumjs/manifest`) moves with it.
+ */
+export const MIN_ADMINIUM = "0.4.0-rc.12";
+
+const ENV = {
+  VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
+  VITE_ADMINIUM_PUBLISHABLE_KEY: { required: false, example: "adm_pub_..." },
+};
+
+export function buildManifest(): Record<string, unknown> {
+  return {
+    kind: "app",
+    manifestVersion: 1,
+    key: "learning-platform",
+    name: "Learning Platform",
+    version: VERSION,
+    publisher: { id: "adminium", name: "Adminium", url: "https://adminium.dev" },
+    license: "AGPL-3.0-only",
+    description: {
+      key: "mft.learning-platform.desc",
+      fallback:
+        "Courses, academies and schools on your own database: sell courses one by one or by membership, run programmes with live classes, or a school with years, classes, report cards and guardians.",
+    },
+    categories: ["commerce", "operations"],
+    compatibility: {
+      minAdminiumVersion: MIN_ADMINIUM,
+      engines: ["sqlite", "postgres", "mysql"],
+    },
+    frontends: [
+      { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" } },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { catalogue: "/" } },
+    ],
+    modules: MODULES,
+    navGroups: NAV_GROUPS,
+    requiredSchema: { prefixed: true, tables: TABLES },
+    pages: pages(),
+    roles: ROLES,
+    people: PEOPLE,
+  };
+}
+
+/** The manifest as it is written to disk: two-space JSON and a final newline. */
+export function manifestText(): string {
+  const text = `${JSON.stringify(buildManifest(), null, 2)}\n`;
+  const missing = untranslated();
+  if (missing.length > 0) {
+    throw new Error(
+      `these labels have no translation in translations/manifest, so the manifest would show English in seven languages:\n  ${missing.join("\n  ")}`,
+    );
+  }
+  return text;
+}

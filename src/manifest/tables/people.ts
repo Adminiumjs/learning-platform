@@ -1,0 +1,189 @@
+/**
+ * The school's settings and its people (plan 92 §7 "People", D15, D31, D45, D49, D53, D58).
+ *
+ * ONE claimed table for every customer person (D31, CF8): students, guardians,
+ * seat buyers, applicants and affiliates are all `people`. What a person may do
+ * comes from link rows — an enrolment, a guardian link, a seat, an affiliate
+ * row — never from a kind column on the person.
+ *
+ * Age (D15, SP28): a person answers "I am at least N" yes/no (`age_confirmed`).
+ * A date of birth is asked only when a guardian is needed, and then only by the
+ * office or the guardian's flow; below the school's minimum age nobody signs up.
+ */
+import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
+
+import { at, bool, choice, clientKey, createdAt, date, decimal, fk, hhmm, id, int, opt, stampNow, table, text, type Table } from "../columns.ts";
+
+/** The kinds of school this install runs (D2): a kind hides menus and screens, never data. */
+export const SHAPES = { creator: "Courses sold one by one", academy: "Programmes with teachers", school: "Years, classes and an office" };
+
+export const SETTINGS: Table = table(
+  "settings",
+  "School settings",
+  "School settings",
+  [
+    id,
+    // Who the school is. Empty on a new install until the owner types them: nothing is made up.
+    text("school_name", 80, "School name", { ...opt, semantic: "name" }),
+    text("mark", 2, "Letters on the tile", opt),
+    text("address", 200, "Address", { ...opt, rules: { personal: false } }),
+    text("country", 2, "Country", { ...opt, rules: { validation: { minLength: 2, maxLength: 2 } } }),
+    text("email", 254, "School e-mail", { ...opt, rules: { personal: false, validation: { format: "email" } } }),
+    text("phone", 32, "School phone", { ...opt, rules: { personal: false, validation: { format: "phone" } } }),
+    text("zone", 64, "Time zone", { default: "Europe/Berlin" }),
+    text("currency", 3, "Currency", { default: "EUR" }),
+    text("language", 16, "Language", { default: "en-US" }),
+    // Ages (D15, D16): below the minimum nobody signs up; under the age of majority a paid enrolment needs a guardian.
+    int("minimum_age", "Minimum age", { default: 16 }),
+    int("age_of_majority", "Age of majority", { default: 18 }),
+    // A purchase lasts while the school offers the course, for at least this many years (Q25 A, D56).
+    int("keep_years", "Courses kept for at least (years)", { default: 5 }),
+    // Keep me signed in (Q20, LA13): at most 30 days, at most 7 idle.
+    int("keep_signed_in_days", "Keep me signed in (days)", { default: 30 }),
+    int("idle_days", "Signed out after idle (days)", { default: 7 }),
+    // Recordings are removed after this many days (D28, SP23).
+    int("recordings_keep_days", "Keep recordings (days)", { default: 90 }),
+    choice("release_day", "Weekly release day", { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }, { default: "mon" }),
+    hhmm("release_time", "Release time"),
+    // Prices include VAT at this rate unless a course says otherwise (D12: the rate comes from the setting and the buyer's country).
+    decimal("vat_rate", "VAT on courses (%)", 2, { default: 0 }),
+    bool("prices_include_vat", "Prices include VAT", true),
+    // A lesson counts as completed after this share of its video, or a passed check (D46).
+    int("complete_share", "Completed after (% of the video)", { default: 70 }),
+    // Germany's FernUSG notice and switches (Q19 A, plan §4.7).
+    bool("fernusg_notice", "Show the distance-learning notice", false),
+    // Affiliates (D49): commission, hold period.
+    bool("affiliates_on", "Affiliates", false),
+    decimal("affiliate_rate", "Affiliate commission (%)", 2, { default: 20 }),
+    int("affiliate_hold_days", "Commission payable after (days)", { default: 30 }),
+    // Open teaching (Q2 B, Q16): the instructors' part of membership money, shared per member (Q22 A).
+    decimal("instructor_share", "Instructors' part of membership money (%)", 2, { default: 50 }),
+    // Teen-safe and community switches (D17, Q13).
+    bool("peer_review_on", "Peer review", true),
+    bool("study_rooms_on", "Study rooms", true),
+    bool("reviews_on", "Course reviews", true),
+    // The certificate's words (D20): "Certificate of completion" unless the school is entitled to more.
+    text("certificate_title", 80, "Certificate title", { default: "Certificate of completion" }),
+    text("tagline", 60, "Tagline", opt),
+    text("logo", 500, "Logo", { ...opt, semantic: "image" }),
+    text("accent", 7, "Accent colour", opt),
+    choice("look", "Look", { classroom: "Classroom", soft: "Soft", editorial: "Editorial" }, { default: "classroom" }),
+    // The EU's consumer parts of the pages and their terms (legal kit).
+    ...(euSettingsColumns({ switch: "sells_eu", country: "country" }) as never[]),
+  ],
+  { keyField: "school_name" },
+);
+
+const PERSON_STATES = { active: "Active", invited: "Invited", blocked: "Blocked" };
+
+export const PEOPLE_TABLE: Table = table(
+  "people",
+  "Person",
+  "People",
+  [
+    id,
+    createdAt,
+    clientKey,
+    text("name", 120, "Name", { semantic: "name" }),
+    text("email", 254, "E-mail", { semantic: "email", unique: true, rules: { validation: { format: "email" } } }),
+    text("language", 16, "Language", opt),
+    // "I am at least N" (D15): yes/no, never a birth date by default.
+    bool("age_confirmed", "Said they are at least the minimum age", false),
+    // Asked only when a guardian is needed (SP28): by the office, or in the guardian's flow.
+    date("birth_date", "Date of birth", opt),
+    // Set from the birth date, or by the office: a minor's paid enrolment needs a guardian (D16).
+    bool("minor", "Under the age of majority", false),
+    choice("state", "Status", PERSON_STATES, { default: "active", tones: { active: "pos", invited: "info", blocked: "danger" } }),
+    at("invited_at", "Invited", opt),
+    // A bounced invitation or mail flags the row (LA11).
+    at("bounced_at", "Mail bounced", opt),
+    // The certificate check shows the full name only if the person chose so (D53).
+    choice("certificate_name", "Name on a public certificate check", { initials: "Initials", full: "Full name" }, { default: "initials" }),
+    text("note", 500, "Office note", opt),
+  ],
+  { keyField: "name" },
+);
+
+/**
+ * A guardian's link to a student (D45, SP3): invited → active → ended. Active
+ * only with BOTH proofs: the guardian proved their mailbox, and either the
+ * adult student accepted, or — for a minor — the office confirmed with a check
+ * made outside the app. Paying, being named as approver or an import never
+ * activates a link. The student sees every link, and an adult student ends one
+ * at once. The engine's guardian reach (LA10) reads `state = active` only.
+ */
+export const GUARDIAN_LINKS: Table = table(
+  "guardian_links",
+  "Guardian link",
+  "Guardian links",
+  [
+    id,
+    createdAt,
+    fk("guardian_id", "people", "Guardian"),
+    fk("student_id", "people", "Student"),
+    choice("state", "Status", { invited: "Invited", active: "Active", ended: "Ended" }, { default: "invited", tones: { invited: "info", active: "pos", ended: "neutral" } }),
+    choice("started_by", "Asked by", { guardian: "The guardian", student: "The student", office: "The office" }),
+    at("guardian_proved_at", "Guardian proved their mailbox", opt),
+    at("student_accepted_at", "Student accepted", opt),
+    at("office_confirmed_at", "Office confirmed", opt),
+    text("office_confirmed_by", 120, "Confirmed by", opt),
+    // How the office checked (a code on a letter, handed over in person): what, never the code itself.
+    text("office_check", 200, "How the office checked", opt),
+    at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
+    choice("ended_by", "Ended by", { student: "The student", guardian: "The guardian", office: "The office", age: "Came of age" }, opt),
+  ],
+  {
+    module: "school",
+    unique: [["guardian_id", "student_id"]],
+    states: {
+      column: "state",
+      initial: "invited",
+      moves: { invited: ["active", "ended"], active: ["ended"], ended: [] },
+    },
+  },
+);
+
+/**
+ * An affiliate (D49): a person with a link of the school's. Attribution only
+ * by a click on the school's own host, kept on the server; no commission on
+ * one's own address or card; a hold before a line is payable. Tax data is
+ * asked before the first payout (D58).
+ */
+export const AFFILIATES: Table = table(
+  "affiliates",
+  "Affiliate",
+  "Affiliates",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Person", false, { unique: true }),
+    text("code", 16, "Link code", { unique: true, rules: { code: { prefix: "AF-", length: 8 } } }),
+    choice("state", "Status", { applied: "Applied", active: "Active", paused: "Paused", ended: "Ended" }, { default: "applied", tones: { applied: "info", active: "pos", paused: "warn", ended: "neutral" } }),
+    decimal("rate", "Commission (%)", 2, opt),
+    at("tax_data_at", "Tax details received", opt),
+    text("payout_note", 300, "How they are paid", opt),
+  ],
+);
+
+/** What a person agreed to, when, and to which text (a cookie for affiliate links, the recorded-class notice …). */
+export const CONSENTS: Table = table(
+  "consents",
+  "Consent",
+  "Consents",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Person"),
+    choice("purpose", "Purpose", {
+      affiliate_cookie: "Affiliate link cookie",
+      recordings: "Recorded live classes",
+      certificate_name: "Full name on the certificate check",
+      review_shown: "Their review may be shown",
+    }),
+    at("given_at", "Given"),
+    at("withdrawn_at", "Withdrawn", opt),
+    text("text_version", 40, "Text version", opt),
+  ],
+);
+
+export const PEOPLE_TABLES: Table[] = [SETTINGS, PEOPLE_TABLE, GUARDIAN_LINKS, AFFILIATES, CONSENTS];

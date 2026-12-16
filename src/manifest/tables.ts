@@ -1,0 +1,10 @@
+/**
+ * Every table the manifest asks Adminium to make, in the groups of plan 92 §7.
+ * Each group is its own module under `tables/`.
+ */
+import type { Table } from "./columns.ts";
+import { PEOPLE_TABLES } from "./tables/people.ts";
+
+export type { Column, Table } from "./columns.ts";
+
+export const TABLES: Table[] = [...PEOPLE_TABLES];
