@@ -1359,6 +1359,2100 @@
             "nullable": true
           }
         ]
+      },
+      {
+        "ref": "staff",
+        "label": {
+          "en-US": "Staff member"
+        },
+        "labelPlural": {
+          "en-US": "Staff"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Name"
+            },
+            "semantic": "name"
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "E-mail"
+            },
+            "semantic": "email",
+            "rules": {
+              "validation": {
+                "format": "email"
+              }
+            }
+          },
+          {
+            "ref": "user_id",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Signs in as"
+            },
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "teacher",
+              "instructor",
+              "assistant",
+              "office",
+              "finance",
+              "head"
+            ],
+            "label": {
+              "en-US": "Works as"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "teacher": {
+                    "en-US": "Teacher"
+                  },
+                  "instructor": {
+                    "en-US": "Open-teaching instructor"
+                  },
+                  "assistant": {
+                    "en-US": "Assistant"
+                  },
+                  "office": {
+                    "en-US": "Office"
+                  },
+                  "finance": {
+                    "en-US": "Finance"
+                  },
+                  "head": {
+                    "en-US": "Head"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "active",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Active"
+            }
+          },
+          {
+            "ref": "bio",
+            "type": "text",
+            "label": {
+              "en-US": "About"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "photo",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Photo"
+            },
+            "nullable": true,
+            "semantic": "image"
+          },
+          {
+            "ref": "tax_data_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Tax details received"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "payout_note",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "How they are paid"
+            },
+            "nullable": true
+          }
+        ],
+        "keyField": "name"
+      },
+      {
+        "ref": "courses",
+        "label": {
+          "en-US": "Course"
+        },
+        "labelPlural": {
+          "en-US": "Courses"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 36,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            }
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "subtitle",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Subtitle"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "description",
+            "type": "text",
+            "label": {
+              "en-US": "Description"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "cover",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Cover"
+            },
+            "nullable": true,
+            "semantic": "image"
+          },
+          {
+            "ref": "level",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Level"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "subject",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Subject"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "icon",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Icon"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "recorded",
+              "live_online",
+              "in_person",
+              "mixed"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "default": "recorded",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "recorded": {
+                    "en-US": "Recorded"
+                  },
+                  "live_online": {
+                    "en-US": "Live online"
+                  },
+                  "in_person": {
+                    "en-US": "In person"
+                  },
+                  "mixed": {
+                    "en-US": "Mixed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "open",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Open to everyone, no sign-in"
+            }
+          },
+          {
+            "ref": "free_signup",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Free with sign-up"
+            }
+          },
+          {
+            "ref": "credit_able",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Can be unlocked with a membership credit"
+            }
+          },
+          {
+            "ref": "owner",
+            "type": "enum",
+            "enum": [
+              "school",
+              "instructor"
+            ],
+            "label": {
+              "en-US": "Made by"
+            },
+            "default": "school",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "school": {
+                    "en-US": "The school"
+                  },
+                  "instructor": {
+                    "en-US": "An open-teaching instructor"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "instructor_id",
+            "type": "fk",
+            "references": "staff",
+            "label": {
+              "en-US": "Instructor"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "draft",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft"
+                  },
+                  "review": {
+                    "en-US": "In review"
+                  },
+                  "published": {
+                    "en-US": "Published"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring"
+                  },
+                  "retired": {
+                    "en-US": "Retired"
+                  }
+                },
+                "tones": {
+                  "draft": "neutral",
+                  "review": "info",
+                  "published": "pos",
+                  "retiring": "warn",
+                  "retired": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "published_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Published"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "published"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "change_notice_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Change notice sent"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "retires_on",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Retires on"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "drip_days",
+            "type": "int",
+            "label": {
+              "en-US": "Release a module every (days)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "certificate_needs_check",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Certificate needs a passed check"
+            }
+          },
+          {
+            "ref": "certificate_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Certificate on completion"
+            }
+          },
+          {
+            "ref": "places",
+            "type": "int",
+            "label": {
+              "en-US": "Places"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "waiting_list_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Waiting list when full"
+            }
+          },
+          {
+            "ref": "reviews_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Reviews"
+            }
+          },
+          {
+            "ref": "records_sessions",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Live sessions are recorded"
+            }
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "course_staff",
+        "label": {
+          "en-US": "Course teacher"
+        },
+        "labelPlural": {
+          "en-US": "Course teachers"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "staff_id",
+            "type": "fk",
+            "references": "staff",
+            "label": {
+              "en-US": "Staff member"
+            }
+          },
+          {
+            "ref": "role",
+            "type": "enum",
+            "enum": [
+              "teacher",
+              "assistant",
+              "instructor"
+            ],
+            "label": {
+              "en-US": "Role"
+            },
+            "default": "teacher",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "teacher": {
+                    "en-US": "Teacher"
+                  },
+                  "assistant": {
+                    "en-US": "Assistant"
+                  },
+                  "instructor": {
+                    "en-US": "Instructor"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "grades",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "May grade"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "course_id",
+            "staff_id"
+          ]
+        ]
+      },
+      {
+        "ref": "offers",
+        "label": {
+          "en-US": "Offer"
+        },
+        "labelPlural": {
+          "en-US": "Offers"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "bundle",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "A bundle of courses"
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "recorded",
+              "live_online",
+              "in_person",
+              "mixed"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "default": "recorded",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "recorded": {
+                    "en-US": "Recorded"
+                  },
+                  "live_online": {
+                    "en-US": "Live online"
+                  },
+                  "in_person": {
+                    "en-US": "In person"
+                  },
+                  "mixed": {
+                    "en-US": "Mixed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "price",
+            "type": "money",
+            "label": {
+              "en-US": "Price"
+            }
+          },
+          {
+            "ref": "parts",
+            "type": "int",
+            "label": {
+              "en-US": "Parts"
+            },
+            "default": 1
+          },
+          {
+            "ref": "part_price",
+            "type": "money",
+            "label": {
+              "en-US": "Each part"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "materials",
+            "type": "money",
+            "label": {
+              "en-US": "Materials"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "lowest_30d",
+            "type": "money",
+            "label": {
+              "en-US": "Lowest price in the last 30 days"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "on_sale_from",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "On sale from"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "on_sale_until",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "On sale until"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "on_sale",
+              "paused",
+              "ended"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "draft",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft"
+                  },
+                  "on_sale": {
+                    "en-US": "On sale"
+                  },
+                  "paused": {
+                    "en-US": "Paused"
+                  },
+                  "ended": {
+                    "en-US": "Ended"
+                  }
+                },
+                "tones": {
+                  "draft": "neutral",
+                  "on_sale": "pos",
+                  "paused": "warn",
+                  "ended": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "seats",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Sold as company seats"
+            }
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "offer_courses",
+        "label": {
+          "en-US": "Course in an offer"
+        },
+        "labelPlural": {
+          "en-US": "Courses in offers"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "offer_id",
+            "type": "fk",
+            "references": "offers",
+            "label": {
+              "en-US": "Offer"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "offer_id",
+            "course_id"
+          ]
+        ]
+      },
+      {
+        "ref": "modules",
+        "label": {
+          "en-US": "Module"
+        },
+        "labelPlural": {
+          "en-US": "Modules"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Order"
+            },
+            "default": 1
+          },
+          {
+            "ref": "summary",
+            "type": "text",
+            "label": {
+              "en-US": "Summary"
+            },
+            "nullable": true
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "lessons",
+        "label": {
+          "en-US": "Lesson"
+        },
+        "labelPlural": {
+          "en-US": "Lessons"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "module_id",
+            "type": "fk",
+            "references": "modules",
+            "label": {
+              "en-US": "Module"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Order"
+            },
+            "default": 1
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "video",
+              "text",
+              "live",
+              "quiz",
+              "assignment",
+              "file",
+              "link"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "default": "text",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "video": {
+                    "en-US": "Video"
+                  },
+                  "text": {
+                    "en-US": "Reading"
+                  },
+                  "live": {
+                    "en-US": "Live session"
+                  },
+                  "quiz": {
+                    "en-US": "Quiz"
+                  },
+                  "assignment": {
+                    "en-US": "Assignment"
+                  },
+                  "file": {
+                    "en-US": "File"
+                  },
+                  "link": {
+                    "en-US": "Link"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Text"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "minutes",
+            "type": "int",
+            "label": {
+              "en-US": "Length (minutes)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "preview",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Free preview"
+            }
+          },
+          {
+            "ref": "opens_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Opens"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "needs_check",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Completed by a passed check"
+            }
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "lesson_media",
+        "label": {
+          "en-US": "Lesson media"
+        },
+        "labelPlural": {
+          "en-US": "Lesson media"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "video",
+              "video_link",
+              "audio",
+              "captions",
+              "file"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "video": {
+                    "en-US": "Video"
+                  },
+                  "video_link": {
+                    "en-US": "Video link"
+                  },
+                  "audio": {
+                    "en-US": "Audio"
+                  },
+                  "captions": {
+                    "en-US": "Captions"
+                  },
+                  "file": {
+                    "en-US": "File"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "file",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "File"
+            },
+            "nullable": true,
+            "rules": {
+              "file": {
+                "accept": [
+                  "mp4",
+                  "webm",
+                  "mp3",
+                  "wav",
+                  "ogg",
+                  "pdf",
+                  "office",
+                  "zip",
+                  "text"
+                ],
+                "maxBytes": 104857600
+              }
+            }
+          },
+          {
+            "ref": "link",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Link"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "format": "url"
+              }
+            }
+          },
+          {
+            "ref": "captions_language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Captions language"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "seconds",
+            "type": "int",
+            "label": {
+              "en-US": "Length (seconds)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Order"
+            },
+            "default": 1
+          }
+        ]
+      },
+      {
+        "ref": "lesson_prerequisites",
+        "label": {
+          "en-US": "Lesson prerequisite"
+        },
+        "labelPlural": {
+          "en-US": "Lesson prerequisites"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            }
+          },
+          {
+            "ref": "needs_lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Needs"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "lesson_id",
+            "needs_lesson_id"
+          ]
+        ]
+      },
+      {
+        "ref": "rubrics",
+        "label": {
+          "en-US": "Rubric"
+        },
+        "labelPlural": {
+          "en-US": "Rubrics"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "criteria",
+            "type": "json",
+            "label": {
+              "en-US": "Criteria"
+            }
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "assignments",
+        "label": {
+          "en-US": "Assignment"
+        },
+        "labelPlural": {
+          "en-US": "Assignments"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "quiz",
+              "work",
+              "peer"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "default": "work",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "quiz": {
+                    "en-US": "Quiz"
+                  },
+                  "work": {
+                    "en-US": "Work to hand in"
+                  },
+                  "peer": {
+                    "en-US": "Peer review"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "instructions",
+            "type": "text",
+            "label": {
+              "en-US": "Instructions"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "opens_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Opens"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "due_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Due"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "opened_live_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Opened live"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "points",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Points"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "rubric_id",
+            "type": "fk",
+            "references": "rubrics",
+            "label": {
+              "en-US": "Rubric"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "attempts",
+            "type": "int",
+            "label": {
+              "en-US": "Attempts allowed"
+            },
+            "default": 1
+          },
+          {
+            "ref": "minutes",
+            "type": "int",
+            "label": {
+              "en-US": "Time limit (minutes)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "pool_draw",
+            "type": "int",
+            "label": {
+              "en-US": "Questions drawn from the pool"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "reveal",
+            "type": "enum",
+            "enum": [
+              "after_close",
+              "after_hand_in",
+              "never"
+            ],
+            "label": {
+              "en-US": "Show answers"
+            },
+            "default": "after_close",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "after_close": {
+                    "en-US": "After the window closes"
+                  },
+                  "after_hand_in": {
+                    "en-US": "After handing in"
+                  },
+                  "never": {
+                    "en-US": "Never"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "form_id",
+            "type": "int",
+            "label": {
+              "en-US": "Questions"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "locked",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Locked by attempts"
+            }
+          },
+          {
+            "ref": "peer_count",
+            "type": "int",
+            "label": {
+              "en-US": "Reviews each student writes"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "peer_ends_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Peer review ends"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "late_allowed",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Late hand-in allowed"
+            }
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "attempts",
+        "label": {
+          "en-US": "Attempt"
+        },
+        "labelPlural": {
+          "en-US": "Attempts"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "assignment_id",
+            "type": "fk",
+            "references": "assignments",
+            "label": {
+              "en-US": "Quiz"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "n",
+            "type": "int",
+            "label": {
+              "en-US": "Attempt"
+            }
+          },
+          {
+            "ref": "started_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Started"
+            }
+          },
+          {
+            "ref": "ends_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Must hand in by"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "extra_time",
+            "type": "int",
+            "label": {
+              "en-US": "Extra time (%)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "handed_in_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Handed in"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "handed_in",
+              "scored",
+              "graded",
+              "void"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "open",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "In progress"
+                  },
+                  "handed_in": {
+                    "en-US": "Handed in"
+                  },
+                  "scored": {
+                    "en-US": "Scored"
+                  },
+                  "graded": {
+                    "en-US": "Graded"
+                  },
+                  "void": {
+                    "en-US": "Void"
+                  }
+                },
+                "tones": {
+                  "open": "info",
+                  "handed_in": "warn",
+                  "scored": "pos",
+                  "graded": "pos",
+                  "void": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "score",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Score"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "score_of",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Out of"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "essay_waiting",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Essay waiting for a grade"
+            }
+          },
+          {
+            "ref": "copy_hash",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Copy"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "response_id",
+            "type": "int",
+            "label": {
+              "en-US": "Answers"
+            },
+            "nullable": true
+          }
+        ],
+        "unique": [
+          [
+            "assignment_id",
+            "person_id",
+            "n"
+          ]
+        ]
+      },
+      {
+        "ref": "submissions",
+        "label": {
+          "en-US": "Submission"
+        },
+        "labelPlural": {
+          "en-US": "Submissions"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "assignment_id",
+            "type": "fk",
+            "references": "assignments",
+            "label": {
+              "en-US": "Assignment"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "handed_in",
+              "returned",
+              "graded"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "draft",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft"
+                  },
+                  "handed_in": {
+                    "en-US": "Handed in"
+                  },
+                  "returned": {
+                    "en-US": "Returned"
+                  },
+                  "graded": {
+                    "en-US": "Graded"
+                  }
+                },
+                "tones": {
+                  "draft": "neutral",
+                  "handed_in": "info",
+                  "returned": "warn",
+                  "graded": "pos"
+                }
+              }
+            }
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Text"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "files",
+            "type": "json",
+            "nullable": true,
+            "label": {
+              "en-US": "Files"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "pdf",
+                  "office",
+                  "zip",
+                  "text",
+                  "png",
+                  "jpeg",
+                  "mp3",
+                  "wav",
+                  "ogg"
+                ],
+                "maxBytes": 20971520,
+                "maxCount": 5
+              }
+            }
+          },
+          {
+            "ref": "saved_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Saved"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "handed_in_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Handed in"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "handed_in"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "late",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Late"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "assignment_id",
+            "person_id"
+          ]
+        ]
+      },
+      {
+        "ref": "peer_assignments",
+        "label": {
+          "en-US": "Peer review to do"
+        },
+        "labelPlural": {
+          "en-US": "Peer reviews to do"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "assignment_id",
+            "type": "fk",
+            "references": "assignments",
+            "label": {
+              "en-US": "Assignment"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "submission_id",
+            "type": "fk",
+            "references": "submissions",
+            "label": {
+              "en-US": "Work reviewed"
+            }
+          },
+          {
+            "ref": "reviewer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Reviewer"
+            }
+          },
+          {
+            "ref": "due_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Due"
+            },
+            "nullable": true
+          }
+        ],
+        "unique": [
+          [
+            "submission_id",
+            "reviewer_id"
+          ]
+        ]
+      },
+      {
+        "ref": "peer_reviews",
+        "label": {
+          "en-US": "Peer review"
+        },
+        "labelPlural": {
+          "en-US": "Peer reviews"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "peer_assignment_id",
+            "type": "fk",
+            "references": "peer_assignments",
+            "label": {
+              "en-US": "Review to do"
+            },
+            "unique": true
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "feedback",
+            "type": "text",
+            "label": {
+              "en-US": "Feedback"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "submitted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Sent"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "hidden",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Hidden by staff"
+            }
+          }
+        ]
+      },
+      {
+        "ref": "grade_categories",
+        "label": {
+          "en-US": "Grade category"
+        },
+        "labelPlural": {
+          "en-US": "Grade categories"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name"
+            }
+          },
+          {
+            "ref": "weight",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Weight (%)"
+            }
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Order"
+            },
+            "default": 1
+          }
+        ],
+        "keyField": "name"
+      },
+      {
+        "ref": "grade_items",
+        "label": {
+          "en-US": "Grade item"
+        },
+        "labelPlural": {
+          "en-US": "Grade items"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "category_id",
+            "type": "fk",
+            "references": "grade_categories",
+            "label": {
+              "en-US": "Category"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "assignment_id",
+            "type": "fk",
+            "references": "assignments",
+            "label": {
+              "en-US": "Assignment"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "out_of",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Out of"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Order"
+            },
+            "default": 1
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "grades",
+        "label": {
+          "en-US": "Grade"
+        },
+        "labelPlural": {
+          "en-US": "Grades"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "grade_item_id",
+            "type": "fk",
+            "references": "grade_items",
+            "label": {
+              "en-US": "Grade item"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "mark",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Mark"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "comment",
+            "type": "text",
+            "label": {
+              "en-US": "Comment"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "attempt_id",
+            "type": "fk",
+            "references": "attempts",
+            "label": {
+              "en-US": "Attempt"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "submission_id",
+            "type": "fk",
+            "references": "submissions",
+            "label": {
+              "en-US": "Submission"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "graded_by",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Graded by"
+            },
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "graded_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Graded"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "released",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Shown to the student"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "grade_item_id",
+            "person_id"
+          ]
+        ]
       }
     ]
   },
