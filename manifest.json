@@ -5353,6 +5353,1803 @@
             "nullable": true
           }
         ]
+      },
+      {
+        "ref": "enrolments",
+        "label": {
+          "en-US": "Enrolment"
+        },
+        "labelPlural": {
+          "en-US": "Enrolments"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "way",
+            "type": "enum",
+            "enum": [
+              "free",
+              "paid",
+              "parts",
+              "bundle",
+              "membership",
+              "credit",
+              "programme",
+              "seat",
+              "office",
+              "import"
+            ],
+            "label": {
+              "en-US": "Way in"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "free": {
+                    "en-US": "Free with sign-up"
+                  },
+                  "paid": {
+                    "en-US": "Paid once"
+                  },
+                  "parts": {
+                    "en-US": "Paying in parts"
+                  },
+                  "bundle": {
+                    "en-US": "In a bundle"
+                  },
+                  "membership": {
+                    "en-US": "Membership"
+                  },
+                  "credit": {
+                    "en-US": "A membership credit"
+                  },
+                  "programme": {
+                    "en-US": "In a programme"
+                  },
+                  "seat": {
+                    "en-US": "Company seat"
+                  },
+                  "office": {
+                    "en-US": "Enrolled by the office"
+                  },
+                  "import": {
+                    "en-US": "Imported"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "written_by",
+            "type": "enum",
+            "enum": [
+              "engine",
+              "payments",
+              "membership",
+              "staff"
+            ],
+            "label": {
+              "en-US": "Written by"
+            },
+            "default": "staff",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "engine": {
+                    "en-US": "Adminium"
+                  },
+                  "payments": {
+                    "en-US": "A payment"
+                  },
+                  "membership": {
+                    "en-US": "A membership"
+                  },
+                  "staff": {
+                    "en-US": "Staff"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "starts_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "From"
+            }
+          },
+          {
+            "ref": "ends_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Until"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "active",
+              "paused",
+              "ended"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "active",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "active": {
+                    "en-US": "Active"
+                  },
+                  "paused": {
+                    "en-US": "Paused"
+                  },
+                  "ended": {
+                    "en-US": "Ended"
+                  }
+                },
+                "tones": {
+                  "active": "pos",
+                  "paused": "warn",
+                  "ended": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "ended_why",
+            "type": "enum",
+            "enum": [
+              "refunded",
+              "withdrawn",
+              "membership_ended",
+              "dispute_lost",
+              "removed",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Ended because"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "refunded": {
+                    "en-US": "Refunded"
+                  },
+                  "withdrawn": {
+                    "en-US": "Withdrawn"
+                  },
+                  "membership_ended": {
+                    "en-US": "Membership ended"
+                  },
+                  "dispute_lost": {
+                    "en-US": "A payment dispute was lost"
+                  },
+                  "removed": {
+                    "en-US": "Removed by the school"
+                  },
+                  "retired": {
+                    "en-US": "The course was retired"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "ended_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Ended"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "ended"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "lessons_done",
+            "type": "int",
+            "label": {
+              "en-US": "Lessons completed"
+            },
+            "default": 0
+          },
+          {
+            "ref": "lessons_of",
+            "type": "int",
+            "label": {
+              "en-US": "Lessons"
+            },
+            "default": 0
+          },
+          {
+            "ref": "completed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Completed"
+            },
+            "nullable": true
+          }
+        ],
+        "unique": [
+          [
+            "person_id",
+            "course_id"
+          ]
+        ]
+      },
+      {
+        "ref": "course_unlocks",
+        "label": {
+          "en-US": "Credit unlock"
+        },
+        "labelPlural": {
+          "en-US": "Credit unlocks"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "membership_id",
+            "type": "int",
+            "label": {
+              "en-US": "Membership"
+            }
+          },
+          {
+            "ref": "period",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Credit month"
+            },
+            "rules": {
+              "validation": {
+                "minLength": 7,
+                "maxLength": 7
+              }
+            }
+          },
+          {
+            "ref": "recalled_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Recalled"
+            },
+            "nullable": true
+          }
+        ],
+        "unique": [
+          [
+            "person_id",
+            "course_id",
+            "period"
+          ]
+        ]
+      },
+      {
+        "ref": "seats",
+        "label": {
+          "en-US": "Seat purchase"
+        },
+        "labelPlural": {
+          "en-US": "Seat purchases"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "buyer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Bought by"
+            }
+          },
+          {
+            "ref": "offer_id",
+            "type": "fk",
+            "references": "offers",
+            "label": {
+              "en-US": "Offer"
+            }
+          },
+          {
+            "ref": "company",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Company"
+            }
+          },
+          {
+            "ref": "vat_number",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "VAT number"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "company_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Company country"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "count",
+            "type": "int",
+            "label": {
+              "en-US": "Seats"
+            }
+          },
+          {
+            "ref": "invoice_id",
+            "type": "int",
+            "label": {
+              "en-US": "Invoice"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "opened_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Opened"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "waiting",
+              "open",
+              "ended"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "waiting",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "waiting": {
+                    "en-US": "Waiting for payment"
+                  },
+                  "open": {
+                    "en-US": "Open"
+                  },
+                  "ended": {
+                    "en-US": "Ended"
+                  }
+                },
+                "tones": {
+                  "waiting": "warn",
+                  "open": "pos",
+                  "ended": "neutral"
+                }
+              }
+            }
+          }
+        ],
+        "keyField": "company"
+      },
+      {
+        "ref": "seat_holders",
+        "label": {
+          "en-US": "Seat holder"
+        },
+        "labelPlural": {
+          "en-US": "Seat holders"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "seat_id",
+            "type": "fk",
+            "references": "seats",
+            "label": {
+              "en-US": "Seat purchase"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Holder"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "E-mail"
+            },
+            "semantic": "email",
+            "rules": {
+              "validation": {
+                "format": "email"
+              }
+            }
+          },
+          {
+            "ref": "invited_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Invited"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accepted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Accepted"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "removed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Removed"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "moved_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Moved"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "waiting_list",
+        "label": {
+          "en-US": "Waiting-list place"
+        },
+        "labelPlural": {
+          "en-US": "Waiting list"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person"
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "waiting",
+              "offered",
+              "taken",
+              "left"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "waiting",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "waiting": {
+                    "en-US": "Waiting"
+                  },
+                  "offered": {
+                    "en-US": "Offered a place"
+                  },
+                  "taken": {
+                    "en-US": "Took the place"
+                  },
+                  "left": {
+                    "en-US": "Left"
+                  }
+                },
+                "tones": {
+                  "waiting": "info",
+                  "offered": "warn",
+                  "taken": "pos",
+                  "left": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "offered_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Offered"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "offer_ends_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Offer ends"
+            },
+            "nullable": true
+          }
+        ],
+        "unique": [
+          [
+            "course_id",
+            "person_id"
+          ]
+        ]
+      },
+      {
+        "ref": "saved_courses",
+        "label": {
+          "en-US": "Saved course"
+        },
+        "labelPlural": {
+          "en-US": "Saved courses"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "person_id",
+            "course_id"
+          ]
+        ]
+      },
+      {
+        "ref": "progress",
+        "label": {
+          "en-US": "Lesson progress"
+        },
+        "labelPlural": {
+          "en-US": "Lesson progress"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            }
+          },
+          {
+            "ref": "seconds",
+            "type": "int",
+            "label": {
+              "en-US": "Time on it (seconds)"
+            },
+            "default": 0
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "label": {
+              "en-US": "Resume at (seconds)"
+            },
+            "default": 0
+          },
+          {
+            "ref": "marked_done_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Marked done"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "completed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Completed"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "completed_by",
+            "type": "enum",
+            "enum": [
+              "time",
+              "check"
+            ],
+            "label": {
+              "en-US": "Completed by"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "time": {
+                    "en-US": "Time on the lesson"
+                  },
+                  "check": {
+                    "en-US": "A passed check"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "seen_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Last seen"
+            },
+            "nullable": true
+          }
+        ],
+        "unique": [
+          [
+            "person_id",
+            "lesson_id"
+          ]
+        ]
+      },
+      {
+        "ref": "approvals",
+        "label": {
+          "en-US": "Approval"
+        },
+        "labelPlural": {
+          "en-US": "Approvals"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "student_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "guardian_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Guardian"
+            }
+          },
+          {
+            "ref": "offer_id",
+            "type": "fk",
+            "references": "offers",
+            "label": {
+              "en-US": "Offer"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "waiting",
+              "approved",
+              "refused",
+              "expired"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "waiting",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "waiting": {
+                    "en-US": "Waiting"
+                  },
+                  "approved": {
+                    "en-US": "Approved"
+                  },
+                  "refused": {
+                    "en-US": "Refused"
+                  },
+                  "expired": {
+                    "en-US": "Expired"
+                  }
+                },
+                "tones": {
+                  "waiting": "warn",
+                  "approved": "pos",
+                  "refused": "neutral",
+                  "expired": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "decided_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Decided"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "approved",
+                    "refused"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "start_now_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Start-now agreed"
+            },
+            "nullable": true
+          }
+        ],
+        "module": "school"
+      },
+      {
+        "ref": "year_moves",
+        "label": {
+          "en-US": "Year move"
+        },
+        "labelPlural": {
+          "en-US": "Year moves"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "from_year_id",
+            "type": "fk",
+            "references": "year_levels",
+            "label": {
+              "en-US": "From"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "to_year_id",
+            "type": "fk",
+            "references": "year_levels",
+            "label": {
+              "en-US": "To"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "school_year",
+            "type": "text",
+            "maxLength": 9,
+            "label": {
+              "en-US": "School year"
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "promoted",
+              "repeats",
+              "left"
+            ],
+            "label": {
+              "en-US": "Move"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "promoted": {
+                    "en-US": "Promoted"
+                  },
+                  "repeats": {
+                    "en-US": "Repeats the year"
+                  },
+                  "left": {
+                    "en-US": "Left the school"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "decided_by",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Decided by"
+            },
+            "rules": {
+              "staff": true
+            }
+          }
+        ],
+        "module": "school"
+      },
+      {
+        "ref": "rooms",
+        "label": {
+          "en-US": "Study room"
+        },
+        "labelPlural": {
+          "en-US": "Study rooms"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name"
+            }
+          },
+          {
+            "ref": "open",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Open"
+            }
+          }
+        ],
+        "keyField": "name"
+      },
+      {
+        "ref": "room_members",
+        "label": {
+          "en-US": "Room member"
+        },
+        "labelPlural": {
+          "en-US": "Room members"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "room_id",
+            "type": "fk",
+            "references": "rooms",
+            "label": {
+              "en-US": "Room"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          }
+        ],
+        "unique": [
+          [
+            "room_id",
+            "person_id"
+          ]
+        ]
+      },
+      {
+        "ref": "posts",
+        "label": {
+          "en-US": "Post"
+        },
+        "labelPlural": {
+          "en-US": "Posts"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "room_id",
+            "type": "fk",
+            "references": "rooms",
+            "label": {
+              "en-US": "Room"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "parent_id",
+            "type": "fk",
+            "references": "posts",
+            "label": {
+              "en-US": "Answer to"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Written by"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "staff_author",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Written by staff"
+            },
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Text"
+            }
+          },
+          {
+            "ref": "hidden",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Hidden"
+            }
+          },
+          {
+            "ref": "answered_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Answered"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "reports",
+        "label": {
+          "en-US": "Report"
+        },
+        "labelPlural": {
+          "en-US": "Reports"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "post_id",
+            "type": "fk",
+            "references": "posts",
+            "label": {
+              "en-US": "Post"
+            }
+          },
+          {
+            "ref": "reporter_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Reported by"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "reason",
+            "type": "enum",
+            "enum": [
+              "off_topic",
+              "rude",
+              "spam",
+              "unsafe",
+              "other"
+            ],
+            "label": {
+              "en-US": "Reason"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "off_topic": {
+                    "en-US": "Off-topic"
+                  },
+                  "rude": {
+                    "en-US": "Rude or hurtful"
+                  },
+                  "spam": {
+                    "en-US": "Spam"
+                  },
+                  "unsafe": {
+                    "en-US": "Unsafe"
+                  },
+                  "other": {
+                    "en-US": "Other"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "note",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Note"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "decided"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "open",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "Open"
+                  },
+                  "decided": {
+                    "en-US": "Decided"
+                  }
+                },
+                "tones": {
+                  "open": "warn",
+                  "decided": "neutral"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "report_decisions",
+        "label": {
+          "en-US": "Report decision"
+        },
+        "labelPlural": {
+          "en-US": "Report decisions"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "report_id",
+            "type": "fk",
+            "references": "reports",
+            "label": {
+              "en-US": "Report"
+            },
+            "unique": true
+          },
+          {
+            "ref": "decision",
+            "type": "enum",
+            "enum": [
+              "kept",
+              "hidden",
+              "removed"
+            ],
+            "label": {
+              "en-US": "Decision"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "kept": {
+                    "en-US": "Kept"
+                  },
+                  "hidden": {
+                    "en-US": "Hidden"
+                  },
+                  "removed": {
+                    "en-US": "Removed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "reason",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Reason given to the author"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "decided_by",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Decided by"
+            },
+            "rules": {
+              "staff": true
+            }
+          }
+        ]
+      },
+      {
+        "ref": "announcements",
+        "label": {
+          "en-US": "Announcement"
+        },
+        "labelPlural": {
+          "en-US": "Announcements"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "audience",
+            "type": "enum",
+            "enum": [
+              "everyone",
+              "course",
+              "class",
+              "year",
+              "guardians"
+            ],
+            "label": {
+              "en-US": "To"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "everyone": {
+                    "en-US": "Everyone"
+                  },
+                  "course": {
+                    "en-US": "A course"
+                  },
+                  "class": {
+                    "en-US": "A class"
+                  },
+                  "year": {
+                    "en-US": "A year"
+                  },
+                  "guardians": {
+                    "en-US": "Guardians"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "year_level_id",
+            "type": "fk",
+            "references": "year_levels",
+            "label": {
+              "en-US": "Year"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Text"
+            }
+          },
+          {
+            "ref": "sent_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Sent"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "sent_by",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Sent by"
+            },
+            "rules": {
+              "staff": true
+            }
+          }
+        ],
+        "keyField": "title"
+      },
+      {
+        "ref": "conversations",
+        "label": {
+          "en-US": "Conversation"
+        },
+        "labelPlural": {
+          "en-US": "Conversations"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "With"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "subject",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Subject"
+            }
+          },
+          {
+            "ref": "copies_guardian",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Copies the guardian"
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "open",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "Open"
+                  },
+                  "closed": {
+                    "en-US": "Closed"
+                  }
+                },
+                "tones": {
+                  "open": "info",
+                  "closed": "neutral"
+                }
+              }
+            }
+          }
+        ],
+        "keyField": "subject"
+      },
+      {
+        "ref": "conversation_messages",
+        "label": {
+          "en-US": "Message"
+        },
+        "labelPlural": {
+          "en-US": "Messages"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "conversation_id",
+            "type": "fk",
+            "references": "conversations",
+            "label": {
+              "en-US": "Conversation"
+            }
+          },
+          {
+            "ref": "from",
+            "type": "enum",
+            "enum": [
+              "person",
+              "staff"
+            ],
+            "label": {
+              "en-US": "From"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "person": {
+                    "en-US": "The student or guardian"
+                  },
+                  "staff": {
+                    "en-US": "The school"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "staff_author",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Written by staff"
+            },
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Text"
+            }
+          },
+          {
+            "ref": "read_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Read"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "reviews_seen",
+        "label": {
+          "en-US": "Review read"
+        },
+        "labelPlural": {
+          "en-US": "Reviews read"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "response_id",
+            "type": "int",
+            "label": {
+              "en-US": "Review"
+            }
+          },
+          {
+            "ref": "seen_by",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Read by"
+            },
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          }
+        ]
       }
     ]
   },

@@ -1,0 +1,380 @@
+/**
+ * Access and talk (plan 92 §7): what each person holds and how far they are,
+ * and the course's conversations.
+ *
+ * Access rules:
+ *   - D43: a gate's source row is written only by the engine, the payments
+ *     engine or staff with an enrol right, never by the student. `way` says
+ *     which way in the row is; `written_by` says who wrote it, set by the
+ *     server (slice 6) and checked by LA1's install check.
+ *   - D35: a recalled credit closes its course at once; progress is kept and
+ *     comes back if it opens again.
+ *   - D39: a minor's purchase waits for the guardian's approval and start-now
+ *     tick, before any charge (`approvals`).
+ *   - D41/LA6: company seats open on a paid invoice; a seat moves at most once
+ *     a period.
+ *   - D46: completed = time on the lesson or a passed check; mark-done alone
+ *     counts for progress, never for money.
+ *
+ * Talk rules:
+ *   - D17: no messages between students; study rooms are class spaces the
+ *     teacher sees; staff messages to a minor copy the guardian or the office.
+ *   - D18: report and take-down, rate-limited; the reporter is never named to
+ *     the author.
+ */
+import { at, bool, choice, createdAt, fk, id, int, opt, stampNow, table, text, type Column, type Table } from "../columns.ts";
+import { l } from "../labels.ts";
+
+function longText(ref: string, label: string, nullable = true): Column {
+  return { ref, type: "text", label: l(label), ...(nullable ? opt : {}) };
+}
+function staffColumn(ref: string, label: string): Column {
+  return { ref, type: "text", maxLength: 64, nullable: true, label: l(label), rules: { staff: true } };
+}
+
+/** Every way into a course that leaves a row (plan §4.2); an open course leaves none. */
+export const WAYS = {
+  free: "Free with sign-up",
+  paid: "Paid once",
+  parts: "Paying in parts",
+  bundle: "In a bundle",
+  membership: "Membership",
+  credit: "A membership credit",
+  programme: "In a programme",
+  seat: "Company seat",
+  office: "Enrolled by the office",
+  import: "Imported",
+};
+
+export const ENROLMENTS: Table = table(
+  "enrolments",
+  "Enrolment",
+  "Enrolments",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Student"),
+    fk("course_id", "courses", "Course"),
+    fk("class_id", "classes", "Class", true),
+    choice("way", "Way in", WAYS),
+    // Who wrote the row (D43): the server sets it; a student never writes a gate's source.
+    choice("written_by", "Written by", { engine: "Adminium", payments: "A payment", membership: "A membership", staff: "Staff" }, { default: "staff" }),
+    at("starts_at", "From"),
+    // Empty = while the school offers the course, for at least its years (Q25 A); a part-paid or credit enrolment ends.
+    at("ends_at", "Until", opt),
+    choice("state", "Status", { active: "Active", paused: "Paused", ended: "Ended" }, { default: "active", tones: { active: "pos", paused: "warn", ended: "neutral" } }),
+    choice("ended_why", "Ended because", {
+      refunded: "Refunded",
+      withdrawn: "Withdrawn",
+      membership_ended: "Membership ended",
+      dispute_lost: "A payment dispute was lost",
+      removed: "Removed by the school",
+      retired: "The course was retired",
+    }, opt),
+    at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
+    // Completion is computed on the server (D46, LA9).
+    int("lessons_done", "Lessons completed", { default: 0 }),
+    int("lessons_of", "Lessons", { default: 0 }),
+    at("completed_at", "Completed", opt),
+  ],
+  { unique: [["person_id", "course_id"]] },
+);
+
+/** A membership credit spent on a course (Q14, M9, D35): valid only against the person's own current membership. */
+export const COURSE_UNLOCKS: Table = table(
+  "course_unlocks",
+  "Credit unlock",
+  "Credit unlocks",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Member"),
+    fk("course_id", "courses", "Course"),
+    // The membership the credit came from (plan 90's memberships; linked when plan 90 is on the floor).
+    int("membership_id", "Membership"),
+    text("period", 7, "Credit month", { rules: { validation: { minLength: 7, maxLength: 7 } } }),
+    at("recalled_at", "Recalled", opt),
+  ],
+  { unique: [["person_id", "course_id", "period"]] },
+);
+
+/** Company seats (LA6, D41, D60): bought by one person for a company, held by others. */
+export const SEATS: Table = table(
+  "seats",
+  "Seat purchase",
+  "Seat purchases",
+  [
+    id,
+    createdAt,
+    fk("buyer_id", "people", "Bought by"),
+    fk("offer_id", "offers", "Offer"),
+    text("company", 140, "Company"),
+    text("vat_number", 20, "VAT number", opt),
+    text("company_country", 2, "Company country", opt),
+    int("count", "Seats"),
+    // Opened by the invoice's paid state (D41); the invoice is the Invoices add-on's (slice 5).
+    int("invoice_id", "Invoice", opt),
+    at("opened_at", "Opened", opt),
+    choice("state", "Status", { waiting: "Waiting for payment", open: "Open", ended: "Ended" }, { default: "waiting", tones: { waiting: "warn", open: "pos", ended: "neutral" } }),
+  ],
+  { keyField: "company" },
+);
+
+export const SEAT_HOLDERS: Table = table(
+  "seat_holders",
+  "Seat holder",
+  "Seat holders",
+  [
+    id,
+    createdAt,
+    fk("seat_id", "seats", "Seat purchase"),
+    fk("person_id", "people", "Holder", true),
+    text("email", 254, "E-mail", { semantic: "email", rules: { validation: { format: "email" } } }),
+    at("invited_at", "Invited", opt),
+    at("accepted_at", "Accepted", opt),
+    at("removed_at", "Removed", opt),
+    // A seat moves at most once a period (LA6).
+    at("moved_at", "Moved", opt),
+  ],
+);
+
+export const WAITING_LIST: Table = table(
+  "waiting_list",
+  "Waiting-list place",
+  "Waiting list",
+  [
+    id,
+    createdAt,
+    fk("course_id", "courses", "Course"),
+    fk("class_id", "classes", "Class", true),
+    fk("person_id", "people", "Person"),
+    choice("state", "Status", { waiting: "Waiting", offered: "Offered a place", taken: "Took the place", left: "Left" }, {
+      default: "waiting",
+      tones: { waiting: "info", offered: "warn", taken: "pos", left: "neutral" },
+    }),
+    at("offered_at", "Offered", opt),
+    at("offer_ends_at", "Offer ends", opt),
+  ],
+  { unique: [["course_id", "person_id"]] },
+);
+
+export const SAVED_COURSES: Table = table(
+  "saved_courses",
+  "Saved course",
+  "Saved courses",
+  [id, createdAt, fk("person_id", "people", "Person"), fk("course_id", "courses", "Course")],
+  { unique: [["person_id", "course_id"]] },
+);
+
+/** How far one student is in one lesson (D46, LA3's resume position, saved in batches). */
+export const PROGRESS: Table = table(
+  "progress",
+  "Lesson progress",
+  "Lesson progress",
+  [
+    id,
+    fk("person_id", "people", "Student"),
+    fk("course_id", "courses", "Course"),
+    fk("lesson_id", "lessons", "Lesson"),
+    int("seconds", "Time on it (seconds)", { default: 0 }),
+    int("position", "Resume at (seconds)", { default: 0 }),
+    // The student's own tick: counts for progress, never for money (D46).
+    at("marked_done_at", "Marked done", opt),
+    // Counted by the server: time on it, or a passed check.
+    at("completed_at", "Completed", opt),
+    choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),
+    at("seen_at", "Last seen", opt),
+  ],
+  { unique: [["person_id", "lesson_id"]] },
+);
+
+/** A guardian's yes before a minor's purchase (D39): nothing is charged before it. */
+export const APPROVALS: Table = table(
+  "approvals",
+  "Approval",
+  "Approvals",
+  [
+    id,
+    createdAt,
+    fk("student_id", "people", "Student"),
+    fk("guardian_id", "people", "Guardian"),
+    fk("offer_id", "offers", "Offer", true),
+    fk("course_id", "courses", "Course", true),
+    choice("state", "Status", { waiting: "Waiting", approved: "Approved", refused: "Refused", expired: "Expired" }, {
+      default: "waiting",
+      tones: { waiting: "warn", approved: "pos", refused: "neutral", expired: "neutral" },
+    }),
+    at("decided_at", "Decided", { ...opt, rules: stampNow("state", ["approved", "refused"]) }),
+    // The start-now tick (D13), given by the guardian before any charge.
+    at("start_now_at", "Start-now agreed", opt),
+  ],
+  { module: "school" },
+);
+
+/** A student's move from one year to the next (promoted, repeating, leaving). */
+export const YEAR_MOVES: Table = table(
+  "year_moves",
+  "Year move",
+  "Year moves",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Student"),
+    fk("from_year_id", "year_levels", "From", true),
+    fk("to_year_id", "year_levels", "To", true),
+    text("school_year", 9, "School year"),
+    choice("kind", "Move", { promoted: "Promoted", repeats: "Repeats the year", left: "Left the school" }),
+    staffColumn("decided_by", "Decided by"),
+  ],
+  { module: "school" },
+);
+
+// ── talk ────────────────────────────────────────────────────────────────────
+
+/** A study room: a class space the teacher sees, with no private threads (D17). */
+export const ROOMS: Table = table(
+  "rooms",
+  "Study room",
+  "Study rooms",
+  [id, createdAt, fk("class_id", "classes", "Class", true), fk("course_id", "courses", "Course"), text("name", 80, "Name"), bool("open", "Open", true)],
+  { keyField: "name" },
+);
+
+export const ROOM_MEMBERS: Table = table(
+  "room_members",
+  "Room member",
+  "Room members",
+  [id, fk("room_id", "rooms", "Room"), fk("person_id", "people", "Student")],
+  { unique: [["room_id", "person_id"]] },
+);
+
+/** A question on a lesson, a class discussion or a room post, and its answers (`parent_id`). */
+export const POSTS: Table = table(
+  "posts",
+  "Post",
+  "Posts",
+  [
+    id,
+    createdAt,
+    fk("course_id", "courses", "Course"),
+    fk("lesson_id", "lessons", "Lesson", true),
+    fk("room_id", "rooms", "Room", true),
+    fk("parent_id", "posts", "Answer to", true),
+    fk("person_id", "people", "Written by", true),
+    staffColumn("staff_author", "Written by staff"),
+    longText("body", "Text", false),
+    bool("hidden", "Hidden", false),
+    at("answered_at", "Answered", opt),
+  ],
+);
+
+/** A report about a post (D18): the reporter is never named to the author. */
+export const REPORTS: Table = table(
+  "reports",
+  "Report",
+  "Reports",
+  [
+    id,
+    createdAt,
+    fk("post_id", "posts", "Post"),
+    fk("reporter_id", "people", "Reported by", true),
+    choice("reason", "Reason", { off_topic: "Off-topic", rude: "Rude or hurtful", spam: "Spam", unsafe: "Unsafe", other: "Other" }),
+    text("note", 500, "Note", opt),
+    choice("state", "Status", { open: "Open", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
+  ],
+);
+
+export const REPORT_DECISIONS: Table = table(
+  "report_decisions",
+  "Report decision",
+  "Report decisions",
+  [
+    id,
+    createdAt,
+    fk("report_id", "reports", "Report", false, { unique: true }),
+    choice("decision", "Decision", { kept: "Kept", hidden: "Hidden", removed: "Removed" }),
+    text("reason", 300, "Reason given to the author", opt),
+    staffColumn("decided_by", "Decided by"),
+  ],
+);
+
+export const ANNOUNCEMENTS: Table = table(
+  "announcements",
+  "Announcement",
+  "Announcements",
+  [
+    id,
+    createdAt,
+    choice("audience", "To", { everyone: "Everyone", course: "A course", class: "A class", year: "A year", guardians: "Guardians" }),
+    fk("course_id", "courses", "Course", true),
+    fk("class_id", "classes", "Class", true),
+    fk("year_level_id", "year_levels", "Year", true),
+    text("title", 140, "Title"),
+    longText("body", "Text", false),
+    at("sent_at", "Sent", opt),
+    staffColumn("sent_by", "Sent by"),
+  ],
+  { keyField: "title" },
+);
+
+/** A conversation between one student (or guardian) and the school (D17: never between students). */
+export const CONVERSATIONS: Table = table(
+  "conversations",
+  "Conversation",
+  "Conversations",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "With"),
+    fk("course_id", "courses", "Course", true),
+    text("subject", 140, "Subject"),
+    // A staff message to a minor copies the guardian or the office (D17, SP15).
+    bool("copies_guardian", "Copies the guardian", false),
+    choice("state", "Status", { open: "Open", closed: "Closed" }, { default: "open", tones: { open: "info", closed: "neutral" } }),
+  ],
+  { keyField: "subject" },
+);
+
+export const CONVERSATION_MESSAGES: Table = table(
+  "conversation_messages",
+  "Message",
+  "Messages",
+  [
+    id,
+    createdAt,
+    fk("conversation_id", "conversations", "Conversation"),
+    choice("from", "From", { person: "The student or guardian", staff: "The school" }),
+    staffColumn("staff_author", "Written by staff"),
+    longText("body", "Text", false),
+    at("read_at", "Read", opt),
+  ],
+);
+
+/** Which course reviews (kept by Forms) a teacher has read. */
+export const REVIEWS_SEEN: Table = table(
+  "reviews_seen",
+  "Review read",
+  "Reviews read",
+  [id, fk("course_id", "courses", "Course"), int("response_id", "Review"), staffColumn("seen_by", "Read by"), createdAt],
+);
+
+export const ACCESS_TABLES: Table[] = [
+  ENROLMENTS,
+  COURSE_UNLOCKS,
+  SEATS,
+  SEAT_HOLDERS,
+  WAITING_LIST,
+  SAVED_COURSES,
+  PROGRESS,
+  APPROVALS,
+  YEAR_MOVES,
+  ROOMS,
+  ROOM_MEMBERS,
+  POSTS,
+  REPORTS,
+  REPORT_DECISIONS,
+  ANNOUNCEMENTS,
+  CONVERSATIONS,
+  CONVERSATION_MESSAGES,
+  REVIEWS_SEEN,
+];
