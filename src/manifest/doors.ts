@@ -13,10 +13,10 @@
  *   LA16  sale evidence (checkout);
  *   plan-90       membership plans and their changes;
  *   invoices      the Invoices add-on's `invoice@1` tables;
- *   catalogue     a public list's children (a published course's outline):
+ *   LA24          a public list's children (a published course's outline):
  *                 `visibleWith` needs a claimed person today (new ask);
- *   my-data       a signed-in person's own data download (new ask);
- *   withdraw-kit  the legal kit's "Cancel a contract" beside the app's own
+ *   LA25          a signed-in person's own data download (new ask);
+ *   LA26          the legal kit's "Cancel a contract" beside the app's own
  *                 withdrawals (D55): one table or two, decided at T15;
  *   name-formula  the check's name (D53), a formula column on certificates.
  */
@@ -34,11 +34,11 @@ const V = g("Visitor"), I = g("Sign-in"), L = g("Learning"), M = g("Money"), A =
 
 export const DOORS: Door[] = [
   V.entry("Courses (S1)", "courses"),
-  V.waits("Course page (S2)", "catalogue"),
+  V.waits("Course page (S2)", "LA24"),
   V.entry("Programme page (S3)", "programmes"),
   V.waits("Membership plans (S4)", "plan-90"),
   V.entry("Compare the ways in (S18)", "offers"),
-  V.waits("Open course, no sign-in (S2 open)", "catalogue", "LA3"),
+  V.waits("Open course, no sign-in (S2 open)", "LA24", "LA3"),
   V.entry("Certificate check (S22)", "certificates"),
   V.engine("Legal notice", "legal pages"),
   V.engine("Privacy", "legal pages"),
@@ -100,14 +100,14 @@ export const DOORS: Door[] = [
   M.waits("Change card", "plan-90"),
   M.waits("Invoices", "invoices"),
   M.entry("Withdraw (form)", "withdrawals"),
-  M.waits("Withdraw (confirm)", "withdraw-kit"),
+  M.waits("Withdraw (confirm)", "LA26"),
 
   A.entry("Account (S20)", "people"),
   A.entry("Edit details", "people", "PATCH"),
   A.waits("Accept, decline or end a guardian link", "LA10"),
   A.entry("My applications", "applications"),
   A.waits("Devices", "LA13"),
-  A.waits("Download my data", "my-data"),
+  A.waits("Download my data", "LA25"),
   A.engine("Ask to erase", "forget on the sign-in entry"),
 
   T.waits("Team seats (S21)", "LA6"),
@@ -127,4 +127,4 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "LA16"),
 ];
 
-export const WAIT_REASONS = ["LA1", "LA3", "LA4", "LA6", "LA7", "LA10", "LA13", "LA14", "LA16", "plan-90", "invoices", "catalogue", "my-data", "withdraw-kit", "name-formula"];
+export const WAIT_REASONS = ["LA1", "LA3", "LA4", "LA6", "LA7", "LA10", "LA13", "LA14", "LA16", "plan-90", "invoices", "LA24", "LA25", "LA26", "name-formula"];

@@ -9,7 +9,7 @@
  *
  * Recordings are not here yet: a record class needs a person column on every
  * table, and a recording is a class's, nobody's. Plan 92 asks the engine for a
- * class of rows with no person (with LA3, T08); until then `remove_on` is shown
+ * class of rows with no person (LA22); until then `remove_on` is shown
  * and the office removes them.
  */
 import { l } from "./labels.ts";
