@@ -2,6 +2,7 @@
  * Every table the manifest asks Adminium to make, in the groups of plan 92 §7.
  * Each group is its own module under `tables/`.
  */
+import { BELONGS } from "./belongs.ts";
 import type { Table } from "./columns.ts";
 import { STATES } from "./states.ts";
 import { ACCESS_TABLES } from "./tables/access.ts";
@@ -14,5 +15,9 @@ export type { Column, Table } from "./columns.ts";
 
 const ALL: Table[] = [...PEOPLE_TABLES, ...TEACHING_TABLES, ...STRUCTURE_TABLES, ...ACCESS_TABLES, ...MONEY_TABLES];
 
-/** Every table, with its life (`states.ts`) where it has one. */
-export const TABLES: Table[] = ALL.map((t) => (STATES[t.ref] === undefined || t.states !== undefined ? t : { ...t, states: STATES[t.ref] }));
+/** Every table, with its life (`states.ts`) and whose its rows are (`belongs.ts`) where it has them. */
+export const TABLES: Table[] = ALL.map((t) => ({
+  ...t,
+  ...(STATES[t.ref] === undefined || t.states !== undefined ? {} : { states: STATES[t.ref] }),
+  ...(BELONGS[t.ref] === undefined ? {} : { belongs: BELONGS[t.ref] }),
+}));

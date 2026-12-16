@@ -41,6 +41,8 @@ export interface Table {
   states?: Record<string, unknown>;
   /** The law makes the school keep these rows: an erasure leaves them as they are. */
   keep?: { law: "tax" | "health" | "contract" | "safety" };
+  /** Whose rows are whose, for a role's own rows (`belongs.ts`). */
+  belongs?: unknown[];
   columns: Column[];
 }
 

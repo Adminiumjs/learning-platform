@@ -1,9 +1,228 @@
 /**
- * The school's staff roles (plan 92 §6). The owner is the install's admin and
- * needs no role. Every role here reaches minors or money, so each needs a
- * second factor before it can be used (Q24 A, enforced by Adminium).
+ * The school's staff roles (plan 92 §6), enforced by Adminium on every read and
+ * write. The owner is the install's admin and needs no role.
  *
- * T13 slice 1 declares the roles; their grants come with the tables they
- * reach (slice 7).
+ *   teacher     their own courses and classes: content, work, grades,
+ *               attendance, questions, releases; reads their students;
+ *   instructor  an open-teaching instructor (D50): their own courses through
+ *               review; students as names only (no e-mail, no export); an
+ *               edit after approval sends the course back to review;
+ *   assistant   grades, answers and takes attendance in their classes;
+ *   office      people, guardian links, applications, enrolments, terms,
+ *               timetable, absence notes, report cards, seats, outside
+ *               payments (D4);
+ *   finance     purchases, payments, withdrawals, refunds, share rules,
+ *               affiliates and referrals;
+ *   head        everything but the settings and the staff.
+ *
+ * A teacher's and an assistant's reach is their own rows (`belongs.ts`): a
+ * course they are listed on, a class they teach.
+ *
+ * Q24 A (a second factor for every role that reaches minors or money, which is
+ * every role here): Adminium has an install-wide "require a second factor"
+ * (`auth.require2fa`), not a per-role one. Until the engine has the per-role
+ * word, the set-up (O11) turns the install-wide one on.
  */
-export const ROLES: Record<string, unknown>[] = [];
+import { CLASS_ROWS, COURSE_ROWS } from "./belongs.ts";
+import { PAGE_REFS } from "./pages.ts";
+import { TABLES } from "./tables.ts";
+
+const read = (table: string) => `table:@${table}:read`;
+const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
+const view = (page: string) => `page:@${page}:view`;
+const pii = (table: string) => `table:@${table}:read_pii`;
+const pages = (...refs: string[]) => refs.map((ref) => view(`lp-${ref}`));
+
+const EVERY_TABLE = TABLES.map((t) => t.ref);
+/** A staff member's own rows: those of a course or a class they are listed on. */
+const own = { reach: "own" };
+
+/**
+ * The role's limits, with `rows: own` on every table of `ownTables` for each
+ * action the role is granted there (a limit on an action it lacks is refused).
+ */
+function withOwnRows(permissions: string[], ownTables: string[], limits: Record<string, Record<string, unknown>> = {}) {
+  const out: Record<string, Record<string, unknown>> = { ...limits };
+  for (const t of ownTables) {
+    const rows = Object.fromEntries(["read", "update", "delete"].filter((a) => permissions.includes(`table:@${t}:${a}`)).map((a) => [a, own]));
+    if (Object.keys(rows).length > 0) out[t] = { ...out[t], rows };
+  }
+  return out;
+}
+
+/** What every teaching role reads to find its way: the school, its people's names, its structure. */
+const TEACHING_READS = ["settings", "staff", "people", "terms", "term_breaks", "year_levels", "programmes", "programme_courses", "course_staff", "class_staff", "courses", "classes"];
+
+/** A teacher writes the content and the work of their own courses and classes. */
+const TEACHER_WRITES = [
+  "modules",
+  "lessons",
+  "lesson_media",
+  "lesson_prerequisites",
+  "rubrics",
+  "assignments",
+  "grade_categories",
+  "grade_items",
+  "grades",
+  "extensions",
+  "class_releases",
+  "sessions",
+  "recordings",
+  "attendance",
+  "posts",
+  "rooms",
+  "room_members",
+  "announcements",
+  "peer_assignments",
+  "report_card_lines",
+  "report_cards",
+];
+/** What a teacher reads of their students' work. */
+const TEACHER_READS = ["enrolments", "progress", "attempts", "submissions", "peer_reviews", "class_members", "reports", "reviews_seen", "timetable_slots", "timetable_changes", "absence_notes", "offers", "offer_courses"];
+
+const OFFICE_WRITES = [
+  "people",
+  "guardian_links",
+  "applications",
+  "enrolments",
+  "programmes",
+  "programme_courses",
+  "year_levels",
+  "terms",
+  "term_breaks",
+  "classes",
+  "class_members",
+  "class_staff",
+  "course_staff",
+  "timetable_slots",
+  "timetable_changes",
+  "absence_notes",
+  "report_cards",
+  "report_card_lines",
+  "year_moves",
+  "seats",
+  "seat_holders",
+  "waiting_list",
+  "certificates",
+  "consents",
+  "conversations",
+  "conversation_messages",
+  "announcements",
+];
+const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "share_rules", "referrals", "affiliates"];
+/** Nobody deletes the money, the outbox or a certificate: they are voided, ended or revoked. */
+const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals"]);
+const writes = (tables: string[]) => tables.flatMap((t) => grant(t, "create", "update", ...(NEVER_DELETED.has(t) ? [] : ["delete"])));
+
+/** The students' contact details a role works with: the office and finance write to people; teachers read names only. */
+const CONTACT_PII = ["people", "seat_holders", "outbox"];
+
+const TEACHER_PERMISSIONS = [
+  "app:@:staff",
+  ...TEACHING_READS.map(read),
+  ...TEACHER_READS.map(read),
+  ...TEACHER_WRITES.flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
+  ...grant("submissions", "update"),
+  ...grant("attempts", "update"),
+  ...grant("reports", "update"),
+  ...grant("report_decisions", "read", "create"),
+  ...grant("courses", "update"),
+  ...pages("courses", "classes", "sessions", "assignments", "submissions", "grades", "attendance", "posts", "reports", "lessons", "modules"),
+];
+
+const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "share_rules", "courses"];
+const INSTRUCTOR_PERMISSIONS = [
+  "app:@:staff",
+  ...["settings", "courses", "course_staff", "enrolments", "progress", "share_rules"].map(read),
+  ...["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
+  ...grant("courses", "update"),
+  ...pages("courses", "lessons", "modules", "assignments", "posts"),
+];
+
+const ASSISTANT_PERMISSIONS = [
+  "app:@:staff",
+  ...TEACHING_READS.map(read),
+  ...["enrolments", "progress", "attempts", "submissions", "class_members", "sessions", "assignments", "grade_items", "lessons", "modules"].map(read),
+  ...["grades", "attendance", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update")]),
+  ...grant("submissions", "update"),
+  ...pages("classes", "sessions", "submissions", "grades", "attendance", "posts"),
+];
+
+export const ROLES = [
+  {
+    key: "teacher",
+    name: "Teacher",
+    modules: ["creator", "academy", "school"],
+    permissions: TEACHER_PERMISSIONS,
+    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes", "reports"], {
+      // A teacher marks handed-in work and moves it along; the student's text and files stay the student's.
+      submissions: { writable: ["state"], writableValues: { state: ["returned", "graded"] } },
+      // The score is the engine's (LA5): a teacher only voids an attempt.
+      attempts: { writable: ["state"], writableValues: { state: ["void"] } },
+      // A teacher decides a report about a post in their course (D18).
+      reports: { writable: ["state"] },
+      // A course's own settings; whether it is published is the head's.
+      courses: { writable: ["subtitle", "description", "cover", "level", "subject", "icon", "drip_days", "certificate_needs_check", "certificate_on", "places", "waiting_list_on", "reviews_on", "records_sessions"] },
+    }),
+  },
+  {
+    key: "instructor",
+    name: "Open-teaching instructor",
+    modules: ["creator"],
+    permissions: INSTRUCTOR_PERMISSIONS,
+    limits: withOwnRows(INSTRUCTOR_PERMISSIONS, INSTRUCTOR_OWN, {
+      // An instructor sends a course to review and back to draft; publishing is the school's (D50).
+      courses: {
+        writable: ["title", "subtitle", "description", "cover", "level", "subject", "icon", "state"],
+        writableValues: { state: ["draft", "review"] },
+      },
+    }),
+  },
+  {
+    key: "assistant",
+    name: "Assistant",
+    modules: ["academy", "school"],
+    permissions: ASSISTANT_PERMISSIONS,
+    limits: withOwnRows(ASSISTANT_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes"], {
+      submissions: { writable: ["state"], writableValues: { state: ["returned", "graded"] } },
+    }),
+  },
+  {
+    key: "office",
+    name: "School office",
+    modules: ["academy", "school"],
+    permissions: [
+      "app:@:staff",
+      ...EVERY_TABLE.map(read),
+      ...writes(OFFICE_WRITES),
+      // An outside payment is recorded by the office (D4); a refund is finance's.
+      ...grant("payments", "create"),
+      ...CONTACT_PII.map(pii),
+      ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox"),
+    ],
+  },
+  {
+    key: "finance",
+    name: "Finance",
+    permissions: [
+      "app:@:staff",
+      ...EVERY_TABLE.map(read),
+      ...writes(FINANCE_WRITES),
+      ...CONTACT_PII.map(pii),
+      "payments:@:refund",
+      ...pages("purchases", "payments", "withdrawals", "shares", "affiliates", "seats", "people", "outbox"),
+    ],
+  },
+  {
+    key: "head",
+    name: "Head of school",
+    permissions: [
+      "app:@:staff",
+      ...EVERY_TABLE.map(read),
+      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff")),
+      ...CONTACT_PII.map(pii),
+      "payments:@:refund",
+      ...PAGE_REFS.map(view),
+    ],
+  },
+];

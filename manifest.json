@@ -1904,7 +1904,21 @@
             ],
             "retired": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "through": {
+              "table": "course_staff",
+              "link": "course_id",
+              "user": "staff_id",
+              "person": "user_id"
+            }
+          },
+          {
+            "column": "instructor_id",
+            "person": "user_id"
+          }
+        ]
       },
       {
         "ref": "course_staff",
@@ -2267,7 +2281,12 @@
             "nullable": true
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "lessons",
@@ -2410,7 +2429,12 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "lesson_media",
@@ -2541,6 +2565,11 @@
             },
             "default": 1
           }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -2587,6 +2616,11 @@
             "lesson_id",
             "needs_lesson_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -2627,7 +2661,12 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "assignments",
@@ -2854,7 +2893,12 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "attempts",
@@ -3063,7 +3107,12 @@
             ],
             "void": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "submissions",
@@ -3244,7 +3293,12 @@
               "returned"
             ]
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "peer_assignments",
@@ -3306,6 +3360,11 @@
             "submission_id",
             "reviewer_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -3372,6 +3431,11 @@
               "en-US": "Hidden by staff"
             }
           }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -3421,7 +3485,12 @@
             "default": 1
           }
         ],
-        "keyField": "name"
+        "keyField": "name",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "grade_items",
@@ -3489,7 +3558,12 @@
             "default": 1
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "grades",
@@ -3607,6 +3681,11 @@
             "grade_item_id",
             "person_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -4100,7 +4179,20 @@
             ],
             "ended": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "through": {
+              "table": "class_staff",
+              "link": "class_id",
+              "user": "staff_id",
+              "person": "user_id"
+            }
+          },
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "class_members",
@@ -4162,6 +4254,11 @@
             "class_id",
             "person_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "class_id"
+          }
         ]
       },
       {
@@ -4281,6 +4378,11 @@
             "class_id",
             "lesson_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "class_id"
+          }
         ]
       },
       {
@@ -4496,6 +4598,11 @@
             },
             "nullable": true
           }
+        ],
+        "belongs": [
+          {
+            "via": "class_id"
+          }
         ]
       },
       {
@@ -4632,6 +4739,11 @@
               "en-US": "Note"
             },
             "nullable": true
+          }
+        ],
+        "belongs": [
+          {
+            "via": "class_id"
           }
         ]
       },
@@ -4779,7 +4891,12 @@
               "planned"
             ]
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "class_id"
+          }
+        ]
       },
       {
         "ref": "recordings",
@@ -4882,6 +4999,11 @@
             "label": {
               "en-US": "Removed on"
             }
+          }
+        ],
+        "belongs": [
+          {
+            "via": "class_id"
           }
         ]
       },
@@ -4998,6 +5120,11 @@
             "session_id",
             "person_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "class_id"
+          }
         ]
       },
       {
@@ -5912,7 +6039,12 @@
             ],
             "ended": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "course_unlocks",
@@ -6342,7 +6474,12 @@
             "taken": [],
             "left": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "saved_courses",
@@ -6499,6 +6636,11 @@
             "person_id",
             "lesson_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -6797,7 +6939,12 @@
             }
           }
         ],
-        "keyField": "name"
+        "keyField": "name",
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "room_members",
@@ -6939,6 +7086,11 @@
             },
             "nullable": true
           }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -7063,7 +7215,12 @@
             ],
             "decided": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "post_id"
+          }
+        ]
       },
       {
         "ref": "report_decisions",
@@ -7508,6 +7665,11 @@
             "label": {
               "en-US": "Created"
             }
+          }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
           }
         ]
       },
@@ -8299,6 +8461,11 @@
             },
             "nullable": true
           }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
         ]
       },
       {
@@ -8700,6 +8867,763 @@
   },
   "pages": [
     {
+      "ref": "lp-courses",
+      "template": "page-master-detail",
+      "title": {
+        "key": "mft.lp.courses",
+        "fallback": "Courses"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "book-open",
+        "order": 1
+      },
+      "bindings": {
+        "rows": "courses"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "subtitle"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "instructor_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "open",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "free_signup",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "credit_able",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "drip_days",
+                  "control": "number"
+                },
+                {
+                  "column": "certificate_needs_check",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "description",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-classes",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.classes",
+        "fallback": "Classes"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "users",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "classes"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "term_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "year_level_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "room"
+                },
+                {
+                  "column": "meeting_link"
+                },
+                {
+                  "column": "places",
+                  "control": "number"
+                },
+                {
+                  "column": "recorded",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-sessions",
+      "template": "page-calendar",
+      "title": {
+        "key": "mft.lp.sessions",
+        "fallback": "Live sessions"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "video",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "sessions"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "class_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "n",
+                  "control": "number"
+                },
+                {
+                  "column": "starts_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "ends_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "meeting_link"
+                },
+                {
+                  "column": "recorded",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        },
+        "calendar": {
+          "start": "starts_at",
+          "title": "class_id.name",
+          "category": "class_id"
+        }
+      }
+    },
+    {
+      "ref": "lp-assignments",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.assignments",
+        "fallback": "Work and quizzes"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "clipboard-list",
+        "order": 4
+      },
+      "bindings": {
+        "rows": "assignments"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "lesson_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "opens_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "due_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "attempts",
+                  "control": "number"
+                },
+                {
+                  "column": "minutes",
+                  "control": "number"
+                },
+                {
+                  "column": "reveal",
+                  "control": "select"
+                },
+                {
+                  "column": "instructions",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-submissions",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.submissions",
+        "fallback": "Handed in"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "inbox",
+        "order": 5
+      },
+      "bindings": {
+        "rows": "submissions"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "assignment_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "handed_in_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "late",
+                  "control": "toggle-row"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-grades",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.grades",
+        "fallback": "Gradebook"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "graduation-cap",
+        "order": 6
+      },
+      "bindings": {
+        "rows": "grades"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "grade_item_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "mark",
+                  "control": "number"
+                },
+                {
+                  "column": "released",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "comment",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-attendance",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.attendance",
+        "fallback": "Attendance"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "check-square",
+        "order": 7
+      },
+      "bindings": {
+        "rows": "attendance"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "session_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "mark",
+                  "control": "select"
+                },
+                {
+                  "column": "by",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-posts",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.posts",
+        "fallback": "Questions"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "message-circle",
+        "order": 8
+      },
+      "bindings": {
+        "rows": "posts"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "lesson_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "hidden",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "body",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-reports",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.reports",
+        "fallback": "Reported posts"
+      },
+      "titles": {},
+      "nav": {
+        "group": "teach",
+        "icon": "flag",
+        "order": 9
+      },
+      "bindings": {
+        "rows": "reports"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "post_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "reason",
+                  "control": "select"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "note",
+                  "control": "text",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-lessons",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.lessons",
+        "fallback": "Lessons"
+      },
+      "titles": {},
+      "nav": {
+        "group": "content",
+        "icon": "file-text",
+        "order": 1
+      },
+      "bindings": {
+        "rows": "lessons"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "module_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "position",
+                  "control": "number"
+                },
+                {
+                  "column": "minutes",
+                  "control": "number"
+                },
+                {
+                  "column": "opens_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "preview",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "needs_check",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "body",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-modules",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.modules",
+        "fallback": "Modules"
+      },
+      "titles": {},
+      "nav": {
+        "group": "content",
+        "icon": "layers",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "modules"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "position",
+                  "control": "number"
+                },
+                {
+                  "column": "summary",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-offers",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.offers",
+        "fallback": "Offers"
+      },
+      "titles": {},
+      "nav": {
+        "group": "content",
+        "icon": "tag",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "offers"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "bundle",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "price",
+                  "control": "currency"
+                },
+                {
+                  "column": "parts",
+                  "control": "number"
+                },
+                {
+                  "column": "part_price",
+                  "control": "currency"
+                },
+                {
+                  "column": "on_sale_from",
+                  "control": "datetime"
+                },
+                {
+                  "column": "on_sale_until",
+                  "control": "datetime"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "seats",
+                  "control": "toggle-row"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-programmes",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.programmes",
+        "fallback": "Programmes"
+      },
+      "titles": {},
+      "nav": {
+        "group": "content",
+        "icon": "route",
+        "order": 4
+      },
+      "bindings": {
+        "rows": "programmes"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "applications_on",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "description",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "ref": "lp-people",
       "template": "page-master-detail",
       "title": {
@@ -8774,9 +9698,2332 @@
           ]
         }
       }
+    },
+    {
+      "ref": "lp-enrolments",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.enrolments",
+        "fallback": "Enrolments"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "user-check",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "enrolments"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "class_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "way",
+                  "control": "select"
+                },
+                {
+                  "column": "starts_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "ends_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-applications",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.applications",
+        "fallback": "Applications"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "file-input",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "applications"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "programme_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "term_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-guardians",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.guardians",
+        "fallback": "Guardian links"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "shield",
+        "order": 4
+      },
+      "module": "school",
+      "bindings": {
+        "rows": "guardian_links"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "guardian_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "student_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "started_by",
+                  "control": "select"
+                },
+                {
+                  "column": "guardian_proved_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "student_accepted_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "office_confirmed_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "office_check"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-terms",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.terms",
+        "fallback": "Terms"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "calendar-range",
+        "order": 5
+      },
+      "bindings": {
+        "rows": "terms"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "school_year"
+                },
+                {
+                  "column": "starts_on",
+                  "control": "date"
+                },
+                {
+                  "column": "ends_on",
+                  "control": "date"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-timetable",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.timetable",
+        "fallback": "Timetable"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "table",
+        "order": 6
+      },
+      "bindings": {
+        "rows": "timetable_slots"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "class_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "weekday",
+                  "control": "select"
+                },
+                {
+                  "column": "starts"
+                },
+                {
+                  "column": "ends"
+                },
+                {
+                  "column": "room"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-absences",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.absences",
+        "fallback": "Absence notes"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "calendar-x",
+        "order": 7
+      },
+      "module": "school",
+      "bindings": {
+        "rows": "absence_notes"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "guardian_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "from_on",
+                  "control": "date"
+                },
+                {
+                  "column": "to_on",
+                  "control": "date"
+                },
+                {
+                  "column": "reason",
+                  "control": "select"
+                },
+                {
+                  "column": "note"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-report-cards",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.report.cards",
+        "fallback": "Report cards"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "scroll-text",
+        "order": 8
+      },
+      "module": "school",
+      "bindings": {
+        "rows": "report_cards"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "title",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "class_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "term_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "scale",
+                  "control": "select"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "due_on",
+                  "control": "date"
+                },
+                {
+                  "column": "outcome"
+                },
+                {
+                  "column": "comment",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-seats",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.seats",
+        "fallback": "Company seats"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "building-2",
+        "order": 9
+      },
+      "bindings": {
+        "rows": "seats"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "company",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "buyer_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "offer_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "count",
+                  "control": "number"
+                },
+                {
+                  "column": "vat_number"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-waiting-list",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.waiting.list",
+        "fallback": "Waiting list"
+      },
+      "titles": {},
+      "nav": {
+        "group": "office",
+        "icon": "list-ordered",
+        "order": 10
+      },
+      "bindings": {
+        "rows": "waiting_list"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "class_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "offer_ends_at",
+                  "control": "datetime"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-purchases",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.purchases",
+        "fallback": "Purchases"
+      },
+      "titles": {},
+      "nav": {
+        "group": "money",
+        "icon": "shopping-bag",
+        "order": 1
+      },
+      "bindings": {
+        "rows": "purchases"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "ref"
+                },
+                {
+                  "column": "buyer_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "learner_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "offer_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "price",
+                  "control": "currency"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-payments",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.payments",
+        "fallback": "Payments"
+      },
+      "titles": {},
+      "nav": {
+        "group": "money",
+        "icon": "credit-card",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "payments"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "purchase_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "amount",
+                  "control": "currency"
+                },
+                {
+                  "column": "method",
+                  "control": "select"
+                },
+                {
+                  "column": "paid_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "payment_ref"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-withdrawals",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.withdrawals",
+        "fallback": "Withdrawals"
+      },
+      "titles": {},
+      "nav": {
+        "group": "money",
+        "icon": "undo-2",
+        "order": 3
+      },
+      "bindings": {
+        "rows": "withdrawals"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "purchase_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "received_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "refund_by",
+                  "control": "datetime"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "kept",
+                  "control": "currency"
+                },
+                {
+                  "column": "refund",
+                  "control": "currency"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-shares",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.shares",
+        "fallback": "Share rules"
+      },
+      "titles": {},
+      "nav": {
+        "group": "money",
+        "icon": "percent",
+        "order": 4
+      },
+      "bindings": {
+        "rows": "share_rules"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "course_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "staff_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "percent",
+                  "control": "number"
+                },
+                {
+                  "column": "from_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "until_at",
+                  "control": "datetime"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-affiliates",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.affiliates",
+        "fallback": "Affiliates"
+      },
+      "titles": {},
+      "nav": {
+        "group": "money",
+        "icon": "link",
+        "order": 5
+      },
+      "bindings": {
+        "rows": "affiliates"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "code"
+                },
+                {
+                  "column": "state",
+                  "control": "select"
+                },
+                {
+                  "column": "rate",
+                  "control": "number"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-outbox",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.outbox",
+        "fallback": "E-mails"
+      },
+      "titles": {},
+      "nav": {
+        "group": "reports",
+        "icon": "mail",
+        "order": 1
+      },
+      "bindings": {
+        "rows": "outbox"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "person_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "to_address"
+                },
+                {
+                  "column": "status",
+                  "control": "select"
+                },
+                {
+                  "column": "due_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "sent_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "error"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-staff",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.staff",
+        "fallback": "Staff"
+      },
+      "titles": {},
+      "nav": {
+        "group": "setup",
+        "icon": "id-card",
+        "order": 1
+      },
+      "bindings": {
+        "rows": "staff"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "email",
+                  "control": "email"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "active",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "bio",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "lp-settings",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.settings",
+        "fallback": "School settings"
+      },
+      "titles": {},
+      "nav": {
+        "group": "setup",
+        "icon": "settings",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "settings"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "school_name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "address"
+                },
+                {
+                  "column": "country"
+                },
+                {
+                  "column": "email"
+                },
+                {
+                  "column": "zone"
+                },
+                {
+                  "column": "currency"
+                },
+                {
+                  "column": "minimum_age",
+                  "control": "number"
+                },
+                {
+                  "column": "age_of_majority",
+                  "control": "number"
+                },
+                {
+                  "column": "keep_years",
+                  "control": "number"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
-  "roles": [],
+  "roles": [
+    {
+      "key": "teacher",
+      "name": "Teacher",
+      "modules": [
+        "creator",
+        "academy",
+        "school"
+      ],
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@staff:read",
+        "table:@people:read",
+        "table:@terms:read",
+        "table:@term_breaks:read",
+        "table:@year_levels:read",
+        "table:@programmes:read",
+        "table:@programme_courses:read",
+        "table:@course_staff:read",
+        "table:@class_staff:read",
+        "table:@courses:read",
+        "table:@classes:read",
+        "table:@enrolments:read",
+        "table:@progress:read",
+        "table:@attempts:read",
+        "table:@submissions:read",
+        "table:@peer_reviews:read",
+        "table:@class_members:read",
+        "table:@reports:read",
+        "table:@reviews_seen:read",
+        "table:@timetable_slots:read",
+        "table:@timetable_changes:read",
+        "table:@absence_notes:read",
+        "table:@offers:read",
+        "table:@offer_courses:read",
+        "table:@modules:read",
+        "table:@modules:create",
+        "table:@modules:update",
+        "table:@modules:delete",
+        "table:@lessons:read",
+        "table:@lessons:create",
+        "table:@lessons:update",
+        "table:@lessons:delete",
+        "table:@lesson_media:read",
+        "table:@lesson_media:create",
+        "table:@lesson_media:update",
+        "table:@lesson_media:delete",
+        "table:@lesson_prerequisites:read",
+        "table:@lesson_prerequisites:create",
+        "table:@lesson_prerequisites:update",
+        "table:@lesson_prerequisites:delete",
+        "table:@rubrics:read",
+        "table:@rubrics:create",
+        "table:@rubrics:update",
+        "table:@rubrics:delete",
+        "table:@assignments:read",
+        "table:@assignments:create",
+        "table:@assignments:update",
+        "table:@assignments:delete",
+        "table:@grade_categories:read",
+        "table:@grade_categories:create",
+        "table:@grade_categories:update",
+        "table:@grade_categories:delete",
+        "table:@grade_items:read",
+        "table:@grade_items:create",
+        "table:@grade_items:update",
+        "table:@grade_items:delete",
+        "table:@grades:read",
+        "table:@grades:create",
+        "table:@grades:update",
+        "table:@grades:delete",
+        "table:@extensions:read",
+        "table:@extensions:create",
+        "table:@extensions:update",
+        "table:@extensions:delete",
+        "table:@class_releases:read",
+        "table:@class_releases:create",
+        "table:@class_releases:update",
+        "table:@class_releases:delete",
+        "table:@sessions:read",
+        "table:@sessions:create",
+        "table:@sessions:update",
+        "table:@sessions:delete",
+        "table:@recordings:read",
+        "table:@recordings:create",
+        "table:@recordings:update",
+        "table:@recordings:delete",
+        "table:@attendance:read",
+        "table:@attendance:create",
+        "table:@attendance:update",
+        "table:@attendance:delete",
+        "table:@posts:read",
+        "table:@posts:create",
+        "table:@posts:update",
+        "table:@posts:delete",
+        "table:@rooms:read",
+        "table:@rooms:create",
+        "table:@rooms:update",
+        "table:@rooms:delete",
+        "table:@room_members:read",
+        "table:@room_members:create",
+        "table:@room_members:update",
+        "table:@room_members:delete",
+        "table:@announcements:read",
+        "table:@announcements:create",
+        "table:@announcements:update",
+        "table:@announcements:delete",
+        "table:@peer_assignments:read",
+        "table:@peer_assignments:create",
+        "table:@peer_assignments:update",
+        "table:@peer_assignments:delete",
+        "table:@report_card_lines:read",
+        "table:@report_card_lines:create",
+        "table:@report_card_lines:update",
+        "table:@report_card_lines:delete",
+        "table:@report_cards:read",
+        "table:@report_cards:create",
+        "table:@report_cards:update",
+        "table:@report_cards:delete",
+        "table:@submissions:update",
+        "table:@attempts:update",
+        "table:@reports:update",
+        "table:@report_decisions:read",
+        "table:@report_decisions:create",
+        "table:@courses:update",
+        "page:@lp-courses:view",
+        "page:@lp-classes:view",
+        "page:@lp-sessions:view",
+        "page:@lp-assignments:view",
+        "page:@lp-submissions:view",
+        "page:@lp-grades:view",
+        "page:@lp-attendance:view",
+        "page:@lp-posts:view",
+        "page:@lp-reports:view",
+        "page:@lp-lessons:view",
+        "page:@lp-modules:view"
+      ],
+      "limits": {
+        "submissions": {
+          "writable": [
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "returned",
+              "graded"
+            ]
+          },
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "attempts": {
+          "writable": [
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "void"
+            ]
+          },
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "reports": {
+          "writable": [
+            "state"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "courses": {
+          "writable": [
+            "subtitle",
+            "description",
+            "cover",
+            "level",
+            "subject",
+            "icon",
+            "drip_days",
+            "certificate_needs_check",
+            "certificate_on",
+            "places",
+            "waiting_list_on",
+            "reviews_on",
+            "records_sessions"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "modules": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "lessons": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "lesson_media": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "lesson_prerequisites": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "rubrics": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "assignments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "peer_assignments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "peer_reviews": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "grade_categories": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "grade_items": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "grades": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "enrolments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "progress": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "posts": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "rooms": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "reviews_seen": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "class_members": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "class_releases": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "timetable_slots": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "timetable_changes": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "sessions": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "recordings": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "attendance": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "classes": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "instructor",
+      "name": "Open-teaching instructor",
+      "modules": [
+        "creator"
+      ],
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@courses:read",
+        "table:@course_staff:read",
+        "table:@enrolments:read",
+        "table:@progress:read",
+        "table:@share_rules:read",
+        "table:@modules:read",
+        "table:@modules:create",
+        "table:@modules:update",
+        "table:@modules:delete",
+        "table:@lessons:read",
+        "table:@lessons:create",
+        "table:@lessons:update",
+        "table:@lessons:delete",
+        "table:@lesson_media:read",
+        "table:@lesson_media:create",
+        "table:@lesson_media:update",
+        "table:@lesson_media:delete",
+        "table:@lesson_prerequisites:read",
+        "table:@lesson_prerequisites:create",
+        "table:@lesson_prerequisites:update",
+        "table:@lesson_prerequisites:delete",
+        "table:@rubrics:read",
+        "table:@rubrics:create",
+        "table:@rubrics:update",
+        "table:@rubrics:delete",
+        "table:@assignments:read",
+        "table:@assignments:create",
+        "table:@assignments:update",
+        "table:@assignments:delete",
+        "table:@posts:read",
+        "table:@posts:create",
+        "table:@posts:update",
+        "table:@posts:delete",
+        "table:@courses:update",
+        "page:@lp-courses:view",
+        "page:@lp-lessons:view",
+        "page:@lp-modules:view",
+        "page:@lp-assignments:view",
+        "page:@lp-posts:view"
+      ],
+      "limits": {
+        "courses": {
+          "writable": [
+            "title",
+            "subtitle",
+            "description",
+            "cover",
+            "level",
+            "subject",
+            "icon",
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "draft",
+              "review"
+            ]
+          },
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "modules": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "lessons": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "lesson_media": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "lesson_prerequisites": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "rubrics": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "assignments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "posts": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "enrolments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "progress": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "share_rules": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "assistant",
+      "name": "Assistant",
+      "modules": [
+        "academy",
+        "school"
+      ],
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@staff:read",
+        "table:@people:read",
+        "table:@terms:read",
+        "table:@term_breaks:read",
+        "table:@year_levels:read",
+        "table:@programmes:read",
+        "table:@programme_courses:read",
+        "table:@course_staff:read",
+        "table:@class_staff:read",
+        "table:@courses:read",
+        "table:@classes:read",
+        "table:@enrolments:read",
+        "table:@progress:read",
+        "table:@attempts:read",
+        "table:@submissions:read",
+        "table:@class_members:read",
+        "table:@sessions:read",
+        "table:@assignments:read",
+        "table:@grade_items:read",
+        "table:@lessons:read",
+        "table:@modules:read",
+        "table:@grades:read",
+        "table:@grades:create",
+        "table:@grades:update",
+        "table:@attendance:read",
+        "table:@attendance:create",
+        "table:@attendance:update",
+        "table:@posts:read",
+        "table:@posts:create",
+        "table:@posts:update",
+        "table:@submissions:update",
+        "page:@lp-classes:view",
+        "page:@lp-sessions:view",
+        "page:@lp-submissions:view",
+        "page:@lp-grades:view",
+        "page:@lp-attendance:view",
+        "page:@lp-posts:view"
+      ],
+      "limits": {
+        "submissions": {
+          "writable": [
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "returned",
+              "graded"
+            ]
+          },
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "modules": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "lessons": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "assignments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "attempts": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "grade_items": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "grades": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "enrolments": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "progress": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "posts": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "class_members": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "sessions": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "attendance": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "courses": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "classes": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "office",
+      "name": "School office",
+      "modules": [
+        "academy",
+        "school"
+      ],
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@people:read",
+        "table:@guardian_links:read",
+        "table:@affiliates:read",
+        "table:@consents:read",
+        "table:@staff:read",
+        "table:@courses:read",
+        "table:@course_staff:read",
+        "table:@offers:read",
+        "table:@offer_courses:read",
+        "table:@modules:read",
+        "table:@lessons:read",
+        "table:@lesson_media:read",
+        "table:@lesson_prerequisites:read",
+        "table:@rubrics:read",
+        "table:@assignments:read",
+        "table:@attempts:read",
+        "table:@submissions:read",
+        "table:@peer_assignments:read",
+        "table:@peer_reviews:read",
+        "table:@grade_categories:read",
+        "table:@grade_items:read",
+        "table:@grades:read",
+        "table:@programmes:read",
+        "table:@year_levels:read",
+        "table:@programme_courses:read",
+        "table:@terms:read",
+        "table:@term_breaks:read",
+        "table:@classes:read",
+        "table:@class_members:read",
+        "table:@class_staff:read",
+        "table:@class_releases:read",
+        "table:@extensions:read",
+        "table:@timetable_slots:read",
+        "table:@timetable_changes:read",
+        "table:@sessions:read",
+        "table:@recordings:read",
+        "table:@attendance:read",
+        "table:@absence_notes:read",
+        "table:@applications:read",
+        "table:@report_cards:read",
+        "table:@report_card_lines:read",
+        "table:@certificates:read",
+        "table:@enrolments:read",
+        "table:@course_unlocks:read",
+        "table:@seats:read",
+        "table:@seat_holders:read",
+        "table:@waiting_list:read",
+        "table:@saved_courses:read",
+        "table:@progress:read",
+        "table:@approvals:read",
+        "table:@year_moves:read",
+        "table:@rooms:read",
+        "table:@room_members:read",
+        "table:@posts:read",
+        "table:@reports:read",
+        "table:@report_decisions:read",
+        "table:@announcements:read",
+        "table:@conversations:read",
+        "table:@conversation_messages:read",
+        "table:@reviews_seen:read",
+        "table:@purchases:read",
+        "table:@payments:read",
+        "table:@withdrawals:read",
+        "table:@share_rules:read",
+        "table:@referrals:read",
+        "table:@outbox:read",
+        "table:@people:create",
+        "table:@people:update",
+        "table:@people:delete",
+        "table:@guardian_links:create",
+        "table:@guardian_links:update",
+        "table:@guardian_links:delete",
+        "table:@applications:create",
+        "table:@applications:update",
+        "table:@applications:delete",
+        "table:@enrolments:create",
+        "table:@enrolments:update",
+        "table:@enrolments:delete",
+        "table:@programmes:create",
+        "table:@programmes:update",
+        "table:@programmes:delete",
+        "table:@programme_courses:create",
+        "table:@programme_courses:update",
+        "table:@programme_courses:delete",
+        "table:@year_levels:create",
+        "table:@year_levels:update",
+        "table:@year_levels:delete",
+        "table:@terms:create",
+        "table:@terms:update",
+        "table:@terms:delete",
+        "table:@term_breaks:create",
+        "table:@term_breaks:update",
+        "table:@term_breaks:delete",
+        "table:@classes:create",
+        "table:@classes:update",
+        "table:@classes:delete",
+        "table:@class_members:create",
+        "table:@class_members:update",
+        "table:@class_members:delete",
+        "table:@class_staff:create",
+        "table:@class_staff:update",
+        "table:@class_staff:delete",
+        "table:@course_staff:create",
+        "table:@course_staff:update",
+        "table:@course_staff:delete",
+        "table:@timetable_slots:create",
+        "table:@timetable_slots:update",
+        "table:@timetable_slots:delete",
+        "table:@timetable_changes:create",
+        "table:@timetable_changes:update",
+        "table:@timetable_changes:delete",
+        "table:@absence_notes:create",
+        "table:@absence_notes:update",
+        "table:@absence_notes:delete",
+        "table:@report_cards:create",
+        "table:@report_cards:update",
+        "table:@report_cards:delete",
+        "table:@report_card_lines:create",
+        "table:@report_card_lines:update",
+        "table:@report_card_lines:delete",
+        "table:@year_moves:create",
+        "table:@year_moves:update",
+        "table:@year_moves:delete",
+        "table:@seats:create",
+        "table:@seats:update",
+        "table:@seats:delete",
+        "table:@seat_holders:create",
+        "table:@seat_holders:update",
+        "table:@seat_holders:delete",
+        "table:@waiting_list:create",
+        "table:@waiting_list:update",
+        "table:@waiting_list:delete",
+        "table:@certificates:create",
+        "table:@certificates:update",
+        "table:@consents:create",
+        "table:@consents:update",
+        "table:@consents:delete",
+        "table:@conversations:create",
+        "table:@conversations:update",
+        "table:@conversations:delete",
+        "table:@conversation_messages:create",
+        "table:@conversation_messages:update",
+        "table:@conversation_messages:delete",
+        "table:@announcements:create",
+        "table:@announcements:update",
+        "table:@announcements:delete",
+        "table:@payments:create",
+        "table:@people:read_pii",
+        "table:@seat_holders:read_pii",
+        "table:@outbox:read_pii",
+        "page:@lp-people:view",
+        "page:@lp-enrolments:view",
+        "page:@lp-applications:view",
+        "page:@lp-guardians:view",
+        "page:@lp-terms:view",
+        "page:@lp-timetable:view",
+        "page:@lp-absences:view",
+        "page:@lp-report-cards:view",
+        "page:@lp-seats:view",
+        "page:@lp-waiting-list:view",
+        "page:@lp-classes:view",
+        "page:@lp-sessions:view",
+        "page:@lp-programmes:view",
+        "page:@lp-payments:view",
+        "page:@lp-outbox:view"
+      ]
+    },
+    {
+      "key": "finance",
+      "name": "Finance",
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@people:read",
+        "table:@guardian_links:read",
+        "table:@affiliates:read",
+        "table:@consents:read",
+        "table:@staff:read",
+        "table:@courses:read",
+        "table:@course_staff:read",
+        "table:@offers:read",
+        "table:@offer_courses:read",
+        "table:@modules:read",
+        "table:@lessons:read",
+        "table:@lesson_media:read",
+        "table:@lesson_prerequisites:read",
+        "table:@rubrics:read",
+        "table:@assignments:read",
+        "table:@attempts:read",
+        "table:@submissions:read",
+        "table:@peer_assignments:read",
+        "table:@peer_reviews:read",
+        "table:@grade_categories:read",
+        "table:@grade_items:read",
+        "table:@grades:read",
+        "table:@programmes:read",
+        "table:@year_levels:read",
+        "table:@programme_courses:read",
+        "table:@terms:read",
+        "table:@term_breaks:read",
+        "table:@classes:read",
+        "table:@class_members:read",
+        "table:@class_staff:read",
+        "table:@class_releases:read",
+        "table:@extensions:read",
+        "table:@timetable_slots:read",
+        "table:@timetable_changes:read",
+        "table:@sessions:read",
+        "table:@recordings:read",
+        "table:@attendance:read",
+        "table:@absence_notes:read",
+        "table:@applications:read",
+        "table:@report_cards:read",
+        "table:@report_card_lines:read",
+        "table:@certificates:read",
+        "table:@enrolments:read",
+        "table:@course_unlocks:read",
+        "table:@seats:read",
+        "table:@seat_holders:read",
+        "table:@waiting_list:read",
+        "table:@saved_courses:read",
+        "table:@progress:read",
+        "table:@approvals:read",
+        "table:@year_moves:read",
+        "table:@rooms:read",
+        "table:@room_members:read",
+        "table:@posts:read",
+        "table:@reports:read",
+        "table:@report_decisions:read",
+        "table:@announcements:read",
+        "table:@conversations:read",
+        "table:@conversation_messages:read",
+        "table:@reviews_seen:read",
+        "table:@purchases:read",
+        "table:@payments:read",
+        "table:@withdrawals:read",
+        "table:@share_rules:read",
+        "table:@referrals:read",
+        "table:@outbox:read",
+        "table:@purchases:create",
+        "table:@purchases:update",
+        "table:@payments:create",
+        "table:@payments:update",
+        "table:@withdrawals:create",
+        "table:@withdrawals:update",
+        "table:@share_rules:create",
+        "table:@share_rules:update",
+        "table:@share_rules:delete",
+        "table:@referrals:create",
+        "table:@referrals:update",
+        "table:@affiliates:create",
+        "table:@affiliates:update",
+        "table:@affiliates:delete",
+        "table:@people:read_pii",
+        "table:@seat_holders:read_pii",
+        "table:@outbox:read_pii",
+        "payments:@:refund",
+        "page:@lp-purchases:view",
+        "page:@lp-payments:view",
+        "page:@lp-withdrawals:view",
+        "page:@lp-shares:view",
+        "page:@lp-affiliates:view",
+        "page:@lp-seats:view",
+        "page:@lp-people:view",
+        "page:@lp-outbox:view"
+      ]
+    },
+    {
+      "key": "head",
+      "name": "Head of school",
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@people:read",
+        "table:@guardian_links:read",
+        "table:@affiliates:read",
+        "table:@consents:read",
+        "table:@staff:read",
+        "table:@courses:read",
+        "table:@course_staff:read",
+        "table:@offers:read",
+        "table:@offer_courses:read",
+        "table:@modules:read",
+        "table:@lessons:read",
+        "table:@lesson_media:read",
+        "table:@lesson_prerequisites:read",
+        "table:@rubrics:read",
+        "table:@assignments:read",
+        "table:@attempts:read",
+        "table:@submissions:read",
+        "table:@peer_assignments:read",
+        "table:@peer_reviews:read",
+        "table:@grade_categories:read",
+        "table:@grade_items:read",
+        "table:@grades:read",
+        "table:@programmes:read",
+        "table:@year_levels:read",
+        "table:@programme_courses:read",
+        "table:@terms:read",
+        "table:@term_breaks:read",
+        "table:@classes:read",
+        "table:@class_members:read",
+        "table:@class_staff:read",
+        "table:@class_releases:read",
+        "table:@extensions:read",
+        "table:@timetable_slots:read",
+        "table:@timetable_changes:read",
+        "table:@sessions:read",
+        "table:@recordings:read",
+        "table:@attendance:read",
+        "table:@absence_notes:read",
+        "table:@applications:read",
+        "table:@report_cards:read",
+        "table:@report_card_lines:read",
+        "table:@certificates:read",
+        "table:@enrolments:read",
+        "table:@course_unlocks:read",
+        "table:@seats:read",
+        "table:@seat_holders:read",
+        "table:@waiting_list:read",
+        "table:@saved_courses:read",
+        "table:@progress:read",
+        "table:@approvals:read",
+        "table:@year_moves:read",
+        "table:@rooms:read",
+        "table:@room_members:read",
+        "table:@posts:read",
+        "table:@reports:read",
+        "table:@report_decisions:read",
+        "table:@announcements:read",
+        "table:@conversations:read",
+        "table:@conversation_messages:read",
+        "table:@reviews_seen:read",
+        "table:@purchases:read",
+        "table:@payments:read",
+        "table:@withdrawals:read",
+        "table:@share_rules:read",
+        "table:@referrals:read",
+        "table:@outbox:read",
+        "table:@people:create",
+        "table:@people:update",
+        "table:@people:delete",
+        "table:@guardian_links:create",
+        "table:@guardian_links:update",
+        "table:@guardian_links:delete",
+        "table:@affiliates:create",
+        "table:@affiliates:update",
+        "table:@affiliates:delete",
+        "table:@consents:create",
+        "table:@consents:update",
+        "table:@consents:delete",
+        "table:@courses:create",
+        "table:@courses:update",
+        "table:@courses:delete",
+        "table:@course_staff:create",
+        "table:@course_staff:update",
+        "table:@course_staff:delete",
+        "table:@offers:create",
+        "table:@offers:update",
+        "table:@offers:delete",
+        "table:@offer_courses:create",
+        "table:@offer_courses:update",
+        "table:@offer_courses:delete",
+        "table:@modules:create",
+        "table:@modules:update",
+        "table:@modules:delete",
+        "table:@lessons:create",
+        "table:@lessons:update",
+        "table:@lessons:delete",
+        "table:@lesson_media:create",
+        "table:@lesson_media:update",
+        "table:@lesson_media:delete",
+        "table:@lesson_prerequisites:create",
+        "table:@lesson_prerequisites:update",
+        "table:@lesson_prerequisites:delete",
+        "table:@rubrics:create",
+        "table:@rubrics:update",
+        "table:@rubrics:delete",
+        "table:@assignments:create",
+        "table:@assignments:update",
+        "table:@assignments:delete",
+        "table:@attempts:create",
+        "table:@attempts:update",
+        "table:@attempts:delete",
+        "table:@submissions:create",
+        "table:@submissions:update",
+        "table:@submissions:delete",
+        "table:@peer_assignments:create",
+        "table:@peer_assignments:update",
+        "table:@peer_assignments:delete",
+        "table:@peer_reviews:create",
+        "table:@peer_reviews:update",
+        "table:@peer_reviews:delete",
+        "table:@grade_categories:create",
+        "table:@grade_categories:update",
+        "table:@grade_categories:delete",
+        "table:@grade_items:create",
+        "table:@grade_items:update",
+        "table:@grade_items:delete",
+        "table:@grades:create",
+        "table:@grades:update",
+        "table:@grades:delete",
+        "table:@programmes:create",
+        "table:@programmes:update",
+        "table:@programmes:delete",
+        "table:@year_levels:create",
+        "table:@year_levels:update",
+        "table:@year_levels:delete",
+        "table:@programme_courses:create",
+        "table:@programme_courses:update",
+        "table:@programme_courses:delete",
+        "table:@terms:create",
+        "table:@terms:update",
+        "table:@terms:delete",
+        "table:@term_breaks:create",
+        "table:@term_breaks:update",
+        "table:@term_breaks:delete",
+        "table:@classes:create",
+        "table:@classes:update",
+        "table:@classes:delete",
+        "table:@class_members:create",
+        "table:@class_members:update",
+        "table:@class_members:delete",
+        "table:@class_staff:create",
+        "table:@class_staff:update",
+        "table:@class_staff:delete",
+        "table:@class_releases:create",
+        "table:@class_releases:update",
+        "table:@class_releases:delete",
+        "table:@extensions:create",
+        "table:@extensions:update",
+        "table:@extensions:delete",
+        "table:@timetable_slots:create",
+        "table:@timetable_slots:update",
+        "table:@timetable_slots:delete",
+        "table:@timetable_changes:create",
+        "table:@timetable_changes:update",
+        "table:@timetable_changes:delete",
+        "table:@sessions:create",
+        "table:@sessions:update",
+        "table:@sessions:delete",
+        "table:@recordings:create",
+        "table:@recordings:update",
+        "table:@recordings:delete",
+        "table:@attendance:create",
+        "table:@attendance:update",
+        "table:@attendance:delete",
+        "table:@absence_notes:create",
+        "table:@absence_notes:update",
+        "table:@absence_notes:delete",
+        "table:@applications:create",
+        "table:@applications:update",
+        "table:@applications:delete",
+        "table:@report_cards:create",
+        "table:@report_cards:update",
+        "table:@report_cards:delete",
+        "table:@report_card_lines:create",
+        "table:@report_card_lines:update",
+        "table:@report_card_lines:delete",
+        "table:@certificates:create",
+        "table:@certificates:update",
+        "table:@enrolments:create",
+        "table:@enrolments:update",
+        "table:@enrolments:delete",
+        "table:@course_unlocks:create",
+        "table:@course_unlocks:update",
+        "table:@course_unlocks:delete",
+        "table:@seats:create",
+        "table:@seats:update",
+        "table:@seats:delete",
+        "table:@seat_holders:create",
+        "table:@seat_holders:update",
+        "table:@seat_holders:delete",
+        "table:@waiting_list:create",
+        "table:@waiting_list:update",
+        "table:@waiting_list:delete",
+        "table:@saved_courses:create",
+        "table:@saved_courses:update",
+        "table:@saved_courses:delete",
+        "table:@progress:create",
+        "table:@progress:update",
+        "table:@progress:delete",
+        "table:@approvals:create",
+        "table:@approvals:update",
+        "table:@approvals:delete",
+        "table:@year_moves:create",
+        "table:@year_moves:update",
+        "table:@year_moves:delete",
+        "table:@rooms:create",
+        "table:@rooms:update",
+        "table:@rooms:delete",
+        "table:@room_members:create",
+        "table:@room_members:update",
+        "table:@room_members:delete",
+        "table:@posts:create",
+        "table:@posts:update",
+        "table:@posts:delete",
+        "table:@reports:create",
+        "table:@reports:update",
+        "table:@reports:delete",
+        "table:@report_decisions:create",
+        "table:@report_decisions:update",
+        "table:@report_decisions:delete",
+        "table:@announcements:create",
+        "table:@announcements:update",
+        "table:@announcements:delete",
+        "table:@conversations:create",
+        "table:@conversations:update",
+        "table:@conversations:delete",
+        "table:@conversation_messages:create",
+        "table:@conversation_messages:update",
+        "table:@conversation_messages:delete",
+        "table:@reviews_seen:create",
+        "table:@reviews_seen:update",
+        "table:@reviews_seen:delete",
+        "table:@purchases:create",
+        "table:@purchases:update",
+        "table:@payments:create",
+        "table:@payments:update",
+        "table:@withdrawals:create",
+        "table:@withdrawals:update",
+        "table:@share_rules:create",
+        "table:@share_rules:update",
+        "table:@share_rules:delete",
+        "table:@referrals:create",
+        "table:@referrals:update",
+        "table:@outbox:create",
+        "table:@outbox:update",
+        "table:@people:read_pii",
+        "table:@seat_holders:read_pii",
+        "table:@outbox:read_pii",
+        "payments:@:refund",
+        "page:@lp-courses:view",
+        "page:@lp-classes:view",
+        "page:@lp-sessions:view",
+        "page:@lp-assignments:view",
+        "page:@lp-submissions:view",
+        "page:@lp-grades:view",
+        "page:@lp-attendance:view",
+        "page:@lp-posts:view",
+        "page:@lp-reports:view",
+        "page:@lp-lessons:view",
+        "page:@lp-modules:view",
+        "page:@lp-offers:view",
+        "page:@lp-programmes:view",
+        "page:@lp-people:view",
+        "page:@lp-enrolments:view",
+        "page:@lp-applications:view",
+        "page:@lp-guardians:view",
+        "page:@lp-terms:view",
+        "page:@lp-timetable:view",
+        "page:@lp-absences:view",
+        "page:@lp-report-cards:view",
+        "page:@lp-seats:view",
+        "page:@lp-waiting-list:view",
+        "page:@lp-purchases:view",
+        "page:@lp-payments:view",
+        "page:@lp-withdrawals:view",
+        "page:@lp-shares:view",
+        "page:@lp-affiliates:view",
+        "page:@lp-outbox:view",
+        "page:@lp-staff:view",
+        "page:@lp-settings:view"
+      ]
+    }
+  ],
   "people": [
     {
       "table": "people",
