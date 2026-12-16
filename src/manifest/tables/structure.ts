@@ -362,7 +362,7 @@ export const CERTIFICATES: Table = table(
   [
     id,
     createdAt,
-    text("code", 16, "Code", { unique: true, rules: { code: { prefix: "CRT-", length: 8 } } }),
+    text("code", 16, "Code", { unique: true, rules: { code: { prefix: "CRT-", length: 10 } } }),
     fk("person_id", "people", "Student"),
     fk("course_id", "courses", "Course", true),
     fk("report_card_id", "report_cards", "Report card", true),

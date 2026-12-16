@@ -407,7 +407,10 @@
             "label": {
               "en-US": "VAT on courses (%)"
             },
-            "default": 0
+            "default": 0,
+            "rules": {
+              "personal": false
+            }
           },
           {
             "ref": "prices_include_vat",
@@ -415,6 +418,9 @@
             "default": true,
             "label": {
               "en-US": "Prices include VAT"
+            },
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -849,7 +855,8 @@
             "label": {
               "en-US": "Name"
             },
-            "semantic": "name"
+            "semantic": "name",
+            "nullable": true
           },
           {
             "ref": "email",
@@ -860,6 +867,7 @@
             },
             "semantic": "email",
             "unique": true,
+            "nullable": true,
             "rules": {
               "validation": {
                 "format": "email"
@@ -5679,7 +5687,7 @@
             "rules": {
               "code": {
                 "prefix": "CRT-",
-                "length": 8
+                "length": 10
               }
             }
           },
@@ -6518,6 +6526,14 @@
             "references": "courses",
             "label": {
               "en-US": "Course"
+            }
+          },
+          {
+            "ref": "saved",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Saved"
             }
           }
         ],
@@ -12197,6 +12213,816 @@
       },
       "then": "delete",
       "law": "tax"
+    }
+  ],
+  "publicAccess": [
+    {
+      "table": "settings",
+      "methods": [
+        "GET"
+      ],
+      "everySurface": true,
+      "select": [
+        "school_name",
+        "mark",
+        "address",
+        "country",
+        "email",
+        "phone",
+        "zone",
+        "currency",
+        "language",
+        "minimum_age",
+        "age_of_majority",
+        "vat_rate",
+        "prices_include_vat",
+        "fernusg_notice",
+        "affiliates_on",
+        "peer_review_on",
+        "study_rooms_on",
+        "reviews_on",
+        "tagline",
+        "logo",
+        "accent",
+        "look",
+        "sells_eu",
+        "eu_on"
+      ]
+    },
+    {
+      "table": "courses",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "title",
+        "subtitle",
+        "description",
+        "cover",
+        "level",
+        "subject",
+        "icon",
+        "kind",
+        "open",
+        "free_signup",
+        "credit_able",
+        "instructor_id",
+        "published_at",
+        "retires_on",
+        "places",
+        "waiting_list_on",
+        "certificate_on"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "published"
+        }
+      ],
+      "filterable": [
+        "level",
+        "subject",
+        "kind"
+      ],
+      "searchable": [
+        "title",
+        "subtitle"
+      ],
+      "count": true
+    },
+    {
+      "table": "offers",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "title",
+        "course_id",
+        "bundle",
+        "kind",
+        "price",
+        "parts",
+        "part_price",
+        "materials",
+        "lowest_30d",
+        "on_sale_from",
+        "on_sale_until",
+        "seats"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "on_sale"
+        }
+      ]
+    },
+    {
+      "table": "offer_courses",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "offer_id",
+        "course_id"
+      ]
+    },
+    {
+      "table": "staff",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "bio",
+        "photo"
+      ],
+      "filters": [
+        {
+          "column": "active",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "table": "programmes",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "title",
+        "kind",
+        "description",
+        "applications_on"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "published"
+        }
+      ]
+    },
+    {
+      "table": "programme_courses",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "programme_id",
+        "course_id",
+        "year_level_id",
+        "position"
+      ]
+    },
+    {
+      "table": "terms",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "school_year",
+        "starts_on",
+        "ends_on"
+      ]
+    },
+    {
+      "table": "people",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "language",
+        "age_confirmed",
+        "minor",
+        "certificate_name"
+      ],
+      "claim": {
+        "verify": "email-link",
+        "email": "email"
+      },
+      "humanCheck": true,
+      "forget": {
+        "columns": [
+          "name",
+          "email",
+          "birth_date",
+          "note"
+        ],
+        "copies": true
+      }
+    },
+    {
+      "table": "people",
+      "methods": [
+        "PATCH"
+      ],
+      "select": [
+        "id",
+        "name",
+        "language",
+        "certificate_name",
+        "age_confirmed"
+      ],
+      "writable": [
+        "name",
+        "language",
+        "certificate_name",
+        "age_confirmed"
+      ],
+      "writableValues": {
+        "age_confirmed": [
+          true
+        ],
+        "certificate_name": [
+          "initials",
+          "full"
+        ]
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "enrolments",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "class_id",
+        "way",
+        "starts_at",
+        "ends_at",
+        "state",
+        "lessons_done",
+        "lessons_of",
+        "completed_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "progress",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "lesson_id",
+        "seconds",
+        "position",
+        "marked_done_at",
+        "completed_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "submissions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "assignment_id",
+        "course_id",
+        "state",
+        "body",
+        "saved_at",
+        "handed_in_at",
+        "late"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "attempts",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "assignment_id",
+        "course_id",
+        "n",
+        "started_at",
+        "ends_at",
+        "handed_in_at",
+        "state",
+        "score",
+        "score_of"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "grades",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "grade_item_id",
+        "course_id",
+        "mark",
+        "comment",
+        "graded_at"
+      ],
+      "filters": [
+        {
+          "column": "released",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "attendance",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "session_id",
+        "class_id",
+        "mark"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "class_members",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "class_id",
+        "joined_on",
+        "left_on",
+        "extra_time"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "certificates",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "title",
+        "issued_on",
+        "revoked_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "report_cards",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "class_id",
+        "term_id",
+        "title",
+        "scale",
+        "attendance",
+        "comment",
+        "outcome",
+        "published_at",
+        "teacher"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "published"
+        }
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "report_card_lines",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "report_card_id",
+        "area",
+        "mark",
+        "comment",
+        "position"
+      ],
+      "visibleWith": {
+        "table": "report_cards",
+        "via": "report_card_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "extensions",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "assignment_id",
+        "until",
+        "state"
+      ],
+      "writable": [
+        "assignment_id",
+        "until"
+      ],
+      "defaults": {
+        "state": "asked"
+      },
+      "maxOpen": {
+        "column": "state",
+        "values": [
+          "asked"
+        ],
+        "n": 5
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "saved_courses",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "saved",
+        "created_at"
+      ],
+      "writable": [
+        "course_id",
+        "saved"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "applications",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "programme_id",
+        "term_id",
+        "state",
+        "decided_at"
+      ],
+      "writable": [
+        "programme_id",
+        "term_id"
+      ],
+      "defaults": {
+        "state": "sent"
+      },
+      "maxOpen": {
+        "column": "state",
+        "values": [
+          "sent"
+        ],
+        "n": 3
+      },
+      "humanCheck": true,
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "waiting_list",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "class_id",
+        "state",
+        "offered_at",
+        "offer_ends_at"
+      ],
+      "writable": [
+        "course_id",
+        "class_id"
+      ],
+      "defaults": {
+        "state": "waiting"
+      },
+      "maxOpen": {
+        "column": "state",
+        "values": [
+          "waiting",
+          "offered"
+        ],
+        "n": 10
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "peer_assignments",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "assignment_id",
+        "submission_id",
+        "due_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "reviewer_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "submissions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "assignment_id",
+        "body",
+        "handed_in_at"
+      ],
+      "visibleWith": {
+        "table": "peer_assignments",
+        "via": "submission_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "purchases",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "ref",
+        "learner_id",
+        "offer_id",
+        "kind",
+        "price",
+        "net",
+        "vat",
+        "vat_rate",
+        "currency",
+        "parts",
+        "parts_paid",
+        "start_now",
+        "state",
+        "created_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "buyer_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "payments",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "ref",
+        "purchase_id",
+        "amount",
+        "currency",
+        "part",
+        "method",
+        "paid_at",
+        "refunded"
+      ],
+      "filters": [
+        {
+          "column": "voided",
+          "op": "eq",
+          "value": false
+        }
+      ],
+      "visibleWith": {
+        "table": "purchases",
+        "via": "purchase_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "withdrawals",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "purchase_id",
+        "received_at",
+        "refund_by",
+        "kind",
+        "kept",
+        "refund",
+        "refunded_at",
+        "state"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "conversations",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "subject",
+        "state",
+        "created_at"
+      ],
+      "writable": [
+        "course_id",
+        "subject"
+      ],
+      "defaults": {
+        "state": "open"
+      },
+      "maxOpen": {
+        "column": "state",
+        "values": [
+          "open"
+        ],
+        "n": 10
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "conversation_messages",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "conversation_id",
+        "from",
+        "staff_author",
+        "body",
+        "read_at",
+        "created_at"
+      ],
+      "writable": [
+        "conversation_id",
+        "body"
+      ],
+      "defaults": {
+        "from": "student"
+      },
+      "visibleWith": {
+        "table": "conversations",
+        "via": "conversation_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "affiliates",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "code",
+        "state",
+        "rate",
+        "tax_data_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "referrals",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "state",
+        "refused_why",
+        "payable_at",
+        "created_at"
+      ],
+      "visibleWith": {
+        "table": "affiliates",
+        "via": "affiliate_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "certificates",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "title",
+        "course_id",
+        "issued_on",
+        "revoked_at"
+      ],
+      "unlockBy": {
+        "header": true,
+        "column": "code",
+        "self": true,
+        "length": 10
+      }
     }
   ]
 }

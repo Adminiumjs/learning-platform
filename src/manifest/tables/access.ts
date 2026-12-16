@@ -165,7 +165,8 @@ export const SAVED_COURSES: Table = table(
   "saved_courses",
   "Saved course",
   "Saved courses",
-  [id, createdAt, fk("person_id", "people", "Person"), fk("course_id", "courses", "Course")],
+  // Unsaving keeps the row and clears `saved` (a browser deletes nothing), so saving again is the same row.
+  [id, createdAt, fk("person_id", "people", "Person"), fk("course_id", "courses", "Course"), bool("saved", "Saved", true)],
   { unique: [["person_id", "course_id"]] },
 );
 

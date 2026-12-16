@@ -44,8 +44,8 @@ export const SETTINGS: Table = table(
     choice("release_day", "Weekly release day", { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }, { default: "mon" }),
     hhmm("release_time", "Release time"),
     // Prices include VAT at this rate unless a course says otherwise (D12: the rate comes from the setting and the buyer's country).
-    decimal("vat_rate", "VAT on courses (%)", 2, { default: 0 }),
-    bool("prices_include_vat", "Prices include VAT", true),
+    decimal("vat_rate", "VAT on courses (%)", 2, { default: 0, rules: { personal: false } }),
+    bool("prices_include_vat", "Prices include VAT", true, { rules: { personal: false } }),
     // A lesson counts as completed after this share of its video, or a passed check (D46).
     int("complete_share", "Completed after (% of the video)", { default: 70 }),
     // Germany's FernUSG notice and switches (Q19 A, plan §4.7).
@@ -82,8 +82,9 @@ export const PEOPLE_TABLE: Table = table(
     id,
     createdAt,
     clientKey,
-    text("name", 120, "Name", { semantic: "name" }),
-    text("email", 254, "E-mail", { semantic: "email", unique: true, rules: { validation: { format: "email" } } }),
+    // Both empty only once the person asked to be erased (S20): the row stays for the money it points at.
+    text("name", 120, "Name", { semantic: "name", ...opt }),
+    text("email", 254, "E-mail", { semantic: "email", unique: true, ...opt, rules: { validation: { format: "email" } } }),
     text("language", 16, "Language", opt),
     // "I am at least N" (D15): yes/no, never a birth date by default.
     bool("age_confirmed", "Said they are at least the minimum age", false),
