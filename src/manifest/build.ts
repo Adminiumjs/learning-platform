@@ -11,6 +11,7 @@
  * what the engine has not built yet (LA1–LA21): a word the engine does not know
  * stays out of this file until the rc that carries it.
  */
+import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
 import { MODULES } from "./modules.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
@@ -58,6 +59,7 @@ export function buildManifest(): Record<string, unknown> {
     ],
     modules: MODULES,
     navGroups: NAV_GROUPS,
+    addOns: ADD_ONS,
     requiredSchema: { prefixed: true, tables: TABLES },
     pages: pages(),
     roles: ROLES,

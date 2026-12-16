@@ -282,7 +282,7 @@ export const ASSIGNMENTS: Table = table(
     int("pool_draw", "Questions drawn from the pool", opt),
     choice("reveal", "Show answers", { after_close: "After the window closes", after_hand_in: "After handing in", never: "Never" }, { default: "after_close" }),
     // The Forms form that holds the questions; linked to Forms in slice 5.
-    int("form_id", "Questions", opt),
+    { ref: "form_id", type: "int", nullable: true, label: l("Questions"), rules: { addOnLink: { addOn: "forms", table: "forms" } } },
     // Questions and key can't change once an attempt exists (LA4): "Publish changes" is refused.
     bool("locked", "Locked by attempts", false),
     // Peer review (Q13, D7): how many each student reviews, and when the window ends.
@@ -321,7 +321,7 @@ export const ATTEMPTS: Table = table(
     bool("essay_waiting", "Essay waiting for a grade", false),
     // The questions drawn and the copy hash fixed at start.
     text("copy_hash", 64, "Copy", opt),
-    int("response_id", "Answers", opt),
+    { ref: "response_id", type: "int", nullable: true, label: l("Answers"), rules: { addOnLink: { addOn: "forms", table: "answers" } } },
   ],
   { unique: [["assignment_id", "person_id", "n"]] },
 );

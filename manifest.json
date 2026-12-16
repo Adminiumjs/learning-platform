@@ -134,6 +134,54 @@
       "order": 6
     }
   ],
+  "addOns": {
+    "suggests": [
+      {
+        "key": "forms",
+        "range": "^1.0.45",
+        "checked": true,
+        "reason": {
+          "en-US": "Quizzes, application forms and course reviews"
+        }
+      },
+      {
+        "key": "invoices",
+        "range": "^1.0.45",
+        "checked": false,
+        "reason": {
+          "en-US": "Fees, company-seat invoices and credit notes"
+        }
+      },
+      {
+        "key": "offers",
+        "range": "^1.0.45",
+        "checked": false,
+        "reason": {
+          "en-US": "Discount codes and gift cards"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "quizzes",
+        "label": {
+          "en-US": "Quizzes"
+        },
+        "requires": [
+          "forms"
+        ]
+      },
+      {
+        "id": "applications",
+        "label": {
+          "en-US": "Applications"
+        },
+        "requires": [
+          "forms"
+        ]
+      }
+    ]
+  },
   "requiredSchema": {
     "prefixed": true,
     "tables": [
@@ -2710,10 +2758,16 @@
           {
             "ref": "form_id",
             "type": "int",
+            "nullable": true,
             "label": {
               "en-US": "Questions"
             },
-            "nullable": true
+            "rules": {
+              "addOnLink": {
+                "addOn": "forms",
+                "table": "forms"
+              }
+            }
           },
           {
             "ref": "locked",
@@ -2916,10 +2970,16 @@
           {
             "ref": "response_id",
             "type": "int",
+            "nullable": true,
             "label": {
               "en-US": "Answers"
             },
-            "nullable": true
+            "rules": {
+              "addOnLink": {
+                "addOn": "forms",
+                "table": "answers"
+              }
+            }
           }
         ],
         "unique": [
@@ -4986,10 +5046,16 @@
           {
             "ref": "response_id",
             "type": "int",
+            "nullable": true,
             "label": {
               "en-US": "Answers"
             },
-            "nullable": true
+            "rules": {
+              "addOnLink": {
+                "addOn": "forms",
+                "table": "answers"
+              }
+            }
           },
           {
             "ref": "decided_at",
@@ -5456,6 +5522,24 @@
                 }
               }
             }
+          },
+          {
+            "ref": "purchase_id",
+            "type": "fk",
+            "references": "purchases",
+            "label": {
+              "en-US": "Purchase"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "seat_holder_id",
+            "type": "fk",
+            "references": "seat_holders",
+            "label": {
+              "en-US": "Seat"
+            },
+            "nullable": true
           },
           {
             "ref": "written_by",
@@ -7124,8 +7208,15 @@
           {
             "ref": "response_id",
             "type": "int",
+            "nullable": true,
             "label": {
               "en-US": "Review"
+            },
+            "rules": {
+              "addOnLink": {
+                "addOn": "forms",
+                "table": "reviews"
+              }
             }
           },
           {
@@ -7138,6 +7229,1129 @@
             },
             "rules": {
               "staff": true
+            }
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          }
+        ]
+      },
+      {
+        "ref": "purchases",
+        "label": {
+          "en-US": "Purchase"
+        },
+        "labelPlural": {
+          "en-US": "Purchases"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 36,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            }
+          },
+          {
+            "ref": "ref",
+            "type": "text",
+            "maxLength": 12,
+            "label": {
+              "en-US": "Reference"
+            },
+            "rules": {
+              "code": {
+                "prefix": "PU-",
+                "length": 6
+              }
+            }
+          },
+          {
+            "ref": "buyer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Bought by"
+            }
+          },
+          {
+            "ref": "learner_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "For"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "offer_id",
+            "type": "fk",
+            "references": "offers",
+            "label": {
+              "en-US": "Offer"
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "recorded",
+              "live_online",
+              "in_person",
+              "mixed"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "recorded": {
+                    "en-US": "Recorded"
+                  },
+                  "live_online": {
+                    "en-US": "Live online"
+                  },
+                  "in_person": {
+                    "en-US": "In person"
+                  },
+                  "mixed": {
+                    "en-US": "Mixed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "refund_rule",
+            "type": "text",
+            "label": {
+              "en-US": "Refund rule at sale"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "price",
+            "type": "money",
+            "label": {
+              "en-US": "Price"
+            }
+          },
+          {
+            "ref": "net",
+            "type": "money",
+            "label": {
+              "en-US": "Net"
+            }
+          },
+          {
+            "ref": "vat",
+            "type": "money",
+            "label": {
+              "en-US": "VAT"
+            }
+          },
+          {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT rate (%)"
+            }
+          },
+          {
+            "ref": "tax_class",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Tax class"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency"
+            }
+          },
+          {
+            "ref": "parts",
+            "type": "int",
+            "label": {
+              "en-US": "Parts"
+            },
+            "default": 1
+          },
+          {
+            "ref": "parts_paid",
+            "type": "int",
+            "label": {
+              "en-US": "Parts paid"
+            },
+            "default": 0
+          },
+          {
+            "ref": "buyer_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Buyer's country"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "country_proofs",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Country proofs"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "vat_number",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Buyer's VAT number"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "start_now",
+            "type": "enum",
+            "enum": [
+              "digital",
+              "service"
+            ],
+            "label": {
+              "en-US": "Start-now agreed"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "digital": {
+                    "en-US": "Digital content"
+                  },
+                  "service": {
+                    "en-US": "Service, with a share back"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "start_now_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Start-now agreed at"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "legal_version",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Legal texts"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "affiliate_id",
+            "type": "fk",
+            "references": "affiliates",
+            "label": {
+              "en-US": "Came through affiliate"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "approval_id",
+            "type": "fk",
+            "references": "approvals",
+            "label": {
+              "en-US": "Guardian approval"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "waiting",
+              "paid",
+              "part_paid",
+              "refunded",
+              "withdrawn",
+              "disputed"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "waiting",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "waiting": {
+                    "en-US": "Waiting"
+                  },
+                  "paid": {
+                    "en-US": "Paid"
+                  },
+                  "part_paid": {
+                    "en-US": "Paying in parts"
+                  },
+                  "refunded": {
+                    "en-US": "Refunded"
+                  },
+                  "withdrawn": {
+                    "en-US": "Withdrawn"
+                  },
+                  "disputed": {
+                    "en-US": "Disputed"
+                  }
+                },
+                "tones": {
+                  "waiting": "info",
+                  "paid": "pos",
+                  "part_paid": "info",
+                  "refunded": "neutral",
+                  "withdrawn": "neutral",
+                  "disputed": "danger"
+                }
+              }
+            }
+          }
+        ],
+        "keyField": "ref",
+        "keep": {
+          "law": "tax"
+        }
+      },
+      {
+        "ref": "payments",
+        "label": {
+          "en-US": "Payment"
+        },
+        "labelPlural": {
+          "en-US": "Payments"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 36,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            }
+          },
+          {
+            "ref": "ref",
+            "type": "text",
+            "maxLength": 12,
+            "label": {
+              "en-US": "Reference"
+            },
+            "rules": {
+              "code": {
+                "prefix": "PA-",
+                "length": 6
+              }
+            }
+          },
+          {
+            "ref": "purchase_id",
+            "type": "fk",
+            "references": "purchases",
+            "label": {
+              "en-US": "Purchase"
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "money",
+            "label": {
+              "en-US": "Amount"
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "part",
+            "type": "int",
+            "label": {
+              "en-US": "Part"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "method",
+            "type": "enum",
+            "enum": [
+              "online",
+              "pay_link",
+              "bank",
+              "cash",
+              "other"
+            ],
+            "label": {
+              "en-US": "Paid by"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "online": {
+                    "en-US": "Online"
+                  },
+                  "pay_link": {
+                    "en-US": "Pay link"
+                  },
+                  "bank": {
+                    "en-US": "Bank transfer"
+                  },
+                  "cash": {
+                    "en-US": "Cash"
+                  },
+                  "other": {
+                    "en-US": "Other"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "paid_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Paid"
+            }
+          },
+          {
+            "ref": "fee",
+            "type": "money",
+            "label": {
+              "en-US": "Provider fee"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "refunded",
+            "type": "money",
+            "label": {
+              "en-US": "Refunded"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "payment_ref",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Provider reference"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "provider",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Provider"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "recorded_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Recorded by"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "voided",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Voided"
+            }
+          }
+        ],
+        "keyField": "ref",
+        "keep": {
+          "law": "tax"
+        }
+      },
+      {
+        "ref": "withdrawals",
+        "label": {
+          "en-US": "Withdrawal"
+        },
+        "labelPlural": {
+          "en-US": "Withdrawals"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "purchase_id",
+            "type": "fk",
+            "references": "purchases",
+            "label": {
+              "en-US": "Purchase"
+            },
+            "unique": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Withdrawn by"
+            }
+          },
+          {
+            "ref": "received_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Received"
+            }
+          },
+          {
+            "ref": "refund_by",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Refund by"
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "not_started",
+              "digital_started",
+              "service",
+              "b2b"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "not_started": {
+                    "en-US": "Digital, not started"
+                  },
+                  "digital_started": {
+                    "en-US": "Digital, started with the start-now box (no right)"
+                  },
+                  "service": {
+                    "en-US": "Service, with a share kept"
+                  },
+                  "b2b": {
+                    "en-US": "Company purchase (no right)"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "sessions_had",
+            "type": "int",
+            "label": {
+              "en-US": "Sessions had"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "sessions_of",
+            "type": "int",
+            "label": {
+              "en-US": "Sessions in all"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "kept",
+            "type": "money",
+            "label": {
+              "en-US": "Kept"
+            }
+          },
+          {
+            "ref": "refund",
+            "type": "money",
+            "label": {
+              "en-US": "To refund"
+            }
+          },
+          {
+            "ref": "refunded_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Refunded"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "received",
+              "refunded",
+              "refused"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "received",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "received": {
+                    "en-US": "Received"
+                  },
+                  "refunded": {
+                    "en-US": "Refunded"
+                  },
+                  "refused": {
+                    "en-US": "No right of withdrawal"
+                  }
+                },
+                "tones": {
+                  "received": "warn",
+                  "refunded": "pos",
+                  "refused": "neutral"
+                }
+              }
+            }
+          }
+        ],
+        "keep": {
+          "law": "contract"
+        }
+      },
+      {
+        "ref": "share_rules",
+        "label": {
+          "en-US": "Share rule"
+        },
+        "labelPlural": {
+          "en-US": "Share rules"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "staff_id",
+            "type": "fk",
+            "references": "staff",
+            "label": {
+              "en-US": "Paid to"
+            }
+          },
+          {
+            "ref": "percent",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Share (%)"
+            }
+          },
+          {
+            "ref": "basis",
+            "type": "enum",
+            "enum": [
+              "net"
+            ],
+            "label": {
+              "en-US": "Share of"
+            },
+            "default": "net",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "net": {
+                    "en-US": "Net of VAT and the provider's fee"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "from_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "From"
+            }
+          },
+          {
+            "ref": "until_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Until"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "referrals",
+        "label": {
+          "en-US": "Referral"
+        },
+        "labelPlural": {
+          "en-US": "Referrals"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "affiliate_id",
+            "type": "fk",
+            "references": "affiliates",
+            "label": {
+              "en-US": "Affiliate"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "purchase_id",
+            "type": "fk",
+            "references": "purchases",
+            "label": {
+              "en-US": "Purchase"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "clicked",
+              "bought",
+              "refused"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "clicked",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "clicked": {
+                    "en-US": "Clicked"
+                  },
+                  "bought": {
+                    "en-US": "Bought"
+                  },
+                  "refused": {
+                    "en-US": "No commission"
+                  }
+                },
+                "tones": {
+                  "clicked": "info",
+                  "bought": "pos",
+                  "refused": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "refused_why",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Why no commission"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "payable_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Payable from"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "outbox",
+        "label": {
+          "en-US": "Message"
+        },
+        "labelPlural": {
+          "en-US": "Messages"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "enrolled",
+              "receipt",
+              "withdrawal_received",
+              "withdrawal_outcome",
+              "course_changes",
+              "lessons_opened",
+              "class_tomorrow",
+              "class_changed",
+              "recording_up",
+              "assignment_due",
+              "graded",
+              "peer_feedback",
+              "answered",
+              "announcement",
+              "certificate",
+              "report_card",
+              "absence",
+              "guardian_invite",
+              "guardian_summary",
+              "approval_asked",
+              "seat_invite",
+              "waiting_place",
+              "application",
+              "staff_digest"
+            ],
+            "label": {
+              "en-US": "Kind"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "enrolled": {
+                    "en-US": "Enrolled"
+                  },
+                  "receipt": {
+                    "en-US": "Receipt"
+                  },
+                  "withdrawal_received": {
+                    "en-US": "Withdrawal received"
+                  },
+                  "withdrawal_outcome": {
+                    "en-US": "Withdrawal outcome"
+                  },
+                  "course_changes": {
+                    "en-US": "A course changes"
+                  },
+                  "lessons_opened": {
+                    "en-US": "Lessons opened"
+                  },
+                  "class_tomorrow": {
+                    "en-US": "Class tomorrow"
+                  },
+                  "class_changed": {
+                    "en-US": "Class changed"
+                  },
+                  "recording_up": {
+                    "en-US": "Recording is up"
+                  },
+                  "assignment_due": {
+                    "en-US": "Work due"
+                  },
+                  "graded": {
+                    "en-US": "Graded"
+                  },
+                  "peer_feedback": {
+                    "en-US": "Peer feedback"
+                  },
+                  "answered": {
+                    "en-US": "Question answered"
+                  },
+                  "announcement": {
+                    "en-US": "Announcement"
+                  },
+                  "certificate": {
+                    "en-US": "Certificate earned"
+                  },
+                  "report_card": {
+                    "en-US": "Report card published"
+                  },
+                  "absence": {
+                    "en-US": "Absence recorded"
+                  },
+                  "guardian_invite": {
+                    "en-US": "Guardian invitation"
+                  },
+                  "guardian_summary": {
+                    "en-US": "Guardian weekly summary"
+                  },
+                  "approval_asked": {
+                    "en-US": "Approval asked"
+                  },
+                  "seat_invite": {
+                    "en-US": "Seat invitation"
+                  },
+                  "waiting_place": {
+                    "en-US": "Waiting-list place"
+                  },
+                  "application": {
+                    "en-US": "Application"
+                  },
+                  "staff_digest": {
+                    "en-US": "Staff digest"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "To"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "purchase_id",
+            "type": "fk",
+            "references": "purchases",
+            "label": {
+              "en-US": "Purchase"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "to_address",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "Sent to"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "status",
+            "type": "enum",
+            "enum": [
+              "queued",
+              "sent",
+              "failed",
+              "skipped"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "queued",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "queued": {
+                    "en-US": "Waiting to go"
+                  },
+                  "sent": {
+                    "en-US": "Sent"
+                  },
+                  "failed": {
+                    "en-US": "Couldn't send"
+                  },
+                  "skipped": {
+                    "en-US": "Not sent"
+                  }
+                },
+                "tones": {
+                  "queued": "info",
+                  "sent": "pos",
+                  "failed": "danger",
+                  "skipped": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "error",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "due_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Due at"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "sent_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Sent at"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "sent"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "created_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Queued by"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 36,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
             }
           },
           {

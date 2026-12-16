@@ -310,7 +310,7 @@ export const APPLICATIONS: Table = table(
       tones: { sent: "info", accepted: "pos", refused: "neutral", withdrawn: "neutral" },
     }),
     // The answers, kept by Forms (slice 5 links it).
-    int("response_id", "Answers", opt),
+    { ref: "response_id", type: "int", nullable: true, label: l("Answers"), rules: { addOnLink: { addOn: "forms", table: "answers" } } },
     at("decided_at", "Decided", { ...opt, rules: stampNow("state", ["accepted", "refused"]) }),
     staffColumn("decided_by", "Decided by"),
   ],

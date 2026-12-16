@@ -57,6 +57,9 @@ export const ENROLMENTS: Table = table(
     fk("course_id", "courses", "Course"),
     fk("class_id", "classes", "Class", true),
     choice("way", "Way in", WAYS),
+    // The purchase, seat or approval the enrolment came from, when it came from one.
+    fk("purchase_id", "purchases", "Purchase", true),
+    fk("seat_holder_id", "seat_holders", "Seat", true),
     // Who wrote the row (D43): the server sets it; a student never writes a gate's source.
     choice("written_by", "Written by", { engine: "Adminium", payments: "A payment", membership: "A membership", staff: "Staff" }, { default: "staff" }),
     at("starts_at", "From"),
@@ -355,7 +358,7 @@ export const REVIEWS_SEEN: Table = table(
   "reviews_seen",
   "Review read",
   "Reviews read",
-  [id, fk("course_id", "courses", "Course"), int("response_id", "Review"), staffColumn("seen_by", "Read by"), createdAt],
+  [id, fk("course_id", "courses", "Course"), { ref: "response_id", type: "int", nullable: true, label: l("Review"), rules: { addOnLink: { addOn: "forms", table: "reviews" } } }, staffColumn("seen_by", "Read by"), createdAt],
 );
 
 export const ACCESS_TABLES: Table[] = [
