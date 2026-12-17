@@ -28,6 +28,11 @@ describe("O9 saving", () => {
     expect(patchOf(r, { ...form, idle_days: "8" }, t).problem).toBe("Days without a visit: a whole number from 1 to 7.");
     expect(patchOf(r, { ...form, recordings_keep_days: "400" }, t).problem).toBe("Days a recording is kept: a whole number from 1 to 365.");
     expect(patchOf(r, { ...form, recordings_keep_days: "30" }, t).patch).toEqual({ recordings_keep_days: 30 });
+    // T18 affiliates (D49): the switch, a rate to the cent, a hold never under the 14-day withdrawal period.
+    expect(form.affiliates_on).toBe(true);
+    expect(patchOf(r, { ...form, affiliates_on: false, affiliate_rate: "12.5", affiliate_hold_days: "45" }, t).patch).toEqual({ affiliates_on: false, affiliate_rate: 12.5, affiliate_hold_days: 45 });
+    expect(patchOf(r, { ...form, affiliate_hold_days: "7" }, t).problem).toBe("Days before a commission is payable: a whole number from 14 to 180.");
+    expect(patchOf(r, { ...form, affiliate_rate: "95" }, t).problem).toBe("Affiliate commission: from 0.01 to 90%, to the cent.");
     expect(patchOf(r, { ...form, school_pass: "21" }, t).problem).toBe("School pass mark: a whole number from 0 to 20.");
     expect(patchOf(r, { ...form, minimum_age: "19" }, t).problem).toBe("The minimum age can’t be over the age of majority.");
     expect(patchOf(r, { ...form, school_name: "  " }, t).problem).toBe("Give your school a name.");

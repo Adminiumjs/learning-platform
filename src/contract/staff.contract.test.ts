@@ -30,6 +30,7 @@ import { wallIn } from "../staff/format.ts";
 import { addRecording, loadRecordings, recordingsOf } from "../screens/staff/Recordings.tsx";
 import { coursesOf, endBundle, saveBundle } from "../screens/staff/Bundles.tsx";
 import { loadCourseSource } from "../screens/staff/CourseIO.tsx";
+import { affiliateLines, loadAffiliates, moveAffiliate, setRate } from "../screens/staff/Affiliates.tsx";
 import { exportZip, planImport, writeImport } from "../lib/course-io/format.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
@@ -462,6 +463,23 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           expect(copy.assignments).toHaveLength(src.assignments.length);
           expect(copy.prerequisites).toHaveLength(src.prerequisites.length);
           await expect(writeImport(await at.port("office"), plan, " (office)")).rejects.toThrow();
+        });
+      });
+      describe("affiliates (T18)", () => {
+        it("finance pauses and resumes Ella, sets her a rate, and sees no buyer; a teacher may not", async () => {
+          const finance = await at.port("finance");
+          let d = await loadAffiliates(finance);
+          const ella = affiliateLines(d).find((l) => l.name === "Ella Fischer")!;
+          expect(ella).toMatchObject({ state: "active", bought: 1, refused: 1 });
+          expect(ella.code).toMatch(/^AF-/);
+          expect((await moveAffiliate(finance, ella.row, "pause", t))["state"]).toBe("paused");
+          d = await loadAffiliates(finance);
+          const paused = d.affiliates.find((a) => String(a["id"]) === String(ella.row["id"]))!;
+          expect((await moveAffiliate(finance, paused, "resume", t))["state"]).toBe("active");
+          expect(Number((await setRate(finance, paused, "15", t))["rate"])).toBe(15);
+          await setRate(finance, paused, "20", t);
+          const teacher = await at.port("teacher");
+          await expect(moveAffiliate(teacher, paused, "pause", t)).rejects.toThrow();
         });
       });
       describe("E14 certificates (T18)", () => {

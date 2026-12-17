@@ -16,6 +16,7 @@ import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Field, Note, NotYet, Table, type Tone } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
+import { AffiliatesSection, type AffData } from "./Affiliates.tsx";
 
 const KIND_TONE: Record<string, Tone> = { sale: "t-pos", refund: "t-danger", "membership share": "t-acc", payout: "t-n", referral: "t-pos", refused: "t-warn", correction: "t-warn" };
 const KIND_KEY: Record<string, MessageKey> = { sale: "o6.k.sale", refund: "o6.k.refund", "membership share": "o6.k.share", payout: "o6.k.payout", referral: "o6.k.referral", refused: "o6.k.refused", correction: "o6.k.correction" };
@@ -52,7 +53,7 @@ export function addCorrection(port: StaffPort, payee: string, amount: number, wh
 
 const monthName = (month: string, locale = "en-US") => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`));
 
-export default function Earnings({ port, payout: startPayout = 0, payee: startPayee }: ScreenProps & { payout?: 0 | 1 | 2; payee?: string }) {
+export default function Earnings({ port, payout: startPayout = 0, payee: startPayee, affiliates }: ScreenProps & { payout?: 0 | 1 | 2; payee?: string; affiliates?: AffData }) {
   const { t, locale } = useI18n();
   const me = port.me();
   const e = earningsOf(port);
@@ -73,6 +74,7 @@ export default function Earnings({ port, payout: startPayout = 0, payee: startPa
         <Card>
           <NotYet what={t("o6.addOn")} />
         </Card>
+        {own ? null : <AffiliatesSection port={port} {...(affiliates === undefined ? {} : { preload: affiliates })} />}
       </Page>
     );
 
@@ -222,6 +224,7 @@ export default function Earnings({ port, payout: startPayout = 0, payee: startPa
           </div>
         </div>
       )}
+      {own ? null : <AffiliatesSection port={port} {...(affiliates === undefined ? {} : { preload: affiliates })} />}
       {payout !== 0 && st !== undefined ? <PayoutDialog port={port} e={e} st={st} name={who?.name ?? payee} step={payout} onClose={() => setPayout(0)} onDone={refresh} /> : null}
       {correcting ? <CorrectionDialog port={port} payee={payee} name={who?.name ?? payee} onClose={() => setCorrecting(false)} onDone={refresh} /> : null}
     </Page>

@@ -16,6 +16,7 @@ import Instructors, { loadInstructors, type InstructorsData } from "../screens/s
 import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes, { loadProgrammes } from "../screens/staff/Programmes.tsx";
 import { CourseIO } from "../screens/staff/CourseIO.tsx";
+import { loadAffiliates } from "../screens/staff/Affiliates.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
 import Earnings from "../screens/staff/Earnings.tsx";
 import Fees from "../screens/staff/Fees.tsx";
@@ -151,6 +152,8 @@ const unit3 = peer.assignments.find((a) => a["title"] === "Unit 3 opinion paragr
 const rec = await loadRecordings(daniel);
 const b1Class = rec.classes.find((c) => String(c["name"]).startsWith("B1 Evenings"))!;
 const session9 = rec.sessions.find((x) => x["class_id"] === b1Class["id"] && x["n"] === 9)!;
+// T18 affiliates: finance's O6 with the card loaded.
+const affiliates = await loadAffiliates(sampleStaff("beatriz"));
 // T18 bundles: the head's O1 with Work English.
 const headProgrammes = await loadProgrammes(sampleStaff("head"));
 const workEnglish = headProgrammes.offers.find((o) => o["title"] === "Work English" && o["seats"] !== true)!;
@@ -216,6 +219,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o6-kofi": () => owned("earnings", <Earnings port={sampleStaff("kofi")} />, "kofi"),
   "o6-payout1": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} payout={1} />, "beatriz"),
   "o6-payout2": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} payout={2} />, "beatriz"),
+  // T18: O6 with the Affiliates card (Ella), loaded up front.
+  "o6-affiliates": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} affiliates={affiliates} />, "beatriz"),
   o5: () => owned("fees", <Fees port={sampleStaff("beatriz")} />, "beatriz"),
   "o5-record": () => owned("fees", <Fees port={sampleStaff("beatriz")} record="TSR-2026-0143" />, "beatriz"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),

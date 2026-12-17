@@ -18,7 +18,9 @@ import { goStaff, say, useStaff } from "../../staff/state.ts";
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /** The columns this screen edits, as the form holds them (text, so a half-typed number is kept as typed). */
-export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "fernusg_notice"] as const;
+export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "fernusg_notice"] as const;
+/** Switches, kept as booleans in the form. */
+const BOOLS: readonly Key[] = ["fernusg_notice", "affiliates_on"];
 type Key = (typeof EDITED)[number];
 export type SettingsForm = Record<Key, string | boolean>;
 
@@ -34,18 +36,26 @@ const NUMBERS: Partial<Record<Key, [number, number]>> = {
   keep_years: [1, 50],
   // A recording is for revision: at most a year (D28).
   recordings_keep_days: [1, 365],
+  // D49: never under the 14-day withdrawal period, so a withdrawn sale never becomes payable.
+  affiliate_hold_days: [14, 180],
 };
 
 export const formOf = (row: Row): SettingsForm =>
-  Object.fromEntries(EDITED.map((k) => [k, k === "fernusg_notice" ? row[k] === true : row[k] === null || row[k] === undefined ? "" : String(row[k])])) as SettingsForm;
+  Object.fromEntries(EDITED.map((k) => [k, BOOLS.includes(k) ? row[k] === true : row[k] === null || row[k] === undefined ? "" : String(row[k])])) as SettingsForm;
 
 /** The form as a patch of what changed; the school's words for the first thing wrong, if any. */
 export function patchOf(before: Row, form: SettingsForm, t: T): { patch: Row; problem: string | null } {
   const patch: Row = {};
   for (const k of EDITED) {
     const v = form[k];
-    if (k === "fernusg_notice") {
+    if (BOOLS.includes(k)) {
       if (v !== (before[k] === true)) patch[k] = v;
+      continue;
+    }
+    if (k === "affiliate_rate") {
+      const n = Number(String(v).replace(",", "."));
+      if (v === "" || !Number.isFinite(n) || n <= 0 || n > 90 || Math.round(n * 100) !== n * 100) return { patch, problem: t("o9.rateRange") };
+      if (n !== Number(before[k])) patch[k] = n;
       continue;
     }
     const range = NUMBERS[k];
@@ -63,8 +73,8 @@ export function patchOf(before: Row, form: SettingsForm, t: T): { patch: Row; pr
 const H3 = ({ children }: { children: ReactNode }) => <h2 className="h3">{children}</h2>;
 
 /** A number typed inside a sentence (the comp's "Keep purchases for at least [5] years"). */
-function Inline({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return <input className="in m" inputMode="numeric" aria-label={label} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} style={{ width: 64, minHeight: 34, display: "inline-block", padding: "4px 8px" }} />;
+function Inline({ label, value, onChange, decimal = false }: { label: string; value: string; onChange: (v: string) => void; decimal?: boolean }) {
+  return <input className="in m" inputMode={decimal ? "decimal" : "numeric"} aria-label={label} value={value} onChange={(e) => onChange(e.target.value.replace(decimal ? /[^\d.,]/g : /\D/g, ""))} style={{ width: 64, minHeight: 34, display: "inline-block", padding: "4px 8px" }} />;
 }
 
 /** The comp's sentence with its holes: `{a}` in the words takes the first part given, `{b}` the second. */
@@ -207,6 +217,22 @@ export default function Settings({ port, preload }: ScreenProps & { preload?: Ro
           [t("o9.recordings"), <Sentence text={t("o9.recordingsKept")} parts={{ a: <Inline label={t("o9.f.recordings_keep_days")} value={String(form.recordings_keep_days)} onChange={(v) => set("recordings_keep_days", v)} /> }} />, t("o9.why.revision")],
         ]}
       />
+      <H3>{t("o9.affiliates")}</H3>
+      <label htmlFor={`${id}-af`} className="row" style={{ gap: 10, cursor: "pointer", alignItems: "flex-start" }}>
+        <input id={`${id}-af`} type="checkbox" checked={form.affiliates_on === true} onChange={(e) => set("affiliates_on", e.target.checked)} />
+        <span style={{ fontWeight: 600 }}>{t("o9.f.affiliates_on")}</span>
+      </label>
+      {form.affiliates_on === true ? (
+        <div className="tiny">
+          <Sentence
+            text={t("o9.affiliatesLine")}
+            parts={{
+              a: <Inline decimal label={t("o9.f.affiliate_rate")} value={String(form.affiliate_rate)} onChange={(v) => set("affiliate_rate", v)} />,
+              b: <Inline label={t("o9.f.affiliate_hold_days")} value={String(form.affiliate_hold_days)} onChange={(v) => set("affiliate_hold_days", v)} />,
+            }}
+          />
+        </div>
+      ) : null}
       <H3>{t("o9.signIn")}</H3>
       <div className="tiny">
         <Sentence
