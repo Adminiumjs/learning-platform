@@ -1,0 +1,150 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { moneyTabOf } from "../../../app/AccountRoutes.tsx";
+import { SAMPLE_DEVICES, sampleRows, sampleSource } from "../../../data/sampleSource.ts";
+import { schoolOf } from "../../../data/schoolRow.ts";
+import { I18nProvider } from "../../../i18n/index.tsx";
+import Account from "./Account.tsx";
+import Money, { WithdrawalNote, type MemberCard } from "./Money.tsx";
+import Referrals from "./Referrals.tsx";
+import Team from "./Team.tsx";
+
+const rows = sampleRows();
+const school = schoolOf(rows["settings"]![0]!);
+const nop = () => undefined;
+const html = (node: React.ReactNode) => renderToStaticMarkup(<I18nProvider>{node}</I18nProvider>);
+const text = (s: string) => s.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+const as = (email: string) => sampleSource({ as: email });
+
+describe("S20: account", () => {
+  it("Joana sees Paulo's request to accept and André's link she ended", async () => {
+    const joana = as("joana.pires@example.com");
+    const links = await joana.guardianLinks();
+    expect(links.map((l) => [l.name, l.state, l.endedByMe])).toEqual([
+      ["Paulo Pires", "asked", false],
+      ["André Pires", "ended", true],
+    ]);
+    const out = text(html(<Account zone={school.zone} me={(await joana.me())!} applications={[]} links={links} devices={SAMPLE_DEVICES} canDownload saving={false} onSave={nop} onAnswer={nop} onEnd={nop} onMoney={nop} onSignOutEverywhere={nop} onDownload={nop} onErase={nop} />));
+    expect(out).toContain("Paulo Pires wants to follow your learning");
+    expect(out).toContain("AcceptDecline");
+    expect(out).toContain("Ended by you,");
+    expect(out).toContain("Download my data");
+    expect(out).toContain("Sign out everywhere");
+  });
+  it("accepting moves the link on; ending it ends it", async () => {
+    const joana = as("joana.pires@example.com");
+    const [paulo] = await joana.guardianLinks();
+    await joana.answerGuardian(paulo!.id, true);
+    expect((await joana.guardianLinks())[0]!.state).not.toBe("asked");
+    await joana.endGuardian(paulo!.id);
+    expect((await joana.guardianLinks())[0]!.state).toBe("ended");
+  });
+  it("Leo, a minor, sees his office-confirmed link and no End button", async () => {
+    const leo = as("leo.santos@example.com");
+    const links = await leo.guardianLinks();
+    expect(links.map((l) => [l.name, l.state, l.byOffice])).toEqual([["Carla Santos", "active", true]]);
+    const out = text(html(<Account zone={school.zone} me={(await leo.me())!} applications={[]} links={links} devices={null} canDownload={false} saving={false} onSave={nop} onAnswer={nop} onEnd={nop} onMoney={nop} onSignOutEverywhere={nop} onDownload={nop} onErase={nop} />));
+    expect(out).toContain("confirmed by the office");
+    expect(out).toContain("Ask the office to change this.");
+    expect(out).not.toContain(">End<");
+    expect(out).not.toContain("Download my data");
+  });
+  it("my data is my own rows, and forgetting me signs me out", async () => {
+    const aylin = as("aylin.demir@example.com");
+    const data = JSON.parse(await aylin.myData()) as Record<string, unknown[]>;
+    expect(Object.keys(data)).toContain("purchases");
+    await aylin.forgetMe();
+    expect(await aylin.me()).toBeNull();
+  });
+});
+
+describe("S20m: account · money", () => {
+  const card = async (): Promise<MemberCard> => {
+    const aylin = as("aylin.demir@example.com");
+    const [m] = await aylin.memberships();
+    return { membership: m!, planName: "Pick 3", price: 12, credits: 3, opened: [{ title: "Business English Emails", done: 3, of: 12 }], plans: [] };
+  };
+  it("Aylin's purchases: B1 in parts with the next part due, A1 finished", async () => {
+    const bought = await as("aylin.demir@example.com").purchases();
+    expect(bought.map((p) => [p.title, p.partsPaid, p.parts, p.nextPartOn?.slice(0, 10) ?? null, p.finished])).toEqual([
+      ["Portuguese for Newcomers (A1)", 1, 1, null, true],
+      ["B1 Evenings — Term 1", 2, 3, "2026-11-13", false],
+    ]);
+    const out = text(html(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="purchases" purchases={bought} withdrawals={[]} member={await card()} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
+    expect(out).toContain("part 2 of 3");
+    expect(out).toContain("Finished");
+    expect(out).toContain("Membership · Pick 3");
+    expect(out).toContain("2 of 3 credits left");
+    expect(out).toContain("Cancel online at any time.");
+  });
+  it("cancel, undo and change plan on the sample", async () => {
+    const aylin = as("aylin.demir@example.com");
+    const [m] = await aylin.memberships();
+    expect(m!.can).toMatchObject({ cancel: true, undo: false });
+    await aylin.cancelMembership(m!.id, "en-US");
+    const [ending] = await aylin.memberships();
+    expect([ending!.ending, ending!.can.undo]).toEqual([true, true]);
+    await aylin.undoCancel(m!.id);
+    expect((await aylin.memberships())[0]!.ending).toBe(false);
+    await aylin.changePlan(m!.id, "1");
+    expect((await aylin.memberships())[0]!.nextPlanId).toBe("1");
+  });
+  it("Hugo has not started, so his purchase can be withdrawn in full", async () => {
+    const hugo = as("hugo.martins@example.com");
+    const open = (await hugo.purchases()).filter((p) => p.withdrawUntil !== null);
+    expect(open).toHaveLength(1);
+    const w = await hugo.withdraw(open[0]!.id);
+    expect(w.state).toBe("received");
+    expect((await hugo.purchases()).filter((p) => p.withdrawUntil !== null)).toHaveLength(0);
+    expect(await hugo.withdrawals()).toHaveLength(1);
+  });
+  it("Grace is refunded; Bruno pays for the sessions held", async () => {
+    const [grace] = await as("grace.kim@example.com").withdrawals();
+    expect(text(html(<WithdrawalNote zone={school.zone} currency={school.currency} w={grace!} />))).toContain("refunded");
+    const [bruno] = await as("bruno.teixeira@example.com").withdrawals();
+    const out = text(html(<WithdrawalNote zone={school.zone} currency={school.currency} w={bruno!} />));
+    expect(out).toContain("you pay for the sessions held: 2 of 26");
+    expect(out).toContain("Kept for 2 sessions");
+  });
+  it("a tab comes from the path, else Purchases", () => {
+    expect([moneyTabOf("membership"), moneyTabOf("withdraw"), moneyTabOf(null), moneyTabOf("x")]).toEqual(["membership", "withdraw", "purchases", "purchases"]);
+  });
+});
+
+describe("S21 team and S23 referrals", () => {
+  it("Nuno's seats: 7 used, 1 invite pending, 2 free; addresses masked", async () => {
+    const nuno = as("nuno.alves@example.com");
+    expect(await nuno.accountRoles()).toMatchObject({ team: true });
+    const team = (await nuno.team())!;
+    const out = text(html(<Team zone={school.zone} team={team} sending={false} onInvite={nop} onRemove={nop} />));
+    expect(out).toContain("7 used · 1 invite pending · 2 free");
+    expect(out).toContain("Cancel invite");
+    expect(out).toContain("You don't see their marks or answers.");
+    expect(out).not.toMatch(/\b[a-z]{2,}\.[a-z]+@example\.com/);
+  });
+  it("inviting and removing change the seats", async () => {
+    const nuno = as("nuno.alves@example.com");
+    await nuno.inviteSeat("new.person@example.com");
+    const after = (await nuno.team())!;
+    expect(after.invites.length).toBe(2);
+    await nuno.removeSeat(after.holders[0]!.id);
+    expect((await nuno.team())!.holders.length).toBe(6);
+  });
+  it("Ella's link and lines: a sale with its course, her own purchase earns nothing", async () => {
+    const ella = as("ella.fischer@example.com");
+    expect(await ella.accountRoles()).toMatchObject({ affiliate: true });
+    const view = (await ella.referrals())!;
+    expect(view.lines.map((l) => [l.own, l.amount])).toEqual([
+      [false, 9.59],
+      [true, 0],
+    ]);
+    const out = text(html(<Referrals zone={school.zone} currency={school.currency} name="Ella Fischer" view={view} canTax={false} onCopy={nop} onTax={nop} />));
+    expect(out).toContain("A sale of Business English Emails");
+    expect(out).toContain("You never see who bought.");
+    expect(out).toContain("came from Ella's page");
+  });
+  it("Aylin has no seats and no link", async () => {
+    expect(await as("aylin.demir@example.com").accountRoles()).toEqual({ team: false, affiliate: false });
+  });
+});

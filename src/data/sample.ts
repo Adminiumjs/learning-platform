@@ -578,8 +578,10 @@ export function buildSample(): SampleBundle {
       const net = D.netOf(price) as number;
       const refunded = list.some((p) => refunds.some((r) => r.payment === p.code));
       const withdrawn = withdrawals.some((w) => w.person === keyOf(first.person) && w.course === c.id);
-      // The start-now box (D13): as the comps record it, else ticked on a recorded course nobody gave back.
-      const startNow = first.startNow !== undefined ? first.startNow : c.kind === "recorded" && !withdrawn && !refunded ? "digital" : null;
+      // The start-now box (D13): as the comps record it, else ticked on a recorded course nobody gave back. Hugo did not
+      // tick it (P5 S5 Confirmed "Start now: Not asked"), so his purchase is inside its 14 days (P5 S20s Withdraw).
+      const notAsked = keyOf(first.person) === "hugo";
+      const startNow = first.startNow !== undefined ? first.startNow : c.kind === "recorded" && !withdrawn && !refunded && !notAsked ? "digital" : null;
       return {
         "@label": purchaseLabel(first.person, c.id),
         created_at: wall(first.date, first.time ?? "10:00"),
@@ -587,7 +589,8 @@ export function buildSample(): SampleBundle {
         learner_id: personRef(first.person),
         offer_id: ref(offerOf(c.id)),
         kind: KIND[c.kind]!,
-        refund_rule: "14 days from purchase, before you start.",
+        // The rule as sold (P5 S20m): a recorded course has the 14 days; a course with sessions refunds those not yet held.
+        refund_rule: KIND[c.kind] === "recorded" ? "14 days, never below the law" : "For sessions not yet held",
         price: euros(price),
         net: euros(net),
         vat: euros(price - net),

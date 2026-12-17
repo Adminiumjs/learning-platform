@@ -8286,7 +8286,7 @@
             "@ref": "offer:c1"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 89,
           "net": 72.36,
           "vat": 16.64,
@@ -8324,7 +8324,7 @@
             "@ref": "offer:c7"
           },
           "kind": "live_online",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "For sessions not yet held",
           "price": 420,
           "net": 341.46,
           "vat": 78.54,
@@ -8358,7 +8358,7 @@
             "@ref": "offer:c7"
           },
           "kind": "live_online",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "For sessions not yet held",
           "price": 420,
           "net": 341.46,
           "vat": 78.54,
@@ -8392,7 +8392,7 @@
             "@ref": "offer:c7"
           },
           "kind": "live_online",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "For sessions not yet held",
           "price": 420,
           "net": 341.46,
           "vat": 78.54,
@@ -8430,7 +8430,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8468,7 +8468,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8506,7 +8506,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8544,7 +8544,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8582,7 +8582,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8620,7 +8620,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8654,7 +8654,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8692,7 +8692,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8730,7 +8730,7 @@
             "@ref": "offer:c2"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 59,
           "net": 47.97,
           "vat": 11.03,
@@ -8741,12 +8741,8 @@
           "parts_paid": 1,
           "buyer_country": "PT",
           "country_proofs": "billing address, card country",
-          "start_now": "digital",
-          "start_now_at": {
-            "@day": -6,
-            "@week": true,
-            "@time": "10:00"
-          },
+          "start_now": null,
+          "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": {
             "@ref": "affiliate:ella"
@@ -8770,7 +8766,7 @@
             "@ref": "offer:c2"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 59,
           "net": 47.97,
           "vat": 11.03,
@@ -8810,7 +8806,7 @@
             "@ref": "offer:c3"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 59,
           "net": 47.97,
           "vat": 11.03,

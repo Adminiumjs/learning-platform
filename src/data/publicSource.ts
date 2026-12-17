@@ -6,7 +6,7 @@
 import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
 import { catalogueOf, type GradeScale, type Row } from "./catalogue.ts";
-import type { CertificateCheck, CourseGrades, ReportCardView } from "./port.ts";
+import type { CertificateCheck, CourseGrades, PurchaseView, ReferralsView, ReportCardView, WithdrawalView } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError, WaitingDoor, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
@@ -73,6 +73,65 @@ const strOf = (v: unknown): string | null => (typeof v === "string" && v !== "" 
 const decOf = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 const numOf = (v: unknown): number => decOf(v) ?? 0;
 const scaleOf = (v: unknown): GradeScale => (v === "twenty" || v === "letters" ? v : "percent");
+
+/** A door that waits on LA10 (guardians). */
+const wait10 = async (): Promise<never> => {
+  throw new WaitingDoor(["LA10"]);
+};
+
+/** The 14 days to withdraw from a purchase not started (D55). */
+const WITHDRAW_DAYS = 14;
+
+/** A purchase row as S20m lists it. */
+export function purchaseOf(p: Row, offer: Row | undefined, certs: readonly Row[], withdrawn: ReadonlySet<string>, now: number, payments: readonly Row[] = []): PurchaseView {
+  const paid = payments.filter((x) => String(x["purchase_id"]) === String(p["id"])).sort((a, b) => String(b["paid_at"]).localeCompare(String(a["paid_at"])))[0];
+  const boughtAt = String(p["created_at"]);
+  const courseId = offer?.["course_id"] == null ? null : String(offer["course_id"]);
+  const end = new Date(boughtAt).getTime() + WITHDRAW_DAYS * 86_400_000;
+  const open = p["start_now"] == null && !withdrawn.has(String(p["id"])) && p["state"] !== "refunded" && end > now;
+  return {
+    id: String(p["id"]),
+    title: strOf(offer?.["title"]) ?? "",
+    courseId,
+    kind: String(p["kind"] ?? ""),
+    boughtAt,
+    price: numOf(p["price"]),
+    currency: strOf(p["currency"]) ?? "EUR",
+    parts: numOf(p["parts"]) || 1,
+    partsPaid: numOf(p["parts_paid"]),
+    lastPaid: paid === undefined ? null : { amount: numOf(paid["amount"]), on: String(paid["paid_at"]) },
+    nextPartOn: null,
+    until: null,
+    refundRule: strOf(p["refund_rule"]),
+    finished: courseId !== null && certs.some((c) => String(c["course_id"]) === courseId),
+    withdrawUntil: open ? new Date(end).toISOString() : null,
+    startNow: strOf(p["start_now"]),
+  };
+}
+
+/** A withdrawal row as S20s draws it. */
+export function withdrawalOf(w: Row, title: string): WithdrawalView {
+  return {
+    id: String(w["id"]),
+    purchaseId: String(w["purchase_id"]),
+    title,
+    receivedAt: String(w["received_at"]),
+    refundBy: String(w["refund_by"]),
+    kind: String(w["kind"]),
+    sessionsHad: decOf(w["sessions_had"]),
+    sessionsOf: decOf(w["sessions_of"]),
+    kept: numOf(w["kept"]),
+    refund: numOf(w["refund"]),
+    refundedAt: strOf(w["refunded_at"]),
+    state: w["state"] === "refunded" ? "refunded" : w["state"] === "refused" ? "refused" : "received",
+  };
+}
+
+/** The address a referral link opens (`/r/<code>`, under this build's base). */
+export function referralLink(code: string): string {
+  if (typeof location === "undefined") return `/r/${code}`;
+  return `${location.origin}/r/${code}`;
+}
 
 /** A door that waits on LA4 (quiz attempts on the server's clock). */
 const wait4 = async (): Promise<never> => {
@@ -184,7 +243,78 @@ export function publicSource(client: PublicClient): LearnerPort {
         paidThrough: m.paidThrough,
         endsAt: m.endsAt,
         creditsLeft: null,
+        renewsAt: m.renewsAt,
+        cancelTakesAt: m.cancelTakesAt,
+        nextPlanId: m.nextPlan,
+        can: { cancel: m.actions.includes("cancel"), undo: m.actions.includes("undo-cancel"), change: m.actions.includes("change"), manage: m.actions.includes("manage") },
       }));
+    },
+    cancelMembership: async (id, lang) => (await client.memberships.cancel(id, { locale: lang })).url,
+    undoCancel: async (id) => (await client.memberships.undoCancel(id)).url,
+    changePlan: async (id, planId) => (await client.memberships.change(id, planId, "renewal")).url,
+    manageCard: async (id, lang) => (await client.memberships.manage(id, { locale: lang })).url,
+
+    // Account (slice 7): details, purchases, withdrawals and referrals are served; the rest waits.
+    saveDetails: async (name, language) => {
+      const { data } = await client.list<Record<string, unknown>>("people", { limit: 1 });
+      const id = data[0]?.["id"];
+      if (id === undefined) throw new SignInError("other");
+      await client.update("people", String(id), { name: name.trim(), language });
+    },
+    guardianLinks: wait10,
+    answerGuardian: wait10,
+    endGuardian: wait10,
+    devices: async () => {
+      throw new WaitingDoor(["LA13"]);
+    },
+    myData: async () => {
+      throw new WaitingDoor(["LA25"]);
+    },
+    forgetMe: async () => {
+      await client.forgetMe();
+    },
+    purchases: async (): Promise<PurchaseView[]> => {
+      const [rows, offers, certs, payments] = await Promise.all([listAll(client, "purchases"), listAll(client, "offers"), listAll(client, "certificates").catch(() => [] as Row[]), listAll(client, "payments")]);
+      const taken = new Set((await listAll(client, "withdrawals")).map((w) => String(w["purchase_id"])));
+      // Oldest first, as P5 S20m lists them.
+      return rows.sort((a, b) => byNewest(b, a)).map((p) => purchaseOf(p, offers.find((o) => String(o["id"]) === String(p["offer_id"])), certs, taken, Date.now(), payments));
+    },
+    withdrawals: async (): Promise<WithdrawalView[]> => {
+      const [rows, purchases, offers] = await Promise.all([listAll(client, "withdrawals"), listAll(client, "purchases"), listAll(client, "offers")]);
+      return rows.sort(byNewest).map((w) => {
+        const p = purchases.find((x) => String(x["id"]) === String(w["purchase_id"]));
+        return withdrawalOf(w, strOf(offers.find((o) => String(o["id"]) === String(p?.["offer_id"]))?.["title"]) ?? "");
+      });
+    },
+    withdraw: async () => {
+      throw new WaitingDoor(["LA26"]);
+    },
+    invoices: async () => {
+      throw new WaitingDoor(["invoices"]);
+    },
+    accountRoles: async () => ({ team: false, affiliate: (await listAll(client, "affiliates")).some((a) => a["state"] === "active") }),
+    team: async () => {
+      throw new WaitingDoor(["LA6"]);
+    },
+    inviteSeat: async () => {
+      throw new WaitingDoor(["LA6"]);
+    },
+    removeSeat: async () => {
+      throw new WaitingDoor(["LA6"]);
+    },
+    referrals: async (): Promise<ReferralsView | null> => {
+      const aff = (await listAll(client, "affiliates")).find((a) => a["state"] === "active");
+      if (aff === undefined) return null;
+      const lines = await listAll(client, "referrals");
+      return {
+        link: referralLink(String(aff["code"])),
+        // The amount is a payee line of the ledger, staff-only: the sample draws it.
+        lines: lines
+          .filter((r) => r["state"] !== "clicked")
+          .sort(byNewest)
+          .map((r) => ({ id: String(r["id"]), on: String(r["created_at"]), own: r["state"] === "refused", title: null, amount: null, payableFrom: strOf(r["payable_at"]), why: strOf(r["refused_why"]) })),
+        taxGiven: aff["tax_data_at"] != null,
+      };
     },
     joinPlan: async (planId, lang) => {
       const started = await client.memberships.start({ plan: planId, way: "provider", locale: lang });

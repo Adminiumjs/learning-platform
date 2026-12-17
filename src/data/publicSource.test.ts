@@ -103,9 +103,9 @@ describe("the public source's enrolments (slice 2)", () => {
   });
   it("reads the learner's memberships; the credits left wait on LA1", async () => {
     const memberships = {
-      mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null }] }),
+      mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlan: null, actions: ["cancel", "change", "manage"] }] }),
     } as unknown as PublicClient["memberships"];
-    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null }]);
+    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, can: { cancel: true, undo: false, change: true, manage: true } }]);
   });
   it("can't say whether a class is full (LA24), and every way of S5 but the waiting list waits", async () => {
     const port = publicSource(fakeClient());

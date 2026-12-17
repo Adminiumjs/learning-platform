@@ -61,7 +61,7 @@ function CourseCard({ course }: { course: CourseGrades }) {
           ))}
         </p>
       ) : null}
-      <div className="tbl-box" style={{ border: "none" }}>
+      <div className="tbl-box" style={{ border: "none" }} tabIndex={0} role="region" aria-labelledby={`g-${course.courseId}`}>
         <table className="tbl" aria-labelledby={`g-${course.courseId}`}>
           <thead>
             <tr>

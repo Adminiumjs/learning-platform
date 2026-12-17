@@ -1,0 +1,531 @@
+/**
+ * S20m Account · money (P5 S20m) and its steps (P5 S20s): purchases with how
+ * long each is yours and the refund rule as sold, the membership (cancel and
+ * undo, change plan from the next renewal, change card), invoices, and the
+ * withdrawal steps for a purchase still inside its 14 days.
+ *
+ * Served today: purchases and withdrawals already asked (`purchases`,
+ * `withdrawals`), the membership through Adminium. Invoices wait on the
+ * Invoices add-on, withdrawing on LA26: a part that waits says so.
+ */
+import { useState } from "react";
+
+import { Tabs } from "../../../components/Tabs.tsx";
+import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../../components/ui.tsx";
+import type { MyInvoice, MyMembership, PurchaseView, WithdrawalView } from "../../../data/port.ts";
+import { dayOf, money, timeOf, zonedDay } from "../../../i18n/format.ts";
+import { useI18n } from "../../../i18n/index.tsx";
+import type { MoneyTab } from "./Account.tsx";
+
+type T = ReturnType<typeof useI18n>["t"];
+
+export interface MemberCard {
+  membership: MyMembership;
+  planName: string;
+  price: number | null;
+  credits: number | null;
+  /** Courses opened with credits, with the lessons done. */
+  opened: { title: string; done: number | null; of: number | null }[];
+  /** Plans it can change to from the next renewal. */
+  plans: { id: string; name: string; price: number | null }[];
+}
+
+export interface MoneyProps {
+  zone: string;
+  currency: string;
+  school: string;
+  name: string;
+  tab: MoneyTab;
+  purchases: readonly PurchaseView[];
+  withdrawals: readonly WithdrawalView[];
+  member: MemberCard | null;
+  /** null: invoices wait on the Invoices add-on. */
+  invoices: readonly MyInvoice[] | null;
+  /** Whether withdrawing can be sent here (LA26). */
+  canWithdraw: boolean;
+  sending: boolean;
+  onTab: (tab: MoneyTab) => void;
+  onCancel: () => void;
+  onUndo: () => void;
+  onChange: () => void;
+  onCard: () => void;
+  onWithdraw: (purchase: PurchaseView) => void;
+}
+
+const useDay = (zone: string) => {
+  const { locale } = useI18n();
+  return (iso: string) => dayOf(locale, iso.length === 10 ? iso : zonedDay(iso, zone));
+};
+
+function Purchases({ zone, currency, school, purchases }: Pick<MoneyProps, "zone" | "currency" | "school" | "purchases">) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  return (
+    <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-purchases">
+      <h2 className="h3" id="mo-purchases">
+        {t("acct.m.purchases")}
+      </h2>
+      {purchases.length === 0 ? (
+        <p className="sub">{t("money.noPurchases")}</p>
+      ) : (
+        <div className="tbl-box" style={{ border: "none" }} tabIndex={0} role="region" aria-labelledby="mo-purchases">
+          <table className="tbl" aria-labelledby="mo-purchases">
+            <thead>
+              <tr>
+                <th scope="col">{t("money.what")}</th>
+                <th scope="col">{t("money.howLong")}</th>
+                <th scope="col">{t("money.rule")}</th>
+                <th scope="col">
+                  <span className="vh">{t("money.state")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {purchases.map((p) => (
+                <tr key={p.id}>
+                  <th scope="row">
+                    {p.title}
+                    <br />
+                    <span className="tiny" style={{ fontWeight: 400 }}>
+                      {p.parts > 1 ? (
+                        <>
+                          {t("money.partOf", { n: p.partsPaid, of: p.parts })} · <Mono>{money(locale, p.currency || currency, p.lastPaid?.amount ?? p.price / p.parts)}</Mono> {t("money.paid")}
+                          {p.lastPaid !== null ? <> {day(p.lastPaid.on)}</> : null}
+                        </>
+                      ) : (
+                        <>
+                          <Mono>{day(p.boughtAt)}</Mono> · <Mono>{money(locale, p.currency || currency, p.price)}</Mono>
+                        </>
+                      )}
+                    </span>
+                  </th>
+                  <td>{p.until !== null ? t("money.until", { day: day(p.until) }) : t("money.whileOffered", { school })}</td>
+                  <td dir="auto">{p.refundRule ?? ""}</td>
+                  <td>
+                    {p.finished ? (
+                      <Chip tone="t-pos">{t("money.finished")}</Chip>
+                    ) : p.partsPaid < p.parts ? (
+                      <Chip>{p.nextPartOn !== null ? t("money.nextPart", { n: p.partsPaid + 1, day: day(p.nextPartOn) }) : t("money.part", { n: p.partsPaid + 1 })}</Chip>
+                    ) : p.withdrawUntil !== null ? (
+                      <Chip tone="t-warn">{t("money.withdrawUntil", { day: day(p.withdrawUntil) })}</Chip>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One withdrawal as P5 S20s Grace and Bruno draw it. */
+export function WithdrawalNote({ zone, currency, w }: { zone: string; currency: string; w: WithdrawalView }) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  const eur = (n: number) => <Mono>{money(locale, currency, n)}</Mono>;
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <b>{w.title}</b>
+      {w.kind === "service" && w.sessionsHad !== null && w.sessionsOf !== null ? (
+        <>
+          <p className="sub">{t("money.sessionsHeld", { n: w.sessionsHad, of: w.sessionsOf })}</p>
+          <dl className="kv">
+            <dt>{t("money.keptFor", { n: w.sessionsHad })}</dt>
+            <dd>{eur(w.kept)}</dd>
+            <dt>{t("money.backBy", { day: day(w.refundBy) })}</dt>
+            <dd>{eur(w.refund)}</dd>
+          </dl>
+          {w.refundedAt !== null ? (
+            <Note tone="t-pos" icon="circle-check">
+              {t("money.refundedOn")} <Mono>{day(w.refundedAt)}</Mono>.
+            </Note>
+          ) : null}
+        </>
+      ) : (
+        <Note tone={w.state === "refunded" ? "t-pos" : "t-info"} icon="circle-check">
+          {t("money.received")}{" "}
+          <Mono>
+            {day(w.receivedAt)} {timeOf(locale, w.receivedAt, zone)}
+          </Mono>
+          {w.refundedAt !== null ? (
+            <>
+              {" · "}
+              {t("money.refunded")} <Mono>{day(w.refundedAt)}</Mono>. {eur(w.refund)} {t("money.backWord")}
+            </>
+          ) : (
+            <>
+              {" · "}
+              {t("money.refundBy", { day: day(w.refundBy) })} {eur(w.refund)} {t("money.backWord")}
+            </>
+          )}
+        </Note>
+      )}
+    </div>
+  );
+}
+
+function Withdraw({ zone, currency, purchases, withdrawals, canWithdraw, onWithdraw }: Pick<MoneyProps, "zone" | "currency" | "purchases" | "withdrawals" | "canWithdraw" | "onWithdraw">) {
+  const { t } = useI18n();
+  const open = purchases.filter((p) => p.withdrawUntil !== null);
+  return (
+    <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-withdraw">
+      <h2 className="h3" id="mo-withdraw">
+        {t("acct.m.withdraw")}
+      </h2>
+      <p className="sub">{t("money.withdrawIntro")}</p>
+      {open.length === 0 ? (
+        <Note tone="t-n" icon="info">
+          {t("money.noneOpen")}
+          {purchases.some((p) => p.partsPaid > 1) ? ` ${t("money.partNotPurchase")}` : ""}
+        </Note>
+      ) : canWithdraw ? (
+        <div className="row">
+          <Btn kind="primary" onClick={() => onWithdraw(open[0]!)}>
+            {t("money.startWithdraw")}
+          </Btn>
+        </div>
+      ) : (
+        <Note tone="t-info" icon="info">
+          {t("money.withdrawByForm")}
+        </Note>
+      )}
+      {withdrawals.map((w) => (
+        <div key={w.id} className="card pad-s">
+          <WithdrawalNote zone={zone} currency={currency} w={w} />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Membership({ zone, currency, member, sending, onCancel, onUndo, onChange, onCard }: Pick<MoneyProps, "zone" | "currency" | "member" | "sending" | "onCancel" | "onUndo" | "onChange" | "onCard">) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  if (member === null)
+    return (
+      <section className="card pad col" style={{ gap: 8 }} aria-labelledby="mo-member">
+        <h2 className="h3" id="mo-member">
+          {t("acct.m.membership")}
+        </h2>
+        <p className="sub">{t("money.noMembership")}</p>
+      </section>
+    );
+  const m = member.membership;
+  return (
+    <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-member">
+      <div className="row">
+        <h2 className="h3 grow" id="mo-member">
+          {t("money.memberTitle", { plan: member.planName })}
+        </h2>
+        {m.ending ? <Chip tone="t-warn">{t("money.ending")}</Chip> : m.current ? <Chip tone="t-pos">{t("money.current")}</Chip> : <Chip>{t("money.lapsed")}</Chip>}
+      </div>
+      <p>
+        {m.paidThrough !== null ? (
+          <>
+            {t("money.paidThrough")} <Mono>{day(m.paidThrough)}</Mono>
+          </>
+        ) : null}
+        {m.renewsAt !== null ? (
+          <>
+            {" · "}
+            {t("money.renews")} <Mono>{day(m.renewsAt)}</Mono>
+            {member.price !== null ? (
+              <>
+                {" · "}
+                <Mono>{money(locale, currency, member.price)}</Mono>
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </p>
+      {m.ending && m.endsAt !== null ? (
+        <Note tone="t-n" icon="circle-check">
+          {t("money.endsOn")} <Mono>{day(m.endsAt)}</Mono>.
+        </Note>
+      ) : null}
+      {m.creditsLeft !== null && member.credits !== null ? (
+        <p>
+          {t("money.creditsLeft", { n: m.creditsLeft, of: member.credits })}
+          {m.paidThrough !== null ? (
+            <>
+              , {t("money.creditsUntil")} <Mono>{day(m.paidThrough)}</Mono>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      {m.nextPlanId !== null ? <p className="tiny">{t("money.nextPlan", { plan: member.plans.find((p) => p.id === m.nextPlanId)?.name ?? "" })}</p> : null}
+      {member.opened.length > 0 ? (
+        <>
+          <h3 className="h3">{t("money.opened")}</h3>
+          {member.opened.map((o) => (
+            <div key={o.title} className="row">
+              <Icon name="mail" size={17} style={{ color: "var(--accent)" }} />
+              <span className="grow">
+                {o.title}
+                {o.done !== null && o.of !== null ? (
+                  <>
+                    {" · "}
+                    {t("money.lessonOf", { n: o.done, of: o.of })}
+                  </>
+                ) : null}
+              </span>
+              <Chip tone="t-acc">{t("money.whileCurrent")}</Chip>
+            </div>
+          ))}
+        </>
+      ) : null}
+      <div className="row wrap">
+        {m.can.change && member.plans.length > 0 ? (
+          <Btn small onClick={onChange}>
+            {t("money.changePlan")}
+          </Btn>
+        ) : null}
+        {m.can.manage ? (
+          <Btn small onClick={onCard}>
+            {t("money.changeCard")}
+          </Btn>
+        ) : null}
+        {m.can.cancel ? (
+          <Btn small kind="danger" disabled={sending} onClick={onCancel}>
+            {t("money.cancel")}
+          </Btn>
+        ) : null}
+        {m.can.undo ? (
+          <Btn small disabled={sending} onClick={onUndo}>
+            {t("money.undo")}
+          </Btn>
+        ) : null}
+      </div>
+      {m.can.cancel ? <p className="tiny">{t("money.cancelAnyTime")}</p> : null}
+    </section>
+  );
+}
+
+function Invoices({ zone, currency, invoices }: Pick<MoneyProps, "zone" | "currency" | "invoices">) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  return (
+    <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-invoices">
+      <h2 className="h3" id="mo-invoices">
+        {t("acct.m.invoices")}
+      </h2>
+      {invoices === null ? (
+        <Note tone="t-n" icon="info">
+          {t("money.invoicesSoon")}
+        </Note>
+      ) : invoices.length === 0 ? (
+        <p className="sub">{t("money.noInvoices")}</p>
+      ) : (
+        <table className="tbl" aria-labelledby="mo-invoices">
+          <thead>
+            <tr>
+              <th scope="col">{t("money.invoice")}</th>
+              <th scope="col">{t("money.what")}</th>
+              <th scope="col">{t("money.amount")}</th>
+              <th scope="col">
+                <span className="vh">{t("money.state")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {invoices.map((i) => (
+              <tr key={i.no}>
+                <th scope="row">
+                  <Mono>{i.no}</Mono>
+                </th>
+                <td>{i.what}</td>
+                <td>
+                  <Mono>{money(locale, currency, i.amount)}</Mono>
+                </td>
+                <td>{i.state === "paid" ? <Chip tone="t-pos">{i.paid !== null ? t("money.paidOn", { day: day(i.paid) }) : t("money.paidChip")}</Chip> : <Chip tone="t-warn">{i.due !== null ? t("money.dueOn", { day: day(i.due) }) : t("money.dueChip")}</Chip>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+export const moneyTabs = (t: T): { key: MoneyTab; label: string }[] => [
+  { key: "purchases", label: t("money.tabPurchases") },
+  { key: "membership", label: t("money.tabMembership") },
+  { key: "invoices", label: t("money.tabInvoices") },
+  { key: "withdraw", label: t("money.tabWithdraw") },
+];
+
+export default function Money(props: MoneyProps) {
+  const { tab, onTab } = props;
+  const { t } = useI18n();
+  const purchases = <Purchases zone={props.zone} currency={props.currency} school={props.school} purchases={props.purchases} />;
+  const withdraw = <Withdraw {...props} />;
+  const member = <Membership {...props} />;
+  return (
+    <div className="col" style={{ gap: 16 }}>
+      <h1 className="h1">{t("money.title")}</h1>
+      <Tabs id="mo" label={t("money.title")} items={moneyTabs(t)} selected={tab} onSelect={onTab} />
+      <div role="tabpanel" id="mo-panel" aria-labelledby={`mo-${tab}`}>
+        {tab === "purchases" ? (
+          <div className="money-grid">
+            <div className="col" style={{ gap: 16 }}>
+              {purchases}
+              {withdraw}
+            </div>
+            {member}
+          </div>
+        ) : tab === "membership" ? (
+          <div className="money-one">{member}</div>
+        ) : tab === "invoices" ? (
+          <div className="money-one">
+            <Invoices zone={props.zone} currency={props.currency} invoices={props.invoices} />
+          </div>
+        ) : (
+          <div className="money-one">{withdraw}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** S20s Cancel 1: the day it ends, what closes then. */
+export function CancelSheet({ zone, member, sending, onKeep, onCancel }: { zone: string; member: MemberCard; sending: boolean; onKeep: () => void; onCancel: () => void }) {
+  const { t } = useI18n();
+  const day = useDay(zone);
+  const ends = member.membership.cancelTakesAt ?? member.membership.paidThrough;
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <h2 className="h2" id="sheet-title">
+        {t("money.cancelTitle")}
+      </h2>
+      <p className="sub">
+        {t("money.cancelEnds")} <Mono>{ends === null ? "" : day(ends)}</Mono>
+        {t("money.cancelPaid")}
+        {member.opened.length > 0 ? ` ${t("money.cancelCloses", { titles: member.opened.map((o) => o.title).join(", ") })}` : ""}
+      </p>
+      <div className="row wrap" style={{ justifyContent: "flex-end" }}>
+        <Btn kind="quiet" onClick={onKeep}>
+          {t("money.keepMember")}
+        </Btn>
+        <Btn kind="danger" disabled={sending} onClick={onCancel}>
+          {ends === null ? t("money.cancel") : t("money.cancelOn", { day: day(ends) })}
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+/** Change plan from the next renewal. */
+export function ChangeSheet({ zone, currency, member, sending, onKeep, onChange }: { zone: string; currency: string; member: MemberCard; sending: boolean; onKeep: () => void; onChange: (planId: string) => void }) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  const [pick, setPick] = useState(member.plans[0]?.id ?? "");
+  const renews = member.membership.renewsAt;
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <h2 className="h2" id="sheet-title">
+        {t("money.changeTitle")}
+      </h2>
+      {renews !== null ? (
+        <p className="sub">
+          {t("money.changeFrom")} <Mono>{day(renews)}</Mono>.
+        </p>
+      ) : null}
+      <fieldset className="col qset" style={{ gap: 8 }}>
+        <legend className="lbl">{t("money.plan")}</legend>
+        {member.plans.map((p) => (
+          <Radio key={p.id} name="plan" checked={pick === p.id} onChange={() => setPick(p.id)} label={p.name} {...(p.price !== null ? { sub: money(locale, currency, p.price) } : {})} />
+        ))}
+      </fieldset>
+      <div className="row" style={{ justifyContent: "flex-end" }}>
+        <Btn kind="quiet" onClick={onKeep}>
+          {t("money.keepPlan")}
+        </Btn>
+        <Btn kind="primary" disabled={sending || pick === ""} onClick={() => onChange(pick)}>
+          {t("money.changeNow")}
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+/** S20s Withdraw 1–3: your details, confirm, received. */
+export function WithdrawSteps({ zone, currency, name, open, sending, done, onSend, onClose }: { zone: string; currency: string; name: string; open: readonly PurchaseView[]; sending: boolean; done: WithdrawalView | null; onSend: (p: PurchaseView) => void; onClose: () => void }) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [who, setWho] = useState(name);
+  const [pick, setPick] = useState(open[0]?.id ?? "");
+  const p = open.find((x) => x.id === pick);
+  const at = done !== null ? 3 : step;
+  const steps = [t("money.step1"), t("money.step2"), t("money.step3")];
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <h2 className="h2" id="sheet-title">
+        {t("acct.m.withdraw")}
+      </h2>
+      <ol className="steps tiny">
+        {steps.map((s, i) => (
+          <li key={s} aria-current={at === i + 1 ? "step" : undefined}>
+            {at > i + 1 ? `✓ ${s}` : at === i + 1 ? <b>{`${String(i + 1)} ${s}`}</b> : `${String(i + 1)} ${s}`}
+          </li>
+        ))}
+      </ol>
+      {done !== null ? (
+        <>
+          <WithdrawalNote zone={zone} currency={currency} w={done} />
+          <div className="row" style={{ justifyContent: "flex-end" }}>
+            <Btn kind="primary" onClick={onClose}>
+              {t("money.done")}
+            </Btn>
+          </div>
+        </>
+      ) : step === 1 ? (
+        <form
+          className="col"
+          style={{ gap: 12 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (who.trim() !== "" && p !== undefined) setStep(2);
+          }}
+        >
+          <Field id="wd-n" label={t("acct.name")}>
+            <input id="wd-n" className="in" value={who} onChange={(e) => setWho(e.target.value)} autoComplete="name" required />
+          </Field>
+          <Field id="wd-p" label={t("money.purchase")}>
+            <select id="wd-p" className="in" value={pick} onChange={(e) => setPick(e.target.value)}>
+              {open.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {`${x.title} · ${day(x.boughtAt)} · ${t("money.untilShort", { day: day(x.withdrawUntil!) })}`}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <Btn kind="quiet" onClick={onClose}>
+              {t("money.notNow")}
+            </Btn>
+            <Btn kind="primary" type="submit">
+              {t("money.next")}
+            </Btn>
+          </div>
+        </form>
+      ) : p !== undefined ? (
+        <>
+          <p className="sub">
+            {t("money.allBack1")} <Mono>{money(locale, p.currency || currency, p.price)}</Mono> {t("money.allBack2")}
+          </p>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <Btn kind="quiet" onClick={() => setStep(1)}>
+              {t("money.back")}
+            </Btn>
+            <Btn kind="primary" disabled={sending} onClick={() => onSend(p)}>
+              {t("money.withdrawNow")}
+            </Btn>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}

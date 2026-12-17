@@ -343,3 +343,21 @@ input, button, select, textarea { font-family: inherit; }
   [data-printing] { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; }
   .no-print { display: none; }
 }
+
+/* ── slice 7: account (S20), money (S20m, S20s), team (S21), referrals (S23) ── */
+.lp .acct-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lp .links { list-style: none; margin: 0; padding: 0; }
+.lp .link-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: none; border-top: 1px solid var(--border); background: transparent; color: var(--fg); font: inherit; text-align: start; cursor: pointer; padding: 0; }
+.lp .link-row:hover { color: var(--accent); }
+.lp .follow-ask { border-color: var(--accent); }
+.lp .money-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lp .money-one { max-width: 760px; }
+.lp .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 0; font-size: 13px; }
+.lp .kv dd { margin: 0; }
+.lp .steps { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+.lp .av-s { width: 26px; height: 26px; font-size: 10px; }
+.lp .invite-form, .lp .ref-share { align-items: flex-end; }
+.lp .invite-form .fld { min-width: 220px; }
+.lp .ref-share .fld { flex: 1; min-width: 0; }
+@media (max-width: 1023px) { .lp .acct-grid, .lp .money-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .lp .acct-right { order: -1; } }

@@ -145,6 +145,45 @@ export interface LearnerPort {
   /** The learner's certificates (S7's Finished, S14). */
   certificates(): Promise<MyCertificate[]>;
 
+  // ── account (slice 7: S20, S20m, S21, S23) ──
+  /** S20 Details: the learner's name and language. Served (`people` PATCH). */
+  saveDetails(name: string, language: string): Promise<void>;
+  /** S20 Who follows my learning. Waits on LA10. */
+  guardianLinks(): Promise<GuardianLinkView[]>;
+  /** Accept or decline a guardian's request (S20). Waits on LA10. */
+  answerGuardian(linkId: string, accept: boolean): Promise<void>;
+  /** An adult ends a guardian's access at once (S20s End). Waits on LA10. */
+  endGuardian(linkId: string): Promise<void>;
+  /** S20 Devices. Waits on LA13. */
+  devices(): Promise<DeviceView[]>;
+  /** S20 My data: the learner's own rows, as a JSON file. Waits on LA25. */
+  myData(): Promise<string>;
+  /** S20 Ask to erase my account (Adminium's forget). */
+  forgetMe(): Promise<void>;
+  /** S20m Purchases, the learner's own. Served. */
+  purchases(): Promise<PurchaseView[]>;
+  /** S20m / S20s withdrawals already asked for. Served. */
+  withdrawals(): Promise<WithdrawalView[]>;
+  /** S20s Withdraw now. Waits on LA26. */
+  withdraw(purchaseId: string): Promise<WithdrawalView>;
+  /** S20m Invoices addressed to the learner. Waits on the Invoices add-on (`invoices`). */
+  invoices(): Promise<MyInvoice[]>;
+  /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */
+  cancelMembership(id: string, lang: string): Promise<string | null>;
+  undoCancel(id: string): Promise<string | null>;
+  /** Change plan from the next renewal. */
+  changePlan(id: string, planId: string): Promise<string | null>;
+  /** Change card: the payment service's page. */
+  manageCard(id: string, lang: string): Promise<string | null>;
+  /** Whether the learner bought seats (S21) or refers people (S23): the avatar menu's extra items. */
+  accountRoles(): Promise<{ team: boolean; affiliate: boolean }>;
+  /** S21 the seats a company bought. Waits on LA6. */
+  team(): Promise<TeamView | null>;
+  inviteSeat(email: string): Promise<void>;
+  removeSeat(holderId: string): Promise<void>;
+  /** S23 the learner's referral link and lines. Served; the amounts wait on the ledger (sample only). */
+  referrals(): Promise<ReferralsView | null>;
+
   // ── results (slice 6: S14, S14r, S22) ──
   /** S14: the released marks of each course the learner holds, on its scale. Served (`grades`, their items and categories). */
   grades(): Promise<CourseGrades[]>;
@@ -372,6 +411,92 @@ export interface Conversation {
   messages: { id: string; mine: boolean; by: string | null; body: string; at: string; read: boolean }[];
 }
 
+export interface GuardianLinkView {
+  id: string;
+  name: string;
+  /** asked: waiting for the learner's answer; waiting: for the office; active; ended. */
+  state: "asked" | "waiting" | "active" | "ended";
+  since: string | null;
+  endedOn: string | null;
+  endedByMe: boolean;
+  /** Confirmed by the office (a minor's link): the learner cannot end it. */
+  byOffice: boolean;
+  /** A minor's guardian also gets copies of staff messages. */
+  copies: boolean;
+}
+
+export interface DeviceView {
+  id: string;
+  kind: "laptop" | "smartphone";
+  name: string;
+  thisDevice: boolean;
+  keptUntil: string | null;
+  lastSeen: string | null;
+}
+
+export interface PurchaseView {
+  id: string;
+  title: string;
+  courseId: string | null;
+  kind: string;
+  boughtAt: string;
+  price: number;
+  currency: string;
+  parts: number;
+  partsPaid: number;
+  /** The last payment (a part's amount and day), where the source can say. */
+  lastPaid: { amount: number; on: string } | null;
+  /** When the next part is due, where the source can say. */
+  nextPartOn: string | null;
+  /** "While Tessera offers it": null; a live course: its last day. */
+  until: string | null;
+  refundRule: string | null;
+  /** Finished: the course is done (a certificate, or all lessons). */
+  finished: boolean;
+  /** Inside its 14 days and not started: the day the right ends. */
+  withdrawUntil: string | null;
+  startNow: string | null;
+}
+
+export interface WithdrawalView {
+  id: string;
+  purchaseId: string;
+  title: string;
+  receivedAt: string;
+  refundBy: string;
+  kind: string;
+  sessionsHad: number | null;
+  sessionsOf: number | null;
+  kept: number;
+  refund: number;
+  refundedAt: string | null;
+  state: "received" | "refunded" | "refused";
+}
+
+export interface MyInvoice {
+  no: string;
+  what: string;
+  amount: number;
+  state: "paid" | "due";
+  due: string | null;
+  paid: string | null;
+}
+
+export interface TeamView {
+  company: string;
+  course: string;
+  seats: number;
+  holders: { id: string; name: string; status: "not_started" | "started" | "finished" }[];
+  invites: { id: string; email: string; sent: string }[];
+}
+
+export interface ReferralsView {
+  link: string;
+  /** `title`: the course sold, where the source can say (never who bought). */
+  lines: { id: string; on: string; own: boolean; title: string | null; amount: number | null; payableFrom: string | null; why: string | null }[];
+  taxGiven: boolean;
+}
+
 export interface CourseGrades {
   courseId: string;
   title: string;
@@ -482,6 +607,12 @@ export interface MyMembership {
   endsAt: string | null;
   /** Credits left this period, where the source can say (LA1): null otherwise. */
   creditsLeft: number | null;
+  renewsAt: string | null;
+  /** When a cancel asked now would end it; null when it cannot be cancelled. */
+  cancelTakesAt: string | null;
+  /** A plan booked for the next renewal. */
+  nextPlanId: string | null;
+  can: { cancel: boolean; undo: boolean; change: boolean; manage: boolean };
 }
 
 export interface Places {

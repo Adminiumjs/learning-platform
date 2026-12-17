@@ -15,7 +15,7 @@ import type { MenuShape } from "../app/menus.ts";
 import { Shell } from "../components/Shell.tsx";
 import { CantReach, Locked, NotFound, NothingYet, WaitingGrade } from "../components/States.tsx";
 import { catalogueOf } from "../data/catalogue.ts";
-import { sampleCatalogueRows, sampleExtras, sampleSource, sampleRows } from "../data/sampleSource.ts";
+import { SAMPLE_DEVICES, sampleCatalogueRows, sampleExtras, sampleSource, sampleRows } from "../data/sampleSource.ts";
 import { SAMPLE_MOMENT } from "../data/sample.ts";
 import { schoolOf } from "../data/schoolRow.ts";
 import { I18nProvider, translator } from "../i18n/index.tsx";
@@ -44,6 +44,10 @@ import PeerReview from "../screens/customer/work/PeerReview.tsx";
 import { QuizResult, QuizRules, QuizTake } from "../screens/customer/work/Quiz.tsx";
 import { WorkListRoute } from "../app/WorkRoutes.tsx";
 import Check, { CheckResult } from "../screens/customer/results/Check.tsx";
+import Account, { EndLink } from "../screens/customer/account/Account.tsx";
+import Money, { CancelSheet, WithdrawalNote, WithdrawSteps, type MemberCard } from "../screens/customer/account/Money.tsx";
+import Referrals from "../screens/customer/account/Referrals.tsx";
+import Team from "../screens/customer/account/Team.tsx";
 import Grades from "../screens/customer/results/Grades.tsx";
 import ReportCard from "../screens/customer/results/ReportCard.tsx";
 
@@ -209,6 +213,45 @@ const gradesBoard = (failed = false) =>
     "grades",
     <Grades school={school} grades={failed ? [] : aylinGrades} certificates={aylinCerts} reportCards={[]} name="Aylin Demir" checkAt="tessera.example/check" printing={null} onPrint={nop} onLinkedIn={nop} onCopy={nop} onReport={nop} />,
   );
+// Slice 7: Joana's account, Leo's guardian, Aylin's money, Hugo's and Grace's and Bruno's withdrawals, Nuno's team, Ella's referrals.
+const joana = sampleSource({ as: "joana.pires@example.com" });
+const joanaMe = (await joana.me())!;
+const leoMe = (await leo.me())!;
+const [joanaLinks, leoLinks, aylinBought, aylinMembers, aylinHeld] = await Promise.all([joana.guardianLinks(), leo.guardianLinks(), aylin.purchases(), aylin.memberships(), aylin.holdings()]);
+const hugo = sampleSource({ as: "hugo.martins@example.com" });
+const hugoBought = await hugo.purchases();
+const [graceW] = await sampleSource({ as: "grace.kim@example.com" }).withdrawals();
+const [brunoW] = await sampleSource({ as: "bruno.teixeira@example.com" }).withdrawals();
+const nunoTeam = (await sampleSource({ as: "nuno.alves@example.com" }).team())!;
+const ellaRefs = (await sampleSource({ as: "ella.fischer@example.com" }).referrals())!;
+const pick3 = cat.plans.find((p) => p.id === aylinMembers[0]!.planId)!;
+const aylinMember: MemberCard = {
+  membership: aylinMembers[0]!,
+  planName: pick3.name,
+  price: pick3.price,
+  credits: pick3.credits,
+  opened: aylinHeld.filter((h) => h.way === "credit").map((h) => ({ title: cat.courses.find((c) => c.id === h.courseId)?.title ?? "", done: h.lessonsDone, of: h.lessonsOf })),
+  plans: cat.plans.filter((p) => p.id !== pick3.id).map((p) => ({ id: p.id, name: p.name, price: p.price })),
+};
+const sheet = (node: ReactNode, w = 440) => (
+  <div className="dlg pad" style={{ width: w, maxWidth: "100%" }}>
+    {node}
+  </div>
+);
+const accountBoard = () =>
+  frame(
+    "academy",
+    "Joana Pires",
+    null,
+    <Account zone={school.zone} me={joanaMe} applications={[]} links={joanaLinks} devices={SAMPLE_DEVICES} canDownload saving={false} onSave={nop} onAnswer={nop} onEnd={nop} onMoney={nop} onSignOutEverywhere={nop} onDownload={nop} onErase={nop} />,
+  );
+const moneyBoard = () =>
+  frame(
+    "creator",
+    "Aylin Demir",
+    "account",
+    <Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="purchases" purchases={aylinBought} withdrawals={[]} member={aylinMember} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />,
+  );
 const quizState = (name: string, node: ReactNode) => (
   <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
     <figcaption className="tiny">{name}</figcaption>
@@ -364,6 +407,29 @@ const BOARDS: Record<string, () => ReactNode> = {
   ),
   work: () => frame("school", "Leo Santos", "work", <WorkListRoute port={leo} school={school} />),
   s14: () => gradesBoard(),
+  s20: () => accountBoard(),
+  s20s: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="enrol-states">
+        {quizState("Leo: a minor's guardian link", sheet(<Account zone={school.zone} me={leoMe} applications={[]} links={leoLinks} devices={null} canDownload={false} saving={false} onSave={nop} onAnswer={nop} onEnd={nop} onMoney={nop} onSignOutEverywhere={nop} onDownload={nop} onErase={nop} />, 1180))}
+        {quizState("End: an adult ends a link at once", sheet(<EndLink link={{ ...joanaLinks[0]!, state: "active" }} sending={false} onKeep={nop} onEnd={nop} />))}
+      </div>
+    </div>
+  ),
+  s20m: () => moneyBoard(),
+  "s20s-money": () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="enrol-states">
+        {quizState("Cancel 1", sheet(<CancelSheet zone={school.zone} member={aylinMember} sending={false} onKeep={nop} onCancel={nop} />))}
+        {quizState("Cancel 2", sheet(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={{ ...aylinMember, membership: { ...aylinMember.membership, ending: true, endsAt: aylinMember.membership.paidThrough, renewsAt: null, can: { cancel: false, undo: true, change: false, manage: true } } }} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />, 520))}
+        {quizState("Withdraw 1", sheet(<WithdrawSteps zone={school.zone} currency={school.currency} name="Hugo Martins" open={hugoBought.filter((p) => p.withdrawUntil !== null)} sending={false} done={null} onSend={nop} onClose={nop} />))}
+        {quizState("Grace: received and refunded", sheet(<WithdrawalNote zone={school.zone} currency={school.currency} w={graceW!} />))}
+        {quizState("Bruno: a live course, the sessions held are paid", sheet(<WithdrawalNote zone={school.zone} currency={school.currency} w={brunoW!} />))}
+      </div>
+    </div>
+  ),
+  s21: () => frame("creator", "Nuno Alves", "account", <Team zone={school.zone} team={nunoTeam} sending={false} onInvite={nop} onRemove={nop} />),
+  s23: () => frame("creator", "Ella Fischer", "account", <Referrals zone={school.zone} currency={school.currency} name="Ella Fischer" view={{ ...ellaRefs, link: "https://tessera.example/r/AF-00000001" }} canTax onCopy={nop} onTax={nop} />),
   s14r: () => frame("school", "Leo Santos", "grades", <ReportCard school={school} card={leoCards[0]!} student="Leo Santos" onPrint={nop} onBack={nop} />),
   s22: () => frame("visitor", null, null, <Check school={school} code={aylinCerts[0]!.code!} state={{ kind: "found", check: aylinCheck }} onScan={nop} onCode={nop} onCheck={nop} />),
   s22s: () => (

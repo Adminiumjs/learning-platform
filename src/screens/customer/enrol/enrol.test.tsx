@@ -10,6 +10,8 @@ import Enrol, { type EnrolProps } from "./Enrol.tsx";
 import Plans from "./Plans.tsx";
 import { enrolRest, parseEnrol } from "./route.ts";
 
+const MEMBER_REST = { renewsAt: null, cancelTakesAt: null, nextPlanId: null, can: { cancel: false, undo: false, change: false, manage: false } };
+
 const rows = sampleRows();
 const cat = catalogueOf(sampleCatalogueRows(rows), sampleExtras(rows));
 const school = schoolOf(rows["settings"]![0]!);
@@ -90,7 +92,7 @@ describe("S5 Enrol", () => {
     expect(none).not.toContain("Pay on the payment page");
   });
   it("a credit way with no credit left sends to the plans", () => {
-    expect(enrol("Meetings in English", { kind: "credit" }, { member: { id: "m", planId: "3", current: true, ending: false, paidThrough: null, endsAt: null, creditsLeft: 0 } })).toContain("See the membership plans");
+    expect(enrol("Meetings in English", { kind: "credit" }, { member: { id: "m", planId: "3", current: true, ending: false, paidThrough: null, endsAt: null, creditsLeft: 0, ...MEMBER_REST } })).toContain("See the membership plans");
   });
 });
 
@@ -103,7 +105,7 @@ describe("S2's ways lead somewhere this build serves", () => {
     expect(out).toContain(">Choose<");
   });
   it("a member's credit way reads her own credits (S2b)", () => {
-    const out = page({ member: { id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2 }, can: { checkout: true, free: true, credit: true, waiting: true } });
+    const out = page({ member: { id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2, ...MEMBER_REST }, can: { checkout: true, free: true, credit: true, waiting: true } });
     expect(out).toContain("Use 1 of your 2 credits");
     expect(out).toContain(">Use a credit<");
   });
@@ -124,7 +126,7 @@ describe("S4 plans", () => {
     expect(closed).toContain("Joining online isn&#x27;t open yet");
   });
   it("marks the learner's own plan and draws no Join on it", () => {
-    const out = html(<Plans cat={cat} school={school} memberships={[{ id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2 }]} online sending={null} onJoin={nop} />);
+    const out = html(<Plans cat={cat} school={school} memberships={[{ id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2, ...MEMBER_REST }]} online sending={null} onJoin={nop} />);
     expect(out).toContain("Your plan");
     expect(out.match(/>Join</g)).toHaveLength(2);
   });

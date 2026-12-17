@@ -13998,6 +13998,7 @@
         "learner_id",
         "offer_id",
         "kind",
+        "refund_rule",
         "price",
         "net",
         "vat",

@@ -14,6 +14,8 @@ export interface Mine {
   saved: string[];
   applications: Application[];
   memberships: MyMembership[];
+  /** Seats bought (S21) or a referral link (S23): the avatar menu's extra items. */
+  roles: { team: boolean; affiliate: boolean };
 }
 
 export interface AppState {
@@ -65,8 +67,14 @@ export const go = (view: CustomerView, rest: string | null = null): void => {
 /** The learner's own rows, or null for a visitor. */
 async function readMine(port: LearnerPort, me: Me | null): Promise<Mine | null> {
   if (me === null) return null;
-  const [holdings, saved, applications, memberships] = await Promise.all([port.holdings(), port.saved(), port.applications(), port.memberships().catch(() => [])]);
-  return { holdings, saved, applications, memberships };
+  const [holdings, saved, applications, memberships, roles] = await Promise.all([
+    port.holdings(),
+    port.saved(),
+    port.applications(),
+    port.memberships().catch(() => []),
+    port.accountRoles().catch(() => ({ team: false, affiliate: false })),
+  ]);
+  return { holdings, saved, applications, memberships, roles };
 }
 
 /** Read the learner's rows again (after a save or an application). */

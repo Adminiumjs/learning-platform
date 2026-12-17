@@ -32,6 +32,7 @@ import type { CustomerView } from "../surface-nav.ts";
 import { offered, partOffered } from "./screens.ts";
 import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes.tsx";
 import { CheckRoute, GradesRoute, ReportRoute } from "./ResultsRoutes.tsx";
+import { AccountRoute, MoneyRoute, ReferralsRoute, TeamRoute, moneyTabOf } from "./AccountRoutes.tsx";
 import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
 
 /** The menu item each view lights up. */
@@ -59,6 +60,10 @@ const ACTIVE: Record<CustomerView, string | null> = {
   grades: "grades",
   report: "grades",
   check: null,
+  account: "account",
+  money: "account",
+  team: "account",
+  referrals: "account",
 };
 
 
@@ -104,7 +109,8 @@ export function CustomerApp() {
     return () => clearTimeout(id);
   }, [toast]);
   if (port === null) return null;
-  const isOffered = (v: CustomerView) => offered(v, port.source);
+  // Team and Referrals are offered to a learner who bought seats or refers people.
+  const isOffered = (v: CustomerView) => offered(v, port.source) && (v !== "team" || mine?.roles.team === true) && (v !== "referrals" || mine?.roles.affiliate === true);
   const shape = me === null ? "visitor" : shapeFor(modules, me);
   const body = (() => {
     if (school === null) return offline ? null : <Loading />;
@@ -457,6 +463,18 @@ export function CustomerApp() {
       case "messages":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <MessagesRoute port={port} school={school} me={me} />;
+      case "account":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <AccountRoute port={port} school={school} me={me} onSignOutEverywhere={() => void signOut(true)} />;
+      case "money":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <MoneyRoute port={port} school={school} me={me} tab={moneyTabOf(rest)} />;
+      case "team":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <TeamRoute port={port} school={school} />;
+      case "referrals":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <ReferralsRoute port={port} school={school} me={me} />;
       case "grades":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <GradesRoute port={port} school={school} me={me} />;
@@ -513,7 +531,8 @@ export function CustomerApp() {
       {toast !== null ? (
         <div role="status" className="toast">
           <Icon name="circle-check" size={16} />
-          <span>{t(toast as MessageKey)}</span>
+          {/* A key, or words already filled in (a name in them). */}
+          <span>{(t(toast as MessageKey) as string | undefined) ?? toast}</span>
         </div>
       ) : null}
     </div>

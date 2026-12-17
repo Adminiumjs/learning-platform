@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView = "today";
 export type View = CustomerView | StaffView;
@@ -54,6 +54,11 @@ export const SURFACE_NAV = [
   // Results (slice 6): S14, and S22 for anyone; a report card's printed page and a QR's check are reached with an id.
   { id: "grades", path: "grades", view: "grades", side: "customer", labelKey: "nav.grades" },
   { id: "check", path: "check", view: "check", side: "customer", labelKey: "check.title" },
+  // Account (slice 7): S20, S20m (a tab is `money/<tab>`), S21, S23.
+  { id: "account", path: "account", view: "account", side: "customer", labelKey: "menu.account" },
+  { id: "money", path: "account/money", view: "money", side: "customer", labelKey: "money.title" },
+  { id: "team", path: "account/team", view: "team", side: "customer", labelKey: "menu.team" },
+  { id: "referrals", path: "account/referrals", view: "referrals", side: "customer", labelKey: "menu.referrals" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
 ] as const satisfies readonly Entry[];
@@ -78,4 +83,5 @@ export const SURFACE_PARAMS = [
   // S14r `report/<id>`; S22 `check/<code>` (a certificate's QR).
   { id: "report", path: "report", view: "report", side: "customer", rest: ID },
   { id: "check-code", path: "check", view: "check", side: "customer", rest: ID },
+  { id: "money-tab", path: "account/money", view: "money", side: "customer", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

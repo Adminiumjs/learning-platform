@@ -22,7 +22,7 @@ const item = (id: string, labelKey: MessageKey, icon: IconName, view: CustomerVi
 export type MenuShape = Shape | "visitor" | "guardian";
 
 export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
-  creator: [item("learn", "nav.learn", "book-open", "learning") /* S7 */, item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
+  creator: [item("learn", "nav.learn", "book-open", "learning") /* S7 */, item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("account", "nav.account", "user-round", "account") /* S20 */],
   academy: [
     item("today", "nav.today", "house", "day") /* S7b */,
     item("learn", "nav.learn", "book-open", "learning") /* S7 */,
@@ -43,9 +43,11 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
 
 /** The avatar's Account menu (A-shell "Avatar menu"), above Sign out everywhere: S20's parts, slice 7. */
 export const ACCOUNT_ITEMS: readonly MenuItem[] = [
-  item("account", "menu.account", "user-round"),
-  item("purchases", "menu.purchases", "receipt"),
-  item("devices", "menu.devices", "smartphone"),
+  item("account", "menu.account", "user-round", "account"),
+  item("purchases", "menu.purchases", "receipt", "money"),
+  // Only for a learner who bought seats, or who refers people (`Mine.roles`).
+  item("team", "menu.team", "users", "team"),
+  item("referrals", "menu.referrals", "link", "referrals"),
 ];
 
 /** The items to draw: those whose screen exists and is offered here (`all` draws every item, for the gallery). */

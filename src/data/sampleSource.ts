@@ -13,7 +13,8 @@ import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-s
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
 import * as D from "./school-data.js";
 import type { GradeScale } from "./catalogue.ts";
-import type { CertificateCheck, CourseGrades, ReportCardView } from "./port.ts";
+import type { CertificateCheck, CourseGrades, DeviceView, GuardianLinkView, MyInvoice, PurchaseView, ReferralsView, ReportCardView, TeamView, WithdrawalView } from "./port.ts";
+import { purchaseOf, referralLink, withdrawalOf } from "./publicSource.ts";
 import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, QuizView, WorkItem, WorkView } from "./port.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
@@ -107,6 +108,15 @@ export const SAMPLE_SESSION_CODE = "7QK4";
 /** The class a past report card is about, where its class row is gone (last year's Teen A2: P1 S14r). */
 const REPORT_CLASS: Record<string, string> = { "2025/26 · Term 3 · Teen A2": "Teen A2" };
 
+/** The devices S20 lists (P1 S20, Joana): device sessions are Adminium's (LA13), so the sample holds the comp's two. */
+export const SAMPLE_DEVICES: DeviceView[] = [
+  { id: "d1", kind: "laptop", name: "Mac · Safari", thisDevice: true, keptUntil: "2026-11-12T09:20:00.000Z", lastSeen: null },
+  { id: "d2", kind: "smartphone", name: "Android · Chrome", thisDevice: false, keptUntil: null, lastSeen: "2026-10-11T19:05:00.000Z" },
+];
+
+/** Ella's link code where the row holds none (P5 S23 `…/r/ella-f`). */
+const SAMPLE_REFERRAL_CODE = "ella-f";
+
 /** How many questions a pooled quiz draws from (P1 S13s: "6 questions drawn for you from 10"). */
 const QUIZ_POOLS: Record<string, number> = { "Vocabulary 3": 10 };
 
@@ -158,6 +168,13 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   const progressOf = (lessonId: unknown) => (rows["progress"] ?? []).find((p) => p["person_id"] === mine() && p["lesson_id"] === lessonId);
   const isDone = (lessonId: unknown) => doneNow.get(String(lessonId)) ?? (progressOf(lessonId)?.["completed_at"] != null || progressOf(lessonId)?.["marked_done_at"] != null);
   const answersNow = new Map<string, Record<number, QuizAnswer>>();
+  // Account (slice 7): what this visit changed.
+  let cancelled = false;
+  let nextPlanId: string | null = null;
+  const withdrawnNow: WithdrawalView[] = [];
+  const invitedNow: TeamView["invites"] = [];
+  const removedNow = new Set<string>();
+  const isMinor = (who: unknown) => (rows["people"] ?? []).find((p) => p["id"] === who)?.["minor"] === true;
   const assignmentRow = (id: string) => (rows["assignments"] ?? []).find((a) => String(a["id"]) === id);
   const summaryOf = (t: Record<string, unknown>): AttemptSummary => ({
     id: String(t["id"]),
@@ -321,7 +338,191 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       if (who === undefined || plan === undefined) return [];
       const used = [...enrolmentsOf(who), ...opened.map((h) => ({ way: h.way, state: h.state }))].filter((e) => e["way"] === "credit" && e["state"] !== "ended").length;
       const until = monthEnd(new Date(SAMPLE_MOMENT));
-      return [{ id: "m1", planId: String(plan["id"]), current: true, ending: false, paidThrough: until, endsAt: null, creditsLeft: Math.max(0, (num(plan["credits"]) ?? 0) - used) }];
+      const renews = addDays(until, 1);
+      return [
+        {
+          id: "m1",
+          planId: String(plan["id"]),
+          current: true,
+          ending: cancelled,
+          paidThrough: until,
+          endsAt: cancelled ? until : null,
+          creditsLeft: Math.max(0, (num(plan["credits"]) ?? 0) - used),
+          renewsAt: cancelled ? null : renews,
+          cancelTakesAt: cancelled ? null : until,
+          nextPlanId,
+          can: { cancel: !cancelled, undo: cancelled, change: !cancelled, manage: true },
+        },
+      ];
+    },
+    cancelMembership: async () => {
+      cancelled = true;
+      return null;
+    },
+    undoCancel: async () => {
+      cancelled = false;
+      return null;
+    },
+    changePlan: async (_id, planId) => {
+      nextPlanId = planId;
+      return null;
+    },
+    // The sample has no payment service: the screen says so.
+    manageCard: async () => null,
+
+    saveDetails: async (name, language) => {
+      const row = byEmail(session ?? "");
+      if (row === undefined) throw new SignInError("other");
+      row["name"] = name.trim();
+      row["language"] = language;
+    },
+    guardianLinks: async (): Promise<GuardianLinkView[]> => {
+      const who = signedIn();
+      return (rows["guardian_links"] ?? [])
+        .filter((l) => l["student_id"] === who)
+        .sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"])))
+        .map((l) => {
+          const state = String(l["state"]);
+          const byOffice = l["office_confirmed_at"] != null;
+          return {
+            id: String(l["id"]),
+            name: str((rows["people"] ?? []).find((p) => p["id"] === l["guardian_id"])?.["name"]) ?? "",
+            state: state === "active" ? "active" : state === "ended" ? "ended" : l["guardian_proved_at"] != null && l["started_by"] === "guardian" && !byOffice && l["student_accepted_at"] == null && !isMinor(who) ? "asked" : "waiting",
+            since: str(l["office_confirmed_at"]) ?? str(l["student_accepted_at"]),
+            endedOn: str(l["ended_at"]),
+            endedByMe: l["ended_by"] === "student",
+            byOffice,
+            copies: isMinor(who),
+          } satisfies GuardianLinkView;
+        });
+    },
+    answerGuardian: async (linkId, accept) => {
+      const l = (rows["guardian_links"] ?? []).find((x) => String(x["id"]) === linkId && x["student_id"] === signedIn());
+      if (l === undefined) throw new Error("no such link");
+      l["state"] = accept ? "active" : "ended";
+      if (accept) l["student_accepted_at"] = new Date(SAMPLE_MOMENT).toISOString();
+      else Object.assign(l, { ended_at: new Date(SAMPLE_MOMENT).toISOString(), ended_by: "student" });
+    },
+    endGuardian: async (linkId) => {
+      const l = (rows["guardian_links"] ?? []).find((x) => String(x["id"]) === linkId && x["student_id"] === signedIn());
+      if (l === undefined || l["office_confirmed_at"] != null) throw new Error("the office confirmed this link");
+      Object.assign(l, { state: "ended", ended_at: new Date(SAMPLE_MOMENT).toISOString(), ended_by: "student" });
+    },
+    devices: async () => {
+      signedIn();
+      return SAMPLE_DEVICES;
+    },
+    myData: async () => {
+      const who = signedIn();
+      const own: Record<string, unknown[]> = {};
+      for (const [ref, list] of Object.entries(rows)) {
+        const mineRows = list.filter((r) => r["person_id"] === who || r["buyer_id"] === who || r["student_id"] === who || (ref === "people" && r["id"] === who));
+        if (mineRows.length > 0) own[ref] = mineRows;
+      }
+      return JSON.stringify(own, null, 2);
+    },
+    forgetMe: async () => {
+      signedIn();
+      session = null;
+    },
+    purchases: async (): Promise<PurchaseView[]> => {
+      const who = signedIn();
+      const certs = (rows["certificates"] ?? []).filter((c) => c["person_id"] === who);
+      const taken = new Set([...(rows["withdrawals"] ?? []).map((w) => String(w["purchase_id"])), ...withdrawnNow.map((w) => w.purchaseId)]);
+      return (rows["purchases"] ?? [])
+        .filter((p) => p["buyer_id"] === who)
+        .sort((a, b) => String(a["created_at"]).localeCompare(String(b["created_at"])))
+        .map((p) => {
+          const offer = offerOf(String(p["offer_id"]));
+          const view = purchaseOf(p, offer, certs, taken, SAMPLE_MOMENT, rows["payments"] ?? []);
+          const course = view.courseId === null ? undefined : courseOf(view.courseId);
+          const key = (rows["people"] ?? []).find((x) => x["id"] === who)?.["name"];
+          const plans = D.ENROLMENTS as readonly { person: string; course: string; parts?: { next?: string } }[];
+          const courses = D.COURSES as readonly { id: string; title: string }[];
+          const plan = plans.find((e) => (D.person(e.person) as { name?: string } | undefined)?.name === key && courses.find((c) => c.id === e.course)?.title === course?.["title"]);
+          // A live course runs to its term's end (Term 1 for this autumn's purchases).
+          const term = (D.TERMS as readonly { from: string; to: string }[]).find((t) => t.to >= view.boughtAt.slice(0, 10));
+          return { ...view, nextPartOn: plan?.parts?.next ?? null, until: view.kind !== "recorded" ? (term?.to ?? null) : null };
+        });
+    },
+    withdrawals: async (): Promise<WithdrawalView[]> => {
+      const who = signedIn();
+      const titleOf = (purchaseId: unknown) => str(offerOf(String((rows["purchases"] ?? []).find((p) => p["id"] === purchaseId)?.["offer_id"]))?.["title"]) ?? "";
+      return [...withdrawnNow, ...(rows["withdrawals"] ?? []).filter((w) => w["person_id"] === who).map((w) => withdrawalOf(w, titleOf(w["purchase_id"])))];
+    },
+    withdraw: async (purchaseId) => {
+      const who = signedIn();
+      const p = (rows["purchases"] ?? []).find((x) => String(x["id"]) === purchaseId && x["buyer_id"] === who);
+      if (p === undefined) throw new Error("no such purchase");
+      const at = new Date(SAMPLE_MOMENT).toISOString();
+      const w = withdrawalOf(
+        { id: `w${String((nextId += 1))}`, purchase_id: p["id"], received_at: at, refund_by: new Date(SAMPLE_MOMENT + 14 * 86_400_000).toISOString(), kind: "not_started", kept: 0, refund: p["price"], state: "received" },
+        str(offerOf(String(p["offer_id"]))?.["title"]) ?? "",
+      );
+      withdrawnNow.unshift(w);
+      return w;
+    },
+    invoices: async (): Promise<MyInvoice[]> => {
+      const name = str((rows["people"] ?? []).find((x) => x["id"] === signedIn())?.["name"]);
+      const all = D.INVOICES as readonly { no: string; what: string; amount: number; state: string; student?: string; due?: string; paid?: string | null }[];
+      return all.filter((i) => i.student === name).map((i) => ({ no: i.no, what: i.what, amount: i.amount / 100, state: i.state === "paid" ? "paid" : "due", due: i.due ?? null, paid: i.paid ?? null }));
+    },
+    accountRoles: async () => {
+      const who = mine();
+      return { team: (rows["seats"] ?? []).some((s) => s["buyer_id"] === who), affiliate: (rows["affiliates"] ?? []).some((a) => a["person_id"] === who && a["state"] === "active") };
+    },
+    team: async (): Promise<TeamView | null> => {
+      const who = signedIn();
+      const seat = (rows["seats"] ?? []).find((s) => s["buyer_id"] === who);
+      if (seat === undefined) return null;
+      const list = (rows["seat_holders"] ?? []).filter((h) => h["seat_id"] === seat["id"]);
+      const all = list.filter((h) => h["removed_at"] == null && !removedNow.has(String(h["id"])));
+      // The comps' seven holders (two not started yet), then the invite still open.
+      const named = (h: Record<string, unknown>) => D.SEAT_HOLDERS[list.indexOf(h)] !== undefined;
+      const accepted = all.filter(named);
+      const statusOf = (i: number): TeamView["holders"][number]["status"] => {
+        const s = (D.SEAT_HOLDERS as readonly { status: string }[])[i]?.status;
+        return s === "Finished" ? "finished" : s === "Started" ? "started" : "not_started";
+      };
+      return {
+        company: str(seat["company"]) ?? "",
+        course: str(offerOf(String(seat["offer_id"]))?.["title"]) ?? "",
+        seats: num(seat["count"]) ?? 0,
+        // The holders' names as the comps give them (first name and initial): a seat shows no more (D49's privacy).
+        holders: accepted.map((h) => ({ id: String(h["id"]), name: String(D.SEAT_HOLDERS[list.indexOf(h)]?.name), status: statusOf(list.indexOf(h)) })),
+        invites: [...all.filter((h) => !named(h)).map((h) => ({ id: String(h["id"]), email: String(h["email"]), sent: String(h["invited_at"]) })), ...invitedNow],
+      };
+    },
+    inviteSeat: async (email) => {
+      signedIn();
+      invitedNow.push({ id: `i${String((nextId += 1))}`, email: email.trim().toLowerCase(), sent: new Date(SAMPLE_MOMENT).toISOString() });
+    },
+    removeSeat: async (holderId) => {
+      signedIn();
+      const i = invitedNow.findIndex((x) => x.id === holderId);
+      if (i >= 0) invitedNow.splice(i, 1);
+      else removedNow.add(holderId);
+    },
+    referrals: async (): Promise<ReferralsView | null> => {
+      const who = signedIn();
+      const aff = (rows["affiliates"] ?? []).find((a) => a["person_id"] === who && a["state"] === "active");
+      if (aff === undefined) return null;
+      const key = str((rows["people"] ?? []).find((x) => x["id"] === who)?.["email"])?.split(".")[0];
+      const ledger = (D.LEDGER as { lines: readonly { payee: string; kind: string; date: string; amount: number }[] }).lines.filter((l) => l.payee === key);
+      return {
+        link: referralLink(str(aff["code"]) ?? SAMPLE_REFERRAL_CODE),
+        lines: (rows["referrals"] ?? [])
+          .filter((r) => r["affiliate_id"] === aff["id"] && r["state"] !== "clicked")
+          .sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"])))
+          .map((r) => {
+            const own = r["state"] === "refused";
+            const line = ledger.find((l) => l.kind === (own ? "refused" : "referral") && l.date === String(r["created_at"]).slice(0, 10));
+            const sold = (rows["purchases"] ?? []).find((p) => p["id"] === r["purchase_id"]);
+            const title = sold === undefined ? null : str(offerOf(String(sold["offer_id"]))?.["title"]);
+            return { id: String(r["id"]), on: String(r["created_at"]), own, title, amount: line === undefined ? null : line.amount / 100, payableFrom: str(r["payable_at"]), why: str(r["refused_why"]) };
+          }),
+        taxGiven: aff["tax_data_at"] != null,
+      };
     },
     // The sample charges nothing: the screen says so.
     joinPlan: async () => null,

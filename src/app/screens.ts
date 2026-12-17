@@ -35,6 +35,10 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   assignment: ["Save draft", "Hand in, with files", "Ask for an extension"],
   peer: ["Peer review (S12)", "Send feedback"],
   grades: ["Grades and certificates (S14)"],
+  account: ["Account (S20)", "Edit details", "My applications", "Ask to erase", "Sign out everywhere (S20)"],
+  money: ["Purchases", "Cancel, undo", "Change plan from the next renewal", "Change card", "Withdraw (form)"],
+  team: ["Team seats (S21)", "Invite to a seat", "Remove or cancel an invite"],
+  referrals: ["Referrals (S23)"],
   report: ["Report card (print)"],
   check: ["Certificate check (S22)"],
   quiz: ["Quiz rules (S13)", "Start attempt", "Fetch a question", "Save an answer", "Hand in attempt", "Quiz result"],
@@ -50,6 +54,10 @@ export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>>
   // S7b and S7c read the week S15 reads (LA1); without it Today is My learning.
   day: { week: "Schedule (S15)" },
   schedule: { feed: "Calendar feed (ICS)", reset: "Reset the feed link" },
+  // S20's parts that wait: who follows (LA10), devices (LA13), the download (LA25); S20m's invoices and withdrawing (LA26); S23's tax details.
+  account: { follow: "Accept, decline or end a guardian link", devices: "Devices", download: "Download my data" },
+  money: { invoices: "Invoices", withdraw: "Withdraw (confirm)" },
+  referrals: { tax: "Tax details" },
 };
 
 export const doorNamed = (name: string): Door | undefined => DOORS.find((d) => d.name === name);
