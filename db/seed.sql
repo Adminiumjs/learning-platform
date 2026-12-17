@@ -7,8 +7,8 @@
 
 BEGIN;
 
-INSERT INTO learning_platform_settings ("id", "school_name", "mark", "address", "country", "email", "phone", "zone", "currency", "language", "minimum_age", "age_of_majority", "keep_years", "keep_signed_in_days", "idle_days", "release_day", "release_time", "vat_rate", "prices_include_vat", "complete_share", "fernusg_notice", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "instructor_share", "peer_review_on", "study_rooms_on", "reviews_on", "certificate_title", "tagline", "logo", "accent", "look", "sells_eu", "eu_on") VALUES
-  (1, 'Tessera Languages', NULL, 'Rua das Flores 41, 1200-194 Lisboa (SAMPLE)', 'PT', 'office@example.com', '+351 21 000 0000', 'Europe/Lisbon', 'EUR', 'en', 16, 18, 5, 30, 7, 'mon', '07:00', 23, TRUE, 70, FALSE, TRUE, 20, 30, 50, TRUE, TRUE, TRUE, 'Certificate of completion', 'Languages in Lisbon, in class and online', NULL, NULL, 'classroom', NULL, NULL);
+INSERT INTO learning_platform_settings ("id", "school_name", "mark", "address", "country", "email", "phone", "zone", "currency", "language", "minimum_age", "age_of_majority", "keep_years", "keep_signed_in_days", "idle_days", "release_day", "release_time", "academy_pass", "school_pass", "grace_days", "vat_rate", "prices_include_vat", "complete_share", "fernusg_notice", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "instructor_share", "peer_review_on", "study_rooms_on", "reviews_on", "certificate_title", "tagline", "logo", "accent", "look", "sells_eu", "eu_on") VALUES
+  (1, 'Tessera Languages', NULL, 'Rua das Flores 41, 1200-194 Lisboa (SAMPLE)', 'PT', 'office@example.com', '+351 21 000 0000', 'Europe/Lisbon', 'EUR', 'en', 16, 18, 5, 30, 7, 'mon', '07:00', 60, 10, 0, 23, TRUE, 70, FALSE, TRUE, 20, 30, 50, TRUE, TRUE, TRUE, 'Certificate of completion', 'Languages in Lisbon, in class and online', NULL, NULL, 'classroom', NULL, NULL);
 
 INSERT INTO learning_platform_staff ("id", "created_at", "name", "email", "user_id", "kind", "active", "bio", "photo", "tax_data_at", "payout_note") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 'Inês Carvalho', 'ines.carvalho@example.com', 'ines', 'head', TRUE, NULL, NULL, NULL, NULL),

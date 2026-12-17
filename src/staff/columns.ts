@@ -6,7 +6,7 @@
 export type ColumnKind = "n" | "b" | "j" | "d" | "t";
 
 export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, ColumnKind>>>> = {
-  settings: {id:"n",minimum_age:"n",age_of_majority:"n",keep_years:"n",keep_signed_in_days:"n",idle_days:"n",vat_rate:"n",prices_include_vat:"b",complete_share:"n",fernusg_notice:"b",affiliates_on:"b",affiliate_rate:"n",affiliate_hold_days:"n",instructor_share:"n",peer_review_on:"b",study_rooms_on:"b",reviews_on:"b",sells_eu:"b",eu_on:"n"},
+  settings: {id:"n",minimum_age:"n",age_of_majority:"n",keep_years:"n",keep_signed_in_days:"n",idle_days:"n",academy_pass:"n",school_pass:"n",grace_days:"n",vat_rate:"n",prices_include_vat:"b",complete_share:"n",fernusg_notice:"b",affiliates_on:"b",affiliate_rate:"n",affiliate_hold_days:"n",instructor_share:"n",peer_review_on:"b",study_rooms_on:"b",reviews_on:"b",sells_eu:"b",eu_on:"n"},
   people: {id:"n",created_at:"t",age_confirmed:"b",birth_date:"d",minor:"b",invited_at:"t",bounced_at:"t"},
   guardian_links: {id:"n",created_at:"t",guardian_id:"n",student_id:"n",guardian_proved_at:"t",student_accepted_at:"t",office_confirmed_at:"t",ended_at:"t"},
   affiliates: {id:"n",created_at:"t",person_id:"n",rate:"n",tax_data_at:"t"},

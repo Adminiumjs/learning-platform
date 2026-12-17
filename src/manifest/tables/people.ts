@@ -43,6 +43,11 @@ export const SETTINGS: Table = table(
     int("idle_days", "Signed out after idle (days)", { default: 7 }),
     choice("release_day", "Weekly release day", { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }, { default: "mon" }),
     hhmm("release_time", "Release time"),
+    // Grading (O9): the academy marks in percent, the school out of 20; each kind with its pass mark (O8's "Passing so far").
+    int("academy_pass", "Academy pass mark (%)", { default: 60 }),
+    int("school_pass", "School pass mark (out of 20)", { default: 10 }),
+    // Work handed in up to this many days after its due date still counts as on time (O9).
+    int("grace_days", "Grace after a due date (days)", { default: 0 }),
     // Prices include VAT at this rate unless a course says otherwise (D12: the rate comes from the setting and the buyer's country).
     decimal("vat_rate", "VAT on courses (%)", 2, { default: 0, rules: { personal: false } }),
     bool("prices_include_vat", "Prices include VAT", true, { rules: { personal: false } }),

@@ -401,6 +401,30 @@
             }
           },
           {
+            "ref": "academy_pass",
+            "type": "int",
+            "label": {
+              "en-US": "Academy pass mark (%)"
+            },
+            "default": 60
+          },
+          {
+            "ref": "school_pass",
+            "type": "int",
+            "label": {
+              "en-US": "School pass mark (out of 20)"
+            },
+            "default": 10
+          },
+          {
+            "ref": "grace_days",
+            "type": "int",
+            "label": {
+              "en-US": "Grace after a due date (days)"
+            },
+            "default": 0
+          },
+          {
             "ref": "vat_rate",
             "type": "decimal",
             "scale": 2,
