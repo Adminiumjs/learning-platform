@@ -108,6 +108,9 @@ const SPECS: PageSpec[] = [
   page("withdrawals", "Withdrawals", "money", "undo-2", 3, "withdrawals", [ref("purchase_id"), ref("person_id"), when("received_at"), when("refund_by"), sel("kind"), cash("kept"), cash("refund"), sel("state")]),
   page("shares", "Share rules", "money", "percent", 4, "share_rules", [ref("course_id"), ref("staff_id"), num("percent"), when("from_at"), when("until_at")]),
   page("affiliates", "Affiliates", "money", "link", 5, "affiliates", [ref("person_id"), f("code"), sel("state"), num("rate")]),
+  // Memberships (O10): what a plan opens, and the members Adminium keeps in step.
+  page("membership-plans", "Membership plans", "money", "badge-percent", 6, "membership_plans", [title("name"), cash("price"), sel("period"), num("period_count"), sel("covers"), num("credits"), sel("content_kind"), num("trial_days"), toggle("active")]),
+  page("memberships", "Members", "money", "users-round", 7, "memberships", [f("email"), ref("person_id"), ref("plan_id"), sel("status"), day("paid_through"), when("renews_at"), sel("way"), wide("staff_note")]),
   // ── reports ────────────────────────────────────────────────────────────────
   page("outbox", "E-mails", "reports", "mail", 1, "outbox", [sel("kind"), ref("person_id"), f("to_address"), sel("status"), when("due_at"), when("sent_at"), f("error")]),
   // ── settings ───────────────────────────────────────────────────────────────

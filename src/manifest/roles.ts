@@ -109,9 +109,17 @@ const OFFICE_WRITES = [
   "conversation_messages",
   "announcements",
 ];
-const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "share_rules", "referrals", "affiliates"];
+const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "share_rules", "referrals", "affiliates", "membership_plans", "plan_courses"];
+/**
+ * A membership and its periods are Adminium's (`memberships.ts`): staff write
+ * a note on a member and nothing else of either table, and do the front
+ * desk's work through the actions `memberships:@:manage` gives.
+ */
+const MEMBER_TABLES = ["memberships", "membership_periods"];
+export const MEMBER_LIMITS = { memberships: { writable: ["staff_note"] } };
+const MEMBER_WORK = ["memberships:@:manage", ...grant("memberships", "update")];
 /** Nobody deletes the money, the outbox or a certificate: they are voided, ended or revoked. */
-const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals"]);
+const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans"]);
 const writes = (tables: string[]) => tables.flatMap((t) => grant(t, "create", "update", ...(NEVER_DELETED.has(t) ? [] : ["delete"])));
 
 /** The students' contact details a role works with: the office and finance write to people; teachers read names only. */
@@ -197,9 +205,11 @@ export const ROLES = [
       ...writes(OFFICE_WRITES),
       // An outside payment is recorded by the office (D4); a refund is finance's.
       ...grant("payments", "create"),
+      ...MEMBER_WORK,
       ...CONTACT_PII.map(pii),
-      ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox"),
+      ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox", "memberships"),
     ],
+    limits: MEMBER_LIMITS,
   },
   {
     key: "finance",
@@ -210,8 +220,10 @@ export const ROLES = [
       ...writes(FINANCE_WRITES),
       ...CONTACT_PII.map(pii),
       "payments:@:refund",
-      ...pages("purchases", "payments", "withdrawals", "shares", "affiliates", "seats", "people", "outbox"),
+      ...MEMBER_WORK,
+      ...pages("purchases", "payments", "withdrawals", "shares", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
+    limits: MEMBER_LIMITS,
   },
   {
     key: "head",
@@ -219,10 +231,12 @@ export const ROLES = [
     permissions: [
       "app:@:staff",
       ...EVERY_TABLE.map(read),
-      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff")),
+      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff" && !MEMBER_TABLES.includes(t))),
+      ...MEMBER_WORK,
       ...CONTACT_PII.map(pii),
       "payments:@:refund",
       ...PAGE_REFS.map(view),
     ],
+    limits: MEMBER_LIMITS,
   },
 ];

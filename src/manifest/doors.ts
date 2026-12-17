@@ -1,17 +1,23 @@
 /**
  * Every door the comps draw on the customer side (`designs/plan-92/build/
  * entries.mjs`, 85 of them), and how each is served today: by a public entry
- * of `public.ts` (`table` and `method`), by Adminium itself (`engine`), or not
+ * of `public.ts` (`table` and `method`), by Adminium itself (`engine`: the legal pages, sign-out
+ * and, since rc.13, the membership door the public client reads through
+ * `memberships.*`), or not
  * yet, waiting on a named change (`waits`). `doors.test.ts` keeps the list
  * honest: a served door has its entry, and the entries stay under the cap.
  *
  * The waits:
- *   LA1   gate conditions (plan 90's S7 holds as a list): what a learner may
- *         read or write because they hold an enrolment, a unlock or a seat;
+ *   LA1   gate conditions: what a learner may read or write because they
+ *         hold an enrolment, an unlock or a seat. Adminium 0.4.0-rc.13's
+ *         `holds` (a membership, or rows of the app's naming the person) is
+ *         its base, but on its own it would open every lesson of a course
+ *         at once: no date window, drip, class release or prerequisite, no
+ *         files, and no gate on an update or a delete. So these doors stay
+ *         shut until LA1, rather than open wider than the comps;
  *   LA3   gated media; LA4 the quiz door; LA6 seats; LA7 the calendar feed;
  *   LA10  guardians; LA13 devices; LA14 the accessibility legal kind;
  *   LA16  sale evidence (checkout);
- *   plan-90       membership plans and their changes;
  *   invoices      the Invoices add-on's `invoice@1` tables;
  *   LA24          a public list's children (a published course's outline):
  *                 `visibleWith` needs a claimed person today (new ask);
@@ -36,7 +42,7 @@ export const DOORS: Door[] = [
   V.entry("Courses (S1)", "courses"),
   V.waits("Course page (S2)", "LA24"),
   V.entry("Programme page (S3)", "programmes"),
-  V.waits("Membership plans (S4)", "plan-90"),
+  V.engine("Membership plans (S4)", "memberships.available"),
   V.entry("Compare the ways in (S18)", "offers"),
   V.waits("Open course, no sign-in (S2 open)", "LA24", "LA3"),
   V.entry("Certificate check (S22)", "certificates"),
@@ -90,14 +96,14 @@ export const DOORS: Door[] = [
 
   M.waits("Start checkout (S5)", "LA16"),
   M.waits("Enrol free", "LA1"),
-  M.waits("Use a credit", "LA1", "plan-90"),
+  M.waits("Use a credit", "LA1"),
   M.entry("Join the waiting list", "waiting_list", "POST"),
   M.waits("Ask a guardian to approve", "LA10"),
   M.entry("Purchases", "purchases"),
-  M.waits("Membership", "plan-90"),
-  M.waits("Cancel, undo", "plan-90"),
-  M.waits("Change plan from the next renewal", "plan-90"),
-  M.waits("Change card", "plan-90"),
+  M.engine("Membership", "memberships.mine and join"),
+  M.engine("Cancel, undo", "memberships.cancel and undo"),
+  M.engine("Change plan from the next renewal", "memberships.change"),
+  M.engine("Change card", "memberships.manage"),
   M.waits("Invoices", "invoices"),
   M.entry("Withdraw (form)", "withdrawals"),
   M.waits("Withdraw (confirm)", "LA26"),
@@ -127,4 +133,4 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "LA16"),
 ];
 
-export const WAIT_REASONS = ["LA1", "LA3", "LA4", "LA6", "LA7", "LA10", "LA13", "LA14", "LA16", "plan-90", "invoices", "LA24", "LA25", "LA26", "name-formula"];
+export const WAIT_REASONS = ["LA1", "LA3", "LA4", "LA6", "LA7", "LA10", "LA13", "LA14", "LA16", "invoices", "LA24", "LA25", "LA26", "name-formula"];

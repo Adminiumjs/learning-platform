@@ -87,7 +87,9 @@ export const PAYMENTS: Table = table(
     createdAt,
     clientKey,
     text("ref", 12, "Reference", { rules: { code: { prefix: "PA-", length: 6 } } }),
-    fk("purchase_id", "purchases", "Purchase"),
+    // A purchase's payment, or a membership period's (written by Adminium).
+    fk("purchase_id", "purchases", "Purchase", true),
+    fk("period_id", "membership_periods", "Membership payment", true),
     money("amount", "Amount"),
     text("currency", 3, "Currency", opt),
     int("part", "Part", opt),
@@ -96,7 +98,7 @@ export const PAYMENTS: Table = table(
     // The provider's fee (LM2), for the ledger's lines.
     money("fee", "Provider fee", opt),
     money("refunded", "Refunded", opt),
-    text("payment_ref", 120, "Provider reference", opt),
+    text("payment_ref", 120, "Provider reference", { ...opt, unique: true }),
     text("provider", 40, "Provider", opt),
     // Recorded by the office (D4).
     text("recorded_by", 120, "Recorded by", { ...opt, rules: stampWho }),

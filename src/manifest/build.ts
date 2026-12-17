@@ -13,6 +13,7 @@
  */
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
+import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { MODULES } from "./modules.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { PEOPLE } from "./people.ts";
@@ -29,7 +30,7 @@ export const VERSION = "0.2.0";
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.0-rc.12";
+export const MIN_ADMINIUM = "0.4.0-rc.14";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -68,6 +69,8 @@ export function buildManifest(): Record<string, unknown> {
     people: PEOPLE,
     recordClasses: RECORD_CLASSES,
     publicAccess: [...PUBLIC_ACCESS, ...CHECK_ACCESS],
+    payments: PAYMENTS,
+    memberships: MEMBERSHIPS,
   };
 }
 

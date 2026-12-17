@@ -93,8 +93,8 @@ export const COURSE_UNLOCKS: Table = table(
     createdAt,
     fk("person_id", "people", "Member"),
     fk("course_id", "courses", "Course"),
-    // The membership the credit came from (plan 90's memberships; linked when plan 90 is on the floor).
-    int("membership_id", "Membership"),
+    // The membership the credit came from (Adminium's memberships, rc.13).
+    fk("membership_id", "memberships", "Membership"),
     text("period", 7, "Credit month", { rules: { validation: { minLength: 7, maxLength: 7 } } }),
     at("recalled_at", "Recalled", opt),
   ],

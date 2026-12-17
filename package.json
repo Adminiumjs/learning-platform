@@ -14,15 +14,15 @@
     "manifest:draft": "vite-node scripts/write-manifest.ts --draft"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "0.4.0-rc.12",
-    "@adminiumjs/public-client": "0.4.0-rc.12",
+    "@adminiumjs/legal-kit": "0.4.0-rc.14",
+    "@adminiumjs/public-client": "0.4.0-rc.14",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adminiumjs/app-kit": "0.4.0-rc.12",
-    "@adminiumjs/manifest": "0.4.0-rc.12",
+    "@adminiumjs/app-kit": "0.4.0-rc.14",
+    "@adminiumjs/manifest": "0.4.0-rc.14",
     "@types/node": "^26.1.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
