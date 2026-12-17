@@ -13289,7 +13289,8 @@
           "assignment_id": null,
           "title": "Homework 1",
           "out_of": 100,
-          "position": 1
+          "position": 1,
+          "typed": false
         },
         {
           "@label": "item:c7:1",
@@ -13302,7 +13303,8 @@
           "assignment_id": null,
           "title": "Homework 2",
           "out_of": 100,
-          "position": 2
+          "position": 2,
+          "typed": false
         },
         {
           "@label": "item:c7:2",
@@ -13315,7 +13317,8 @@
           "assignment_id": null,
           "title": "Homework 3",
           "out_of": 100,
-          "position": 3
+          "position": 3,
+          "typed": false
         },
         {
           "@label": "item:c7:3",
@@ -13328,7 +13331,8 @@
           "assignment_id": null,
           "title": "Unit 1 check",
           "out_of": 100,
-          "position": 4
+          "position": 4,
+          "typed": false
         },
         {
           "@label": "item:c7:4",
@@ -13341,7 +13345,8 @@
           "assignment_id": null,
           "title": "Unit 2 check",
           "out_of": 100,
-          "position": 5
+          "position": 5,
+          "typed": false
         },
         {
           "@label": "item:c7:5",
@@ -13354,7 +13359,8 @@
           "assignment_id": null,
           "title": "Unit 3 check",
           "out_of": 100,
-          "position": 6
+          "position": 6,
+          "typed": false
         },
         {
           "@label": "item:c7:6",
@@ -13367,7 +13373,8 @@
           "assignment_id": null,
           "title": "Final",
           "out_of": 100,
-          "position": 7
+          "position": 7,
+          "typed": false
         },
         {
           "@label": "item:c8:0",
@@ -13380,7 +13387,8 @@
           "assignment_id": null,
           "title": "Speaking 1",
           "out_of": 20,
-          "position": 1
+          "position": 1,
+          "typed": false
         },
         {
           "@label": "item:c8:1",
@@ -13393,7 +13401,8 @@
           "assignment_id": null,
           "title": "Writing 1",
           "out_of": 20,
-          "position": 2
+          "position": 2,
+          "typed": false
         },
         {
           "@label": "item:c8:2",
@@ -13406,7 +13415,8 @@
           "assignment_id": null,
           "title": "Test 1 (paper)",
           "out_of": 20,
-          "position": 3
+          "position": 3,
+          "typed": true
         },
         {
           "@label": "item:c8:3",
@@ -13421,7 +13431,8 @@
           },
           "title": "Vocabulary 3",
           "out_of": 20,
-          "position": 4
+          "position": 4,
+          "typed": false
         }
       ]
     },

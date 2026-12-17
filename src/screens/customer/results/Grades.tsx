@@ -12,6 +12,7 @@ import type { GradeScale } from "../../../data/catalogue.ts";
 import type { CourseGrades, MyCertificate, ReportCardView, School } from "../../../data/port.ts";
 import { dateOf } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { resultOn, resultShare } from "../../../lib/gradebook.ts";
 
 type T = ReturnType<typeof useI18n>["t"];
 
@@ -35,8 +36,16 @@ export const initialsOf = (name: string): string =>
     .map((w) => `${w[0]!.toUpperCase()}.`)
     .join(" ");
 
+/** The course's weighted result so far (`lib/gradebook.ts`, the rule E15 shows the teacher), on its scale; null with no mark. */
+export function soFarOf(course: CourseGrades): number | null {
+  const cats = course.categories.map((c) => ({ id: c.name, name: c.name, weight: c.weight }));
+  const items = course.items.map((i) => ({ id: i.id, categoryId: i.category, outOf: i.outOf }));
+  return resultOn(resultShare(cats, items, (id) => course.items.find((i) => i.id === id)?.mark ?? null, course.scale), course.scale);
+}
+
 function CourseCard({ course }: { course: CourseGrades }) {
   const { t } = useI18n();
+  const soFar = soFarOf(course);
   return (
     <section className="card pad col" style={{ gap: 12 }} aria-labelledby={`g-${course.courseId}`}>
       <div className="row">
@@ -81,6 +90,11 @@ function CourseCard({ course }: { course: CourseGrades }) {
           </tbody>
         </table>
       </div>
+      {soFar !== null ? (
+        <p className="tiny">
+          {t("grades.soFar")} <Mono>{course.scale === "twenty" ? `${String(soFar)} / 20` : `${String(soFar)}%`}</Mono>
+        </p>
+      ) : null}
       {course.waiting.map((w) => (
         <Note key={w} tone="t-info" icon="hourglass">
           {t("grades.waiting", { title: w })}

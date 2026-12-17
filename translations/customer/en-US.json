@@ -933,5 +933,6 @@
   "help.guardianQ": "Can a parent follow a student's learning?",
   "help.guardianA": "Yes, once the school links them. The parent sees the timetable, grades, attendance and copies of messages from staff; never the student's notes or private work.",
   "help.certificateQ": "How does someone check my certificate?",
-  "help.certificateA": "Each certificate has a code and a QR. Anyone can type the code on the certificate check page and see whether it is real."
+  "help.certificateA": "Each certificate has a code and a QR. Anyone can type the code on the certificate check page and see whether it is real.",
+  "grades.soFar": "So far, by the weights of what is marked:"
 }

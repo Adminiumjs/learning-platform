@@ -406,6 +406,8 @@ export const GRADE_ITEMS: Table = table(
     text("title", 140, "Title"),
     decimal("out_of", "Out of", 2, opt),
     int("position", "Order", { default: 1 }),
+    // Marked on paper and typed into the gradebook (E15m), not through grading a piece of work (E8).
+    bool("typed", "Marks typed in the gradebook", false),
   ],
   { keyField: "title" },
 );

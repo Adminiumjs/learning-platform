@@ -24,7 +24,9 @@ export type CustomerView = "home" | "signin" | "course" | "compare" | "programme
 export type StaffView =
   | "today"
   // T16: the office, finance, the head, memberships and set-up (O1–O11).
-  | "programmes" | "timetable" | "admissions" | "instructors" | "reportcards" | "fees" | "earnings" | "memberships" | "reports" | "settings" | "setup";
+  | "programmes" | "timetable" | "admissions" | "instructors" | "reportcards" | "fees" | "earnings" | "memberships" | "reports" | "settings" | "setup"
+  // T18: the extras' own screens (E14, E15), built ahead of T15's other teacher screens.
+  | "gradebook" | "certificates";
 export type View = CustomerView | StaffView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: MessageKey };
@@ -84,6 +86,11 @@ export const SURFACE_NAV = [
   { id: "memberships", path: "memberships", view: "memberships", side: "staff", icon: "repeat", labelKey: "staffnav.memberships", requires: "table:@payments:update" },
   { id: "reports", path: "reports", view: "reports", side: "staff", icon: "chart-column", labelKey: "staffnav.reports", requires: "table:@applications:read" },
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "staffnav.schoolSettings", requires: "table:@settings:update" },
+  /*
+   * T18's teacher screens: Teach › Gradebook (E15) and Content › Certificates (E14). Each `requires` a right only the
+   * roles whose menu has it hold: the teacher, the head and the owner.
+   */
+  { id: "gradebook", path: "gradebook", view: "gradebook", side: "staff", icon: "table-2", labelKey: "staffnav.gradebook", requires: "table:@grade_categories:update" },
   { id: "setup", path: "set-up", view: "setup", side: "staff", icon: "school", labelKey: "setup.title", requires: "table:@settings:update" },
 ] as const satisfies readonly Entry[];
 

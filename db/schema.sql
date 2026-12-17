@@ -398,7 +398,8 @@ CREATE TABLE learning_platform_grade_items (
   "assignment_id" INTEGER REFERENCES learning_platform_assignments (id),
   "title" VARCHAR(140) NOT NULL,
   "out_of" NUMERIC(18, 2),
-  "position" INTEGER NOT NULL DEFAULT 1
+  "position" INTEGER NOT NULL DEFAULT 1,
+  "typed" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE learning_platform_grades (

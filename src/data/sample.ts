@@ -887,6 +887,7 @@ export function buildSample(): SampleBundle {
         title,
         out_of: g.scale === "percent" ? 100 : 20,
         position: i + 1,
+        typed: /\(paper\)/.test(title),
       })),
     ),
   );

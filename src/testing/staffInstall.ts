@@ -17,7 +17,7 @@ export const ZONE = "Europe/Lisbon";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 
 /** The roles a member of staff is invited in, by the name Adminium gives them. */
-export const STAFF_ROLE_NAMES = { office: "School office", finance: "Finance", head: "Head of school", instructor: "Open-teaching instructor" } as const;
+export const STAFF_ROLE_NAMES = { office: "School office", finance: "Finance", head: "Head of school", instructor: "Open-teaching instructor", teacher: "Teacher" } as const;
 export type StaffKey = keyof typeof STAFF_ROLE_NAMES;
 
 export interface Tessera {
@@ -72,5 +72,14 @@ export async function installTessera(engine: Engine, portBase: number, database:
     const refresh = async () => parseStaffConfig(ok(await caller.get(`/apps/${KEY}/staff/surface-config.json`)))?.csrfToken ?? null;
     return liveStaff(config, refresh, caller.fetcher());
   };
+  // T18: the teacher signs in as Daniel Okafor (B1 Evenings), and the owner lists Daniel on Teen B1 too, so the teacher's
+  // own rows (`belongs.ts`) hold a percent course and a 0–20 one.
+  const ownerPort = await port("owner");
+  const teacherId = (await port("teacher")).me().id;
+  const staffRows = await ownerPort.rows("staff");
+  const daniel = staffRows.find((s) => s["name"] === "Daniel Okafor")!;
+  await ownerPort.update("staff", daniel["id"], { user_id: teacherId });
+  const teenB1 = (await ownerPort.rows("courses")).find((c) => c["title"] === "Teen B1 — 2026/27")!;
+  await ownerPort.create("course_staff", { course_id: teenB1["id"], staff_id: daniel["id"], role: "teacher", grades: true });
   return { server, owner, connectionId, callers, port };
 }

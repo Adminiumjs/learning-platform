@@ -23,6 +23,7 @@ import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { dayIn } from "../staff/format.ts";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
+import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights } from "../screens/staff/Gradebook.tsx";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -328,6 +329,42 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           expect(after["published_at"]).toBeTruthy();
           expect(after["comment"]).toBe("A good start.");
           expect(linesOf(d, after)[0]!["comment"]).toBe("Clear and confident.");
+        });
+      });
+
+      // ── T18 ────────────────────────────────────────────────────────────────────────────────────────────────────
+      describe("E15 gradebook (T18)", () => {
+        it("the teacher keeps their own courses' books: a paper mark, an item, the weights", async () => {
+          const teacher = await at.port("teacher");
+          expect(teacher.me().role).toBe("teacher");
+          let d = await loadBook(teacher);
+          const mine = coursesFor(d, teacher.me()).map((c) => c["title"]);
+          expect(mine).toEqual(expect.arrayContaining(["B1 Evenings — Term 1", "Teen B1 — 2026/27"]));
+          // Adminium gives a teacher their own courses' rows alone.
+          expect(d.courses.some((c) => c["title"] === "Portuguese for Newcomers (A1)")).toBe(false);
+          const teen = d.courses.find((c) => c["title"] === "Teen B1 — 2026/27")!;
+          let book = bookOf(d, teen["id"])!;
+          const test1 = book.items.find((i) => i["typed"] === true)!;
+          const maya = book.students.find((p) => p["name"] === "Maya Costa")!;
+          expect(book.markOf(test1["id"], maya["id"])).toBe(12);
+          expect(await saveMarks(teacher, d, book, { [cellKey(test1["id"], maya["id"])]: "14.5" }, new Date().toISOString(), t)).toBe(1);
+          d = await loadBook(teacher);
+          book = bookOf(d, teen["id"])!;
+          expect(book.markOf(test1["id"], maya["id"])).toBe(14.5);
+          expect(d.grades.find((g) => g["grade_item_id"] === test1["id"] && g["person_id"] === maya["id"])).toMatchObject({ graded_by: teacher.me().id, released: true });
+          expect(await addItem(teacher, d, teen["id"], { title: `Dictation ${engine}`, categoryId: String(book.categories[1]!["id"]), outOf: "20" }, t)).toMatchObject({ typed: true, out_of: 20 });
+          const b1 = d.courses.find((c) => c["title"] === "B1 Evenings — Term 1")!;
+          const rows = bookOf(d, b1["id"])!.categories.map((c) => ({ id: String(c["id"]), name: String(c["name"]), weight: String(c["weight"]) }));
+          await saveWeights(teacher, d, b1["id"], [{ ...rows[0]!, weight: "25" }, rows[1]!, { ...rows[2]!, weight: "45" }], t);
+          d = await loadBook(teacher);
+          expect(bookOf(d, b1["id"])!.categories.map((c) => [c["name"], Number(c["weight"])])).toEqual([["Homework", 25], ["Quizzes", 30], ["Final", 45]]);
+        });
+        it("the office may not add an item; the instructor reads no gradebook", async () => {
+          const office = await at.port("office");
+          const d = await loadBook(office);
+          const teen = d.courses.find((c) => c["title"] === "Teen B1 — 2026/27")!;
+          await expect(addItem(office, d, teen["id"], { title: "Not mine", categoryId: null, outOf: "20" }, t)).rejects.toThrow();
+          await expect(loadBook(await at.port("instructor"))).rejects.toThrow();
         });
       });
     });

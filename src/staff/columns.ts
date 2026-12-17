@@ -27,7 +27,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   peer_assignments: {id:"n",assignment_id:"n",course_id:"n",submission_id:"n",reviewer_id:"n",due_at:"t"},
   peer_reviews: {id:"n",created_at:"t",peer_assignment_id:"n",course_id:"n",submitted_at:"t",hidden:"b"},
   grade_categories: {id:"n",course_id:"n",weight:"n",position:"n"},
-  grade_items: {id:"n",course_id:"n",category_id:"n",assignment_id:"n",out_of:"n",position:"n"},
+  grade_items: {id:"n",course_id:"n",category_id:"n",assignment_id:"n",out_of:"n",position:"n",typed:"b"},
   grades: {id:"n",created_at:"t",grade_item_id:"n",course_id:"n",person_id:"n",mark:"n",attempt_id:"n",submission_id:"n",graded_at:"t",released:"b"},
   programmes: {id:"n",created_at:"t",applications_on:"b"},
   year_levels: {id:"n",programme_id:"n",position:"n",term_fee:"n"},

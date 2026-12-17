@@ -12,13 +12,19 @@ import { dayIn } from "./format.ts";
 import type { StaffRole } from "./nav.ts";
 import type { ModuleId, Row, SampleExtra, StaffMe, StaffPort } from "./port.ts";
 
-/** The comps' people (`WHO`, lib.mjs:231): Inês the owner and head, Rui the office, Beatriz finance, Kofi an instructor. */
+/**
+ * The comps' people (`WHO`, lib.mjs:231): Inês the owner and head, Rui the office, Beatriz finance, Kofi an instructor;
+ * Daniel (B1 Evenings) and Marta (Teen B1) teachers, and Leonor an assistant (P3's boards, T18).
+ */
 export const PERSONAS = {
   ines: "owner",
   head: "head",
   rui: "office",
   beatriz: "finance",
   kofi: "instructor",
+  daniel: "teacher",
+  marta: "teacher",
+  leonor: "assistant",
 } as const satisfies Record<string, StaffRole>;
 export type Persona = keyof typeof PERSONAS;
 

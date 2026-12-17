@@ -3625,6 +3625,14 @@
               "en-US": "Order"
             },
             "default": 1
+          },
+          {
+            "ref": "typed",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Marks typed in the gradebook"
+            }
           }
         ],
         "keyField": "title",

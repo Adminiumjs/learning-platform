@@ -21,6 +21,7 @@ import Fees from "../screens/staff/Fees.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
+import Gradebook from "../screens/staff/Gradebook.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
 import { Frame, Page, Picker } from "../staff/Frame.tsx";
@@ -136,7 +137,15 @@ function walk(b: string): ReactNode | null {
   return m === null ? null : screen(m[1] as Persona, m[2] as StaffView);
 }
 
+/** A course's id in the sample, by its title. */
+const courseId = (title: string) => String(sampleRows()["courses"]!.find((c) => c["title"] === title)!["id"]);
+
 const BOARDS: Record<string, () => ReactNode> = {
+  // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
+  e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),
+  "e15-marta": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} />, "marta"),
+  "e15-weights": () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} dialog="weights" />, "daniel"),
+  "e15-item": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} dialog="item" />, "marta"),
   o3: () => owned("admissions", <Admissions port={sampleStaff("rui")} />, "rui"),
   "o3-confirm": () => owned("admissions", <Admissions port={sampleStaff("rui")} sheet={{ confirm: "3" }} />, "rui"),
   "o3-active": () =>

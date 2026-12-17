@@ -876,18 +876,18 @@ INSERT INTO learning_platform_grade_categories ("id", "course_id", "name", "weig
   (4, 8, 'Classwork', 40, 1),
   (5, 8, 'Tests', 60, 2);
 
-INSERT INTO learning_platform_grade_items ("id", "course_id", "category_id", "assignment_id", "title", "out_of", "position") VALUES
-  (1, 7, 1, NULL, 'Homework 1', 100, 1),
-  (2, 7, 1, NULL, 'Homework 2', 100, 2),
-  (3, 7, 1, NULL, 'Homework 3', 100, 3),
-  (4, 7, 2, NULL, 'Unit 1 check', 100, 4),
-  (5, 7, 2, NULL, 'Unit 2 check', 100, 5),
-  (6, 7, 2, NULL, 'Unit 3 check', 100, 6),
-  (7, 7, 3, NULL, 'Final', 100, 7),
-  (8, 8, 4, NULL, 'Speaking 1', 20, 1),
-  (9, 8, 4, NULL, 'Writing 1', 20, 2),
-  (10, 8, 5, NULL, 'Test 1 (paper)', 20, 3),
-  (11, 8, 5, 2, 'Vocabulary 3', 20, 4);
+INSERT INTO learning_platform_grade_items ("id", "course_id", "category_id", "assignment_id", "title", "out_of", "position", "typed") VALUES
+  (1, 7, 1, NULL, 'Homework 1', 100, 1, FALSE),
+  (2, 7, 1, NULL, 'Homework 2', 100, 2, FALSE),
+  (3, 7, 1, NULL, 'Homework 3', 100, 3, FALSE),
+  (4, 7, 2, NULL, 'Unit 1 check', 100, 4, FALSE),
+  (5, 7, 2, NULL, 'Unit 2 check', 100, 5, FALSE),
+  (6, 7, 2, NULL, 'Unit 3 check', 100, 6, FALSE),
+  (7, 7, 3, NULL, 'Final', 100, 7, FALSE),
+  (8, 8, 4, NULL, 'Speaking 1', 20, 1, FALSE),
+  (9, 8, 4, NULL, 'Writing 1', 20, 2, FALSE),
+  (10, 8, 5, NULL, 'Test 1 (paper)', 20, 3, TRUE),
+  (11, 8, 5, 2, 'Vocabulary 3', 20, 4, FALSE);
 
 INSERT INTO learning_platform_grades ("id", "created_at", "grade_item_id", "course_id", "person_id", "mark", "comment", "attempt_id", "submission_id", "graded_by", "graded_at", "released") VALUES
   (1, '2026-10-09T17:00:00.000Z'::timestamptz, 1, 7, 1, 78, NULL, NULL, NULL, 'daniel', '2026-10-09T17:00:00.000Z'::timestamptz, TRUE),

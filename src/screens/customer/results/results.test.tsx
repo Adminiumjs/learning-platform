@@ -28,6 +28,8 @@ describe("S14: grades and certificates", () => {
     expect(out).toContain("Percent · pass 60");
     expect(out).toContain("FinalFinalNot yet");
     expect(out).toContain("Unit 4 check: the essay is waiting for a grade.");
+    // T18: the weighted result so far, the rule E15 shows Daniel (lib/gradebook.ts).
+    expect(out).toContain("So far, by the weights of what is marked: 80.8%");
     expect(out).toContain("Portuguese for Newcomers (A1)Aylin Demir · 28 Sep 2026");
     expect(out).toContain("Check it at tessera.example/check · CRT-");
     expect(out).toContain("Copy check link");
