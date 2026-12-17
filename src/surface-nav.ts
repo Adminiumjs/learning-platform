@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView = "today";
 export type View = CustomerView | StaffView;
@@ -45,6 +45,10 @@ export const SURFACE_NAV = [
   { id: "my-today", path: "today", view: "day", side: "customer", labelKey: "nav.today" },
   { id: "learning", path: "learning", view: "learning", side: "customer", labelKey: "nav.learn" },
   { id: "schedule", path: "schedule", view: "schedule", side: "customer", labelKey: "nav.schedule" },
+  // Lesson and talk (slice 4): S9, S10 and S19; S8 is reached with a lesson's id.
+  { id: "class", path: "class", view: "class", side: "customer", labelKey: "nav.class" },
+  { id: "rooms", path: "rooms", view: "rooms", side: "customer", labelKey: "rooms.title" },
+  { id: "messages", path: "messages", view: "messages", side: "customer", labelKey: "nav.messages" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
 ] as const satisfies readonly Entry[];
@@ -60,4 +64,6 @@ export const SURFACE_PARAMS = [
   { id: "enrol", path: "enrol", view: "enrol", side: "customer", rest: ID },
   // S16: `live/<session>`.
   { id: "live", path: "live", view: "live", side: "customer", rest: ID },
+  // S8: `lesson/<lesson>`.
+  { id: "lesson", path: "lesson", view: "lesson", side: "customer", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

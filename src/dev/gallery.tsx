@@ -35,6 +35,10 @@ import { AcademyToday, MyLearning, SchoolToday } from "../screens/customer/learn
 import { termWeek } from "../data/catalogue.ts";
 import { addDays, mondayOf } from "../i18n/format.ts";
 import type { Step } from "../screens/customer/signInFlow.ts";
+import Discussion, { ReportSheet } from "../screens/customer/talk/Discussion.tsx";
+import Lesson, { type LessonTab } from "../screens/customer/talk/Lesson.tsx";
+import Messages from "../screens/customer/talk/Messages.tsx";
+import Rooms from "../screens/customer/talk/Rooms.tsx";
 
 const q = new URLSearchParams(location.search);
 const board = q.get("b") ?? "index";
@@ -147,6 +151,29 @@ const ENROL_STATES: [string, ReactNode][] = [
   ],
 ];
 
+// Slice 4: Aylin's lesson, its notes, B1 Evenings' questions, her room; Leo's messages.
+const lessonOf = (title: string) => String((rows["lessons"] ?? []).find((l) => l["title"] === title && String(l["course_id"]) === byTitle("B1 Evenings — Term 1").id)?.["id"]);
+const polite = await aylin.lesson(lessonOf("Making polite requests"));
+const politeNotes = await aylin.notes(polite.id);
+const evId = byTitle("B1 Evenings — Term 1").id;
+const evQuestions = await aylin.posts(evId, "lesson");
+const aylinRooms = await aylin.rooms();
+const leoMessages = await leo.conversations();
+const lessonBoard = (lessonId: string, tab: LessonTab = "notes", failed = false) =>
+  frame("academy", "Aylin Demir", "learn", <LessonBoard lessonId={lessonId} tab={tab} failed={failed} />);
+function LessonBoard({ lessonId, tab, failed }: { lessonId: string; tab: LessonTab; failed: boolean }) {
+  const l = LESSONS.get(lessonId)!;
+  return (
+    <Lesson school={school} lesson={l} tab={tab} notes={l.id === polite.id ? politeNotes : []} questions={evQuestions.filter((p) => p.lessonId === l.id)} sending={null} failed={failed} onTab={nop} onOpen={nop} onPosition={nop} onMarkDone={nop} onAddNote={nop} onEditNote={nop} onDeleteNote={nop} onAsk={nop} onReply={nop} onReport={nop} />
+  );
+}
+const LESSONS = new Map(
+  await Promise.all([polite.id, lessonOf("Complaints"), lessonOf("Lesson 12")].map(async (id) => [id, await aylin.lesson(id)] as const)),
+);
+// Omar's own hidden post (S9's "what the author of a hidden post sees").
+const omar = sampleSource({ as: "omar.benali@example.com" });
+const omarHidden = (await omar.posts(evId, "class")).filter((p) => p.hidden !== null);
+
 const frame = (shape: MenuShape, who: string | null, active: string | null, body: ReactNode, menuOpen = false) => (
   <div className="lp" data-theme={theme} dir={dir} lang="en" data-signed-in={who !== null}>
     <Shell school={school} shape={shape} active={active} who={who} email={who === null ? null : "aylin.demir@example.com"} isOffered={(v) => offered(v, "sample")} go={nop} onSignIn={nop} onSignOutEverywhere={nop} allItems menuOpen={menuOpen}>
@@ -240,6 +267,42 @@ const BOARDS: Record<string, () => ReactNode> = {
   "s16-before": () => liveBoard("before"),
   "s16-during": () => liveBoard("during"),
   "s16-after": () => liveBoard("after"),
+  s8: () => lessonBoard(polite.id),
+  "s8-overview": () => lessonBoard(polite.id, "overview"),
+  "s8s-locked": () => lessonBoard(lessonOf("Lesson 12")),
+  "s8s-prereq": () => lessonBoard(lessonOf("Complaints")),
+  "s8s-cantplay": () => lessonBoard(polite.id, "notes", true),
+  s9: () =>
+    frame(
+      "academy",
+      "Aylin Demir",
+      "class",
+      <Discussion school={school} courses={[{ id: evId, title: "B1 Evenings — Term 1" }]} courseId={evId} tab="lesson" filter="all" posts={evQuestions} lessons={[]} sending={null} onCourse={nop} onTab={nop} onFilter={nop} onAsk={nop} onReply={nop} onReport={nop} onRooms={nop} />,
+    ),
+  "s9-hidden": () =>
+    frame(
+      "academy",
+      "Omar Benali",
+      "class",
+      <Discussion school={school} courses={[{ id: evId, title: "B1 Evenings — Term 1" }]} courseId={evId} tab="class" filter="mine" posts={omarHidden} lessons={[]} sending={null} onCourse={nop} onTab={nop} onFilter={nop} onAsk={nop} onReply={nop} onReport={nop} />,
+    ),
+  s9s: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="dlg" style={{ width: 440, padding: 22 }}>
+        <ReportSheet sending={false} onSend={nop} onCancel={nop} />
+      </div>
+    </div>
+  ),
+  s10: () => frame("academy", "Aylin Demir", "class", <Rooms school={school} rooms={aylinRooms} sending={null} onPost={nop} onReport={nop} onQuestions={nop} />),
+  s19: () =>
+    frame(
+      "school",
+      "Leo Santos",
+      "messages",
+      <Messages school={school} conversations={leoMessages} selected={leoMessages.find((c) => c.with === "Marta Ferreira")?.id ?? null} now={nowIso} guardian={leoGuardian?.name ?? null} sending={null} writing={false} onSelect={nop} onWrite={nop} onSend={nop} onStart={nop} />,
+    ),
+  "s19-write": () =>
+    frame("school", "Leo Santos", "messages", <Messages school={school} conversations={leoMessages} selected={null} now={nowIso} guardian={leoGuardian?.name ?? null} sending={null} writing onSelect={nop} onWrite={nop} onSend={nop} onStart={nop} />),
   s5: () => frame("creator", "Hugo Martins", "courses", enrol(emails, { kind: "offer", offerId: offerOf(emails) })),
   s5s: () => (
     <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>

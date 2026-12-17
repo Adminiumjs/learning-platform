@@ -144,3 +144,47 @@ describe("the public source's week (slice 3)", () => {
     expect(publicSource(fakeClient()).now()).toBeGreaterThanOrEqual(before);
   });
 });
+
+describe("the public source's lesson and talk (slice 4)", () => {
+  it("the lesson waits on LA1 and LA3; its notes, posts and rooms on LA1", async () => {
+    const port = publicSource(fakeClient());
+    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
+    expect(await waits(port.lesson("86"))).toEqual(["LA1", "LA3"]);
+    for (const p of [port.savePosition("86", 402), port.markDone("86", true), port.notes("86"), port.addNote("86", 1, "x"), port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")])
+      expect(await waits(p)).toEqual(["LA1"]);
+  });
+  it("reads the learner's conversations with their messages, the school speaking as one", async () => {
+    const list = (async (ref: string) => ({
+      data:
+        ref === "conversations"
+          ? [{ id: 1, subject: "Room 4 on Wednesday", state: "open", copies_guardian: true, created_at: "2026-10-12T16:50:00Z" }]
+          : ref === "conversation_messages"
+            ? [
+                { id: 2, conversation_id: 1, from: "person", body: "OK, thank you!", read_at: null, created_at: "2026-10-12T17:20:00Z" },
+                { id: 1, conversation_id: 1, from: "staff", staff_author: "marta", body: "Wednesday we meet in Room 4.", read_at: "2026-10-12T17:15:00Z", created_at: "2026-10-12T16:50:00Z" },
+              ]
+            : [],
+    })) as PublicClient["list"];
+    const [c] = await publicSource(fakeClient({ list })).conversations();
+    expect(c).toMatchObject({ id: "1", subject: "Room 4 on Wednesday", with: null, open: true, copiesGuardian: true });
+    expect(c!.messages.map((m) => [m.mine, m.body])).toEqual([
+      [false, "Wednesday we meet in Room 4."],
+      [true, "OK, thank you!"],
+    ]);
+  });
+  it("writes a reply, and a new conversation with its first message", async () => {
+    const made: [string, unknown][] = [];
+    const create = (async (ref: string, values: unknown) => {
+      made.push([ref, values]);
+      return { id: ref === "conversations" ? 5 : 9 };
+    }) as PublicClient["create"];
+    const port = publicSource(fakeClient({ create }));
+    await port.sendMessage("1", "Thanks");
+    expect(await port.startConversation("My invoice", null, "Is it paid?")).toBe("5");
+    expect(made).toEqual([
+      ["conversation_messages", { conversation_id: "1", body: "Thanks" }],
+      ["conversations", { subject: "My invoice" }],
+      ["conversation_messages", { conversation_id: "5", body: "Is it paid?" }],
+    ]);
+  });
+});

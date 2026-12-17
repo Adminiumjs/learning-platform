@@ -2874,7 +2874,7 @@
           "module_id": {
             "@ref": "module:c7:4"
           },
-          "title": "Making polite requests",
+          "title": "Polite requests",
           "position": 9,
           "kind": "live",
           "minutes": 90,
@@ -2888,11 +2888,12 @@
           "module_id": {
             "@ref": "module:c7:4"
           },
-          "title": "Complaints",
+          "title": "Making polite requests",
           "position": 10,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "body": "Ask a colleague for something without sounding rude.\n\n## Three ways to ask\n\n- Could you send me the figures by Friday?\n- Would you mind checking the room booking?\n- I was wondering if you could join the call.\n\nThe longer the request, the softer it sounds. Keep the short ones for small things."
         },
         {
           "@label": "lesson:c7:11",
@@ -2902,7 +2903,7 @@
           "module_id": {
             "@ref": "module:c7:4"
           },
-          "title": "Lesson 11",
+          "title": "Complaints",
           "position": 11,
           "kind": "live",
           "minutes": 90,
@@ -9431,7 +9432,7 @@
           "state": "active",
           "ended_why": null,
           "ended_at": null,
-          "lessons_done": 0,
+          "lessons_done": 9,
           "lessons_of": 26,
           "completed_at": null
         },
@@ -11069,6 +11070,231 @@
     {
       "ref": "progress",
       "rows": [
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "seconds": 402,
+          "position": 402,
+          "seen_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "21:30"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:1"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:2"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:3"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -27,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -27,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:4"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:5"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -25,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -25,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:6"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -24,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -24,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:7"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -23,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -23,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:8"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -22,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -22,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:9"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
         {
           "person_id": {
             "@ref": "person:aylin"
@@ -13979,6 +14205,158 @@
       ]
     },
     {
+      "ref": "lesson_media",
+      "rows": [
+        {
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "kind": "video",
+          "captions_language": "en",
+          "seconds": 845,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ref": "lesson_prerequisites",
+      "rows": [
+        {
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:11"
+          },
+          "needs_lesson_id": {
+            "@ref": "lesson:c7:10"
+          }
+        }
+      ]
+    },
+    {
+      "ref": "notes",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "21:14"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "at_second": 130,
+          "body": "Could you… vs Would you mind…"
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "21:20"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "at_second": 355,
+          "body": "\"I was wondering if\" sounds softer"
+        }
+      ]
+    },
+    {
+      "ref": "rooms",
+      "rows": [
+        {
+          "@label": "room:b1-a",
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "name": "B1 Evenings — Room A",
+          "open": true,
+          "meeting_link": "https://meet.example.com/tessera-b1-room-a"
+        }
+      ]
+    },
+    {
+      "ref": "room_members",
+      "rows": [
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:joana"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:rafael-gomes"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:mei-lin"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:amara-okeke"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:elif-kaya"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:kenji-sato"
+          }
+        }
+      ]
+    },
+    {
       "ref": "posts",
       "rows": [
         {
@@ -13992,7 +14370,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:9"
+            "@ref": "lesson:c7:10"
           },
           "person_id": {
             "@ref": "person:aylin"
@@ -14016,7 +14394,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:9"
+            "@ref": "lesson:c7:10"
           },
           "person_id": {
             "@ref": "person:mei-lin"
@@ -14036,7 +14414,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:10"
+            "@ref": "lesson:c7:11"
           },
           "person_id": {
             "@ref": "person:kenji-sato"
@@ -14093,7 +14471,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:9"
+            "@ref": "lesson:c7:10"
           },
           "parent_id": {
             "@ref": "post:p1"
@@ -14102,6 +14480,57 @@
             "@person": "leonor"
           },
           "body": "It is fine for a request that asks a lot. For small things, \"Could you…\" is enough."
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "09:12"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:mei-lin"
+          },
+          "body": "Anyone free Wednesday 18:00 to practise the meeting phrases?"
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "10:40"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:kenji-sato"
+          },
+          "body": "Yes! I can do 18:00."
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "11:02"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "body": "Me too. I'll bring the Unit 4 list."
         }
       ]
     },
@@ -14143,6 +14572,100 @@
           "decided_by": {
             "@person": "daniel"
           }
+        }
+      ]
+    },
+    {
+      "ref": "conversations",
+      "rows": [
+        {
+          "@label": "conv:leo-marta",
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "17:50"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "subject": "Room 4 on Wednesday",
+          "copies_guardian": true,
+          "state": "open"
+        },
+        {
+          "@label": "conv:leo-office",
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "10:05"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "course_id": null,
+          "subject": "Your term 1 invoice",
+          "copies_guardian": true,
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "ref": "conversation_messages",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "10:05"
+          },
+          "conversation_id": {
+            "@ref": "conv:leo-office"
+          },
+          "from": "staff",
+          "staff_author": {
+            "@person": "rui"
+          },
+          "body": "Your term 1 invoice is paid. Thank you.",
+          "read_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "16:40"
+          }
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "17:50"
+          },
+          "conversation_id": {
+            "@ref": "conv:leo-marta"
+          },
+          "from": "staff",
+          "staff_author": {
+            "@person": "marta"
+          },
+          "body": "Wednesday we meet in Room 4. Bring your reading log.",
+          "read_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "18:15"
+          }
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "18:20"
+          },
+          "conversation_id": {
+            "@ref": "conv:leo-marta"
+          },
+          "from": "person",
+          "body": "OK, thank you!"
         }
       ]
     },

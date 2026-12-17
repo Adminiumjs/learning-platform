@@ -27,7 +27,7 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
     item("today", "nav.today", "house", "day") /* S7b */,
     item("learn", "nav.learn", "book-open", "learning") /* S7 */,
     item("schedule", "nav.schedule", "calendar-days", "schedule") /* S15 */,
-    item("class", "nav.class", "users-round") /* S10, slice 4 */,
+    item("class", "nav.class", "users-round", "class") /* S9, S10 */,
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
   ],
   school: [
@@ -35,7 +35,7 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
     item("timetable", "nav.timetable", "calendar-days", "schedule") /* S15 */,
     item("work", "nav.work", "notebook-pen") /* S11, slice 5 */,
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
-    item("messages", "nav.messages", "message-square") /* S19, slice 4 */,
+    item("messages", "nav.messages", "message-square", "messages") /* S19 */,
   ],
   visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers", "programmes") /* S3 */, item("plans", "nav.membership", "repeat", "membership") /* S4 */],
   guardian: [item("students", "nav.students", "users-round") /* G1, slice 8 */, item("messages", "nav.messages", "message-square") /* S19, slice 8 */, item("invoices", "nav.invoices", "receipt") /* S20, slice 7 */],

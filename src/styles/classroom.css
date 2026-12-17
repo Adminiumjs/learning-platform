@@ -241,3 +241,56 @@ input, button, select, textarea { font-family: inherit; }
 .lp .live-mark .mark { width: 26px; height: 26px; border-radius: 7px; }
 .lp .live-body a:not(.btn) { color: var(--accent); }
 .lp .pageh > h1.grow { min-width: auto; }
+
+/* ── slice 4: lesson (S8), discussion (S9, S9s), study rooms (S10), messages (S19) ── */
+.lp .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.lp .tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 13px; min-height: var(--hit); border: none; background: transparent; border-bottom: 2px solid transparent; color: var(--fg-muted); font-weight: 700; font-size: 13.5px; cursor: pointer; margin-bottom: -1px; white-space: nowrap; }
+.lp .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.lp .lesson-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+.lp .lesson-side { gap: 4px; align-self: stretch; }
+.lp .lesson-unit { padding: 4px 6px; }
+.lp .lesson-side .step { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 6px; border-radius: 8px; color: var(--fg); text-decoration: none; }
+.lp .lesson-side .step svg { color: var(--accent); flex-shrink: 0; }
+.lp .lesson-side .step[data-state="now"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.lp .lesson-side .step[data-state="locked"], .lp .lesson-side .step[data-state="locked"] svg { color: var(--fg-subtle); }
+.lp .lesson-side a.step:hover { background: var(--surface-2); }
+.lp .lesson-main { gap: 14px; min-width: 0; }
+.lp .player { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: var(--radius-card); overflow: hidden; background: #0e1414; color: #fff; display: flex; align-items: center; justify-content: center; }
+.lp .player .play { width: 64px; height: 64px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #0e1414; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lp .player-bar { position: absolute; inset-inline: 0; bottom: 0; padding: 10px 14px; display: flex; align-items: center; gap: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); font-size: 12.5px; }
+.lp .player-bar .track { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .3); }
+.lp .player-bar .track > span { display: block; height: 100%; background: #5fd3c2; border-radius: 4px; }
+.lp .note-row { gap: 12px; }
+.lp .note-row > a.m { color: var(--accent); font-weight: 700; }
+.lp .lock-lg { font-size: 14px; align-items: flex-start; }
+.lp .lesson-foot { gap: 10px; }
+.lp .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.lp .post .answer { background: var(--surface-2); }
+.lp .post .answer p { margin-top: 6px; }
+.lp .post-hidden { color: var(--fg-muted); }
+.lp .talk-course { max-width: 360px; }
+.lp .room-post { align-items: flex-start; }
+.lp .msg-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.lp .threads { list-style: none; margin: 0; padding: 0; gap: 4px; }
+.lp .thread-link { color: var(--fg); text-decoration: none; }
+.lp .thread-link[data-picked="true"] { border-color: var(--accent); }
+.lp .thread-text { min-width: 0; }
+.lp .thread-text .tiny { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp .bubbles { list-style: none; margin: 0; padding: 0; gap: 10px; }
+.lp .bubble { max-width: 80%; background: var(--surface-2); }
+.lp .bubble[data-mine="true"] { align-self: flex-end; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.lp .dlg-back > .report-dlg { width: 440px; }
+@media (max-width: 1023px) {
+  .lp .lesson-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp .lesson-side { display: none; }
+  .lp .post-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .lp .msg-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp .msg-grid[data-open="false"] .thread, .lp .msg-grid[data-open="true"] .threads { display: none; }
+  .lp .bubble { max-width: 92%; }
+}
+@media (max-width: 767px) {
+  .lp .lesson-foot > .grow { display: none; }
+  .lp .lesson-foot > .tiny { flex-basis: 100%; order: -1; }
+}

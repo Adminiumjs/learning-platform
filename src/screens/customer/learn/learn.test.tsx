@@ -97,7 +97,7 @@ describe("My learning (S7)", () => {
       { id: "1", title: "Unit 1", lessons: [{ id: "a", title: "One", preview: true, opensAt: null }] },
       { id: "2", title: "Unit 2", lessons: [{ id: "b", title: "Two", preview: false, opensAt: "2026-10-20T18:00:00.000Z" }] },
     ];
-    expect(nextLesson(outline, 0, now)).toEqual({ open: true, position: 1, title: "One" });
+    expect(nextLesson(outline, 0, now)).toEqual({ open: true, id: "a", position: 1, title: "One" });
     expect(nextLesson(outline, 1, now)).toEqual({ open: false, module: "Unit 2", opensAt: "2026-10-20T18:00:00.000Z" });
     expect(nextLesson(outline, 1, "2026-10-21T00:00:00.000Z")).toMatchObject({ open: true, title: "Two" });
     expect(nextLesson(outline, 2, now)).toBeNull();

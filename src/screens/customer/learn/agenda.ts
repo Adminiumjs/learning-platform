@@ -28,7 +28,7 @@ export function dueFrom(items: readonly AgendaItem[], now: string): DueItem[] {
 export const joinable = (s: { startsAt: string; endsAt: string }, now: string): boolean =>
   Date.parse(now) >= Date.parse(s.startsAt) - 15 * 60_000 && now < s.endsAt;
 
-export type NextLesson = { open: true; position: number; title: string } | { open: false; module: string; opensAt: string };
+export type NextLesson = { open: true; id: string; position: number; title: string } | { open: false; module: string; opensAt: string };
 
 /** Where a learner picks up: the lesson after the ones done, or when its unit opens. Null when all are done. */
 export function nextLesson(outline: readonly OutlineModule[], done: number, now: string): NextLesson | null {
@@ -36,7 +36,7 @@ export function nextLesson(outline: readonly OutlineModule[], done: number, now:
   const next = lessons[done];
   if (next === undefined) return null;
   if (next.opensAt !== null && next.opensAt > now) return { open: false, module: next.module, opensAt: next.opensAt };
-  return { open: true, position: done + 1, title: next.title };
+  return { open: true, id: next.id, position: done + 1, title: next.title };
 }
 
 /** The first lesson still locked: S7b's "Unit 5 · Meetings opens …". */

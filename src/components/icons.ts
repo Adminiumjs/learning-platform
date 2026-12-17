@@ -8,7 +8,8 @@ import {
   CircleCheck, CirclePause, CirclePlay, CircleX, Filter, Globe, Hourglass, House, Info, Languages, Layers, LayoutGrid, List,
   LoaderCircle, Lock, LockOpen, LogOut, Mail, MapPin, MessageCircle, MessageSquare, Mic, NotebookPen, Presentation, Receipt,
   RefreshCw, Repeat, School, Search, Send, Smartphone, ExternalLink, Star, Ticket, UserRound, UsersRound, Video, WifiOff, X,
-  CalendarPlus, CalendarX, CircleDot, Clock, Copy, DoorOpen, FileText, Paperclip, Timer, TriangleAlert, Users, type LucideIcon,
+  CalendarPlus, CalendarX, CircleDot, Clock, Copy, DoorOpen, FileText, Paperclip, Timer, TriangleAlert, Users,
+  ArrowRight, Captions, Eye, EyeOff, Flag, Pencil, Play, Plus, Reply, Settings, Trash2, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -27,12 +28,15 @@ export const ICONS = {
   // today, schedule, live (slice 3)
   "calendar-plus": CalendarPlus, "calendar-x": CalendarX, "circle-dot": CircleDot, clock: Clock, copy: Copy, "door-open": DoorOpen,
   "file-text": FileText, paperclip: Paperclip, timer: Timer, "triangle-alert": TriangleAlert, users: Users,
+  // lesson, discussion, rooms, messages (slice 4)
+  "arrow-right": ArrowRight, captions: Captions, eye: Eye, "eye-off": EyeOff, flag: Flag, pencil: Pencil, play: Play, plus: Plus,
+  reply: Reply, settings: Settings, "trash-2": Trash2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
 
 /** Icons that point a way: mirrored right-to-left (the comps' `data-flip`). */
-export const FLIPPED: ReadonlySet<IconName> = new Set(["arrow-left", "chevron-right", "log-out"]);
+export const FLIPPED: ReadonlySet<IconName> = new Set(["arrow-left", "arrow-right", "chevron-right", "log-out", "reply"]);
 
 /** A course's own icon (`courses.icon`, a Lucide name), or the open book when this build does not carry it. */
 export const courseIcon = (name: string | null): IconName => (name !== null && name in ICONS ? (name as IconName) : "book-open");

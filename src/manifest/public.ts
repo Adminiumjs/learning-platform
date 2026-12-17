@@ -195,7 +195,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "conversations",
     methods: ["GET", "POST"],
-    select: ["id", "course_id", "subject", "state", "created_at"],
+    select: ["id", "course_id", "subject", "state", "copies_guardian", "created_at"],
     writable: ["course_id", "subject"],
     defaults: { state: "open" },
     maxOpen: { column: "state", values: ["open"], n: 10 },
@@ -206,7 +206,7 @@ export const PUBLIC_ACCESS = [
     methods: ["GET", "POST"],
     select: ["id", "conversation_id", "from", "staff_author", "body", "read_at", "created_at"],
     writable: ["conversation_id", "body"],
-    defaults: { from: "student" },
+    defaults: { from: "person" },
     ...under("conversations", "conversation_id"),
   },
 

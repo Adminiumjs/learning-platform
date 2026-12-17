@@ -61,6 +61,15 @@ describe("screens and their doors", () => {
   it.todo("S7b and S7c draw the week, and S15 is offered, on a connected build once LA1 lands (a class's sessions, a course's work)");
   it.todo("S16 is offered on a connected build once LA1 and LA3 land (the session, its code, its recording)");
   it.todo("S15's calendar link is offered once LA7 lands (the private feed and its reset)");
+  it("S19 is served today (the learner's conversations); S8 waits on LA1 and LA3, S9 and S10 on LA1", () => {
+    expect(offered("messages", "public")).toBe(true);
+    expect(waitsOf("lesson")).toEqual(["LA1", "LA3"]);
+    expect(waitsOf("class")).toEqual(["LA1"]);
+    expect(waitsOf("rooms")).toEqual(["LA1"]);
+    for (const v of ["lesson", "class", "rooms", "messages"] as const) expect(offered(v, "sample"), v).toBe(true);
+  });
+  it.todo("S8 is offered on a connected build once LA1 and LA3 land (the lesson's rows, progress, notes; its media)");
+  it.todo("S9 and S10 are offered on a connected build once LA1 lands (posts, reports, rooms of a course the learner holds)");
 });
 
 describe("menus by shape (A-shell)", () => {

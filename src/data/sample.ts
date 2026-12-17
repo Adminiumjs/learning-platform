@@ -158,11 +158,18 @@ const UNIT_TITLES: Record<number, string> = { 3: "Opinions", 4: "Polite requests
 const NAMED_LESSONS: Record<string, [number, string][]> = {
   c7: [
     [3, "Opinions"],
+    // P1 S8's unit outline: done, now, then Complaints.
+    [4, "Polite requests"],
     [4, "Making polite requests"],
     [4, "Complaints"],
   ],
   // P1 S7: Aylin resumes at lesson 4.
   c2: [[2, "Saying no politely"]],
+};
+/** The text of a lesson the comps open (P1 S8's Overview). */
+const LESSON_BODY: Record<string, string> = {
+  "Making polite requests":
+    "Ask a colleague for something without sounding rude.\n\n## Three ways to ask\n\n- Could you send me the figures by Friday?\n- Would you mind checking the room booking?\n- I was wondering if you could join the call.\n\nThe longer the request, the softer it sounds. Keep the short ones for small things.",
 };
 /** Lessons that open at a set moment (P1 S7b, S8: Unit 5 opens with session 10). */
 const OPENS: Record<string, { module: number; at: { date: string; time: string } }> = {
@@ -207,6 +214,7 @@ function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
       kind: c.kind === "live online" ? "live" : "video",
       minutes: c.kind === "live online" ? 90 : 12,
       preview: n === 1,
+      ...(LESSON_BODY[title] !== undefined ? { body: LESSON_BODY[title] } : {}),
       ...(OPENS[c.id] !== undefined && m >= OPENS[c.id]!.module ? { opens_at: at(OPENS[c.id]!.at) } : {}),
     });
   }
@@ -719,7 +727,11 @@ export function buildSample(): SampleBundle {
       completed_by: "time",
       seen_at: wall(D.addDays(from, i) as string, "21:00"),
     }));
-  put("progress", [...progressRows("aylin", "c1", lessonsOf("c1"), "2026-06-03"), ...progressRows("aylin", "c2", 3, "2026-10-03"), ...progressRows("aylin", "c6", 3, "2026-09-21"), ...progressRows("tom", "c3", 4, "2026-09-04")]);
+  put("progress", [
+    // S8: Aylin stopped "Making polite requests" at 6:42.
+    { person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(lessonLabel("c7", "Making polite requests", lessons)!), seconds: 402, position: 402, seen_at: wall("2026-10-12", "21:30") },
+    ...progressRows("aylin", "c7", 9, "2026-09-14"),
+    ...progressRows("aylin", "c1", lessonsOf("c1"), "2026-06-03"), ...progressRows("aylin", "c2", 3, "2026-10-03"), ...progressRows("aylin", "c6", 3, "2026-09-21"), ...progressRows("tom", "c3", 4, "2026-09-04")]);
 
   put(
     "approvals",
@@ -865,6 +877,24 @@ export function buildSample(): SampleBundle {
     })),
   );
 
+  // S8 (P1): Aylin's place in "Making polite requests" (resume at 6:42 of 14:05), its video and her two notes;
+  // "Complaints" asks for it first (S8s Prerequisite).
+  const polite = lessonLabel("c7", "Making polite requests", lessons)!;
+  const complaints = lessonLabel("c7", "Complaints", lessons)!;
+  put("lesson_media", [{ lesson_id: ref(polite), course_id: ref("course:c7"), kind: "video", captions_language: "en", seconds: 845, position: 1 }]);
+  put("lesson_prerequisites", [{ course_id: ref("course:c7"), lesson_id: ref(complaints), needs_lesson_id: ref(polite) }]);
+  put("notes", [
+    { created_at: wall("2026-10-12", "21:14"), person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(polite), at_second: 130, body: "Could you… vs Would you mind…" },
+    { created_at: wall("2026-10-12", "21:20"), person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(polite), at_second: 355, body: '"I was wondering if" sounds softer' },
+  ]);
+
+  // S10 (P1): B1 Evenings' Room A, seven of the class, and its posts.
+  put("rooms", [{ "@label": "room:b1-a", class_id: ref("class:c7"), course_id: ref("course:c7"), name: "B1 Evenings — Room A", open: true, meeting_link: "https://meet.example.com/tessera-b1-room-a" }]);
+  put(
+    "room_members",
+    (D.ROSTERS as Record<string, string[]>)["c7"]!.filter((n) => ["Aylin Demir", "Mei Lin", "Kenji Sato", "Joana Pires", "Rafael Gomes", "Amara Okeke", "Elif Kaya"].includes(n)).map((n) => ({ room_id: ref("room:b1-a"), person_id: personRef(n) })),
+  );
+
   // ── talk ──
   interface Post { id: string; course: string; lesson: string; by: string; at: { date: string; time: string }; text: string; answer?: { by: string; at: { date: string; time: string }; text: string }; hidden?: { reason: string; by: string } }
   const posts = D.POSTS as Post[];
@@ -887,6 +917,14 @@ export function buildSample(): SampleBundle {
     ...posts
       .filter((p) => p.answer !== undefined)
       .map((p) => ({ created_at: at(p.answer!.at), course_id: ref(`course:${p.course}`), lesson_id: postLesson(p), parent_id: ref(`post:${p.id}`), staff_author: who(p.answer!.by), body: p.answer!.text })),
+    // S10: Room A's posts.
+    ...(
+      [
+        ["Mei Lin", "09:12", "Anyone free Wednesday 18:00 to practise the meeting phrases?"],
+        ["Kenji Sato", "10:40", "Yes! I can do 18:00."],
+        ["Aylin Demir", "11:02", "Me too. I'll bring the Unit 4 list."],
+      ] as const
+    ).map(([by, time, body]) => ({ created_at: wall("2026-10-12", time), course_id: ref("course:c7"), room_id: ref("room:b1-a"), person_id: personRef(by), body })),
   ]);
   const hidden = posts.filter((p) => p.hidden !== undefined);
   put(
@@ -897,6 +935,17 @@ export function buildSample(): SampleBundle {
     "report_decisions",
     hidden.map((p) => ({ created_at: wall(p.at.date, "14:00"), report_id: ref(`report:${p.id}`), decision: "hidden", reason: p.hidden!.reason, decided_by: who(p.hidden!.by) })),
   );
+  // S19 (P1): Leo's messages: Marta about Room 4 (his guardian copied, D17), and the office about his invoice.
+  put("conversations", [
+    { "@label": "conv:leo-marta", created_at: wall("2026-10-12", "17:50"), person_id: personRef("leo"), course_id: ref("course:c8"), subject: "Room 4 on Wednesday", copies_guardian: true, state: "open" },
+    { "@label": "conv:leo-office", created_at: wall("2026-10-12", "10:05"), person_id: personRef("leo"), course_id: null, subject: "Your term 1 invoice", copies_guardian: true, state: "closed" },
+  ]);
+  put("conversation_messages", [
+    { created_at: wall("2026-10-12", "10:05"), conversation_id: ref("conv:leo-office"), from: "staff", staff_author: who("rui"), body: "Your term 1 invoice is paid. Thank you.", read_at: wall("2026-10-12", "16:40") },
+    { created_at: wall("2026-10-12", "17:50"), conversation_id: ref("conv:leo-marta"), from: "staff", staff_author: who("marta"), body: "Wednesday we meet in Room 4. Bring your reading log.", read_at: wall("2026-10-12", "18:15") },
+    { created_at: wall("2026-10-12", "18:20"), conversation_id: ref("conv:leo-marta"), from: "person", body: "OK, thank you!" },
+  ]);
+
   put(
     "announcements",
     (D.ANNOUNCEMENTS as { to: string; by: string; at: { date: string; time: string }; text: string }[]).map((a) => ({

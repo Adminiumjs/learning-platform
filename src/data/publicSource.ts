@@ -7,7 +7,7 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
 import { catalogueOf, type Row } from "./catalogue.ts";
 import { schoolOf } from "./schoolRow.ts";
-import { SignInError, WaitingDoor, type Application, type CodeResult, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
+import { SignInError, WaitingDoor, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
 /** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
 const MOST_PAGES = 20;
@@ -61,6 +61,11 @@ export function problemOf(error: unknown): SignInError {
 
 const rethrow = (error: unknown): never => {
   throw problemOf(error);
+};
+
+/** A door that waits on LA1. */
+const wait1 = async (): Promise<never> => {
+  throw new WaitingDoor(["LA1"]);
 };
 
 export function publicSource(client: PublicClient): LearnerPort {
@@ -207,6 +212,50 @@ export function publicSource(client: PublicClient): LearnerPort {
     },
     resetCalendarFeed: async () => {
       throw new WaitingDoor(["LA7"]);
+    },
+    // A lesson, its progress and notes, a course's posts and rooms are rows a learner reads because they hold the course (LA1; the media LA3).
+    lesson: async () => {
+      throw new WaitingDoor(["LA1", "LA3"]);
+    },
+    savePosition: wait1,
+    markDone: wait1,
+    notes: wait1,
+    addNote: wait1,
+    editNote: wait1,
+    deleteNote: wait1,
+    posts: wait1,
+    ask: wait1,
+    reply: wait1,
+    report: wait1,
+    rooms: wait1,
+    postToRoom: wait1,
+    // Messages with the school are the learner's own rows: served today.
+    conversations: async (): Promise<Conversation[]> => {
+      if ((await client.signedInAs()) === null) return [];
+      const [conversations, messages] = await Promise.all([listAll(client, "conversations"), listAll(client, "conversation_messages")]);
+      return conversations
+        .map((c) => {
+          const own = messages.filter((m) => String(m["conversation_id"]) === String(c["id"])).sort((a, b) => String(a["created_at"]).localeCompare(String(b["created_at"])));
+          return {
+            id: String(c["id"]),
+            subject: typeof c["subject"] === "string" ? c["subject"] : "",
+            // Staff are named by their sign-in, which the public side never reads: the school speaks as one.
+            with: null,
+            open: c["state"] !== "closed",
+            copiesGuardian: c["copies_guardian"] === true,
+            messages: own.map((m) => ({ id: String(m["id"]), mine: m["from"] !== "staff", by: null, body: typeof m["body"] === "string" ? m["body"] : "", at: String(m["created_at"] ?? ""), read: m["read_at"] != null })),
+          };
+        })
+        .sort((a, b) => (b.messages.at(-1)?.at ?? "").localeCompare(a.messages.at(-1)?.at ?? ""));
+    },
+    sendMessage: async (conversationId, body) => {
+      await client.create("conversation_messages", { conversation_id: conversationId, body });
+    },
+    startConversation: async (subject, courseId, body) => {
+      const made = await client.create<Row>("conversations", { subject, ...(courseId === null ? {} : { course_id: courseId }) });
+      const id = String(made["id"] ?? "");
+      await client.create("conversation_messages", { conversation_id: id, body });
+      return id;
     },
     enrol: async (req): Promise<EnrolDone> => {
       throw new WaitingDoor(req.way === "buy" ? ["LA16"] : req.way === "guardian" ? ["LA10"] : ["LA1"]);

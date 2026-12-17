@@ -35,6 +35,7 @@ export const COURSE_ROWS = [
   "grades",
   "enrolments",
   "progress",
+  "notes",
   "posts",
   "rooms",
   "reviews_seen",

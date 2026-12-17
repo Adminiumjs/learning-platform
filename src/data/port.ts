@@ -154,6 +154,103 @@ export interface LearnerPort {
   /** The private calendar link (S15f), and a new one in its place. LA7. */
   calendarFeed(): Promise<string>;
   resetCalendarFeed(): Promise<string>;
+
+  // ── lesson and talk (slice 4: S8, S9, S10, S19) ──
+  /** A lesson the learner holds (S8): its place in the course, media, resume point and locks. LA1 + LA3. */
+  lesson(lessonId: string): Promise<LessonView>;
+  /** Where the video stopped, and the learner's own tick (D46: progress, never money). LA1. */
+  savePosition(lessonId: string, seconds: number): Promise<void>;
+  markDone(lessonId: string, done: boolean): Promise<void>;
+  /** The learner's own notes on a lesson. LA1. */
+  notes(lessonId: string): Promise<LessonNote[]>;
+  addNote(lessonId: string, atSecond: number | null, body: string): Promise<void>;
+  editNote(noteId: string, body: string): Promise<void>;
+  deleteNote(noteId: string): Promise<void>;
+  /** A course's questions (on lessons) or its class discussion (S9). LA1. */
+  posts(courseId: string, kind: "lesson" | "class"): Promise<Post[]>;
+  ask(courseId: string, lessonId: string | null, body: string): Promise<void>;
+  reply(postId: string, body: string): Promise<void>;
+  report(postId: string, reason: ReportReason, note: string): Promise<void>;
+  /** The learner's study rooms (S10). LA1. */
+  rooms(): Promise<Room[]>;
+  postToRoom(roomId: string, body: string): Promise<void>;
+  /** Messages with the school (S19): served today. */
+  conversations(): Promise<Conversation[]>;
+  sendMessage(conversationId: string, body: string): Promise<void>;
+  startConversation(subject: string, courseId: string | null, body: string): Promise<string>;
+}
+
+export interface LessonStep {
+  id: string;
+  title: string;
+  state: "done" | "now" | "open" | "locked";
+  opensAt: string | null;
+}
+
+export interface LessonView {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  /** Markdown, the lesson's text (Overview). */
+  body: string | null;
+  module: { title: string; position: number };
+  /** The module's lessons, and the next module's first lesson when it is locked. */
+  steps: LessonStep[];
+  nextLocked: { module: string; opensAt: string } | null;
+  video: { seconds: number | null; url: string | null; captions: string | null } | null;
+  files: { name: string; url: string | null }[];
+  /** The captions file, shown as the transcript. */
+  transcript: string | null;
+  /** Resume at (seconds), from the school, on any device. */
+  position: number;
+  done: boolean;
+  /** Opens later (S8s Locked). */
+  opensAt: string | null;
+  /** Finish another lesson first (S8s Prerequisite). */
+  needs: { id: string; title: string } | null;
+  previousId: string | null;
+  nextId: string | null;
+}
+
+export interface LessonNote {
+  id: string;
+  atSecond: number | null;
+  body: string;
+}
+
+export type ReportReason = "off_topic" | "rude" | "unsafe" | "other";
+
+export interface Post {
+  id: string;
+  by: string;
+  mine: boolean;
+  at: string;
+  lessonId: string | null;
+  /** "Unit 4 · Making polite requests". */
+  lesson: string | null;
+  body: string;
+  /** Hidden by the teachers: only its author sees it, with the reason. */
+  hidden: { reason: string | null } | null;
+  answer: { by: string; role: "teacher" | "assistant" | null; body: string; at: string } | null;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  members: number;
+  meetingLink: string | null;
+  posts: { id: string; by: string; at: string; body: string; mine: boolean }[];
+}
+
+export interface Conversation {
+  id: string;
+  subject: string;
+  /** Who writes for the school: a name, or null for the school as a whole. */
+  with: string | null;
+  open: boolean;
+  copiesGuardian: boolean;
+  messages: { id: string; mine: boolean; by: string | null; body: string; at: string; read: boolean }[];
 }
 
 export interface MyCertificate {

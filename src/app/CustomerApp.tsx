@@ -30,6 +30,7 @@ import { app, go, refresh, refreshMine, setSaved, signInThen, signOut, useApp } 
 import { useAsync } from "../state/useAsync.ts";
 import type { CustomerView } from "../surface-nav.ts";
 import { offered, partOffered } from "./screens.ts";
+import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes.tsx";
 
 /** The menu item each view lights up. */
 const ACTIVE: Record<CustomerView, string | null> = {
@@ -45,6 +46,10 @@ const ACTIVE: Record<CustomerView, string | null> = {
   learning: "learn",
   schedule: "schedule",
   live: null,
+  lesson: "learn",
+  class: "class",
+  rooms: "class",
+  messages: "messages",
 };
 
 
@@ -314,7 +319,11 @@ export function CustomerApp() {
             member={member}
             next={next}
             title={view === "day" ? t("nav.today") : undefined}
-            onResume={open}
+            onResume={(id) => {
+              const n = next[id];
+              if (n?.open === true && isOffered("lesson")) go("lesson", n.id);
+              else open(id);
+            }}
             onUseCredit={() => go("home")}
             onCourses={() => go("home")}
           />
@@ -426,6 +435,18 @@ export function CustomerApp() {
           />
         );
       }
+      case "lesson":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <LessonRoute port={port} school={school} lessonId={rest} />;
+      case "class":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <ClassRoute port={port} school={school} cat={catalogue} holdings={mine?.holdings ?? []} />;
+      case "rooms":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <RoomsRoute port={port} school={school} />;
+      case "messages":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <MessagesRoute port={port} school={school} me={me} />;
       case "saved":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <Saved cat={catalogue} saved={mine?.saved ?? []} today={today} onOpen={open} onRemove={(id) => void setSaved(id, false)} onCourses={() => go("home")} />;

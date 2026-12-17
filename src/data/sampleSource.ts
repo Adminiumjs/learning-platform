@@ -11,7 +11,7 @@ import manifest from "../../manifest.json" with { type: "json" };
 import { buildSample, SAMPLE_MOMENT } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
-import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, EnrolDone, Holding, LearnerPort, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places } from "./port.ts";
+import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
 
@@ -125,6 +125,28 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   const waitingNow = new Set<string>();
   const presentAt = new Set<string>();
   let feedToken = "9f2c4b7a1d8e6f30e41";
+  // Slice 4: the visit's notes, posts, messages, positions and ticks.
+  const notesNow: (Record<string, unknown> & { deleted?: boolean })[] = (rows["notes"] ?? []).map((n) => ({ ...n }));
+  const postsNow: Record<string, unknown>[] = (rows["posts"] ?? []).map((p) => ({ ...p }));
+  const messagesNow: Record<string, unknown>[] = (rows["conversation_messages"] ?? []).map((m) => ({ ...m }));
+  const conversationsNow: Record<string, unknown>[] = (rows["conversations"] ?? []).map((c) => ({ ...c }));
+  const positionNow = new Map<string, number>();
+  const doneNow = new Map<string, boolean>();
+  let nextId = 10_000;
+  const at = () => new Date(SAMPLE_MOMENT).toISOString();
+  const nameOf = (personId: unknown) => str(people.find((p) => p["id"] === personId)?.["name"]) ?? "";
+  const staffNamed = (user: unknown) => str((rows["staff"] ?? []).find((x) => x["user_id"] === user)?.["name"]);
+  const lessonRow = (id: string) => (rows["lessons"] ?? []).find((l) => String(l["id"]) === id);
+  const holds = (courseId: unknown) => {
+    const who = mine();
+    return who !== undefined && (enrolmentsOf(who).some((e) => e["course_id"] === courseId && e["state"] !== "ended") || opened.some((h) => h.courseId === String(courseId)));
+  };
+  const progressOf = (lessonId: unknown) => (rows["progress"] ?? []).find((p) => p["person_id"] === mine() && p["lesson_id"] === lessonId);
+  const isDone = (lessonId: unknown) => doneNow.get(String(lessonId)) ?? (progressOf(lessonId)?.["completed_at"] != null || progressOf(lessonId)?.["marked_done_at"] != null);
+  const signedIn = () => {
+    if (mine() === undefined) throw new SignInError("other");
+    return mine()!;
+  };
   const ownEmail = () => (session === null ? undefined : String(byEmail(session)?.["email"] ?? "").toLowerCase());
   const courseOf = (id: string) => (rows["courses"] ?? []).find((c) => String(c["id"]) === id);
   const offerOf = (id: string) => (rows["offers"] ?? []).find((o) => String(o["id"]) === id);
@@ -381,6 +403,177 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     resetCalendarFeed: async () => {
       feedToken = `${feedToken.slice(4)}${feedToken.slice(0, 4)}`;
       return `https://tessera.example/feed/u/${feedToken}`;
+    },
+    lesson: async (lessonId): Promise<LessonView> => {
+      signedIn();
+      const l = lessonRow(lessonId);
+      if (l === undefined || !holds(l["course_id"])) throw new SignInError("other");
+      const nowIso = at();
+      const courseLessons = (rows["lessons"] ?? []).filter((x) => x["course_id"] === l["course_id"]).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0));
+      const modules = (rows["modules"] ?? []).filter((m) => m["course_id"] === l["course_id"]).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0));
+      const mod = modules.find((m) => m["id"] === l["module_id"]);
+      const needsOf = (lesson: Record<string, unknown>) => {
+        const pre = (rows["lesson_prerequisites"] ?? []).find((p) => p["lesson_id"] === lesson["id"]);
+        if (pre === undefined || isDone(pre["needs_lesson_id"])) return null;
+        const need = lessonRow(String(pre["needs_lesson_id"]));
+        return need === undefined ? null : { id: String(need["id"]), title: str(need["title"]) ?? "" };
+      };
+      const lockedAt = (lesson: Record<string, unknown>) => (typeof lesson["opens_at"] === "string" && lesson["opens_at"] > nowIso ? (lesson["opens_at"] as string) : null);
+      const steps: LessonStep[] = courseLessons
+        .filter((x) => x["module_id"] === l["module_id"])
+        .map((x) => ({
+          id: String(x["id"]),
+          title: str(x["title"]) ?? "",
+          state: x["id"] === l["id"] ? "now" : lockedAt(x) !== null ? "locked" : isDone(x["id"]) ? "done" : "open",
+          opensAt: lockedAt(x),
+        }));
+      const nextMod = mod === undefined ? undefined : modules[modules.indexOf(mod) + 1];
+      const nextFirst = nextMod === undefined ? undefined : courseLessons.find((x) => x["module_id"] === nextMod["id"]);
+      const media = (rows["lesson_media"] ?? []).filter((m) => m["lesson_id"] === l["id"]).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0));
+      const video = media.find((m) => m["kind"] === "video" || m["kind"] === "video_link");
+      const i = courseLessons.indexOf(l);
+      return {
+        id: lessonId,
+        courseId: String(l["course_id"]),
+        courseTitle: str(courseOf(String(l["course_id"]))?.["title"]) ?? "",
+        title: str(l["title"]) ?? "",
+        body: str(l["body"]),
+        module: { title: str(mod?.["title"]) ?? "", position: num(mod?.["position"]) ?? 0 },
+        steps,
+        nextLocked: nextFirst !== undefined && lockedAt(nextFirst) !== null ? { module: str(nextMod?.["title"]) ?? "", opensAt: lockedAt(nextFirst)! } : null,
+        video: video === undefined ? null : { seconds: num(video["seconds"]), url: str(video["link"]) ?? str(video["file"]), captions: str(video["captions_language"]) },
+        files: media.filter((m) => m["kind"] === "file").map((m) => ({ name: (str(m["file"]) ?? str(m["link"]) ?? "").split("/").pop() ?? "", url: str(m["link"]) ?? str(m["file"]) })),
+        transcript: str(media.find((m) => m["kind"] === "captions")?.["file"]) ?? null,
+        position: positionNow.get(lessonId) ?? num(progressOf(l["id"])?.["position"]) ?? 0,
+        done: isDone(l["id"]),
+        opensAt: lockedAt(l),
+        needs: needsOf(l),
+        previousId: i > 0 ? String(courseLessons[i - 1]!["id"]) : null,
+        nextId: i >= 0 && i < courseLessons.length - 1 ? String(courseLessons[i + 1]!["id"]) : null,
+      };
+    },
+    savePosition: async (lessonId, seconds) => {
+      signedIn();
+      positionNow.set(lessonId, Math.max(0, Math.round(seconds)));
+    },
+    markDone: async (lessonId, done) => {
+      signedIn();
+      doneNow.set(lessonId, done);
+    },
+    notes: async (lessonId): Promise<LessonNote[]> => {
+      const who = signedIn();
+      return notesNow
+        .filter((n) => !n.deleted && n["person_id"] === who && String(n["lesson_id"]) === lessonId)
+        .sort((a, b) => (num(a["at_second"]) ?? 0) - (num(b["at_second"]) ?? 0))
+        .map((n) => ({ id: String(n["id"]), atSecond: num(n["at_second"]), body: str(n["body"]) ?? "" }));
+    },
+    addNote: async (lessonId, atSecond, body) => {
+      const who = signedIn();
+      notesNow.push({ id: nextId++, person_id: who, lesson_id: Number(lessonId), course_id: lessonRow(lessonId)?.["course_id"], at_second: atSecond, body, created_at: at() });
+    },
+    editNote: async (noteId, body) => {
+      const n = notesNow.find((x) => String(x["id"]) === noteId && x["person_id"] === signedIn());
+      if (n !== undefined) n["body"] = body;
+    },
+    deleteNote: async (noteId) => {
+      const n = notesNow.find((x) => String(x["id"]) === noteId && x["person_id"] === signedIn());
+      if (n !== undefined) n.deleted = true;
+    },
+    posts: async (courseId, kind): Promise<Post[]> => {
+      const who = signedIn();
+      const lessons = new Map((rows["lessons"] ?? []).map((l) => [l["id"], l]));
+      const modules = new Map((rows["modules"] ?? []).map((m) => [m["id"], m]));
+      const decisions = rows["report_decisions"] ?? [];
+      const reports = rows["reports"] ?? [];
+      const roles = new Map((rows["class_staff"] ?? []).map((c) => [(rows["staff"] ?? []).find((x) => x["id"] === c["staff_id"])?.["user_id"], c["role"]]));
+      return postsNow
+        .filter((p) => String(p["course_id"]) === courseId && p["parent_id"] == null && p["room_id"] == null && (kind === "lesson" ? p["lesson_id"] != null : p["lesson_id"] == null))
+        .filter((p) => p["hidden"] !== true || p["person_id"] === who)
+        .sort((a, b) => String(a["created_at"]).localeCompare(String(b["created_at"])))
+        .map((p) => {
+          const lesson = lessons.get(p["lesson_id"]);
+          const answer = postsNow.find((x) => x["parent_id"] === p["id"]);
+          const report = reports.find((r) => r["post_id"] === p["id"]);
+          const decision = report === undefined ? undefined : decisions.find((d) => d["report_id"] === report["id"]);
+          const unit = lesson === undefined ? undefined : modules.get(lesson["module_id"]);
+          return {
+            id: String(p["id"]),
+            by: p["staff_author"] != null ? (staffNamed(p["staff_author"]) ?? "") : nameOf(p["person_id"]),
+            mine: p["person_id"] === who,
+            at: String(p["created_at"]),
+            lessonId: lesson === undefined ? null : String(lesson["id"]),
+            lesson: lesson === undefined ? null : `${(str(unit?.["title"]) ?? "").split(" · ")[0]!} · ${str(lesson["title"]) ?? ""}`,
+            body: str(p["body"]) ?? "",
+            hidden: p["hidden"] === true ? { reason: str(decision?.["reason"]) } : null,
+            answer:
+              answer === undefined
+                ? null
+                : { by: staffNamed(answer["staff_author"]) ?? nameOf(answer["person_id"]), role: (roles.get(answer["staff_author"]) as "teacher" | "assistant" | undefined) ?? null, body: str(answer["body"]) ?? "", at: String(answer["created_at"]) },
+          };
+        });
+    },
+    ask: async (courseId, lessonId, body) => {
+      const who = signedIn();
+      postsNow.push({ id: nextId++, created_at: at(), course_id: Number(courseId), lesson_id: lessonId === null ? null : Number(lessonId), room_id: null, parent_id: null, person_id: who, body, hidden: false });
+    },
+    reply: async (postId, body) => {
+      const who = signedIn();
+      const p = postsNow.find((x) => String(x["id"]) === postId);
+      postsNow.push({ id: nextId++, created_at: at(), course_id: p?.["course_id"], lesson_id: p?.["lesson_id"] ?? null, room_id: p?.["room_id"] ?? null, parent_id: Number(postId), person_id: who, body, hidden: false });
+    },
+    report: async () => {
+      signedIn();
+    },
+    rooms: async (): Promise<Room[]> => {
+      const who = signedIn();
+      const mineRooms = new Set((rows["room_members"] ?? []).filter((m) => m["person_id"] === who).map((m) => m["room_id"]));
+      return (rows["rooms"] ?? [])
+        .filter((r) => mineRooms.has(r["id"]) && r["open"] !== false)
+        .map((r) => ({
+          id: String(r["id"]),
+          name: str(r["name"]) ?? "",
+          members: (rows["room_members"] ?? []).filter((m) => m["room_id"] === r["id"]).length,
+          meetingLink: str(r["meeting_link"]),
+          posts: postsNow
+            .filter((p) => p["room_id"] === r["id"] && p["hidden"] !== true)
+            .sort((a, b) => String(a["created_at"]).localeCompare(String(b["created_at"])))
+            .map((p) => ({ id: String(p["id"]), by: nameOf(p["person_id"]), at: String(p["created_at"]), body: str(p["body"]) ?? "", mine: p["person_id"] === who })),
+        }));
+    },
+    postToRoom: async (roomId, body) => {
+      const who = signedIn();
+      const room = (rows["rooms"] ?? []).find((r) => String(r["id"]) === roomId);
+      postsNow.push({ id: nextId++, created_at: at(), course_id: room?.["course_id"], lesson_id: null, room_id: Number(roomId), parent_id: null, person_id: who, body, hidden: false });
+    },
+    conversations: async (): Promise<Conversation[]> => {
+      const who = signedIn();
+      return conversationsNow
+        .filter((c) => c["person_id"] === who)
+        .map((c) => {
+          const messages = messagesNow.filter((m) => m["conversation_id"] === c["id"]).sort((a, b) => String(a["created_at"]).localeCompare(String(b["created_at"])));
+          const staffBy = messages.find((m) => m["from"] === "staff")?.["staff_author"];
+          return {
+            id: String(c["id"]),
+            subject: str(c["subject"]) ?? "",
+            // A conversation about no course is with the office, whoever answers it.
+            with: staffBy === undefined || c["course_id"] == null ? null : staffNamed(staffBy),
+            open: c["state"] !== "closed",
+            copiesGuardian: c["copies_guardian"] === true,
+            messages: messages.map((m) => ({ id: String(m["id"]), mine: m["from"] === "person", by: m["from"] === "staff" ? staffNamed(m["staff_author"]) : null, body: str(m["body"]) ?? "", at: String(m["created_at"]), read: m["read_at"] != null })),
+          };
+        })
+        .sort((a, b) => (b.messages.at(-1)?.at ?? "").localeCompare(a.messages.at(-1)?.at ?? ""));
+    },
+    sendMessage: async (conversationId, body) => {
+      signedIn();
+      messagesNow.push({ id: nextId++, created_at: at(), conversation_id: Number(conversationId), from: "person", body, read_at: null });
+    },
+    startConversation: async (subject, courseId, body) => {
+      const who = signedIn();
+      const id = nextId++;
+      conversationsNow.push({ id, created_at: at(), person_id: who, course_id: courseId === null ? null : Number(courseId), subject, copies_guardian: people.find((p) => p["id"] === who)?.["minor"] === true, state: "open" });
+      messagesNow.push({ id: nextId++, created_at: at(), conversation_id: id, from: "person", body, read_at: null });
+      return String(id);
     },
     enrol: async (req): Promise<EnrolDone> => {
       if (mine() === undefined) throw new SignInError("other");

@@ -26,6 +26,10 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   learning: [],
   schedule: ["Schedule (S15)"],
   live: ["Live class panel (S16)", "Session code", "Ask the teacher, live"],
+  lesson: ["Lesson (S8)", "Save position", "Mark done", "Notes: add, edit, delete"],
+  class: ["Discussion (S9)", "Ask or reply", "Report a post"],
+  rooms: ["Study room (S10)", "Post to a room"],
+  messages: ["Messages (S19)", "Write or reply"],
 };
 
 /**

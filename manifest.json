@@ -6661,6 +6661,75 @@
         ]
       },
       {
+        "ref": "notes",
+        "label": {
+          "en-US": "Lesson note"
+        },
+        "labelPlural": {
+          "en-US": "Lesson notes"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            }
+          },
+          {
+            "ref": "at_second",
+            "type": "int",
+            "label": {
+              "en-US": "At (seconds)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Note"
+            }
+          }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
+      },
+      {
         "ref": "approvals",
         "label": {
           "en-US": "Approval"
@@ -6953,6 +7022,20 @@
             "default": true,
             "label": {
               "en-US": "Open"
+            }
+          },
+          {
+            "ref": "meeting_link",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Meeting link"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "format": "url"
+              }
             }
           }
         ],
@@ -12363,6 +12446,7 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
+        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -12550,6 +12634,7 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
+        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -12670,6 +12755,7 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
+        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -12834,6 +12920,9 @@
         "table:@progress:create",
         "table:@progress:update",
         "table:@progress:delete",
+        "table:@notes:create",
+        "table:@notes:update",
+        "table:@notes:delete",
         "table:@approvals:create",
         "table:@approvals:update",
         "table:@approvals:delete",
@@ -12993,6 +13082,26 @@
       ],
       "person": {
         "absence_notes": "person_id"
+      },
+      "keep": {
+        "n": 2,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "lesson-notes",
+      "label": {
+        "en-US": "Lesson notes"
+      },
+      "tables": [
+        "notes"
+      ],
+      "person": {
+        "notes": "person_id"
       },
       "keep": {
         "n": 2,
@@ -13881,6 +13990,7 @@
         "course_id",
         "subject",
         "state",
+        "copies_guardian",
         "created_at"
       ],
       "writable": [
@@ -13923,7 +14033,7 @@
         "body"
       ],
       "defaults": {
-        "from": "student"
+        "from": "person"
       },
       "visibleWith": {
         "table": "conversations",
