@@ -54,6 +54,8 @@ describe("S11: the complaint e-mail", () => {
   it("shows the released mark and its teacher", () => {
     const w = {
       id: "3",
+      scale: "percent" as const,
+      passMark: 60,
       courseId: "7",
       courseTitle: "",
       title: "A complaint e-mail",

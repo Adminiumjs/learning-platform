@@ -893,7 +893,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c2",
@@ -924,7 +926,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c3",
@@ -955,7 +959,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c4",
@@ -988,7 +994,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c5",
@@ -1019,7 +1027,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c6",
@@ -1050,7 +1060,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c7",
@@ -1081,7 +1093,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": true
+          "records_sessions": true,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c8",
@@ -1112,7 +1126,9 @@
           "certificate_on": false,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "twenty",
+          "pass_mark": 10
         },
         {
           "@label": "course:c9",
@@ -1143,7 +1159,9 @@
           "certificate_on": false,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c10",
@@ -1174,7 +1192,9 @@
           "certificate_on": false,
           "places": 12,
           "waiting_list_on": true,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         }
       ]
     },
@@ -14139,6 +14159,7 @@
           },
           "title": "2025/26 · Term 3 · Teen A2",
           "scale": "twenty",
+          "pass_mark": 10,
           "attendance": 96,
           "comment": "A steady year. Leo should read in English every week over the summer.",
           "outcome": "Promoted to Teen B1",
@@ -14169,6 +14190,7 @@
           },
           "title": "2026/27 · Term 1 · Teen B1",
           "scale": "twenty",
+          "pass_mark": 10,
           "state": "draft",
           "due_on": {
             "@day": 66,

@@ -21,7 +21,7 @@
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, level: "verified" }) as const;
 
-const COURSE_CARD = ["id", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "instructor_id", "published_at", "retires_on", "places", "waiting_list_on", "certificate_on", "drip_days"];
+const COURSE_CARD = ["id", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "instructor_id", "published_at", "retires_on", "places", "waiting_list_on", "certificate_on", "drip_days", "grade_scale", "pass_mark"];
 
 export const PUBLIC_ACCESS = [
   // ── the catalogue (S1–S4, S18) ─────────────────────────────────────────────
@@ -49,6 +49,7 @@ export const PUBLIC_ACCESS = [
       "study_rooms_on",
       "reviews_on",
       "tagline",
+      "certificate_title",
       "logo",
       "accent",
       "look",
@@ -128,13 +129,16 @@ export const PUBLIC_ACCESS = [
     filters: [{ column: "released", op: "eq", value: true }],
     ...mine,
   },
+  // S14: a mark's item and its category, reached through the learner's own released grade.
+  { table: "grade_items", methods: ["GET"], select: ["id", "course_id", "category_id", "title", "out_of", "position"], ...under("grades", "grade_item_id") },
+  { table: "grade_categories", methods: ["GET"], select: ["id", "course_id", "name", "weight", "position"], ...under("grade_items", "category_id") },
   { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "mark"], ...mine },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine },
   { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "revoked_at"], ...mine },
   {
     table: "report_cards",
     methods: ["GET"],
-    select: ["id", "class_id", "term_id", "title", "scale", "attendance", "comment", "outcome", "published_at", "teacher"],
+    select: ["id", "class_id", "term_id", "title", "scale", "pass_mark", "attendance", "comment", "outcome", "published_at", "teacher"],
     filters: [{ column: "state", op: "eq", value: "published" }],
     ...mine,
   },

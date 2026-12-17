@@ -80,6 +80,10 @@ describe("screens and their doors", () => {
   it.todo("S11 and the Work list are offered on a connected build once LA1 lands (the brief, the learner's draft); files once LA14 lands (the scan)");
   it.todo("S12 is offered on a connected build once LA1 lands (the work's rubric; sending feedback)");
   it.todo("S13 is offered on a connected build once LA4 lands (the attempt on the server's clock, its questions, its score)");
+  it("S14, S14r and S22 are served today (S22's name row is left out until the source reads a name)", () => {
+    for (const v of ["grades", "report", "check"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
+  });
+  it.todo("S22's name row is drawn on a connected build once the name formula lands (D53)");
 });
 
 describe("menus by shape (A-shell)", () => {

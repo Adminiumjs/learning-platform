@@ -34,6 +34,9 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   work: ["Assignment (S11)"],
   assignment: ["Save draft", "Hand in, with files", "Ask for an extension"],
   peer: ["Peer review (S12)", "Send feedback"],
+  grades: ["Grades and certificates (S14)"],
+  report: ["Report card (print)"],
+  check: ["Certificate check (S22)"],
   quiz: ["Quiz rules (S13)", "Start attempt", "Fetch a question", "Save an answer", "Hand in attempt", "Quiz result"],
 };
 

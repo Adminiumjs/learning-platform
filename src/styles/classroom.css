@@ -321,3 +321,25 @@ input, button, select, textarea { font-family: inherit; }
 }
 .lp .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .lp legend.lbl { padding: 0; }
+
+/* ── slice 6: grades and certificates (S14, S14r), the check (S22) ── */
+.lp .grades-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lp .cert { background: var(--surface-2); text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.lp .cert .mark { width: 36px; height: 36px; }
+.lp .cert-title { font-size: 18px; }
+.lp .report-page { max-width: 620px; }
+.lp .report-head { border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
+.lp .check-form { align-items: flex-end; }
+.lp .check-form .fld { min-width: 200px; }
+.lp .check-ok { border-color: var(--pos); }
+.lp .check-big { font-size: 17px; }
+.lp .check-dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0; }
+.lp .check-dl dd { margin: 0; }
+@media (max-width: 1023px) { .lp .grades-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .lp .check-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .lp .check-dl dd { margin-bottom: 8px; } }
+@media print {
+  body * { visibility: hidden; }
+  [data-printing], [data-printing] * { visibility: visible; }
+  [data-printing] { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; }
+  .no-print { display: none; }
+}

@@ -12,6 +12,8 @@ import { buildSample, SAMPLE_MOMENT } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
 import * as D from "./school-data.js";
+import type { GradeScale } from "./catalogue.ts";
+import type { CertificateCheck, CourseGrades, ReportCardView } from "./port.ts";
 import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, QuizView, WorkItem, WorkView } from "./port.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
@@ -102,6 +104,9 @@ export const SAMPLE_LIVE: Record<string, Pick<LiveSession, "agenda" | "quiz" | "
 /** The code the sample's teacher shows on screen in session 9 (S16). */
 export const SAMPLE_SESSION_CODE = "7QK4";
 
+/** The class a past report card is about, where its class row is gone (last year's Teen A2: P1 S14r). */
+const REPORT_CLASS: Record<string, string> = { "2025/26 · Term 3 · Teen A2": "Teen A2" };
+
 /** How many questions a pooled quiz draws from (P1 S13s: "6 questions drawn for you from 10"). */
 const QUIZ_POOLS: Record<string, number> = { "Vocabulary 3": 10 };
 
@@ -181,6 +186,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   };
   const ownEmail = () => (session === null ? undefined : String(byEmail(session)?.["email"] ?? "").toLowerCase());
   const courseOf = (id: string) => (rows["courses"] ?? []).find((c) => String(c["id"]) === id);
+  const scaleOf = (v: unknown): GradeScale => (v === "twenty" || v === "letters" ? v : "percent");
+  /** "A. D." from "Aylin Demir" (D53's initials). */
+  const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => `${w[0]!.toUpperCase()}.`).join(" ");
   const offerOf = (id: string) => (rows["offers"] ?? []).find((o) => String(o["id"]) === id);
   const enrolmentsOf = (who: unknown) => (rows["enrolments"] ?? []).filter((e) => e["person_id"] === who);
 
@@ -204,6 +212,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         language: str(row["language"]),
         ageConfirmed: row["age_confirmed"] === true || ageConfirmed.has(email),
         minor: row["minor"] === true,
+        certificateName: row["certificate_name"] === "full" ? "full" : "initials",
         inSchool: inSchool(row["id"]),
       };
     },
@@ -607,6 +616,70 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       messagesNow.push({ id: nextId++, created_at: at(), conversation_id: id, from: "person", body, read_at: null });
       return String(id);
     },
+    grades: async (): Promise<CourseGrades[]> => {
+      const who = signedIn();
+      const mineGrades = (rows["grades"] ?? []).filter((g) => g["person_id"] === who && g["released"] === true);
+      const held = [...new Set(enrolmentsOf(who).filter((e) => e["state"] !== "cancelled").map((e) => e["course_id"]))];
+      return held
+        .map((courseId) => {
+          const course = courseOf(String(courseId));
+          const cats = (rows["grade_categories"] ?? []).filter((c) => c["course_id"] === courseId).sort((x, y) => (num(x["position"]) ?? 0) - (num(y["position"]) ?? 0));
+          const items = (rows["grade_items"] ?? []).filter((i) => i["course_id"] === courseId).sort((x, y) => (num(x["position"]) ?? 0) - (num(y["position"]) ?? 0));
+          const waiting = (rows["attempts"] ?? [])
+            .filter((t) => t["person_id"] === who && t["course_id"] === courseId && t["essay_waiting"] === true)
+            .map((t) => str((rows["assignments"] ?? []).find((a) => a["id"] === t["assignment_id"])?.["title"]) ?? "");
+          return {
+            courseId: String(courseId),
+            title: str(course?.["title"]) ?? "",
+            scale: scaleOf(course?.["grade_scale"]),
+            passMark: num(course?.["pass_mark"]),
+            categories: cats.map((c) => ({ name: str(c["name"]) ?? "", weight: num(c["weight"]) })),
+            items: items.map((i) => {
+              const g = mineGrades.find((x) => x["grade_item_id"] === i["id"]);
+              return { id: String(i["id"]), title: str(i["title"]) ?? "", category: str(cats.find((c) => c["id"] === i["category_id"])?.["name"]), mark: num(g?.["mark"]), outOf: num(i["out_of"]), comment: str(g?.["comment"]) };
+            }),
+            waiting: [...new Set(waiting)],
+          };
+        })
+        .filter((c) => c.items.length > 0);
+    },
+    reportCards: async (): Promise<ReportCardView[]> => {
+      const who = signedIn();
+      return (rows["report_cards"] ?? [])
+        .filter((r) => r["person_id"] === who && r["state"] === "published")
+        .sort((x, y) => String(y["published_at"]).localeCompare(String(x["published_at"])))
+        .map((r) => ({
+          id: String(r["id"]),
+          title: str(r["title"]) ?? "",
+          className: REPORT_CLASS[str(r["title"]) ?? ""] ?? str((rows["classes"] ?? []).find((c) => c["id"] === r["class_id"])?.["name"]),
+          scale: scaleOf(r["scale"]),
+          passMark: num(r["pass_mark"]),
+          lines: (rows["report_card_lines"] ?? [])
+            .filter((l) => l["report_card_id"] === r["id"])
+            .sort((x, y) => (num(x["position"]) ?? 0) - (num(y["position"]) ?? 0))
+            .map((l) => ({ area: str(l["area"]) ?? "", mark: num(l["mark"]), comment: str(l["comment"]) })),
+          attendance: num(r["attendance"]),
+          comment: str(r["comment"]),
+          outcome: str(r["outcome"]),
+          teacher: staffNamed(r["teacher"]),
+          publishedAt: str(r["published_at"]),
+        }));
+    },
+    checkCertificate: async (code): Promise<CertificateCheck | null> => {
+      const c = (rows["certificates"] ?? []).find((x) => String(x["code"]).toUpperCase() === code.trim().toUpperCase());
+      if (c === undefined) return null;
+      const person = (rows["people"] ?? []).find((p) => p["id"] === c["person_id"]);
+      const full = str(person?.["name"]) ?? "";
+      const initials = person?.["certificate_name"] !== "full";
+      return {
+        title: str(c["title"]) ?? "",
+        courseTitle: c["course_id"] === null ? null : str(courseOf(String(c["course_id"]))?.["title"]),
+        issuedOn: String(c["issued_on"]),
+        revokedAt: str(c["revoked_at"]),
+        name: initials ? initialsOf(full) : full,
+        initials,
+      };
+    },
     workList: async (): Promise<WorkItem[]> => {
       const day = new Date(SAMPLE_MOMENT).toISOString().slice(0, 10);
       const a = await port.agenda(addDays(day, -60).slice(0, 10), addDays(day, 120).slice(0, 10));
@@ -621,10 +694,13 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       // The mark is the gradebook's, on the course's scale (its grade item's out_of), once released.
       const item = (rows["grade_items"] ?? []).find((g) => g["assignment_id"] === a["id"]);
       const grade = item === undefined ? undefined : (rows["grades"] ?? []).find((g) => g["released"] === true && g["person_id"] === who && g["grade_item_id"] === item["id"]);
+      const course = courseOf(String(a["course_id"]));
       return {
         id: assignmentId,
+        scale: scaleOf(course?.["grade_scale"]),
+        passMark: num(course?.["pass_mark"]),
         courseId: String(a["course_id"]),
-        courseTitle: str(courseOf(String(a["course_id"]))?.["title"]) ?? "",
+        courseTitle: str(course?.["title"]) ?? "",
         title: str(a["title"]) ?? "",
         instructions: str(a["instructions"]),
         dueAt: str(a["due_at"]),

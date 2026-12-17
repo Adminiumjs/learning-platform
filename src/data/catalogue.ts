@@ -34,6 +34,9 @@ export interface Course {
   waitingList: boolean;
   /** A free course that opens a module every N days from joining (S5's "one module a week"), or null. */
   dripDays: number | null;
+  /** The scale its marks are on, and the pass mark (S11, S14). */
+  scale: GradeScale;
+  passMark: number | null;
   /** The teachers' names, where the source can say (LA24 on the public source). */
   teachers?: string[];
   /** The number of lessons, where the source can say (LA24). */
@@ -116,6 +119,8 @@ const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? 
 const id = (v: unknown): string => String(v);
 /** A money column: a number from the sample, a number or a decimal string from the public entries. */
 export const amount = (v: unknown): number => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : 0);
+export type GradeScale = "percent" | "twenty" | "letters";
+const dec = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 const int = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null);
 /** A date column as `YYYY-MM-DD`, whatever the source's spelling. */
 const dateOf = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
@@ -154,6 +159,8 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
     places: int(r["places"]),
     waitingList: r["waiting_list_on"] === true,
     dripDays: int(r["drip_days"]),
+    scale: r["grade_scale"] === "twenty" || r["grade_scale"] === "letters" ? r["grade_scale"] : "percent",
+    passMark: dec(r["pass_mark"]),
     ...(extras.get(id(r["id"])) ?? {}),
   }));
   const known = new Set(courses.map((c) => c.id));

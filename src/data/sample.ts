@@ -376,6 +376,9 @@ export function buildSample(): SampleBundle {
       places: c.places ?? null,
       waiting_list_on: c.waiting !== undefined,
       records_sessions: c.recorded === true,
+      // The school's scales (P1 S14 "Percent · pass 60"; S14r "Scale 0–20 · pass 10"): a school year's course on 0–20.
+      grade_scale: D.GRADEBOOK[c.id as keyof typeof D.GRADEBOOK]?.scale === "0-20" ? "twenty" : "percent",
+      pass_mark: D.GRADEBOOK[c.id as keyof typeof D.GRADEBOOK]?.scale === "0-20" ? D.SCHOOL.gradeScales.school.pass : D.SCHOOL.gradeScales.academy.pass,
     })),
   );
   put(
@@ -872,8 +875,8 @@ export function buildSample(): SampleBundle {
   const last = cards.find((c) => c.student !== undefined)!;
   const draft = cards.find((c) => c.course !== undefined)!;
   put("report_cards", [
-    { "@label": "card:leo:t0", created_at: wall("2026-07-06", "10:00"), person_id: personRef(last.student!), term_id: ref("term:t0"), title: last.title, scale: "twenty", attendance: last.attendance!, comment: last.comment!, outcome: last.outcome!, state: "published", published_at: wall(last.published!, "12:00"), teacher: who(last.teacher!) },
-    { created_at: wall("2026-10-12", "10:00"), person_id: personRef("leo"), class_id: ref(`class:${draft.course!}`), term_id: ref("term:t1"), title: draft.title, scale: "twenty", state: "draft", due_on: day(draft.due!), teacher: who(teacherOf(draft.course!)) },
+    { "@label": "card:leo:t0", created_at: wall("2026-07-06", "10:00"), person_id: personRef(last.student!), term_id: ref("term:t0"), title: last.title, scale: "twenty", pass_mark: D.SCHOOL.gradeScales.school.pass, attendance: last.attendance!, comment: last.comment!, outcome: last.outcome!, state: "published", published_at: wall(last.published!, "12:00"), teacher: who(last.teacher!) },
+    { created_at: wall("2026-10-12", "10:00"), person_id: personRef("leo"), class_id: ref(`class:${draft.course!}`), term_id: ref("term:t1"), title: draft.title, scale: "twenty", pass_mark: D.SCHOOL.gradeScales.school.pass, state: "draft", due_on: day(draft.due!), teacher: who(teacherOf(draft.course!)) },
   ]);
   put(
     "report_card_lines",

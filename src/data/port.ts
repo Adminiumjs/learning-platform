@@ -10,6 +10,7 @@
  * connected build (`screens.ts`).
  */
 import type { Catalogue } from "./catalogue.ts";
+import type { GradeScale } from "./catalogue.ts";
 
 export type Shape = "creator" | "academy" | "school";
 /** The app's three modules (`src/manifest/modules.ts`): which kinds of school this install is. */
@@ -31,6 +32,8 @@ export interface School {
   /** The VAT rate in per cent, and whether the prices shown include it (S2, S18's small print). */
   vatRate: number | null;
   pricesIncludeVat: boolean;
+  /** The certificate's words (D20): "Certificate of completion" unless the school is entitled to more. */
+  certificateTitle: string;
 }
 
 /** The signed-in learner, from their own `people` row. */
@@ -42,6 +45,8 @@ export interface Me {
   language: string | null;
   ageConfirmed: boolean;
   minor: boolean;
+  /** How their certificates print their name (D53): initials unless they chose the full name. */
+  certificateName: "initials" | "full";
   /** In a class of a school year (`classes.year_level_id`): a school's student, who sees the school's menus. */
   inSchool: boolean;
 }
@@ -139,6 +144,14 @@ export interface LearnerPort {
   // ── today, schedule, live (slice 3: S7, S15, S16) ──
   /** The learner's certificates (S7's Finished, S14). */
   certificates(): Promise<MyCertificate[]>;
+
+  // ── results (slice 6: S14, S14r, S22) ──
+  /** S14: the released marks of each course the learner holds, on its scale. Served (`grades`, their items and categories). */
+  grades(): Promise<CourseGrades[]>;
+  /** S14r: the learner's published report cards. Served. */
+  reportCards(): Promise<ReportCardView[]>;
+  /** S22: one certificate by its code, for anyone. Served; the name waits on its formula (D53). */
+  checkCertificate(code: string): Promise<CertificateCheck | null>;
   /**
    * The learner's week between two days (S7, S15): their classes' sessions,
    * their work due, the changes to their timetable and their classes'
@@ -206,6 +219,9 @@ export type WorkItem = Exclude<AgendaItem, { kind: "session" }>;
 
 export interface WorkView {
   id: string;
+  /** The course's scale and pass mark (S11 "Marked on the course's scale"). */
+  scale: GradeScale;
+  passMark: number | null;
   courseId: string;
   courseTitle: string;
   title: string;
@@ -354,6 +370,44 @@ export interface Conversation {
   open: boolean;
   copiesGuardian: boolean;
   messages: { id: string; mine: boolean; by: string | null; body: string; at: string; read: boolean }[];
+}
+
+export interface CourseGrades {
+  courseId: string;
+  title: string;
+  scale: GradeScale;
+  passMark: number | null;
+  categories: { name: string; weight: number | null }[];
+  /** In the gradebook's order; `mark` null is "Not yet". */
+  items: { id: string; title: string; category: string | null; mark: number | null; outOf: number | null; comment: string | null }[];
+  /** Work handed in and waiting for a teacher's mark ("Unit 4 check: the essay…"). */
+  waiting: string[];
+}
+
+export interface ReportCardView {
+  id: string;
+  title: string;
+  /** The class it reports on ("Teen A2"), where the source can say. */
+  className: string | null;
+  scale: GradeScale;
+  passMark: number | null;
+  lines: { area: string; mark: number | null; comment: string | null }[];
+  attendance: number | null;
+  comment: string | null;
+  outcome: string | null;
+  /** The teacher's name, where the source can say (the public side reads no staff names). */
+  teacher: string | null;
+  publishedAt: string | null;
+}
+
+export interface CertificateCheck {
+  title: string;
+  courseTitle: string | null;
+  issuedOn: string;
+  revokedAt: string | null;
+  /** As the student chose (D53), or null where the source cannot say yet. */
+  name: string | null;
+  initials: boolean;
 }
 
 export interface MyCertificate {

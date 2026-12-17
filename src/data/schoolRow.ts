@@ -18,5 +18,6 @@ export function schoolOf(row: Record<string, unknown>): School {
     tagline: str(row["tagline"]),
     vatRate: typeof row["vat_rate"] === "number" ? row["vat_rate"] : typeof row["vat_rate"] === "string" && row["vat_rate"] !== "" ? Number(row["vat_rate"]) : null,
     pricesIncludeVat: row["prices_include_vat"] !== false,
+    certificateTitle: str(row["certificate_title"]) ?? "Certificate of completion",
   };
 }

@@ -9,7 +9,7 @@ import {
   LoaderCircle, Lock, LockOpen, LogOut, Mail, MapPin, MessageCircle, MessageSquare, Mic, NotebookPen, Presentation, Receipt,
   RefreshCw, Repeat, School, Search, Send, Smartphone, ExternalLink, Star, Ticket, UserRound, UsersRound, Video, WifiOff, X,
   CalendarPlus, CalendarX, CircleDot, Clock, Copy, DoorOpen, FileText, Paperclip, Timer, TriangleAlert, Users,
-  ArrowRight, Captions, Eye, EyeOff, Flag, Pencil, Play, Plus, Reply, Settings, Trash2, type LucideIcon,
+  ArrowRight, Captions, Eye, EyeOff, Flag, Pencil, Play, Plus, Reply, Settings, Trash2, Link, Printer, QrCode, Share2, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -31,6 +31,8 @@ export const ICONS = {
   // lesson, discussion, rooms, messages (slice 4)
   "arrow-right": ArrowRight, captions: Captions, eye: Eye, "eye-off": EyeOff, flag: Flag, pencil: Pencil, play: Play, plus: Plus,
   reply: Reply, settings: Settings, "trash-2": Trash2,
+  // grades, certificates, the check (slice 6)
+  link: Link, printer: Printer, "qr-code": QrCode, "share-2": Share2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

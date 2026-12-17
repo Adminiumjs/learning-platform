@@ -189,6 +189,30 @@ describe("the public source's lesson and talk (slice 4)", () => {
   });
 });
 
+describe("the public source's results (slice 6)", () => {
+  const lists: Record<string, Record<string, unknown>[]> = {
+    grades: [{ id: 1, grade_item_id: 11, mark: "78.00", comment: null }],
+    grade_items: [{ id: 11, course_id: 7, category_id: 21, title: "Homework 1", out_of: "100", position: 1 }],
+    grade_categories: [{ id: 21, course_id: 7, name: "Homework", weight: "30.00", position: 1 }],
+    courses: [{ id: 7, title: "B1 Evenings — Term 1", grade_scale: "percent", pass_mark: "60.00" }],
+    certificates: [{ code: "CRT-1", title: "B1", course_id: 7, issued_on: "2026-09-28", revoked_at: null }],
+  };
+  const asked: [string, unknown][] = [];
+  const list = (async (ref: string, q: unknown) => {
+    asked.push([ref, q]);
+    return { data: lists[ref] ?? [] };
+  }) as PublicClient["list"];
+  it("reads the released marks with their items and categories, decimals as numbers", async () => {
+    const [b1] = await publicSource(fakeClient({ list })).grades();
+    expect(b1).toEqual({ courseId: "7", title: "B1 Evenings — Term 1", scale: "percent", passMark: 60, categories: [{ name: "Homework", weight: 30 }], items: [{ id: "11", title: "Homework 1", category: "Homework", mark: 78, outOf: 100, comment: null }], waiting: [] });
+  });
+  it("checks a certificate by its code, without a name until the formula lands", async () => {
+    const check = await publicSource(fakeClient({ list })).checkCertificate(" crt-1 ");
+    expect(asked).toContainEqual(["certificates", { code: "CRT-1", limit: 1 }]);
+    expect(check).toEqual({ title: "B1", courseTitle: "B1 Evenings — Term 1", issuedOn: "2026-09-28", revokedAt: null, name: null, initials: false });
+  });
+});
+
 describe("the public source's work (slice 5)", () => {
   it("work and peer feedback wait on LA1; the quiz on LA4", async () => {
     const port = publicSource(fakeClient());

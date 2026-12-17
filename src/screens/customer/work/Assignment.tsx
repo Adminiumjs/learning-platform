@@ -13,6 +13,7 @@ import { Btn, Chip, Field, Icon, IconBtn, Mono, Note } from "../../../components
 import type { School, WorkView } from "../../../data/port.ts";
 import { dayTimeOf, zonedDay, zonedInstant } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { markWords, scaleWords } from "../results/Grades.tsx";
 
 /** Words in a text, as a word processor counts them. */
 export const wordsIn = (text: string): number => (text.trim() === "" ? 0 : text.trim().split(/\s+/).length);
@@ -79,7 +80,7 @@ export default function Assignment({ school, work, now, sending, filesOn, onAskM
           <MdBlocks section={s} />
         </section>
       ))}
-      <p className="tiny">{t("work.teacherMarks")}</p>
+      <p className="tiny">{t("work.scale", { scale: scaleWords(t, work.scale, work.passMark) })}</p>
       {granted !== null ? (
         <Note tone="t-acc" icon="calendar-plus">
           {t("work.extended")} <Mono>{dayTimeOf(locale, granted, school.zone)}</Mono>.
@@ -136,11 +137,13 @@ export default function Assignment({ school, work, now, sending, filesOn, onAskM
           </h2>
           {work.grade.mark !== null ? (
             <Chip tone="t-pos">
-              <Mono>{work.grade.outOf !== null && work.grade.outOf !== 100 ? `${String(work.grade.mark)} / ${String(work.grade.outOf)}` : `${String(work.grade.mark)}%`}</Mono>
+              <Mono>{markWords(work.grade.mark, work.grade.outOf, work.scale)}</Mono>
             </Chip>
           ) : null}
         </div>
-        {work.grade.by !== null ? <p className="tiny">{t("work.markedBy", { name: work.grade.by })}</p> : null}
+        {work.grade.by !== null || work.passMark !== null ? (
+          <p className="tiny">{[work.grade.by === null ? null : t("work.markedBy", { name: work.grade.by }), work.passMark === null ? null : t("grades.pass", { n: work.passMark })].filter((x) => x !== null).join(" · ")}</p>
+        ) : null}
         {work.grade.comment !== null ? (
           <div className="card pad-s answer">
             <p dir="auto">{work.grade.comment}</p>

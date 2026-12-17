@@ -43,6 +43,9 @@ import Assignment from "../screens/customer/work/Assignment.tsx";
 import PeerReview from "../screens/customer/work/PeerReview.tsx";
 import { QuizResult, QuizRules, QuizTake } from "../screens/customer/work/Quiz.tsx";
 import { WorkListRoute } from "../app/WorkRoutes.tsx";
+import Check, { CheckResult } from "../screens/customer/results/Check.tsx";
+import Grades from "../screens/customer/results/Grades.tsx";
+import ReportCard from "../screens/customer/results/ReportCard.tsx";
 
 const q = new URLSearchParams(location.search);
 const board = q.get("b") ?? "index";
@@ -193,6 +196,19 @@ const vocab3 = await leo.quiz(assignmentOf("Vocabulary 3"));
 const unit4Start = await aylin.startAttempt(unit4.id);
 const unit4Take = "refused" in unit4Start ? null : { ...unit4Start, attempt: { ...unit4Start.attempt, endsAt: "2026-10-13T08:41:00.000Z" }, answers: { 1: 1, 2: 1, 3: [0] } };
 const lateAttempt = { ...unit4.taken[0]!, id: "late", score: null, scoreOf: null, essayWaiting: false, state: "handed_in" as const, late: true, endsAt: "2026-10-13T08:41:00.000Z" };
+// Slice 6: Aylin's grades and certificate, Leo's report card, the check.
+const aylinGrades = (await aylin.grades()).filter((g) => g.title === "B1 Evenings — Term 1");
+const leoCards = await leo.reportCards();
+const checkOf = async (code: string) => (await sampleSource().checkCertificate(code))!;
+const aylinCheck = await checkOf(aylinCerts[0]!.code!);
+const leoCheck = await checkOf(String((rows["certificates"] ?? []).find((c) => c["course_id"] === null)?.["code"]));
+const gradesBoard = (failed = false) =>
+  frame(
+    "academy",
+    "Aylin Demir",
+    "grades",
+    <Grades school={school} grades={failed ? [] : aylinGrades} certificates={aylinCerts} reportCards={[]} name="Aylin Demir" checkAt="tessera.example/check" printing={null} onPrint={nop} onLinkedIn={nop} onCopy={nop} onReport={nop} />,
+  );
 const quizState = (name: string, node: ReactNode) => (
   <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
     <figcaption className="tiny">{name}</figcaption>
@@ -347,6 +363,19 @@ const BOARDS: Record<string, () => ReactNode> = {
     </div>
   ),
   work: () => frame("school", "Leo Santos", "work", <WorkListRoute port={leo} school={school} />),
+  s14: () => gradesBoard(),
+  s14r: () => frame("school", "Leo Santos", "grades", <ReportCard school={school} card={leoCards[0]!} student="Leo Santos" onPrint={nop} onBack={nop} />),
+  s22: () => frame("visitor", null, null, <Check school={school} code={aylinCerts[0]!.code!} state={{ kind: "found", check: aylinCheck }} onScan={nop} onCode={nop} onCheck={nop} />),
+  s22s: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="enrol-states">
+        {quizState("Minor", <CheckResult school={school} check={leoCheck} />)}
+        {quizState("Revoked", <CheckResult school={school} check={{ ...aylinCheck, revokedAt: "2026-10-02T09:00:00.000Z" }} />)}
+        {quizState("Unknown", <Check school={school} code="CRT-0000000099" state={{ kind: "unknown" }} onCode={nop} onCheck={nop} />)}
+        {quizState("Connected build (no name yet)", <CheckResult school={school} check={{ ...aylinCheck, name: null }} />)}
+      </div>
+    </div>
+  ),
   s5: () => frame("creator", "Hugo Martins", "courses", enrol(emails, { kind: "offer", offerId: offerOf(emails) })),
   s5s: () => (
     <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>

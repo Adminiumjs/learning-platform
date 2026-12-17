@@ -5,7 +5,8 @@
  */
 import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
-import { catalogueOf, type Row } from "./catalogue.ts";
+import { catalogueOf, type GradeScale, type Row } from "./catalogue.ts";
+import type { CertificateCheck, CourseGrades, ReportCardView } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError, WaitingDoor, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
@@ -68,6 +69,11 @@ const wait1 = async (): Promise<never> => {
   throw new WaitingDoor(["LA1"]);
 };
 
+const strOf = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
+const decOf = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+const numOf = (v: unknown): number => decOf(v) ?? 0;
+const scaleOf = (v: unknown): GradeScale => (v === "twenty" || v === "letters" ? v : "percent");
+
 /** A door that waits on LA4 (quiz attempts on the server's clock). */
 const wait4 = async (): Promise<never> => {
   throw new WaitingDoor(["LA4"]);
@@ -95,6 +101,7 @@ export function publicSource(client: PublicClient): LearnerPort {
         language: typeof row["language"] === "string" ? row["language"] : null,
         ageConfirmed: row["age_confirmed"] === true,
         minor: row["minor"] === true,
+        certificateName: row["certificate_name"] === "full" ? "full" : "initials",
         // Read from the learner's classes in slice 3 (the school's menus wait on LA29 anyway).
         inSchool: false,
       };
@@ -189,6 +196,60 @@ export function publicSource(client: PublicClient): LearnerPort {
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
     guardian: async () => null,
+    // Results (slice 6): the learner's released marks with their items and categories, and their report cards, are served.
+    grades: async (): Promise<CourseGrades[]> => {
+      const [grades, items, cats, courses] = await Promise.all([listAll(client, "grades"), listAll(client, "grade_items"), listAll(client, "grade_categories"), listAll(client, "courses")]);
+      const ids = [...new Set(items.map((i) => String(i["course_id"])))];
+      return ids.map((courseId) => {
+        const course = courses.find((c) => String(c["id"]) === courseId);
+        const mineCats = cats.filter((c) => String(c["course_id"]) === courseId).sort((x, y) => numOf(x["position"]) - numOf(y["position"]));
+        return {
+          courseId,
+          title: strOf(course?.["title"]) ?? "",
+          scale: scaleOf(course?.["grade_scale"]),
+          passMark: decOf(course?.["pass_mark"]),
+          categories: mineCats.map((c) => ({ name: strOf(c["name"]) ?? "", weight: decOf(c["weight"]) })),
+          // Only marked items are reachable (through their grade): an item not marked yet is not listed here.
+          items: items
+            .filter((i) => String(i["course_id"]) === courseId)
+            .sort((x, y) => numOf(x["position"]) - numOf(y["position"]))
+            .map((i) => {
+              const g = grades.find((x) => String(x["grade_item_id"]) === String(i["id"]));
+              return { id: String(i["id"]), title: strOf(i["title"]) ?? "", category: strOf(mineCats.find((c) => String(c["id"]) === String(i["category_id"]))?.["name"]), mark: decOf(g?.["mark"]), outOf: decOf(i["out_of"]), comment: strOf(g?.["comment"]) };
+            }),
+          waiting: [],
+        };
+      });
+    },
+    reportCards: async (): Promise<ReportCardView[]> => {
+      const [cards, lines] = await Promise.all([listAll(client, "report_cards"), listAll(client, "report_card_lines")]);
+      return cards
+        .sort((x, y) => String(y["published_at"]).localeCompare(String(x["published_at"])))
+        .map((r) => ({
+          id: String(r["id"]),
+          title: strOf(r["title"]) ?? "",
+          className: null,
+          scale: scaleOf(r["scale"]),
+          passMark: decOf(r["pass_mark"]),
+          lines: lines
+            .filter((l) => String(l["report_card_id"]) === String(r["id"]))
+            .sort((x, y) => numOf(x["position"]) - numOf(y["position"]))
+            .map((l) => ({ area: strOf(l["area"]) ?? "", mark: decOf(l["mark"]), comment: strOf(l["comment"]) })),
+          attendance: decOf(r["attendance"]),
+          comment: strOf(r["comment"]),
+          outcome: strOf(r["outcome"]),
+          teacher: null,
+          publishedAt: strOf(r["published_at"]),
+        }));
+    },
+    // S22: the code unlocks one certificate for anyone; the name waits on its formula column (D53).
+    checkCertificate: async (code): Promise<CertificateCheck | null> => {
+      const { data } = await client.list("certificates", { code: code.trim().toUpperCase(), limit: 1 });
+      const c = (data as Row[])[0];
+      if (c === undefined) return null;
+      const course = c["course_id"] == null ? undefined : (await listAll(client, "courses")).find((x) => String(x["id"]) === String(c["course_id"]));
+      return { title: strOf(c["title"]) ?? "", courseTitle: strOf(course?.["title"]), issuedOn: String(c["issued_on"]), revokedAt: strOf(c["revoked_at"]), name: null, initials: false };
+    },
     certificates: async () => {
       if ((await client.signedInAs()) === null) return [];
       return (await listAll(client, "certificates")).map((c) => ({

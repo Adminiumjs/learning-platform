@@ -1857,6 +1857,43 @@
             }
           },
           {
+            "ref": "grade_scale",
+            "type": "enum",
+            "enum": [
+              "percent",
+              "twenty",
+              "letters"
+            ],
+            "label": {
+              "en-US": "Grade scale"
+            },
+            "default": "percent",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "percent": {
+                    "en-US": "Percent"
+                  },
+                  "twenty": {
+                    "en-US": "0–20"
+                  },
+                  "letters": {
+                    "en-US": "Letters"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "pass_mark",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Pass mark"
+            },
+            "nullable": true
+          },
+          {
             "ref": "places",
             "type": "int",
             "label": {
@@ -5481,6 +5518,15 @@
                 }
               }
             }
+          },
+          {
+            "ref": "pass_mark",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Pass mark"
+            },
+            "nullable": true
           },
           {
             "ref": "attendance",
@@ -13245,6 +13291,7 @@
         "study_rooms_on",
         "reviews_on",
         "tagline",
+        "certificate_title",
         "logo",
         "accent",
         "look",
@@ -13276,7 +13323,9 @@
         "places",
         "waiting_list_on",
         "certificate_on",
-        "drip_days"
+        "drip_days",
+        "grade_scale",
+        "pass_mark"
       ],
       "filters": [
         {
@@ -13640,6 +13689,43 @@
       "level": "verified"
     },
     {
+      "table": "grade_items",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "category_id",
+        "title",
+        "out_of",
+        "position"
+      ],
+      "visibleWith": {
+        "table": "grades",
+        "via": "grade_item_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "grade_categories",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "name",
+        "weight",
+        "position"
+      ],
+      "visibleWith": {
+        "table": "grade_items",
+        "via": "category_id"
+      },
+      "level": "verified"
+    },
+    {
       "table": "attendance",
       "methods": [
         "GET"
@@ -13704,6 +13790,7 @@
         "term_id",
         "title",
         "scale",
+        "pass_mark",
         "attendance",
         "comment",
         "outcome",

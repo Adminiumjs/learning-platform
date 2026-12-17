@@ -31,6 +31,7 @@ import { useAsync } from "../state/useAsync.ts";
 import type { CustomerView } from "../surface-nav.ts";
 import { offered, partOffered } from "./screens.ts";
 import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes.tsx";
+import { CheckRoute, GradesRoute, ReportRoute } from "./ResultsRoutes.tsx";
 import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
 
 /** The menu item each view lights up. */
@@ -55,6 +56,9 @@ const ACTIVE: Record<CustomerView, string | null> = {
   assignment: "learn",
   peer: "learn",
   quiz: "learn",
+  grades: "grades",
+  report: "grades",
+  check: null,
 };
 
 
@@ -453,6 +457,14 @@ export function CustomerApp() {
       case "messages":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <MessagesRoute port={port} school={school} me={me} />;
+      case "grades":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <GradesRoute port={port} school={school} me={me} />;
+      case "report":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <ReportRoute port={port} school={school} me={me} reportId={rest} />;
+      case "check":
+        return <CheckRoute key={rest ?? ""} port={port} school={school} code={rest} />;
       case "work":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <WorkListRoute port={port} school={school} />;
