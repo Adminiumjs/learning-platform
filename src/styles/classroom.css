@@ -361,3 +361,15 @@ input, button, select, textarea { font-family: inherit; }
 .lp .ref-share .fld { flex: 1; min-width: 0; }
 @media (max-width: 1023px) { .lp .acct-grid, .lp .money-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) { .lp .acct-right { order: -1; } }
+
+/* ── slice 8: guardians (G1, G1b, G2, G2s, E, F, P2 A) ── */
+.lp .ward-band { padding: 10px 0 14px; margin-bottom: 4px; border-bottom: 1px solid var(--border); align-items: center; }
+.lp .ward-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
+.lp .ward-chip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--accent); }
+.lp .g-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lp .g-waiting { border-color: var(--warn); }
+.lp .g-one { max-width: 760px; }
+.lp .g-report { max-width: 680px; }
+.lp .g-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lp .g-narrow { max-width: 420px; }
+@media (max-width: 1023px) { .lp .g-grid, .lp .g-tiles { grid-template-columns: minmax(0, 1fr); } }

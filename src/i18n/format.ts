@@ -28,6 +28,17 @@ export function dayOf(locale: string, iso: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(d);
 }
 
+/** "5–9 Oct" (a week, P2 F); across months "28 Sep–2 Oct". */
+export function spanOf(locale: string, from: string, to: string): string {
+  const a = atNoon(from);
+  const b = atNoon(to);
+  if (english(locale)) {
+    const end = `${String(b.getUTCDate())} ${MON[b.getUTCMonth()]!}`;
+    return a.getUTCMonth() === b.getUTCMonth() ? `${String(a.getUTCDate())}–${end}` : `${String(a.getUTCDate())} ${MON[a.getUTCMonth()]!}–${end}`;
+  }
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).formatRange(a, b);
+}
+
 /** "4 Jan 2027". */
 export function dateOf(locale: string, iso: string): string {
   const d = atNoon(iso);

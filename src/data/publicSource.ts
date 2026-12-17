@@ -163,6 +163,8 @@ export function publicSource(client: PublicClient): LearnerPort {
         certificateName: row["certificate_name"] === "full" ? "full" : "initials",
         // Read from the learner's classes in slice 3 (the school's menus wait on LA29 anyway).
         inSchool: false,
+        // A guardian session is LA10's (D45): no public entry reads a guardian's links yet.
+        guards: false,
       };
     },
     requestLink: async (email, lang) => {
@@ -326,6 +328,15 @@ export function publicSource(client: PublicClient): LearnerPort {
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
     guardian: async () => null,
+    // Guardians (slice 8): every door waits on LA10.
+    wards: wait10,
+    ward: wait10,
+    wardWeek: wait10,
+    answerApproval: wait10,
+    sendAbsence: wait10,
+    invitation: wait10,
+    proveInviteEmail: wait10,
+    checkInviteCode: wait10,
     // Results (slice 6): the learner's released marks with their items and categories, and their report cards, are served.
     grades: async (): Promise<CourseGrades[]> => {
       const [grades, items, cats, courses] = await Promise.all([listAll(client, "grades"), listAll(client, "grade_items"), listAll(client, "grade_categories"), listAll(client, "courses")]);

@@ -39,6 +39,10 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   money: ["Purchases", "Cancel, undo", "Change plan from the next renewal", "Change card", "Withdraw (form)"],
   team: ["Team seats (S21)", "Invite to a seat", "Remove or cancel an invite"],
   referrals: ["Referrals (S23)"],
+  students: ["My students (G1)", "Approve and pay, or decline"],
+  student: ["Student, read-only tabs (G2)"],
+  week: ["Weekly summary"],
+  invite: ["Invitation", "Prove e-mail (send code)", "Prove e-mail (check code)"],
   report: ["Report card (print)"],
   check: ["Certificate check (S22)"],
   quiz: ["Quiz rules (S13)", "Start attempt", "Fetch a question", "Save an answer", "Hand in attempt", "Quiz result"],
@@ -58,6 +62,7 @@ export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>>
   account: { follow: "Accept, decline or end a guardian link", devices: "Devices", download: "Download my data" },
   money: { invoices: "Invoices", withdraw: "Withdraw (confirm)" },
   referrals: { tax: "Tax details" },
+  student: { absence: "Absence note" },
 };
 
 export const doorNamed = (name: string): Door | undefined => DOORS.find((d) => d.name === name);

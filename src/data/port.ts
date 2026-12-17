@@ -49,6 +49,72 @@ export interface Me {
   certificateName: "initials" | "full";
   /** In a class of a school year (`classes.year_level_id`): a school's student, who sees the school's menus. */
   inSchool: boolean;
+  /** Follows a student's learning (a guardian link of theirs): the guardian's menus, G1 and G2 (slice 8). */
+  guards: boolean;
+}
+
+/** A student a guardian follows (G1's switcher). */
+export interface WardCard {
+  id: string;
+  name: string;
+  /** The class of the school year, e.g. "Teen B1". */
+  className: string | null;
+  /** The school year, e.g. "2026/27". */
+  year: string | null;
+}
+
+/** One student, as their guardian sees them: read-only (G1, G2). */
+export interface WardView {
+  student: WardCard;
+  /** The next class from now, its room, and whether a change touches it. */
+  next: { startsAt: string; endsAt: string; room: string | null; changed: boolean } | null;
+  /** Whether a class is today. */
+  classToday: boolean;
+  /** The next class days (an absence note's choices). */
+  classDays: string[];
+  changes: ClassChange[];
+  notices: Notice[];
+  /** Open work this week, not handed in. */
+  due: { id: string; title: string; dueAt: string; started: boolean }[];
+  /** Released marks, newest first. */
+  grades: { id: string; title: string; mark: number; outOf: number | null; scale: GradeScale }[];
+  reportCards: ReportCardView[];
+  /** When this term's report card is published, if the school says. */
+  nextReportBy: string | null;
+  /** Purchases the student asked this guardian to approve. */
+  approvals: { id: string; title: string; price: number; currency: string; askedAt: string }[];
+  /** Per class day, newest first; `note` is the absence note's reason, `mine` when this guardian sent it. */
+  attendance: { on: string; mark: "present" | "absent" | "excused" | "late"; note: string | null; mine: boolean }[];
+  /** Absence notes this guardian sent, with who saw them. */
+  absenceNotes: { id: string; from: string; to: string; reason: string; sentAt: string; seenBy: string | null }[];
+  invoices: MyInvoice[];
+  /** The student's staff threads this guardian gets in copy (a minor's). */
+  conversations: Conversation[];
+  /** Whom an absence note goes to: the class's teacher. */
+  teacher: string | null;
+}
+
+/** F: the week the summary e-mail links to. */
+export interface WardWeek {
+  student: WardCard;
+  from: string;
+  to: string;
+  present: number;
+  classes: number;
+  handedIn: number;
+  due: string[];
+  grades: { title: string; mark: number; outOf: number | null }[];
+  changes: ClassChange[];
+}
+
+/** A guardian invitation's page (P2 A), opened from its e-mail. */
+export interface GuardianInvite {
+  student: string;
+  school: string;
+  /** Ended: ask the school for a new one. */
+  ended: boolean;
+  /** Once the e-mail is proved: who decides next (a minor's office, an adult student), and when it was proved. */
+  proved: { on: string; waitingFor: "office" | "student" } | null;
 }
 
 export type CodeResult = { ok: true } | { ok: false; triesLeft: number };
@@ -132,6 +198,22 @@ export interface LearnerPort {
   /** Whether a course's class is full and how many wait: null where the source can't say (a class is a course's child, LA24). */
   places(courseId: string): Promise<Places | null>;
   joinWaitingList(courseId: string, classId: string): Promise<void>;
+  /** G1's students (active links). Waits on LA10. */
+  wards(): Promise<WardCard[]>;
+  /** One student, read-only (G1, G2). Waits on LA10. */
+  ward(studentId: string): Promise<WardView>;
+  /** F: the week before `weekOf`'s Monday, or the one that holds it. Waits on LA10. */
+  wardWeek(studentId: string, weekOf: string): Promise<WardWeek>;
+  /** Approve and pay (a payment page's address, or null when nothing is charged now), or decline. Waits on LA10. */
+  answerApproval(approvalId: string, approve: boolean, lang: string): Promise<string | null>;
+  /** E: tell the class's teacher and the office the student will be absent. Waits on LA10. */
+  sendAbsence(studentId: string, on: string, reason: "absent" | "family" | "other", note: string): Promise<{ sentAt: string; to: string | null }>;
+  /** P2 A: an invitation's page (null: no such invitation). Waits on LA10. */
+  invitation(token: string): Promise<GuardianInvite | null>;
+  /** P2 A: send a code to the invited e-mail (only that address). Waits on LA10. */
+  proveInviteEmail(token: string, email: string): Promise<void>;
+  /** P2 A: the code; right → the invitation with `proved`. Waits on LA10. */
+  checkInviteCode(token: string, code: string): Promise<GuardianInvite | CodeResult>;
   /** The guardian who approves a minor's purchases (G1), or null: LA10 on the public source. */
   guardian(): Promise<{ name: string } | null>;
   /**

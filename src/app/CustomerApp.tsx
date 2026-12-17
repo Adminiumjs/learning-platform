@@ -32,6 +32,7 @@ import type { CustomerView } from "../surface-nav.ts";
 import { offered, partOffered } from "./screens.ts";
 import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes.tsx";
 import { CheckRoute, GradesRoute, ReportRoute } from "./ResultsRoutes.tsx";
+import { GuardianRoute, InviteRoute } from "./GuardianRoutes.tsx";
 import { AccountRoute, MoneyRoute, ReferralsRoute, TeamRoute, moneyTabOf } from "./AccountRoutes.tsx";
 import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
 
@@ -64,6 +65,10 @@ const ACTIVE: Record<CustomerView, string | null> = {
   money: "account",
   team: "account",
   referrals: "account",
+  students: "students",
+  student: "students",
+  week: "students",
+  invite: null,
 };
 
 
@@ -111,7 +116,8 @@ export function CustomerApp() {
   if (port === null) return null;
   // Team and Referrals are offered to a learner who bought seats or refers people.
   const isOffered = (v: CustomerView) => offered(v, port.source) && (v !== "team" || mine?.roles.team === true) && (v !== "referrals" || mine?.roles.affiliate === true);
-  const shape = me === null ? "visitor" : shapeFor(modules, me);
+  // A guardian (slice 8) has the guardian's menus and lands on G1.
+  const shape = me === null ? "visitor" : me.guards ? "guardian" : shapeFor(modules, me);
   const body = (() => {
     if (school === null) return offline ? null : <Loading />;
     if (offline) return <CantReach school={school.name} onRetry={() => void refresh()} />;
@@ -145,7 +151,15 @@ export function CustomerApp() {
     const value = <T,>(a: { status: string; value?: T }): T | null => (a.status === "ready" ? (a.value ?? null) : null);
     const toEnrol = (c: string, way: EnrolWay) => (me === null ? signInThen("enrol", enrolRest(c, way)) : go("enrol", enrolRest(c, way)));
     switch (view) {
+      case "students":
+      case "student":
+      case "week":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <GuardianRoute port={port} school={school} view={view} rest={rest} />;
+      case "invite":
+        return <InviteRoute port={port} school={school} token={rest} />;
       case "home":
+        if (me?.guards === true && isOffered("students")) return <GuardianRoute port={port} school={school} view="students" rest={null} />;
         return (
           <Courses
             cat={catalogue}
@@ -308,6 +322,8 @@ export function CustomerApp() {
       case "day":
       case "learning": {
         if (me === null) return <NotFound onCourses={() => go("home")} />;
+        // A guardian holds no course (D45): their first page is G1.
+        if (me.guards && isOffered("students")) return <GuardianRoute port={port} school={school} view="students" rest={null} />;
         const week = termWeek(catalogue, today);
         const a = value(agenda);
         if (view === "day" && weekOn && a === null) return agenda.status === "error" ? <CantReach school={school.name} onRetry={agenda.reload} /> : <Loading />;
@@ -512,11 +528,16 @@ export function CustomerApp() {
         <Shell
           school={school}
           shape={shape}
-          active={view === "schedule" && shape === "school" ? "timetable" : ACTIVE[view]}
+          active={view === "schedule" && shape === "school" ? "timetable" : shape === "guardian" && (view === "home" || view === "day" || view === "learning") ? "students" : shape === "guardian" && view === "student" && app.get().wardTab === "messages" ? "messages" : shape === "guardian" && view === "money" ? "invoices" : ACTIVE[view]}
           who={me === null ? null : (me.name ?? me.email ?? "")}
           email={me?.email ?? null}
           isOffered={isOffered}
-          go={(v) => go(v)}
+          go={(v) => {
+            // The guardian's Messages and Invoices open G2's Messages tab and S20m's Invoices.
+            if (shape === "guardian" && v === "student") app.set({ wardTab: "messages" });
+            if (shape === "guardian" && v === "money") return go("money", "invoices");
+            go(v);
+          }}
           query={query}
           onSearch={(q) => {
             app.set({ query: q });

@@ -529,6 +529,12 @@ export function buildSample(): SampleBundle {
     ...done.flatMap((n) =>
       ATTENDANCE[String(n)]!.map((a) => ({ session_id: ref(`session:c7:${String(n)}`), class_id: ref("class:c7"), person_id: personRef(a.name), mark: a.mark, by: a.mark === "absent" ? "staff" : "code" })),
     ),
+    // The teen classes' week before (P2 F "Leo's week"): everyone present.
+    ...(["c8", "c9"] as const).flatMap((c) =>
+      SESSIONS[c]!.filter((s) => s.date >= "2026-10-05" && s.date < "2026-10-12").flatMap((s) =>
+        ROSTERS[c]!.map((name) => ({ session_id: ref(`session:${c}:${String(s.n)}`), class_id: ref(`class:${c}`), person_id: personRef(name), mark: "present", by: "code" })),
+      ),
+    ),
     ...ROSTERS["c8"]!.map((name) => ({
       session_id: ref(`session:c8:${String(leoMonday.n)}`),
       class_id: ref("class:c8"),

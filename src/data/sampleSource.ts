@@ -13,6 +13,7 @@ import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-s
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
 import * as D from "./school-data.js";
 import type { GradeScale } from "./catalogue.ts";
+import type { GuardianInvite, WardCard, WardView, WardWeek } from "./port.ts";
 import type { CertificateCheck, CourseGrades, DeviceView, GuardianLinkView, MyInvoice, PurchaseView, ReferralsView, ReportCardView, TeamView, WithdrawalView } from "./port.ts";
 import { purchaseOf, referralLink, withdrawalOf } from "./publicSource.ts";
 import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, QuizView, WorkItem, WorkView } from "./port.ts";
@@ -128,7 +129,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   // The visit writes to its own copies of the work tables (slice 5), so the week reads what the learner did.
   const given = opts.rows ?? sampleRows();
   const rows: Record<string, Record<string, unknown>[]> = { ...given };
-  for (const t of ["submissions", "attempts", "peer_reviews", "extensions"]) rows[t] = (given[t] ?? []).map((r) => ({ ...r }));
+  for (const t of ["submissions", "attempts", "peer_reviews", "extensions", "approvals", "absence_notes"]) rows[t] = (given[t] ?? []).map((r) => ({ ...r }));
   const people = rows["people"] ?? [];
   const byEmail = (email: string) => people.find((p) => String(p["email"]).toLowerCase() === email.trim().toLowerCase());
   const yearClasses = new Set((rows["classes"] ?? []).filter((c) => c["year_level_id"] !== null).map((c) => c["id"]));
@@ -209,6 +210,60 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   const offerOf = (id: string) => (rows["offers"] ?? []).find((o) => String(o["id"]) === id);
   const enrolmentsOf = (who: unknown) => (rows["enrolments"] ?? []).filter((e) => e["person_id"] === who);
 
+  // ── Guardians (slice 8): a guardian reads their students' rows read-only, through the student's own reads. ──
+  const proved = new Map<string, string>();
+  let invitePending: { token: string; email: string } | null = null;
+  const myWards = () => {
+    const who = mine();
+    const ids = new Set((rows["guardian_links"] ?? []).filter((l) => l["guardian_id"] === who && l["state"] === "active").map((l) => l["student_id"]));
+    return people.filter((p) => ids.has(p["id"]));
+  };
+  const wardRow = (studentId: string) => {
+    const p = myWards().find((x) => String(x["id"]) === studentId);
+    if (p === undefined) throw new SignInError("other");
+    return p;
+  };
+  const yearClassOf = (personId: unknown) => {
+    const m = (rows["class_members"] ?? []).find((x) => x["person_id"] === personId && yearClasses.has(x["class_id"]));
+    return m === undefined ? undefined : (rows["classes"] ?? []).find((c) => c["id"] === m["class_id"]);
+  };
+  const cardOf = (p: Record<string, unknown>): WardCard => {
+    const cls = yearClassOf(p["id"]);
+    const title = str(courseOf(String(cls?.["course_id"]))?.["title"]);
+    return { id: String(p["id"]), name: str(p["name"]) ?? "", className: str(cls?.["name"]), year: title?.split(" — ")[1] ?? null };
+  };
+  const childOf = (p: Record<string, unknown>) => sampleSource({ rows: given, as: String(p["email"]), modules: [...(modules ?? [])] });
+  const staffName = (id: unknown) => str((rows["staff"] ?? []).find((s) => s["id"] === id || s["user_id"] === id)?.["name"]);
+  const dayOfIso = (iso: string) => iso.slice(0, 10);
+  const sessionsOfClass = (cls: Record<string, unknown> | undefined) =>
+    cls === undefined ? [] : (rows["sessions"] ?? []).filter((s) => s["class_id"] === cls["id"]).sort((a, b) => String(a["starts_at"]).localeCompare(String(b["starts_at"])));
+  const REASON: Record<string, string> = { absent: "Absent", family: "Family", other: "Other" };
+  const attendanceOf = (p: Record<string, unknown>) => {
+    const sessions = rows["sessions"] ?? [];
+    const notes = (rows["absence_notes"] ?? []).filter((a) => a["person_id"] === p["id"]);
+    return (rows["attendance"] ?? [])
+      .filter((a) => a["person_id"] === p["id"])
+      .map((a) => {
+        const on = dayOfIso(String(sessions.find((s) => s["id"] === a["session_id"])?.["starts_at"] ?? ""));
+        const note = notes.find((n) => String(n["from_on"]) <= on && on <= String(n["to_on"]));
+        const mark = a["mark"] === "absent" || a["mark"] === "excused" || a["mark"] === "late" ? (a["mark"] as "absent" | "excused" | "late") : ("present" as const);
+        return { on, mark, note: note === undefined ? null : (REASON[String(note["reason"])] ?? null), mine: note !== undefined && note["guardian_id"] === mine() };
+      })
+      .sort((a, b) => b.on.localeCompare(a.on));
+  };
+  const inviteOf = (token: string): GuardianInvite | null => {
+    const l = (rows["guardian_links"] ?? []).find((x) => `link-${String(x["id"])}` === token);
+    if (l === undefined) return null;
+    const student = people.find((p) => p["id"] === l["student_id"]);
+    const on = proved.get(token);
+    return {
+      student: str(student?.["name"]) ?? "",
+      school: schoolOf(rows["settings"]?.[0] ?? {}).name,
+      ended: l["state"] === "ended",
+      proved: on === undefined ? null : { on, waitingFor: student?.["minor"] === true ? "office" : "student" },
+    };
+  };
+
   const port: LearnerPort & { readonly signedInAs: string | null } = {
     source: "sample",
     now: () => SAMPLE_MOMENT,
@@ -231,6 +286,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         minor: row["minor"] === true,
         certificateName: row["certificate_name"] === "full" ? "full" : "initials",
         inSchool: inSchool(row["id"]),
+        guards: (rows["guardian_links"] ?? []).some((l) => l["guardian_id"] === row["id"] && l["state"] === "active"),
       };
     },
     requestLink: async (email) => {
@@ -463,9 +519,10 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       return w;
     },
     invoices: async (): Promise<MyInvoice[]> => {
-      const name = str((rows["people"] ?? []).find((x) => x["id"] === signedIn())?.["name"]);
+      // A guardian pays their students' invoices (G1 Invoices), so theirs are their students'.
+      const names = new Set([str(people.find((x) => x["id"] === signedIn())?.["name"]), ...myWards().map((p) => str(p["name"]))]);
       const all = D.INVOICES as readonly { no: string; what: string; amount: number; state: string; student?: string; due?: string; paid?: string | null }[];
-      return all.filter((i) => i.student === name).map((i) => ({ no: i.no, what: i.what, amount: i.amount / 100, state: i.state === "paid" ? "paid" : "due", due: i.due ?? null, paid: i.paid ?? null }));
+      return all.filter((i) => names.has(i.student ?? null)).map((i) => ({ no: i.no, what: i.what, amount: i.amount / 100, state: i.state === "paid" ? "paid" : "due", due: i.due ?? null, paid: i.paid ?? null }));
     },
     accountRoles: async () => {
       const who = mine();
@@ -538,6 +595,111 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     joinWaitingList: async (courseId) => {
       if (mine() === undefined) throw new SignInError("other");
       waitingNow.add(courseId);
+    },
+    wards: async (): Promise<WardCard[]> => {
+      signedIn();
+      return myWards().map(cardOf);
+    },
+    ward: async (studentId: string): Promise<WardView> => {
+      const p = wardRow(studentId);
+      const child = childOf(p);
+      const now = SAMPLE_MOMENT;
+      const today = new Date(now).toISOString().slice(0, 10);
+      const cls = yearClassOf(p["id"]);
+      const sessions = sessionsOfClass(cls);
+      const agenda = await child.agenda(new Date(now).toISOString(), addDays(new Date(now).toISOString(), 7));
+      const nextS = sessions.find((s) => Date.parse(String(s["starts_at"])) > now);
+      const nextChange = nextS === undefined ? undefined : agenda.changes.find((c) => c.on === dayOfIso(String(nextS["starts_at"])));
+      const week = now + 7 * 86_400_000;
+      const work = await child.workList();
+      const grades = await child.grades();
+      const draft = (rows["report_cards"] ?? []).find((r) => r["person_id"] === p["id"] && r["state"] === "draft");
+      const teacher = cls === undefined ? undefined : (rows["class_staff"] ?? []).find((s) => s["class_id"] === cls["id"] && s["role"] === "teacher");
+      const school = schoolOf(rows["settings"]?.[0] ?? {});
+      return {
+        student: cardOf(p),
+        next: nextS === undefined ? null : { startsAt: String(nextS["starts_at"]), endsAt: String(nextS["ends_at"]), room: nextChange?.room ?? str(cls?.["room"]), changed: nextChange !== undefined },
+        classToday: sessions.some((s) => dayOfIso(String(s["starts_at"])) === today),
+        classDays: [...new Set(sessions.filter((s) => dayOfIso(String(s["starts_at"])) >= today).map((s) => dayOfIso(String(s["starts_at"]))))].slice(0, 6),
+        changes: agenda.changes,
+        notices: agenda.notices,
+        due: work
+          .filter((w) => Date.parse(w.dueAt) >= now && Date.parse(w.dueAt) <= week && !(w.kind === "work" && w.handedIn))
+          .map((w) => ({ id: w.id, title: w.title, dueAt: w.dueAt, started: w.kind === "work" && w.draftSaved })),
+        grades: grades.flatMap((g) => [...g.items].reverse().flatMap((i) => (i.mark === null ? [] : [{ id: i.id, title: i.title, mark: i.mark, outOf: i.outOf, scale: g.scale }]))),
+        reportCards: await child.reportCards(),
+        nextReportBy: str(draft?.["due_on"]),
+        approvals: (rows["approvals"] ?? [])
+          .filter((a) => a["student_id"] === p["id"] && a["guardian_id"] === mine() && a["state"] === "waiting")
+          .map((a) => {
+            const offer = offerOf(String(a["offer_id"]));
+            return { id: String(a["id"]), title: str(courseOf(String(a["course_id"]))?.["title"]) ?? str(offer?.["title"]) ?? "", price: num(offer?.["price"]) ?? Number(offer?.["price"] ?? 0), currency: school.currency, askedAt: String(a["created_at"]) };
+          }),
+        attendance: attendanceOf(p),
+        absenceNotes: (rows["absence_notes"] ?? [])
+          .filter((a) => a["person_id"] === p["id"] && a["guardian_id"] === mine())
+          .map((a) => ({ id: String(a["id"]), from: String(a["from_on"]), to: String(a["to_on"]), reason: REASON[String(a["reason"])] ?? "", sentAt: String(a["created_at"]), seenBy: staffName(a["seen_by"]) })),
+        invoices: await child.invoices(),
+        conversations: (await child.conversations()).filter((c) => c.copiesGuardian),
+        teacher: staffName(teacher?.["staff_id"]),
+      };
+    },
+    wardWeek: async (studentId: string, weekOf: string): Promise<WardWeek> => {
+      const p = wardRow(studentId);
+      const child = childOf(p);
+      // The week before the one that holds `weekOf` (the summary goes out on Monday): Monday to Friday.
+      const d = new Date(weekOf);
+      const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7));
+      const from = monday.toISOString().slice(0, 10);
+      const to = addDays(monday.toISOString(), 4).slice(0, 10);
+      const inWeek = (iso: string) => from <= iso.slice(0, 10) && iso.slice(0, 10) <= to;
+      const held = sessionsOfClass(yearClassOf(p["id"])).filter((s) => inWeek(String(s["starts_at"])) && s["state"] !== "cancelled");
+      const marks = attendanceOf(p).filter((a) => from <= a.on && a.on <= to);
+      const handedIn = [...(rows["submissions"] ?? []), ...(rows["attempts"] ?? [])].filter((s) => s["person_id"] === p["id"] && inWeek(String(s["handed_in_at"] ?? s["submitted_at"] ?? ""))).length;
+      const open = (await child.workList()).filter((w) => !(w.kind === "work" && w.handedIn) && Date.parse(w.dueAt) > Date.parse(`${to}T23:59:59Z`));
+      const titleOf = new Map((await child.grades()).flatMap((g) => g.items.map((i) => [i.id, i] as const)));
+      const grades = (rows["grades"] ?? [])
+        .filter((g) => g["person_id"] === p["id"] && g["released"] === true && inWeek(String(g["graded_at"] ?? "")))
+        .flatMap((g) => {
+          const item = titleOf.get(String(g["grade_item_id"]));
+          return item === undefined || item.mark === null ? [] : [{ title: item.title, mark: item.mark, outOf: item.outOf }];
+        });
+      const agenda = await child.agenda(`${addDays(`${to}T00:00:00Z`, 3).slice(0, 10)}T00:00:00Z`, addDays(`${to}T00:00:00Z`, 10));
+      return { student: cardOf(p), from, to, present: marks.filter((m) => m.mark === "present" || m.mark === "late").length, classes: held.length, handedIn, due: open.map((w) => w.title), grades, changes: agenda.changes };
+    },
+    answerApproval: async (approvalId: string, approve: boolean) => {
+      const a = (rows["approvals"] ?? []).find((x) => String(x["id"]) === approvalId && x["guardian_id"] === signedIn());
+      if (a === undefined) throw new SignInError("other");
+      a["state"] = approve ? "approved" : "declined";
+      a["decided_at"] = new Date(SAMPLE_MOMENT).toISOString();
+      // The sample has no payment service: nothing is charged, the purchase waits for the office.
+      return null;
+    },
+    sendAbsence: async (studentId: string, on: string, reason: "absent" | "family" | "other", note: string) => {
+      const p = wardRow(studentId);
+      const sentAt = new Date(SAMPLE_MOMENT).toISOString();
+      const list = rows["absence_notes"] ?? (rows["absence_notes"] = []);
+      list.push({ id: list.length + 100, created_at: sentAt, person_id: p["id"], guardian_id: mine(), from_on: on, to_on: on, reason, note: note.trim() === "" ? null : note.trim(), seen_by: null, seen_at: null });
+      const cls = yearClassOf(p["id"]);
+      const teacher = cls === undefined ? undefined : (rows["class_staff"] ?? []).find((s) => s["class_id"] === cls["id"] && s["role"] === "teacher");
+      return { sentAt, to: staffName(teacher?.["staff_id"]) };
+    },
+    invitation: async (token: string) => inviteOf(token),
+    proveInviteEmail: async (token: string, email: string) => {
+      const l = (rows["guardian_links"] ?? []).find((x) => `link-${String(x["id"])}` === token);
+      const g = people.find((p) => p["id"] === l?.["guardian_id"]);
+      // Only the invited address gets a code; any other gets the same answer and no mail.
+      invitePending = String(g?.["email"] ?? "").toLowerCase() === email.trim().toLowerCase() ? { token, email: email.trim().toLowerCase() } : null;
+      tries = 5;
+    },
+    checkInviteCode: async (token: string, code: string) => {
+      if (invitePending?.token !== token || code.replace(/\s/g, "") !== SAMPLE_CODE) {
+        tries -= 1;
+        return { ok: false, triesLeft: Math.max(tries, 0) };
+      }
+      proved.set(token, new Date(SAMPLE_MOMENT).toISOString());
+      invitePending = null;
+      return inviteOf(token)!;
     },
     guardian: async () => {
       const who = mine();

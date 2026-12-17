@@ -16,8 +16,9 @@ export interface ReportCardProps {
   school: School;
   card: ReportCardView;
   student: string;
-  onPrint: () => void;
-  onBack: () => void;
+  /** Without them the card is drawn alone (G2: a guardian reads it inside the student's tab). */
+  onPrint?: () => void;
+  onBack?: () => void;
 }
 
 export default function ReportCard({ school, card, student, onPrint, onBack }: ReportCardProps) {
@@ -25,15 +26,17 @@ export default function ReportCard({ school, card, student, onPrint, onBack }: R
   const outOf = card.scale === "twenty" ? 20 : card.scale === "percent" ? 100 : null;
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="row no-print">
-        <Btn small kind="quiet" icon="arrow-left" onClick={onBack}>
-          {t("nav.grades")}
-        </Btn>
-        <span className="grow" />
-        <Btn small kind="primary" icon="printer" onClick={onPrint}>
-          {t("cert.print")}
-        </Btn>
-      </div>
+      {onBack !== undefined && onPrint !== undefined ? (
+        <div className="row no-print">
+          <Btn small kind="quiet" icon="arrow-left" onClick={onBack}>
+            {t("nav.grades")}
+          </Btn>
+          <span className="grow" />
+          <Btn small kind="primary" icon="printer" onClick={onPrint}>
+            {t("cert.print")}
+          </Btn>
+        </div>
+      ) : null}
       <article className="card pad col report-page" style={{ gap: 14 }} aria-labelledby="report-title" data-printing="">
         <header className="row report-head">
           <span className="mark" aria-hidden="true">

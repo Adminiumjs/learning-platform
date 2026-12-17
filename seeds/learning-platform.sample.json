@@ -8005,6 +8005,578 @@
         },
         {
           "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:maya"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:duarte-sousa"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:matilde-rocha"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:goncalo-pinto"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:carolina-nunes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:rodrigo-vieira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:lara-mendes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:afonso-correia"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:mariana-silva"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:salvador-moreira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:yasmin-aziz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:maya"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:duarte-sousa"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:matilde-rocha"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:goncalo-pinto"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:carolina-nunes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:rodrigo-vieira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:lara-mendes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:afonso-correia"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:mariana-silva"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:salvador-moreira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:yasmin-aziz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:clara"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:henrique-faria"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:vasco-ribeiro"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:alice-cardoso"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:miguel-barros"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:benedita-ramos"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:santiago-cruz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:aisha-diallo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:noah-weber"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:lucia-romero"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:clara"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:henrique-faria"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:vasco-ribeiro"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:alice-cardoso"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:miguel-barros"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:benedita-ramos"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:santiago-cruz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:aisha-diallo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:noah-weber"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:lucia-romero"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
             "@ref": "session:c8:12"
           },
           "class_id": {

@@ -38,6 +38,9 @@ export interface AppState {
   /** Can't reach the school: the honest state in place of the screen. */
   offline: boolean;
   toast: string | null;
+  /** The student a guardian is looking at (G1's switcher), and G2's tab. */
+  ward: string | null;
+  wardTab: "timetable" | "grades" | "attendance" | "messages";
 }
 
 export const app = createStore<AppState>({
@@ -55,6 +58,8 @@ export const app = createStore<AppState>({
   link: null,
   offline: false,
   toast: null,
+  ward: null,
+  wardTab: "grades",
 });
 
 export const useApp = <T,>(pick: (s: AppState) => T): T => useStore(app, pick);

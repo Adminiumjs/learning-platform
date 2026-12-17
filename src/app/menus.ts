@@ -38,7 +38,8 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
     item("messages", "nav.messages", "message-square", "messages") /* S19 */,
   ],
   visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers", "programmes") /* S3 */, item("plans", "nav.membership", "repeat", "membership") /* S4 */],
-  guardian: [item("students", "nav.students", "users-round") /* G1, slice 8 */, item("messages", "nav.messages", "message-square") /* S19, slice 8 */, item("invoices", "nav.invoices", "receipt") /* S20, slice 7 */],
+  // G1; Messages opens G2's Messages tab (copies of the student's staff threads); Invoices, S20m's.
+  guardian: [item("students", "nav.students", "users-round", "students"), item("messages", "nav.messages", "message-square", "student"), item("invoices", "nav.invoices", "receipt", "money")],
 };
 
 /** The avatar's Account menu (A-shell "Avatar menu"), above Sign out everywhere: S20's parts, slice 7. */

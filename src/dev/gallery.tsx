@@ -45,6 +45,7 @@ import { QuizResult, QuizRules, QuizTake } from "../screens/customer/work/Quiz.t
 import { WorkListRoute } from "../app/WorkRoutes.tsx";
 import Check, { CheckResult } from "../screens/customer/results/Check.tsx";
 import Account, { EndLink } from "../screens/customer/account/Account.tsx";
+import { AbsenceNote, Invite, SeenNote, Student, Students, WardBand, Week, type StudentTab } from "../screens/guardian/Guardian.tsx";
 import Money, { CancelSheet, WithdrawalNote, WithdrawSteps, type MemberCard } from "../screens/customer/account/Money.tsx";
 import Referrals from "../screens/customer/account/Referrals.tsx";
 import Team from "../screens/customer/account/Team.tsx";
@@ -252,6 +253,25 @@ const moneyBoard = () =>
     "account",
     <Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="purchases" purchases={aylinBought} withdrawals={[]} member={aylinMember} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />,
   );
+// Slice 8: Carla follows Leo and Clara; Rita's and Joana's invitations.
+const carla = sampleSource({ as: "carla.santos@example.com" });
+const carlaWards = await carla.wards();
+const [leoWard, claraWard] = await Promise.all(carlaWards.map((w) => carla.ward(w.id)));
+const leoSummary = await carla.wardWeek(carlaWards[0]!.id, new Date(carla.now()).toISOString());
+const visitor = sampleSource();
+const [ritaInvite, joanaInvite, endedInvite] = await Promise.all([visitor.invitation("link-3"), visitor.invitation("link-4"), visitor.invitation("link-5")]);
+const guard = (id: string, body: ReactNode) =>
+  frame(
+    "guardian",
+    "Carla Santos",
+    "students",
+    <>
+      <WardBand wards={carlaWards} selected={id} onSelect={nop} />
+      {body}
+    </>,
+  );
+const studentTab = (tab: StudentTab) => guard(carlaWards[0]!.id, <Student school={school} ward={leoWard!} tab={tab} canNote onTab={nop} onAbsence={nop} />);
+const inviteFrame = (node: ReactNode) => frame("visitor", null, null, node);
 const quizState = (name: string, node: ReactNode) => (
   <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
     <figcaption className="tiny">{name}</figcaption>
@@ -407,6 +427,28 @@ const BOARDS: Record<string, () => ReactNode> = {
   ),
   work: () => frame("school", "Leo Santos", "work", <WorkListRoute port={leo} school={school} />),
   s14: () => gradesBoard(),
+  g1: () => guard(carlaWards[0]!.id, <Students school={school} ward={leoWard!} canNote sending={false} onApprove={nop} onAbsence={nop} onStudent={nop} onWeek={nop} />),
+  g1b: () => guard(carlaWards[1]!.id, <Students school={school} ward={claraWard!} canNote sending={false} onApprove={nop} onAbsence={nop} onStudent={nop} onWeek={nop} />),
+  g2: () => studentTab("grades"),
+  "g2s-timetable": () => studentTab("timetable"),
+  "g2s-attendance": () => studentTab("attendance"),
+  "g2s-messages": () => studentTab("messages"),
+  e: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="enrol-states">
+        {quizState("Form: the day, a reason, no health details", sheet(<AbsenceNote name="Leo Santos" days={["2026-10-14"]} zone={school.zone} sending={false} sent={null} onSend={nop} />))}
+        {quizState("Sent", sheet(<AbsenceNote name="Leo Santos" days={[]} zone={school.zone} sending={false} sent={{ sentAt: "2026-10-11T17:40:00Z", to: "Marta Ferreira" }} onSend={nop} />))}
+        {quizState("Seen: the teacher's acknowledgement", sheet(<SeenNote by={leoWard!.absenceNotes[0]?.seenBy ?? "Marta Ferreira"} />))}
+      </div>
+    </div>
+  ),
+  f: () => guard(carlaWards[0]!.id, <Week school={school} week={leoSummary} />),
+  a: () => inviteFrame(<Invite invite={ritaInvite} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
+  "a-code": () => inviteFrame(<Invite invite={ritaInvite} zone={school.zone} step={{ kind: "code", email: "rita.costa@example.com", triesLeft: null }} sending={false} onEmail={nop} onCode={nop} />),
+  "a-office": () => inviteFrame(<Invite invite={{ ...ritaInvite!, proved: { on: "2026-10-09T17:30:00Z", waitingFor: "office" } }} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
+  "a-student": () => inviteFrame(<Invite invite={{ ...joanaInvite!, proved: { on: "2026-10-10T17:30:00Z", waitingFor: "student" } }} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
+  "a-ended": () => inviteFrame(<Invite invite={endedInvite} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
+  "a-none": () => inviteFrame(<Invite invite={null} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
   s20: () => accountBoard(),
   s20s: () => (
     <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>

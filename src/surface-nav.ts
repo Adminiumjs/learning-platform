@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals" | "students" | "student" | "week" | "invite";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView = "today";
 export type View = CustomerView | StaffView;
@@ -59,6 +59,8 @@ export const SURFACE_NAV = [
   { id: "money", path: "account/money", view: "money", side: "customer", labelKey: "money.title" },
   { id: "team", path: "account/team", view: "team", side: "customer", labelKey: "menu.team" },
   { id: "referrals", path: "account/referrals", view: "referrals", side: "customer", labelKey: "menu.referrals" },
+  // Guardians (slice 8): G1; G2 and F are reached with a student's id, the invitation with its token (`SURFACE_PARAMS`).
+  { id: "students", path: "students", view: "students", side: "customer", labelKey: "nav.students" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
 ] as const satisfies readonly Entry[];
@@ -84,4 +86,7 @@ export const SURFACE_PARAMS = [
   { id: "report", path: "report", view: "report", side: "customer", rest: ID },
   { id: "check-code", path: "check", view: "check", side: "customer", rest: ID },
   { id: "money-tab", path: "account/money", view: "money", side: "customer", rest: ID },
+  { id: "student", path: "students", view: "student", side: "customer", rest: ID },
+  { id: "week", path: "students/week", view: "week", side: "customer", rest: ID },
+  { id: "invite", path: "guardian", view: "invite", side: "customer", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

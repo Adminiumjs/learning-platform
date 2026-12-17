@@ -4,7 +4,7 @@ import { SignInError, shapeFor, type Me } from "../../data/port.ts";
 import { SAMPLE_CODE, SAMPLE_LINK, sampleSource } from "../../data/sampleSource.ts";
 import { afterSignIn, looksLikeCode, looksLikeEmail, maskEmail } from "./signInFlow.ts";
 
-const me = (over: Partial<Me> = {}): Me => ({ id: "1", name: "A", email: "a@example.com", language: "en", ageConfirmed: true, minor: false, certificateName: "initials", inSchool: false, ...over });
+const me = (over: Partial<Me> = {}): Me => ({ id: "1", name: "A", email: "a@example.com", language: "en", ageConfirmed: true, minor: false, certificateName: "initials", inSchool: false, guards: false, ...over });
 
 describe("S6's checks", () => {
   it("reads an address and a six-digit code (spaces allowed, as the board shows 482 917)", () => {
