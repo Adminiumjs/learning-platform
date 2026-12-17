@@ -3,12 +3,12 @@
  * header with `Page` (`staff/Frame.tsx`). A view with no screen yet, or one this person's menu doesn't hold, opens
  * their first screen instead.
  */
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
 import { Frame, Page } from "../staff/Frame.tsx";
 import { menuFor } from "../staff/nav.ts";
-import { Note, Toast } from "../staff/parts.tsx";
+import { Loading, Note, Toast } from "../staff/parts.tsx";
 import { goStaff, staff, useStaff } from "../staff/state.ts";
 import type { StaffView } from "../surface-nav.ts";
 import { STAFF_SCREENS_BUILT } from "./staffScreens.ts";
@@ -33,7 +33,9 @@ export function StaffApp({ built = isBuilt }: { built?: (key: string) => boolean
   return (
     <Frame school={school} me={me} view={view} go={goStaff} built={built} embedded={embedded} theme={theme}>
       {Screen !== undefined ? (
-        <Screen port={port} />
+        <Suspense fallback={<Loading />}>
+          <Screen port={port} />
+        </Suspense>
       ) : (
         <Page title={t("staff.nothingHere")}>
           <Note tone={me.role === null ? "t-warn" : "t-info"} icon={me.role === null ? "circle-alert" : "info"}>

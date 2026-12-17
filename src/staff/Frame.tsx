@@ -12,7 +12,7 @@ import "./staff.css";
 import { useI18n } from "../i18n/index.tsx";
 import type { StaffView } from "../surface-nav.ts";
 import { GROUP_LABEL, menuFor } from "./nav.ts";
-import { Avatar, Icon, IconBtn, Mono } from "./parts.tsx";
+import { Avatar, Icon, IconBtn } from "./parts.tsx";
 import type { StaffMe } from "./port.ts";
 import { staff, useStaff } from "./state.ts";
 
@@ -57,7 +57,7 @@ export function Frame({ school, me, view, go, built, embedded, theme, children }
                     href={`#${i.key}`}
                     className="s-item"
                     title={label}
-                    aria-current={i.key === view ? "page" : undefined}
+                    aria-current={i.key === (view === "setup" ? "settings" : view) ? "page" : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       go(i.key as StaffView);
@@ -112,9 +112,7 @@ export function Picker<K extends string>({ label, value, options, onPick }: Pick
     <div ref={ref} style={{ position: "relative" }}>
       <button type="button" className="btn btn-sm" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${shown}`} onClick={() => setOpen(!open)}>
         <Icon name="layers" size={15} />
-        <span>
-          <Mono>{shown}</Mono>
-        </span>
+        <span>{shown}</span>
         <Icon name="chevron-down" size={15} />
       </button>
       {open ? (
@@ -139,7 +137,7 @@ export function Picker<K extends string>({ label, value, options, onPick }: Pick
                 }
               }}
             >
-              <Mono>{o.label}</Mono>
+              {o.label}
             </li>
           ))}
         </ul>

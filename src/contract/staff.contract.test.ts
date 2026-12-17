@@ -1,0 +1,96 @@
+/**
+ * THE STAFF SCREENS' WRITES ON A BUILT ADMINIUM, ON EVERY ENGINE (plan 92 T16, slice by slice).
+ *
+ * Tessera installed with all three parts and its sample (`testing/staffInstall.ts`); the owner and a member of staff
+ * in each of the office, finance, head and instructor roles, each signed in to the app's own screens and using the
+ * same staff port the screens use (`liveStaff`), through their own session. Each screen's slice adds its writes here:
+ * what the role may do lands in the table, what it may not is refused by the server.
+ *
+ * Runs where `contract.test.ts` runs; four ports from `STAFF_PORT_BASE` (4991).
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { translator } from "../i18n/index.tsx";
+import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
+import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
+import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+
+const why = missing();
+if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
+const PORT_BASE = Number(process.env["STAFF_PORT_BASE"] ?? 4991);
+const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
+const t = translator("en-US");
+
+describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === null ? ` (${serverVersion()})` : ` — skipped: ${why}`}`, () => {
+  ENGINES.forEach(([engine, available]) => {
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      let at: Tessera;
+      beforeAll(async () => {
+        at = await installTessera(engine, PORT_BASE, `lp_staff_${engine}${SUFFIX}`);
+      }, 900_000);
+      afterAll(async () => {
+        await at?.server.stop();
+      });
+
+      it("the shell: each person's role, from Adminium's own", async () => {
+        const roles = await Promise.all((["owner", "office", "finance", "head", "instructor"] as const).map(async (who) => (await at.port(who)).me().role));
+        expect(roles).toEqual(["owner", "office", "finance", "head", "instructor"]);
+        const office = (await at.port("office")).me();
+        expect(office.roleName).toBe("School office");
+        expect([office.can("people", "update"), office.can("settings", "update"), office.can("payments", "update")]).toEqual([true, false, false]);
+      });
+
+      it("rows read the same on every engine (numbers, yes/no, days)", async () => {
+        const port = await at.port("finance");
+        const pay = (await port.rows("payments"))[0]!;
+        expect(typeof pay["amount"]).toBe("number");
+        const term = (await (await at.port("office")).rows("terms"))[0]!;
+        expect(String(term["starts_on"])).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        const course = (await (await at.port("owner")).rows("courses"))[0]!;
+        expect(typeof course["open"]).toBe("boolean");
+      });
+
+      describe("O11 set-up", () => {
+        const input = (settings: Record<string, unknown> | null, over: Partial<StepInput> = {}): StepInput => ({
+          parts: { creator: true, academy: true, school: true },
+          form: { name: "Tessera Lisboa", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimumAge: "16", ageOfMajority: "18" },
+          course: { title: `Set-up course ${engine}`, kind: "recorded", way: "paid" },
+          settings,
+          made: null,
+          ...over,
+        });
+
+        it("the owner's school details land in the settings row", async () => {
+          const port = await at.port("owner");
+          const [row] = await port.rows("settings");
+          await saveStep(port, 2, input(row!, { form: { ...input(null).form, minimumAge: "17" } }), t);
+          expect((await port.rows("settings"))[0]).toMatchObject({ school_name: "Tessera Lisboa", minimum_age: 17, country: "PT" });
+        });
+
+        it("the owner's first course, and its draft offer", async () => {
+          const port = await at.port("owner");
+          expect(await saveStep(port, 3, input(null), t)).toEqual({ made: `Set-up course ${engine}` });
+          const course = (await port.rows("courses")).find((c) => c["title"] === `Set-up course ${engine}`)!;
+          expect(course).toMatchObject({ kind: "recorded", free_signup: false, state: "draft" });
+          expect((await port.rows("offers")).find((o) => o["course_id"] === course["id"])).toMatchObject({ state: "draft", price: 0 });
+        });
+
+        it("the owner switches a part off and on again", async () => {
+          const port = await at.port("owner");
+          await saveStep(port, 1, input(null, { parts: { creator: true, academy: true, school: false } }), t);
+          expect((await at.port("owner")).modules()).toMatchObject({ creator: true, academy: true, school: false });
+          await saveStep(port, 1, input(null), t);
+          expect((await at.port("owner")).modules()).toMatchObject({ creator: true, academy: true, school: true });
+        });
+
+        it("the office is refused the school's settings and the parts", async () => {
+          const port = await at.port("office");
+          const [row] = await port.rows("settings");
+          await expect(saveStep(port, 2, input(row!), t)).rejects.toThrow();
+          await expect(port.setPart("school", false)).rejects.toThrow();
+          expect((await at.port("owner")).modules()["school"]).toBe(true);
+        });
+      });
+    });
+  });
+});

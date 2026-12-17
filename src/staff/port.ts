@@ -46,6 +46,10 @@ export interface StaffPort {
   reports(scope: Omit<ReportScope, "connectionId" | "table">): Promise<Figures>;
   /** Switch a part of the app on or off (O11; the owner). */
   setPart(part: ModuleId, on: boolean): Promise<void>;
+  /** Whether Adminium's payments are switched on for the app, and take money online (Studio › Payments). */
+  payments(): { on: boolean; online: boolean };
+  /** Add the Tessera sample to this install, and wait until it is in (O11's "Add sample data"; the owner). */
+  addSample(): Promise<void>;
   readonly extra: SampleExtra | null;
 }
 

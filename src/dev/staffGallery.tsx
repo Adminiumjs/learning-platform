@@ -10,6 +10,8 @@ import { createRoot } from "react-dom/client";
 import "../styles/classroom.css";
 
 import { StaffApp } from "../app/StaffApp.tsx";
+import SetUp from "../screens/staff/SetUp.tsx";
+import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
 import { Frame, Page, Picker } from "../staff/Frame.tsx";
 import { landingFor } from "../staff/nav.ts";
@@ -91,7 +93,28 @@ function Parts() {
   );
 }
 
+/** A screen of the owner's drawn at a given state, inside the frame. */
+function owned(view: StaffView, body: ReactNode, persona: Persona = "ines") {
+  const port = sampleStaff(persona);
+  staff.set({ port, view, school: SCHOOL, theme });
+  return (
+    <Frame school={SCHOOL} me={port.me()} view={view} go={nop} built={all} embedded={false} theme={theme}>
+      {body}
+    </Frame>
+  );
+}
+
+const setUp = (n: number) => {
+  const port = sampleStaff("ines");
+  return owned("setup", <SetUp port={port} start={n} preload={{ settings: sampleRows()["settings"]![0]!, courses: [] }} />);
+};
+
 const BOARDS: Record<string, () => ReactNode> = {
+  o11: () => setUp(1),
+  "o11-2": () => setUp(2),
+  "o11-3": () => setUp(3),
+  "o11-4": () => setUp(4),
+  "o11-5": () => setUp(5),
   "shell-owner": () => shell("ines"),
   "shell-head": () => shell("head"),
   "shell-office": () => shell("rui"),

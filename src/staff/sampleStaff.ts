@@ -91,6 +91,8 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
       if (role !== "owner") throw Object.assign(new Error("only the owner switches parts"), { status: 403, code: "FORBIDDEN" });
       modules[part] = on;
     },
+    payments: () => ({ on: true, online: true }),
+    addSample: async () => undefined,
     extra: sampleExtra(),
   };
 }

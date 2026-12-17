@@ -169,6 +169,20 @@ export class Caller {
     this.csrf = ok(await this.get<{ csrfToken: string }>(`/apps/${app}/staff/surface-config.json`)).csrfToken;
   }
 
+  /** A `fetch` that goes to this server as this caller, for a same-origin client (the staff port's session transport). */
+  fetcher(): typeof fetch {
+    return (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const headers = new Headers(init.headers);
+      for (const [k, v] of Object.entries(this.headers)) headers.set(k, v);
+      if (this.cookie !== "") headers.set("cookie", this.cookie);
+      const res = await fetch(url.startsWith("/") ? `${this.base}${url}` : url, { ...init, headers });
+      const set = res.headers.getSetCookie?.() ?? [];
+      if (set.length > 0) this.cookie = set.map((c) => c.split(";")[0]).join("; ");
+      return res;
+    }) as typeof fetch;
+  }
+
   get = <T = unknown>(path: string) => this.send<T>("GET", path);
   post = <T = unknown>(path: string, body?: unknown) => this.send<T>("POST", path, body ?? {});
   patch = <T = unknown>(path: string, body: unknown) => this.send<T>("PATCH", path, body);

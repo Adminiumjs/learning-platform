@@ -16,14 +16,22 @@ import type { ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
 
 const PAGE = 500;
 
-export function liveStaff(config: StaffConfig, refreshToken: () => Promise<string | null>): StaffPort {
+export function liveStaff(config: StaffConfig, refreshToken: () => Promise<string | null>, fetchImpl?: typeof fetch): StaffPort {
   const transport: SessionTransport = createSessionTransport({
     tableOfRef: config.tables,
     connectionId: config.connectionId ?? undefined,
     installId: config.installId,
     staff: { csrfToken: config.csrfToken, timezone: config.timezone, timezoneSource: config.timezoneSource, serverTimezone: config.serverTimezone, currency: config.currency },
     refreshToken,
+    ...(fetchImpl !== undefined ? { fetchImpl } : {}),
   });
+  // The transport takes its CSRF token from the staff config on its first `config()`: asked once, before any write.
+  let configured: Promise<unknown> | null = null;
+  const send = async <T,>(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
+    configured ??= transport.port.config();
+    await configured;
+    return transport.mutate<T>(path, method, body);
+  };
   const tables = config.access?.tables ?? {};
   const can = (table: string, action: TableAction) => tables[table]?.includes(action) ?? false;
   const held = config.access?.roles ?? [];
@@ -67,13 +75,13 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
         if (data.length < PAGE) return out;
       }
     },
-    create: async (ref, values) => normalise(ref, (await transport.mutate<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {}),
-    update: async (ref, id, patch) => normalise(ref, (await transport.mutate<{ data?: Row }>(await dataPath(ref, id), "PATCH", { values: patch })).data ?? {}),
+    create: async (ref, values) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {}),
+    update: async (ref, id, patch) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref, id), "PATCH", { values: patch })).data ?? {}),
     reports: async (scope) => {
       const connectionId = await transport.connection();
       const full: ReportScope = { ...scope, connectionId, table: (ref) => config.tables[ref] ?? ref };
       const queries = reportQueries(full);
-      const reply = await transport.mutate<{ results: Record<string, { result?: unknown }> }>("/api/v1/widget-data/batch", "POST", {
+      const reply = await send<{ results: Record<string, { result?: unknown }> }>("/api/v1/widget-data/batch", "POST", {
         requests: Object.entries(queries).map(([instanceId, descriptor]) => ({ instanceId, descriptor })),
       });
       const answers = Object.fromEntries(Object.entries(reply.results).map(([k, a]) => [k, a.result]));
@@ -81,8 +89,18 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       return foldAnswers(full, answers, new Set(courses.map((c) => Number(c["id"]))));
     },
     setPart: async (part, on) => {
-      await transport.mutate(`/api/v1/apps/${APP_KEY}/parts/${encodeURIComponent(part)}`, "PUT", { on });
+      await send(`/api/v1/apps/${APP_KEY}/parts/${encodeURIComponent(part)}`, "PUT", { on });
       modules[part] = on;
+    },
+    payments: () => ({ on: config.payments?.on ?? false, online: config.payments?.online ?? false }),
+    addSample: async () => {
+      const path = `/api/v1/apps/${APP_KEY}/sample-data`;
+      await send(path, "POST");
+      for (let i = 0; i < 150; i++) {
+        if ((await transport.get<{ loaded?: boolean }>(path)).loaded === true) return;
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      throw new Error("The sample is still being added. Look again in a few minutes.");
     },
     extra: null,
   };
