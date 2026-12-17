@@ -192,6 +192,25 @@ export const PROGRESS: Table = table(
   { unique: [["person_id", "lesson_id"]] },
 );
 
+/**
+ * A learner's own note on a lesson (S8 "My notes"), at a moment of its video.
+ * Theirs alone: no staff role reads or writes it, and it goes with the account.
+ */
+export const NOTES: Table = table(
+  "notes",
+  "Lesson note",
+  "Lesson notes",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Student"),
+    fk("course_id", "courses", "Course"),
+    fk("lesson_id", "lessons", "Lesson"),
+    int("at_second", "At (seconds)", opt),
+    longText("body", "Note", false),
+  ],
+);
+
 /** A guardian's yes before a minor's purchase (D39): nothing is charged before it. */
 export const APPROVALS: Table = table(
   "approvals",
@@ -240,7 +259,16 @@ export const ROOMS: Table = table(
   "rooms",
   "Study room",
   "Study rooms",
-  [id, createdAt, fk("class_id", "classes", "Class", true), fk("course_id", "courses", "Course"), text("name", 80, "Name"), bool("open", "Open", true)],
+  [
+    id,
+    createdAt,
+    fk("class_id", "classes", "Class", true),
+    fk("course_id", "courses", "Course"),
+    text("name", 80, "Name"),
+    bool("open", "Open", true),
+    // The room's own meeting (S10 "Join the room's meeting").
+    text("meeting_link", 500, "Meeting link", { ...opt, rules: { validation: { format: "url" } } }),
+  ],
   { keyField: "name" },
 );
 
@@ -370,6 +398,7 @@ export const ACCESS_TABLES: Table[] = [
   WAITING_LIST,
   SAVED_COURSES,
   PROGRESS,
+  NOTES,
   APPROVALS,
   YEAR_MOVES,
   ROOMS,

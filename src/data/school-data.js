@@ -143,7 +143,7 @@ export const creditsLeft = (personId, period = CLOCK.date.slice(0, 7)) => { cons
 export const ENROLMENTS = [
   { person: 'aylin', course: 'c1', way: 'Paid once', from: '2026-06-02', writtenBy: 'payments', completed: '2026-09-28' },
   { person: 'aylin', course: 'c2', way: 'A Pick 3 credit', from: '2026-10-02', writtenBy: 'membership', whileCurrent: 'aylin', progress: [3, 12] },
-  { person: 'aylin', course: 'c7', way: 'Paying in parts', from: '2026-09-13', writtenBy: 'payments', parts: { paid: 2, of: 3, next: '2026-11-13' } },
+  { person: 'aylin', course: 'c7', way: 'Paying in parts', from: '2026-09-13', writtenBy: 'payments', parts: { paid: 2, of: 3, next: '2026-11-13' }, progress: [9, 26] },
   { person: 'aylin', course: 'c6', way: 'Free with sign-up', from: '2026-09-20', writtenBy: 'engine', progress: [3, 8] },
   { person: 'joana', course: 'c7', way: 'Paid once', from: '2026-09-01', writtenBy: 'payments' },
   { person: 'leo', course: 'c8', way: 'Enrolled by the office', from: '2026-09-02', writtenBy: 'staff:rui' },

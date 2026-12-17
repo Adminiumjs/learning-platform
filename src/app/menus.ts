@@ -22,30 +22,34 @@ const item = (id: string, labelKey: MessageKey, icon: IconName, view: CustomerVi
 export type MenuShape = Shape | "visitor" | "guardian";
 
 export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
-  creator: [item("learn", "nav.learn", "book-open") /* S7, slice 3 */, item("courses", "nav.courses", "layout-grid", "home") /* S1, slice 1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
+  creator: [item("learn", "nav.learn", "book-open", "learning") /* S7 */, item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("account", "nav.account", "user-round", "account") /* S20 */],
   academy: [
-    item("today", "nav.today", "house") /* S7, slice 3 */,
-    item("learn", "nav.learn", "book-open") /* S7, slice 3 */,
-    item("schedule", "nav.schedule", "calendar-days") /* S15, slice 3 */,
-    item("class", "nav.class", "users-round") /* S10, slice 4 */,
-    item("grades", "nav.grades", "award") /* S14, slice 6 */,
+    item("today", "nav.today", "house", "day") /* S7b */,
+    item("learn", "nav.learn", "book-open", "learning") /* S7 */,
+    item("schedule", "nav.schedule", "calendar-days", "schedule") /* S15 */,
+    item("class", "nav.class", "users-round", "class") /* S9, S10 */,
+    item("grades", "nav.grades", "award", "grades") /* S14 */,
   ],
   school: [
-    item("today", "nav.today", "house") /* S7c, slice 3 */,
-    item("timetable", "nav.timetable", "calendar-days") /* S15, slice 3 */,
-    item("work", "nav.work", "notebook-pen") /* S11, slice 5 */,
-    item("grades", "nav.grades", "award") /* S14, slice 6 */,
-    item("messages", "nav.messages", "message-square") /* S19, slice 4 */,
+    item("today", "nav.today", "house", "day") /* S7c */,
+    item("timetable", "nav.timetable", "calendar-days", "schedule") /* S15 */,
+    item("work", "nav.work", "notebook-pen", "work") /* S11, S12, S13 */,
+    item("grades", "nav.grades", "award", "grades") /* S14 */,
+    item("messages", "nav.messages", "message-square", "messages") /* S19 */,
   ],
-  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers") /* S3, slice 1 */, item("plans", "nav.membership", "repeat") /* S4, slice 2 */],
-  guardian: [item("students", "nav.students", "users-round") /* G1, slice 8 */, item("messages", "nav.messages", "message-square") /* S19, slice 8 */, item("invoices", "nav.invoices", "receipt") /* S20, slice 7 */],
+  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers", "programmes") /* S3 */, item("plans", "nav.membership", "repeat", "membership") /* S4 */],
+  // G1; Messages opens G2's Messages tab (copies of the student's staff threads); Invoices, S20m's.
+  guardian: [item("students", "nav.students", "users-round", "students"), item("messages", "nav.messages", "message-square", "student"), item("invoices", "nav.invoices", "receipt", "money")],
 };
 
 /** The avatar's Account menu (A-shell "Avatar menu"), above Sign out everywhere: S20's parts, slice 7. */
 export const ACCOUNT_ITEMS: readonly MenuItem[] = [
-  item("account", "menu.account", "user-round"),
-  item("purchases", "menu.purchases", "receipt"),
-  item("devices", "menu.devices", "smartphone"),
+  item("account", "menu.account", "user-round", "account"),
+  item("purchases", "menu.purchases", "receipt", "money"),
+  // Only for a learner who bought seats, or who refers people (`Mine.roles`).
+  item("team", "menu.team", "users", "team"),
+  item("referrals", "menu.referrals", "link", "referrals"),
+  item("help", "help.menu", "circle-help", "help"),
 ];
 
 /** The items to draw: those whose screen exists and is offered here (`all` draws every item, for the gallery). */

@@ -9,6 +9,9 @@
  * public source refuses with `WaitingDoor`, and the screen is not offered on a
  * connected build (`screens.ts`).
  */
+import type { Catalogue } from "./catalogue.ts";
+import type { GradeScale } from "./catalogue.ts";
+
 export type Shape = "creator" | "academy" | "school";
 /** The app's three modules (`src/manifest/modules.ts`): which kinds of school this install is. */
 export type ModuleId = Shape;
@@ -26,6 +29,11 @@ export interface School {
   minimumAge: number;
   ageOfMajority: number;
   tagline: string | null;
+  /** The VAT rate in per cent, and whether the prices shown include it (S2, S18's small print). */
+  vatRate: number | null;
+  pricesIncludeVat: boolean;
+  /** The certificate's words (D20): "Certificate of completion" unless the school is entitled to more. */
+  certificateTitle: string;
 }
 
 /** The signed-in learner, from their own `people` row. */
@@ -37,8 +45,76 @@ export interface Me {
   language: string | null;
   ageConfirmed: boolean;
   minor: boolean;
+  /** How their certificates print their name (D53): initials unless they chose the full name. */
+  certificateName: "initials" | "full";
   /** In a class of a school year (`classes.year_level_id`): a school's student, who sees the school's menus. */
   inSchool: boolean;
+  /** Follows a student's learning (a guardian link of theirs): the guardian's menus, G1 and G2 (slice 8). */
+  guards: boolean;
+}
+
+/** A student a guardian follows (G1's switcher). */
+export interface WardCard {
+  id: string;
+  name: string;
+  /** The class of the school year, e.g. "Teen B1". */
+  className: string | null;
+  /** The school year, e.g. "2026/27". */
+  year: string | null;
+}
+
+/** One student, as their guardian sees them: read-only (G1, G2). */
+export interface WardView {
+  student: WardCard;
+  /** The next class from now, its room, and whether a change touches it. */
+  next: { startsAt: string; endsAt: string; room: string | null; changed: boolean } | null;
+  /** Whether a class is today. */
+  classToday: boolean;
+  /** The next class days (an absence note's choices). */
+  classDays: string[];
+  changes: ClassChange[];
+  notices: Notice[];
+  /** Open work this week, not handed in. */
+  due: { id: string; title: string; dueAt: string; started: boolean }[];
+  /** Released marks, newest first. */
+  grades: { id: string; title: string; mark: number; outOf: number | null; scale: GradeScale }[];
+  reportCards: ReportCardView[];
+  /** When this term's report card is published, if the school says. */
+  nextReportBy: string | null;
+  /** Purchases the student asked this guardian to approve. */
+  approvals: { id: string; title: string; price: number; currency: string; askedAt: string }[];
+  /** Per class day, newest first; `note` is the absence note's reason, `mine` when this guardian sent it. */
+  attendance: { on: string; mark: "present" | "absent" | "excused" | "late"; note: string | null; mine: boolean }[];
+  /** Absence notes this guardian sent, with who saw them. */
+  absenceNotes: { id: string; from: string; to: string; reason: string; sentAt: string; seenBy: string | null }[];
+  invoices: MyInvoice[];
+  /** The student's staff threads this guardian gets in copy (a minor's). */
+  conversations: Conversation[];
+  /** Whom an absence note goes to: the class's teacher. */
+  teacher: string | null;
+}
+
+/** F: the week the summary e-mail links to. */
+export interface WardWeek {
+  student: WardCard;
+  from: string;
+  to: string;
+  present: number;
+  classes: number;
+  handedIn: number;
+  due: string[];
+  grades: { title: string; mark: number; outOf: number | null }[];
+  changes: ClassChange[];
+}
+
+/** A guardian invitation's page (P2 A), opened from its e-mail. */
+export interface GuardianInvite {
+  student: string;
+  school: string;
+  /** Ended: ask the school for a new one. */
+  ended: boolean;
+  /** Once the e-mail is proved: who decides next (a minor's office, an adult student), and when it was proved. */
+  proved: { on: string; waitingFor: "office" | "student" } | null;
 }
 
 export type CodeResult = { ok: true } | { ok: false; triesLeft: number };
@@ -68,6 +144,12 @@ export class WaitingDoor extends Error {
 
 export interface LearnerPort {
   readonly source: "sample" | "public";
+  /**
+   * The moment the screens count from, in ms: the real clock, or the sample
+   * school's morning (Tue 13 Oct 2026, 09:20 Lisbon: `SAMPLE_MOMENT`), so its
+   * dated rows read as the comps draw them.
+   */
+  now(): number;
   school(): Promise<School>;
   /**
    * The modules turned on, or null when this Adminium can't say: the public
@@ -90,6 +172,581 @@ export interface LearnerPort {
    * days and 7 idle. Waits on LA13 on the public source.
    */
   keepSignedIn(on: boolean): Promise<void>;
+
+  // ── the catalogue (slice 1: S1, S2, S3, S17, S18) ──
+  /** Published courses, offers on sale, active plans, programmes and terms. */
+  catalogue(): Promise<Catalogue>;
+  /** A course's outline: module and lesson titles, never a body. Waits on LA24 on the public source. */
+  outline(courseId: string): Promise<OutlineModule[]>;
+  /** The courses the signed-in learner holds, and how (their enrolments). Empty when nobody is signed in. */
+  holdings(): Promise<Holding[]>;
+  /** The courses the signed-in learner saved (S17), newest first. Empty when nobody is signed in. */
+  saved(): Promise<string[]>;
+  setSaved(courseId: string, saved: boolean): Promise<void>;
+  /** The learner's applications to programmes (S3 shows "Applied"). */
+  applications(): Promise<Application[]>;
+  /** Apply to a programme for a term (S3); its questions are a Forms form, linked when that door lands. */
+  apply(programmeId: string, termId: string | null): Promise<void>;
+
+  // ── enrol (slice 2: S4, S5) ──
+  /** Whether a plan can be joined online now (`memberships.available`): false while no live payment service is on. */
+  joinOnline(): Promise<boolean>;
+  /** The learner's memberships (`memberships.mine`), with the credits left where the source can say (LA1). */
+  memberships(): Promise<MyMembership[]>;
+  /** Join a plan (`memberships.start`): the payment page to go to, or null when it began at once. */
+  joinPlan(planId: string, lang: string): Promise<string | null>;
+  /** Whether a course's class is full and how many wait: null where the source can't say (a class is a course's child, LA24). */
+  places(courseId: string): Promise<Places | null>;
+  joinWaitingList(courseId: string, classId: string): Promise<void>;
+  /** G1's students (active links). Waits on LA10. */
+  wards(): Promise<WardCard[]>;
+  /** One student, read-only (G1, G2). Waits on LA10. */
+  ward(studentId: string): Promise<WardView>;
+  /** F: the week before `weekOf`'s Monday, or the one that holds it. Waits on LA10. */
+  wardWeek(studentId: string, weekOf: string): Promise<WardWeek>;
+  /** Approve and pay (a payment page's address, or null when nothing is charged now), or decline. Waits on LA10. */
+  answerApproval(approvalId: string, approve: boolean, lang: string): Promise<string | null>;
+  /** E: tell the class's teacher and the office the student will be absent. Waits on LA10. */
+  sendAbsence(studentId: string, on: string, reason: "absent" | "family" | "other", note: string): Promise<{ sentAt: string; to: string | null }>;
+  /** P2 A: an invitation's page (null: no such invitation). Waits on LA10. */
+  invitation(token: string): Promise<GuardianInvite | null>;
+  /** P2 A: send a code to the invited e-mail (only that address). Waits on LA10. */
+  proveInviteEmail(token: string, email: string): Promise<void>;
+  /** P2 A: the code; right → the invitation with `proved`. Waits on LA10. */
+  checkInviteCode(token: string, code: string): Promise<GuardianInvite | CodeResult>;
+  /** The guardian who approves a minor's purchases (G1), or null: LA10 on the public source. */
+  guardian(): Promise<{ name: string } | null>;
+  /**
+   * Enrol by one way (S5): buy or a bundle (start checkout, LA16), free (LA1),
+   * a credit (LA1), or ask a guardian (LA10). Each waits on the public source;
+   * the sample holds it for the visit.
+   */
+  enrol(request: EnrolRequest): Promise<EnrolDone>;
+
+  // ── today, schedule, live (slice 3: S7, S15, S16) ──
+  /** The learner's certificates (S7's Finished, S14). */
+  certificates(): Promise<MyCertificate[]>;
+
+  // ── account (slice 7: S20, S20m, S21, S23) ──
+  /** S20 Details: the learner's name and language. Served (`people` PATCH). */
+  saveDetails(name: string, language: string): Promise<void>;
+  /** S20 Who follows my learning. Waits on LA10. */
+  guardianLinks(): Promise<GuardianLinkView[]>;
+  /** Accept or decline a guardian's request (S20). Waits on LA10. */
+  answerGuardian(linkId: string, accept: boolean): Promise<void>;
+  /** An adult ends a guardian's access at once (S20s End). Waits on LA10. */
+  endGuardian(linkId: string): Promise<void>;
+  /** S20 Devices. Waits on LA13. */
+  devices(): Promise<DeviceView[]>;
+  /** S20 My data: the learner's own rows, as a JSON file. Waits on LA25. */
+  myData(): Promise<string>;
+  /** S20 Ask to erase my account (Adminium's forget). */
+  forgetMe(): Promise<void>;
+  /** S20m Purchases, the learner's own. Served. */
+  purchases(): Promise<PurchaseView[]>;
+  /** S20m / S20s withdrawals already asked for. Served. */
+  withdrawals(): Promise<WithdrawalView[]>;
+  /** S20s Withdraw now. Waits on LA26. */
+  withdraw(purchaseId: string): Promise<WithdrawalView>;
+  /** S20m Invoices addressed to the learner. Waits on the Invoices add-on (`invoices`). */
+  invoices(): Promise<MyInvoice[]>;
+  /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */
+  cancelMembership(id: string, lang: string): Promise<string | null>;
+  undoCancel(id: string): Promise<string | null>;
+  /** Change plan from the next renewal. */
+  changePlan(id: string, planId: string): Promise<string | null>;
+  /** Change card: the payment service's page. */
+  manageCard(id: string, lang: string): Promise<string | null>;
+  /**
+   * P8 the owner's legal texts, newest published version: each kind written, in the language it was written in
+   * (never translated). Legal notice, privacy, terms and withdrawal are Adminium's (`legal()`); accessibility waits
+   * on LA14.
+   */
+  legal(): Promise<LegalShelf>;
+  /** D the first name behind a referral link (`/r/<code>`), for the visitor's consent line; null for no such link. Waits on LA16. */
+  referrer(code: string): Promise<string | null>;
+  /** Whether the learner bought seats (S21) or refers people (S23): the avatar menu's extra items. */
+  accountRoles(): Promise<{ team: boolean; affiliate: boolean }>;
+  /** S21 the seats a company bought. Waits on LA6. */
+  team(): Promise<TeamView | null>;
+  inviteSeat(email: string): Promise<void>;
+  removeSeat(holderId: string): Promise<void>;
+  /** S23 the learner's referral link and lines. Served; the amounts wait on the ledger (sample only). */
+  referrals(): Promise<ReferralsView | null>;
+
+  // ── results (slice 6: S14, S14r, S22) ──
+  /** S14: the released marks of each course the learner holds, on its scale. Served (`grades`, their items and categories). */
+  grades(): Promise<CourseGrades[]>;
+  /** S14r: the learner's published report cards. Served. */
+  reportCards(): Promise<ReportCardView[]>;
+  /** S22: one certificate by its code, for anyone. Served; the name waits on its formula (D53). */
+  checkCertificate(code: string): Promise<CertificateCheck | null>;
+  /**
+   * The learner's week between two days (S7, S15): their classes' sessions,
+   * their work due, the changes to their timetable and their classes'
+   * announcements. Rows under a course and a class, which wait on LA1.
+   */
+  agenda(from: string, to: string): Promise<Agenda>;
+  /** One session's panel beside the meeting (S16): LA1 and LA3 (its recording). */
+  liveSession(sessionId: string): Promise<LiveSession>;
+  /** The code the teacher shows on screen: present (S16). False for a wrong code. LA1. */
+  sendSessionCode(sessionId: string, code: string): Promise<boolean>;
+  /** Ask the teacher during the session (S16). LA1. */
+  askLive(sessionId: string, text: string): Promise<void>;
+  /** The private calendar link (S15f), and a new one in its place. LA7. */
+  calendarFeed(): Promise<string>;
+  resetCalendarFeed(): Promise<string>;
+
+  // ── lesson and talk (slice 4: S8, S9, S10, S19) ──
+  /** A lesson the learner holds (S8): its place in the course, media, resume point and locks. LA1 + LA3. */
+  lesson(lessonId: string): Promise<LessonView>;
+  /** Where the video stopped, and the learner's own tick (D46: progress, never money). LA1. */
+  savePosition(lessonId: string, seconds: number): Promise<void>;
+  markDone(lessonId: string, done: boolean): Promise<void>;
+  /** The learner's own notes on a lesson. LA1. */
+  notes(lessonId: string): Promise<LessonNote[]>;
+  addNote(lessonId: string, atSecond: number | null, body: string): Promise<void>;
+  editNote(noteId: string, body: string): Promise<void>;
+  deleteNote(noteId: string): Promise<void>;
+  /** A course's questions (on lessons) or its class discussion (S9). LA1. */
+  posts(courseId: string, kind: "lesson" | "class"): Promise<Post[]>;
+  ask(courseId: string, lessonId: string | null, body: string): Promise<void>;
+  reply(postId: string, body: string): Promise<void>;
+  report(postId: string, reason: ReportReason, note: string): Promise<void>;
+  /** The learner's study rooms (S10). LA1. */
+  rooms(): Promise<Room[]>;
+  postToRoom(roomId: string, body: string): Promise<void>;
+  /** Messages with the school (S19): served today. */
+  conversations(): Promise<Conversation[]>;
+  sendMessage(conversationId: string, body: string): Promise<void>;
+  startConversation(subject: string, courseId: string | null, body: string): Promise<string>;
+
+  // ── work (slice 5: S11, S12, S13) ──
+  /** The learner's work across the courses they hold, due soonest first (the school's Work). LA1. */
+  workList(): Promise<WorkItem[]>;
+  /** S11: the brief, the learner's own due time, their draft or hand-in, and the released mark. LA1. */
+  work(assignmentId: string): Promise<WorkView>;
+  /** Returns when the draft was saved. LA1. */
+  saveDraft(assignmentId: string, body: string): Promise<string>;
+  /** Hands the text in; late when the due time has passed (and the brief allows it). LA1 (+ LA14 with files). */
+  handIn(assignmentId: string, body: string, files: readonly string[]): Promise<{ late: boolean }>;
+  /** Asks the teacher for more time: served today (`extensions`). */
+  askExtension(assignmentId: string, until: string): Promise<void>;
+  /** S12: the paragraphs the learner was given to review, without their authors. Feedback waits on LA1. */
+  peerReview(assignmentId: string): Promise<PeerView>;
+  sendFeedback(peerAssignmentId: string, answers: readonly string[], improve: string): Promise<void>;
+  /** S13: the quiz's rules and the learner's attempts. LA4. */
+  quiz(assignmentId: string): Promise<QuizView>;
+  /** Starts the next attempt: the questions drawn, the end time fixed by the school's clock. LA4. */
+  startAttempt(assignmentId: string): Promise<AttemptStart | AttemptRefused>;
+  saveAnswer(attemptId: string, n: number, value: QuizAnswer): Promise<void>;
+  handInAttempt(attemptId: string): Promise<AttemptSummary>;
+}
+
+/** A piece of work: everything on the agenda but a session. */
+export type WorkItem = Exclude<AgendaItem, { kind: "session" }>;
+
+export interface WorkView {
+  id: string;
+  /** The course's scale and pass mark (S11 "Marked on the course's scale"). */
+  scale: GradeScale;
+  passMark: number | null;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  /** Markdown. */
+  instructions: string | null;
+  dueAt: string | null;
+  /** More time the teacher gave this learner, or asked for. */
+  extension: { until: string; state: "asked" | "granted" | "refused" } | null;
+  points: number | null;
+  lateAllowed: boolean;
+  submission: { state: "draft" | "handed_in" | "returned" | "graded"; body: string; savedAt: string | null; handedInAt: string | null; late: boolean; files: string[] } | null;
+  /** The released mark (S11s Graded). */
+  grade: { mark: number | null; outOf: number | null; comment: string | null; by: string | null } | null;
+}
+
+export interface PeerView {
+  assignmentId: string;
+  title: string;
+  endsAt: string | null;
+  /** The paragraphs to review, in order; `sent` once feedback went. */
+  items: { id: string; body: string; sent: boolean }[];
+  /** The rubric's questions and their answers (feedback, never a mark: D7). */
+  questions: { text: string; levels: string[] }[];
+}
+
+export type QuizAnswer = number | number[] | string;
+
+export interface QuizQuestion {
+  n: number;
+  kind: "single" | "multiple" | "short" | "essay";
+  points: number;
+  text: string;
+  options?: string[];
+}
+
+export interface AttemptSummary {
+  id: string;
+  n: number;
+  state: "open" | "handed_in" | "scored" | "graded" | "void";
+  score: number | null;
+  scoreOf: number | null;
+  essayWaiting: boolean;
+  handedInAt: string | null;
+  endsAt: string | null;
+  late: boolean;
+}
+
+export interface QuizView {
+  id: string;
+  courseId: string;
+  title: string;
+  /** The limit with this learner's extra time, and without. */
+  minutes: number | null;
+  baseMinutes: number | null;
+  extraTime: number | null;
+  attempts: number;
+  taken: AttemptSummary[];
+  opensAt: string | null;
+  closesAt: string | null;
+  reveal: "after_close" | "after_hand_in" | "never";
+  /** How many questions a teacher marks (essays), when the source can say. */
+  teacherMarked: number[] | null;
+  /** Drawn from a pool. */
+  pool: { draw: number; of: number } | null;
+}
+
+export interface AttemptStart {
+  attempt: AttemptSummary;
+  questions: QuizQuestion[];
+  answers: Record<number, QuizAnswer>;
+}
+
+export interface AttemptRefused {
+  refused: "not_open" | "closed" | "no_attempts" | "session_ends";
+  opensAt?: string;
+}
+
+export interface LessonStep {
+  id: string;
+  title: string;
+  state: "done" | "now" | "open" | "locked";
+  opensAt: string | null;
+}
+
+export interface LessonView {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  /** Markdown, the lesson's text (Overview). */
+  body: string | null;
+  module: { title: string; position: number };
+  /** The module's lessons, and the next module's first lesson when it is locked. */
+  steps: LessonStep[];
+  nextLocked: { module: string; opensAt: string } | null;
+  video: { seconds: number | null; url: string | null; captions: string | null } | null;
+  files: { name: string; url: string | null }[];
+  /** The captions file, shown as the transcript. */
+  transcript: string | null;
+  /** Resume at (seconds), from the school, on any device. */
+  position: number;
+  done: boolean;
+  /** Opens later (S8s Locked). */
+  opensAt: string | null;
+  /** Finish another lesson first (S8s Prerequisite). */
+  needs: { id: string; title: string } | null;
+  previousId: string | null;
+  nextId: string | null;
+}
+
+export interface LessonNote {
+  id: string;
+  atSecond: number | null;
+  body: string;
+}
+
+export type ReportReason = "off_topic" | "rude" | "unsafe" | "other";
+
+export interface Post {
+  id: string;
+  by: string;
+  mine: boolean;
+  at: string;
+  lessonId: string | null;
+  /** "Unit 4 · Making polite requests". */
+  lesson: string | null;
+  body: string;
+  /** Hidden by the teachers: only its author sees it, with the reason. */
+  hidden: { reason: string | null } | null;
+  answer: { by: string; role: "teacher" | "assistant" | null; body: string; at: string } | null;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  members: number;
+  meetingLink: string | null;
+  posts: { id: string; by: string; at: string; body: string; mine: boolean }[];
+}
+
+export interface Conversation {
+  id: string;
+  subject: string;
+  /** Who writes for the school: a name, or null for the school as a whole. */
+  with: string | null;
+  open: boolean;
+  copiesGuardian: boolean;
+  messages: { id: string; mine: boolean; by: string | null; body: string; at: string; read: boolean }[];
+}
+
+export interface GuardianLinkView {
+  id: string;
+  name: string;
+  /** asked: waiting for the learner's answer; waiting: for the office; active; ended. */
+  state: "asked" | "waiting" | "active" | "ended";
+  since: string | null;
+  endedOn: string | null;
+  endedByMe: boolean;
+  /** Confirmed by the office (a minor's link): the learner cannot end it. */
+  byOffice: boolean;
+  /** A minor's guardian also gets copies of staff messages. */
+  copies: boolean;
+}
+
+export interface DeviceView {
+  id: string;
+  kind: "laptop" | "smartphone";
+  name: string;
+  thisDevice: boolean;
+  keptUntil: string | null;
+  lastSeen: string | null;
+}
+
+export interface PurchaseView {
+  id: string;
+  title: string;
+  courseId: string | null;
+  kind: string;
+  boughtAt: string;
+  price: number;
+  currency: string;
+  parts: number;
+  partsPaid: number;
+  /** The last payment (a part's amount and day), where the source can say. */
+  lastPaid: { amount: number; on: string } | null;
+  /** When the next part is due, where the source can say. */
+  nextPartOn: string | null;
+  /** "While Tessera offers it": null; a live course: its last day. */
+  until: string | null;
+  refundRule: string | null;
+  /** Finished: the course is done (a certificate, or all lessons). */
+  finished: boolean;
+  /** Inside its 14 days and not started: the day the right ends. */
+  withdrawUntil: string | null;
+  startNow: string | null;
+}
+
+export interface WithdrawalView {
+  id: string;
+  purchaseId: string;
+  title: string;
+  receivedAt: string;
+  refundBy: string;
+  kind: string;
+  sessionsHad: number | null;
+  sessionsOf: number | null;
+  kept: number;
+  refund: number;
+  refundedAt: string | null;
+  state: "received" | "refunded" | "refused";
+}
+
+export interface MyInvoice {
+  no: string;
+  what: string;
+  amount: number;
+  state: "paid" | "due";
+  due: string | null;
+  paid: string | null;
+}
+
+export interface TeamView {
+  company: string;
+  course: string;
+  seats: number;
+  holders: { id: string; name: string; status: "not_started" | "started" | "finished" }[];
+  invites: { id: string; email: string; sent: string }[];
+}
+
+export interface ReferralsView {
+  link: string;
+  /** `title`: the course sold, where the source can say (never who bought). */
+  lines: { id: string; on: string; own: boolean; title: string | null; amount: number | null; payableFrom: string | null; why: string | null }[];
+  taxGiven: boolean;
+}
+
+export interface CourseGrades {
+  courseId: string;
+  title: string;
+  scale: GradeScale;
+  passMark: number | null;
+  categories: { name: string; weight: number | null }[];
+  /** In the gradebook's order; `mark` null is "Not yet". */
+  items: { id: string; title: string; category: string | null; mark: number | null; outOf: number | null; comment: string | null }[];
+  /** Work handed in and waiting for a teacher's mark ("Unit 4 check: the essay…"). */
+  waiting: string[];
+}
+
+export interface ReportCardView {
+  id: string;
+  title: string;
+  /** The class it reports on ("Teen A2"), where the source can say. */
+  className: string | null;
+  scale: GradeScale;
+  passMark: number | null;
+  lines: { area: string; mark: number | null; comment: string | null }[];
+  attendance: number | null;
+  comment: string | null;
+  outcome: string | null;
+  /** The teacher's name, where the source can say (the public side reads no staff names). */
+  teacher: string | null;
+  publishedAt: string | null;
+}
+
+export interface CertificateCheck {
+  title: string;
+  courseTitle: string | null;
+  issuedOn: string;
+  revokedAt: string | null;
+  /** As the student chose (D53), or null where the source cannot say yet. */
+  name: string | null;
+  initials: boolean;
+}
+
+export interface MyCertificate {
+  courseId: string | null;
+  title: string;
+  issuedOn: string;
+  code: string | null;
+  revoked: boolean;
+}
+
+/** One dated thing in the learner's week. */
+export type AgendaItem =
+  | { kind: "session"; id: string; courseId: string; className: string; n: number; startsAt: string; endsAt: string; recorded: boolean; online: boolean; room: string | null }
+  | { kind: "work"; id: string; courseId: string; title: string; dueAt: string; draftSaved: boolean; handedIn: boolean }
+  | { kind: "peer"; id: string; courseId: string; title: string; dueAt: string; left: number; of: number }
+  | { kind: "quiz"; id: string; courseId: string; title: string; dueAt: string; attemptsLeft: number; nextAttempt: number; minutes: number | null; extraTime: boolean };
+
+export interface ClassChange {
+  kind: "room" | "substitute" | "time" | "cancelled";
+  on: string;
+  className: string;
+  /** The new room, and the slot's usual one. */
+  room: string | null;
+  usualRoom: string | null;
+  /** Who teaches instead. */
+  teacher: string | null;
+}
+
+export interface Notice {
+  from: string;
+  body: string;
+  at: string;
+}
+
+export interface Agenda {
+  items: AgendaItem[];
+  changes: ClassChange[];
+  notices: Notice[];
+  /** A minor's staff messages go in copy to the guardian (S7c's line): their name, or null. */
+  copyTo: string | null;
+}
+
+export interface LiveSession {
+  id: string;
+  n: number;
+  className: string;
+  startsAt: string;
+  endsAt: string;
+  recorded: boolean;
+  /** Days the recording is kept. */
+  keepDays: number | null;
+  meetingLink: string | null;
+  agenda: { title: string; now: boolean }[];
+  /** A quiz the teacher opened live. */
+  quiz: { title: string; questions: number | null; minutes: number | null; by: string; /** Its assignment row (S13), when it has one. */ assignmentId: string | null } | null;
+  materials: { name: string; url: string | null }[];
+  /** The recording, once it is up. */
+  recording: { url: string | null; removeOn: string | null } | null;
+  /** The learner's attendance once the code was sent. */
+  present: boolean;
+}
+
+/** One membership of the learner's, as S2, S4, S5 and S20 read it. */
+export interface MyMembership {
+  id: string;
+  planId: string;
+  /** Gives access now. */
+  current: boolean;
+  /** Cancelled and ending at `endsAt`. */
+  ending: boolean;
+  paidThrough: string | null;
+  endsAt: string | null;
+  /** Credits left this period, where the source can say (LA1): null otherwise. */
+  creditsLeft: number | null;
+  renewsAt: string | null;
+  /** When a cancel asked now would end it; null when it cannot be cancelled. */
+  cancelTakesAt: string | null;
+  /** A plan booked for the next renewal. */
+  nextPlanId: string | null;
+  can: { cancel: boolean; undo: boolean; change: boolean; manage: boolean };
+}
+
+export interface Places {
+  classId: string;
+  full: boolean;
+  /** People on the waiting list. */
+  waiting: number;
+  /** The learner is on it. */
+  mine: boolean;
+}
+
+export type EnrolRequest =
+  | { way: "buy"; offerId: string; parts: boolean; startNow: boolean }
+  | { way: "free"; courseId: string }
+  | { way: "credit"; courseId: string; membershipId: string }
+  | { way: "guardian"; offerId: string };
+
+/** What an enrolment left: a purchase's record (S5 Confirmed), a course opened, or a guardian asked. */
+export type EnrolDone =
+  | { kind: "paid"; offerId: string; amount: number; at: string; startNow: boolean | null; withdrawUntil: string | null }
+  | { kind: "opened"; courseId: string }
+  | { kind: "asked"; guardian: string }
+  /** The payment service's page to go to. */
+  | { kind: "page"; url: string };
+
+export interface OutlineModule {
+  id: string;
+  title: string;
+  lessons: { id: string; title: string; preview: boolean; opensAt: string | null }[];
+}
+
+/** One enrolment of the learner's: the course, the way in (`enrolments.way`), and how far. */
+export interface Holding {
+  courseId: string;
+  way: "free" | "paid" | "parts" | "bundle" | "membership" | "credit" | "programme" | "seat" | "office" | "import";
+  state: "active" | "paused" | "ended";
+  lessonsDone: number | null;
+  lessonsOf: number | null;
+}
+
+export interface Application {
+  programmeId: string;
+  termId: string | null;
+  state: string;
 }
 
 /**
@@ -102,4 +759,21 @@ export function shapeFor(modules: ReadonlySet<ModuleId> | null, me: Pick<Me, "in
   if (modules.has("school") && me?.inSchool === true) return "school";
   if (modules.has("academy")) return "academy";
   return "creator";
+}
+
+/** The legal band's five pages (P8 B), in its order. */
+export const LEGAL_KINDS = ["notice", "privacy", "terms", "withdrawal", "accessibility"] as const;
+export type LegalKind = (typeof LEGAL_KINDS)[number];
+
+/** One legal text: the owner's Markdown and the language it is written in (a BCP 47 tag; null when not said). */
+export interface LegalText {
+  body: string;
+  language: string | null;
+}
+
+/** P8 the published legal texts: only the kinds written; a page that is empty has no link (P8 B). */
+export interface LegalShelf {
+  version: number | null;
+  publishedAt: string | null;
+  texts: Partial<Record<LegalKind, LegalText>>;
 }

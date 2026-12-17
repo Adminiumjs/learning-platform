@@ -1881,6 +1881,43 @@
             }
           },
           {
+            "ref": "grade_scale",
+            "type": "enum",
+            "enum": [
+              "percent",
+              "twenty",
+              "letters"
+            ],
+            "label": {
+              "en-US": "Grade scale"
+            },
+            "default": "percent",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "percent": {
+                    "en-US": "Percent"
+                  },
+                  "twenty": {
+                    "en-US": "0–20"
+                  },
+                  "letters": {
+                    "en-US": "Letters"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "pass_mark",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Pass mark"
+            },
+            "nullable": true
+          },
+          {
             "ref": "places",
             "type": "int",
             "label": {
@@ -5524,6 +5561,15 @@
             }
           },
           {
+            "ref": "pass_mark",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Pass mark"
+            },
+            "nullable": true
+          },
+          {
             "ref": "attendance",
             "type": "decimal",
             "scale": 1,
@@ -6702,6 +6748,75 @@
         ]
       },
       {
+        "ref": "notes",
+        "label": {
+          "en-US": "Lesson note"
+        },
+        "labelPlural": {
+          "en-US": "Lesson notes"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson"
+            }
+          },
+          {
+            "ref": "at_second",
+            "type": "int",
+            "label": {
+              "en-US": "At (seconds)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "body",
+            "type": "text",
+            "label": {
+              "en-US": "Note"
+            }
+          }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
+      },
+      {
         "ref": "approvals",
         "label": {
           "en-US": "Approval"
@@ -6994,6 +7109,20 @@
             "default": true,
             "label": {
               "en-US": "Open"
+            }
+          },
+          {
+            "ref": "meeting_link",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Meeting link"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "format": "url"
+              }
             }
           }
         ],
@@ -12404,6 +12533,7 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
+        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -12591,6 +12721,7 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
+        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -12711,6 +12842,7 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
+        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -12875,6 +13007,9 @@
         "table:@progress:create",
         "table:@progress:update",
         "table:@progress:delete",
+        "table:@notes:create",
+        "table:@notes:update",
+        "table:@notes:delete",
         "table:@approvals:create",
         "table:@approvals:update",
         "table:@approvals:delete",
@@ -13045,6 +13180,26 @@
       "then": "delete"
     },
     {
+      "key": "lesson-notes",
+      "label": {
+        "en-US": "Lesson notes"
+      },
+      "tables": [
+        "notes"
+      ],
+      "person": {
+        "notes": "person_id"
+      },
+      "keep": {
+        "n": 2,
+        "unit": "years",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
       "key": "course-talk",
       "label": {
         "en-US": "Questions and posts"
@@ -13177,6 +13332,7 @@
         "study_rooms_on",
         "reviews_on",
         "tagline",
+        "certificate_title",
         "logo",
         "accent",
         "look",
@@ -13207,7 +13363,10 @@
         "retires_on",
         "places",
         "waiting_list_on",
-        "certificate_on"
+        "certificate_on",
+        "drip_days",
+        "grade_scale",
+        "pass_mark"
       ],
       "filters": [
         {
@@ -13300,8 +13459,11 @@
       "filters": [
         {
           "column": "state",
-          "op": "eq",
-          "value": "published"
+          "op": "in",
+          "value": [
+            "open",
+            "running"
+          ]
         }
       ]
     },
@@ -13319,6 +13481,54 @@
       ]
     },
     {
+      "table": "year_levels",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "programme_id",
+        "name",
+        "position"
+      ]
+    },
+    {
+      "table": "membership_plans",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "period",
+        "period_count",
+        "covers",
+        "credits",
+        "content_kind",
+        "sort"
+      ],
+      "filters": [
+        {
+          "column": "active",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "table": "plan_courses",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "plan_id",
+        "course_id"
+      ]
+    },
+    {
       "table": "terms",
       "methods": [
         "GET"
@@ -13329,6 +13539,20 @@
         "school_year",
         "starts_on",
         "ends_on"
+      ]
+    },
+    {
+      "table": "term_breaks",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "term_id",
+        "name",
+        "kind",
+        "from_on",
+        "to_on"
       ]
     },
     {
@@ -13506,6 +13730,43 @@
       "level": "verified"
     },
     {
+      "table": "grade_items",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "category_id",
+        "title",
+        "out_of",
+        "position"
+      ],
+      "visibleWith": {
+        "table": "grades",
+        "via": "grade_item_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "grade_categories",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "name",
+        "weight",
+        "position"
+      ],
+      "visibleWith": {
+        "table": "grade_items",
+        "via": "category_id"
+      },
+      "level": "verified"
+    },
+    {
       "table": "attendance",
       "methods": [
         "GET"
@@ -13547,6 +13808,7 @@
       ],
       "select": [
         "id",
+        "code",
         "course_id",
         "title",
         "issued_on",
@@ -13569,6 +13831,7 @@
         "term_id",
         "title",
         "scale",
+        "pass_mark",
         "attendance",
         "comment",
         "outcome",
@@ -13776,6 +14039,7 @@
         "learner_id",
         "offer_id",
         "kind",
+        "refund_rule",
         "price",
         "net",
         "vat",
@@ -13855,6 +14119,7 @@
         "course_id",
         "subject",
         "state",
+        "copies_guardian",
         "created_at"
       ],
       "writable": [
@@ -13897,7 +14162,7 @@
         "body"
       ],
       "defaults": {
-        "from": "student"
+        "from": "person"
       },
       "visibleWith": {
         "table": "conversations",

@@ -17,6 +17,7 @@ import { SignInError, type LearnerPort, type School } from "../../data/port.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { Btn, Check, Field, Icon, Mono, Note, Radio } from "../../components/ui.tsx";
 import { CODE_MINUTES, PROBLEM_WORD, afterSignIn, looksLikeCode, looksLikeEmail, maskEmail, type Step } from "./signInFlow.ts";
+import { PrivacyLine } from "./shared/Legal.tsx";
 
 export interface SignInProps {
   port: LearnerPort;
@@ -147,7 +148,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
 
   const minAge = school.minimumAge;
   const errId = "si-err";
-  const described = err === null ? {} : { "aria-describedby": errId, "aria-invalid": true as const };
+  const described = err === null ? { "aria-describedby": "si-e-h" } : { "aria-describedby": errId, "aria-invalid": true as const };
 
   if (step === "opening") {
     return (
@@ -173,7 +174,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
         <>
           <h1 className="h1">{t("signin.title")}</h1>
           <p className="sub">{t("signin.intro")}</p>
-          <Field id="si-e" label={t("signin.email")}>
+          <Field id="si-e" label={t("signin.email")} hint={<PrivacyLine>{t("legal.signUpLine")}</PrivacyLine>}>
             <input id="si-e" type="email" className="in" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} {...described} />
           </Field>
         </>
@@ -193,7 +194,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
               maxLength={7}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
-              {...described}
+              {...(err === null ? {} : described)}
             />
           </Field>
           {keepOffered ? <Check id="si-k" checked={keep} onChange={setKeep} label={t("signin.keep")} sub={t("signin.keepSub", { days: 30, idle: 7 })} /> : null}

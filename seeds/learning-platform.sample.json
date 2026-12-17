@@ -913,6 +913,8 @@
             "@time": "10:00"
           },
           "title": "Portuguese for Newcomers (A1)",
+          "subtitle": null,
+          "description": "",
           "level": "A1",
           "subject": "Portuguese",
           "icon": "book-open",
@@ -932,7 +934,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c2",
@@ -942,6 +946,8 @@
             "@time": "10:00"
           },
           "title": "Business English Emails",
+          "subtitle": "Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.",
+          "description": "## What you'll learn\n- Subject lines that get read\n- Asking for things politely\n- Saying no, and complaining, without offence\n\n## What this offer contains\nRecorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.",
           "level": "B1",
           "subject": "English",
           "icon": "mail",
@@ -961,7 +967,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c3",
@@ -971,6 +979,8 @@
             "@time": "10:00"
           },
           "title": "Meetings in English",
+          "subtitle": "Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.",
+          "description": "",
           "level": "B1",
           "subject": "English",
           "icon": "presentation",
@@ -990,7 +1000,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c4",
@@ -1000,6 +1012,8 @@
             "@time": "10:00"
           },
           "title": "Pronunciation Lab: English sounds",
+          "subtitle": null,
+          "description": "",
           "level": "A2–B2",
           "subject": "English",
           "icon": "mic",
@@ -1021,7 +1035,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c5",
@@ -1031,6 +1047,8 @@
             "@time": "10:00"
           },
           "title": "Café Portuguese",
+          "subtitle": "Six short lessons for ordering in a café. Open to everyone.",
+          "description": "",
           "level": "A1",
           "subject": "Portuguese",
           "icon": "message-circle",
@@ -1050,7 +1068,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c6",
@@ -1060,6 +1080,8 @@
             "@time": "10:00"
           },
           "title": "Spanish Starter",
+          "subtitle": null,
+          "description": "",
           "level": "A1",
           "subject": "Spanish",
           "icon": "languages",
@@ -1079,7 +1101,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c7",
@@ -1089,6 +1113,8 @@
             "@time": "10:00"
           },
           "title": "B1 Evenings — Term 1",
+          "subtitle": null,
+          "description": "",
           "level": "B1",
           "subject": "English",
           "icon": "video",
@@ -1108,7 +1134,9 @@
           "certificate_on": true,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": true
+          "records_sessions": true,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c8",
@@ -1118,6 +1146,8 @@
             "@time": "10:00"
           },
           "title": "Teen B1 — 2026/27",
+          "subtitle": null,
+          "description": "",
           "level": "B1",
           "subject": "English",
           "icon": "school",
@@ -1137,7 +1167,9 @@
           "certificate_on": false,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "twenty",
+          "pass_mark": 10
         },
         {
           "@label": "course:c9",
@@ -1147,6 +1179,8 @@
             "@time": "10:00"
           },
           "title": "Teen B2 — 2026/27",
+          "subtitle": null,
+          "description": "",
           "level": "B2",
           "subject": "English",
           "icon": "school",
@@ -1166,7 +1200,9 @@
           "certificate_on": false,
           "places": null,
           "waiting_list_on": false,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         },
         {
           "@label": "course:c10",
@@ -1176,6 +1212,8 @@
             "@time": "10:00"
           },
           "title": "German A2 Intensive",
+          "subtitle": null,
+          "description": "",
           "level": "A2",
           "subject": "German",
           "icon": "languages",
@@ -1195,7 +1233,9 @@
           "certificate_on": false,
           "places": 12,
           "waiting_list_on": true,
-          "records_sessions": false
+          "records_sessions": false,
+          "grade_scale": "percent",
+          "pass_mark": 60
         }
       ]
     },
@@ -1511,7 +1551,7 @@
           "course_id": {
             "@ref": "course:c2"
           },
-          "title": "Module 1",
+          "title": "Writing clear subject lines",
           "position": 1
         },
         {
@@ -1519,7 +1559,7 @@
           "course_id": {
             "@ref": "course:c2"
           },
-          "title": "Module 2",
+          "title": "Requests and replies",
           "position": 2
         },
         {
@@ -1527,7 +1567,7 @@
           "course_id": {
             "@ref": "course:c2"
           },
-          "title": "Module 3",
+          "title": "Complaints and apologies",
           "position": 3
         },
         {
@@ -1663,7 +1703,7 @@
           "course_id": {
             "@ref": "course:c7"
           },
-          "title": "Unit 5",
+          "title": "Unit 5 · Meetings",
           "position": 5
         },
         {
@@ -2095,9 +2135,9 @@
             "@ref": "course:c2"
           },
           "module_id": {
-            "@ref": "module:c2:1"
+            "@ref": "module:c2:2"
           },
-          "title": "Lesson 4",
+          "title": "Saying no politely",
           "position": 4,
           "kind": "video",
           "minutes": 12,
@@ -2151,7 +2191,7 @@
             "@ref": "course:c2"
           },
           "module_id": {
-            "@ref": "module:c2:2"
+            "@ref": "module:c2:3"
           },
           "title": "Lesson 8",
           "position": 8,
@@ -2895,7 +2935,7 @@
           "module_id": {
             "@ref": "module:c7:4"
           },
-          "title": "Making polite requests",
+          "title": "Polite requests",
           "position": 9,
           "kind": "live",
           "minutes": 90,
@@ -2909,11 +2949,12 @@
           "module_id": {
             "@ref": "module:c7:4"
           },
-          "title": "Complaints",
+          "title": "Making polite requests",
           "position": 10,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "body": "Ask a colleague for something without sounding rude.\n\n## Three ways to ask\n\n- Could you send me the figures by Friday?\n- Would you mind checking the room booking?\n- I was wondering if you could join the call.\n\nThe longer the request, the softer it sounds. Keep the short ones for small things."
         },
         {
           "@label": "lesson:c7:11",
@@ -2923,7 +2964,7 @@
           "module_id": {
             "@ref": "module:c7:4"
           },
-          "title": "Lesson 11",
+          "title": "Complaints",
           "position": 11,
           "kind": "live",
           "minutes": 90,
@@ -2941,7 +2982,12 @@
           "position": 12,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:13",
@@ -2955,7 +3001,12 @@
           "position": 13,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:14",
@@ -2969,7 +3020,12 @@
           "position": 14,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:15",
@@ -2983,7 +3039,12 @@
           "position": 15,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:16",
@@ -2997,7 +3058,12 @@
           "position": 16,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:17",
@@ -3011,7 +3077,12 @@
           "position": 17,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:18",
@@ -3025,7 +3096,12 @@
           "position": 18,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:19",
@@ -3039,7 +3115,12 @@
           "position": 19,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:20",
@@ -3053,7 +3134,12 @@
           "position": 20,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:21",
@@ -3067,7 +3153,12 @@
           "position": 21,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:22",
@@ -3081,7 +3172,12 @@
           "position": 22,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:23",
@@ -3095,7 +3191,12 @@
           "position": 23,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:24",
@@ -3109,7 +3210,12 @@
           "position": 24,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:25",
@@ -3123,7 +3229,12 @@
           "position": 25,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:26",
@@ -3137,7 +3248,12 @@
           "position": 26,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         }
       ]
     },
@@ -3153,6 +3269,7 @@
           },
           "title": "B1 Evenings",
           "kind": "track",
+          "description": "Three terms, two evenings a week on the school's meeting tool, with Daniel Okafor and Sofia Brandão.",
           "state": "running",
           "applications_on": true
         },
@@ -3165,6 +3282,7 @@
           },
           "title": "Teen Programme",
           "kind": "years",
+          "description": "For students aged 16 and 17, in Lisbon, after school. Three years: Teen A2, Teen B1, Teen B2. Report cards each term; guardians follow along.",
           "state": "running",
           "applications_on": false
         }
@@ -7934,6 +8052,578 @@
         },
         {
           "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:maya"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:duarte-sousa"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:matilde-rocha"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:goncalo-pinto"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:carolina-nunes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:rodrigo-vieira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:lara-mendes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:afonso-correia"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:mariana-silva"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:salvador-moreira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:10"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:yasmin-aziz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:maya"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:duarte-sousa"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:matilde-rocha"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:goncalo-pinto"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:carolina-nunes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:rodrigo-vieira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:lara-mendes"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:afonso-correia"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:mariana-silva"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:salvador-moreira"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c8:11"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          },
+          "person_id": {
+            "@ref": "person:yasmin-aziz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:clara"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:henrique-faria"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:vasco-ribeiro"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:alice-cardoso"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:miguel-barros"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:benedita-ramos"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:santiago-cruz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:aisha-diallo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:noah-weber"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:7"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:lucia-romero"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:clara"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:henrique-faria"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:vasco-ribeiro"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:alice-cardoso"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:miguel-barros"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:benedita-ramos"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:santiago-cruz"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:aisha-diallo"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:noah-weber"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
+            "@ref": "session:c9:8"
+          },
+          "class_id": {
+            "@ref": "class:c9"
+          },
+          "person_id": {
+            "@ref": "person:lucia-romero"
+          },
+          "mark": "present",
+          "by": "code"
+        },
+        {
+          "session_id": {
             "@ref": "session:c8:12"
           },
           "class_id": {
@@ -8149,6 +8839,53 @@
       ]
     },
     {
+      "ref": "saved_courses",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -8,
+            "@week": true,
+            "@time": "20:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "saved": true
+        },
+        {
+          "created_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "20:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c10"
+          },
+          "saved": true
+        },
+        {
+          "created_at": {
+            "@day": -6,
+            "@week": true,
+            "@time": "20:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c3"
+          },
+          "saved": true
+        }
+      ]
+    },
+    {
       "ref": "purchases",
       "rows": [
         {
@@ -8168,7 +8905,7 @@
             "@ref": "offer:c1"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 89,
           "net": 72.36,
           "vat": 16.64,
@@ -8206,7 +8943,7 @@
             "@ref": "offer:c7"
           },
           "kind": "live_online",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "For sessions not yet held",
           "price": 420,
           "net": 341.46,
           "vat": 78.54,
@@ -8240,7 +8977,7 @@
             "@ref": "offer:c7"
           },
           "kind": "live_online",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "For sessions not yet held",
           "price": 420,
           "net": 341.46,
           "vat": 78.54,
@@ -8274,7 +9011,7 @@
             "@ref": "offer:c7"
           },
           "kind": "live_online",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "For sessions not yet held",
           "price": 420,
           "net": 341.46,
           "vat": 78.54,
@@ -8312,7 +9049,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8350,7 +9087,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8388,7 +9125,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8426,7 +9163,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8464,7 +9201,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8502,7 +9239,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8536,7 +9273,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8574,7 +9311,7 @@
             "@ref": "offer:c4"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 39,
           "net": 31.71,
           "vat": 7.29,
@@ -8612,7 +9349,7 @@
             "@ref": "offer:c2"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 59,
           "net": 47.97,
           "vat": 11.03,
@@ -8623,12 +9360,8 @@
           "parts_paid": 1,
           "buyer_country": "PT",
           "country_proofs": "billing address, card country",
-          "start_now": "digital",
-          "start_now_at": {
-            "@day": -6,
-            "@week": true,
-            "@time": "10:00"
-          },
+          "start_now": null,
+          "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": {
             "@ref": "affiliate:ella"
@@ -8652,7 +9385,7 @@
             "@ref": "offer:c2"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 59,
           "net": 47.97,
           "vat": 11.03,
@@ -8692,7 +9425,7 @@
             "@ref": "offer:c3"
           },
           "kind": "recorded",
-          "refund_rule": "14 days from purchase, before you start.",
+          "refund_rule": "14 days, never below the law",
           "price": 59,
           "net": 47.97,
           "vat": 11.03,
@@ -9334,7 +10067,7 @@
           "state": "active",
           "ended_why": null,
           "ended_at": null,
-          "lessons_done": 0,
+          "lessons_done": 9,
           "lessons_of": 26,
           "completed_at": null
         },
@@ -10977,6 +11710,231 @@
             "@ref": "person:aylin"
           },
           "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "seconds": 402,
+          "position": 402,
+          "seen_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "21:30"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:1"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:2"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:3"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -27,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -27,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:4"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:5"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -25,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -25,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:6"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -24,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -24,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:7"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -23,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -23,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:8"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -22,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -22,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:9"
+          },
+          "seconds": 720,
+          "completed_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "21:00"
+          },
+          "completed_by": "time",
+          "seen_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "21:00"
+          }
+        },
+        {
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
             "@ref": "course:c1"
           },
           "lesson_id": {
@@ -11808,6 +12766,71 @@
       ]
     },
     {
+      "ref": "rubrics",
+      "rows": [
+        {
+          "@label": "rubric:pr-u3",
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "title": "Unit 3 opinion paragraph · feedback",
+          "criteria": [
+            {
+              "name": "Is the opinion clear in the first sentence?",
+              "levels": [
+                {
+                  "label": "Yes",
+                  "points": 0
+                },
+                {
+                  "label": "Partly",
+                  "points": 0
+                },
+                {
+                  "label": "Not yet",
+                  "points": 0
+                }
+              ]
+            },
+            {
+              "name": "Are there two reasons with examples?",
+              "levels": [
+                {
+                  "label": "Yes",
+                  "points": 0
+                },
+                {
+                  "label": "Partly",
+                  "points": 0
+                },
+                {
+                  "label": "Not yet",
+                  "points": 0
+                }
+              ]
+            },
+            {
+              "name": "Is there a sentence for the other side?",
+              "levels": [
+                {
+                  "label": "Yes",
+                  "points": 0
+                },
+                {
+                  "label": "Partly",
+                  "points": 0
+                },
+                {
+                  "label": "Not yet",
+                  "points": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "ref": "assignments",
       "rows": [
         {
@@ -11880,6 +12903,7 @@
           },
           "kind": "work",
           "title": "A complaint e-mail",
+          "instructions": "Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.",
           "due_at": {
             "@day": 2,
             "@week": true,
@@ -11909,6 +12933,9 @@
             "@day": 1,
             "@week": true,
             "@time": "23:59"
+          },
+          "rubric_id": {
+            "@ref": "rubric:pr-u3"
           }
         }
       ]
@@ -12026,7 +13053,7 @@
             "@ref": "person:aylin"
           },
           "state": "draft",
-          "body": "Dear Sir or Madam, I am writing about…",
+          "body": "Dear Sir or Madam,\nI am writing to complain about order 4471, which arrived nine days late…",
           "saved_at": {
             "@day": -1,
             "@week": true,
@@ -12074,7 +13101,7 @@
             "@ref": "person:tiago-almeida"
           },
           "state": "handed_in",
-          "body": "In my opinion, working from home suits some jobs better than others…",
+          "body": "In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.",
           "handed_in_at": {
             "@day": -5,
             "@week": true,
@@ -13747,6 +14774,7 @@
           },
           "title": "2025/26 · Term 3 · Teen A2",
           "scale": "twenty",
+          "pass_mark": 10,
           "attendance": 96,
           "comment": "A steady year. Leo should read in English every week over the summer.",
           "outcome": "Promoted to Teen B1",
@@ -13777,6 +14805,7 @@
           },
           "title": "2026/27 · Term 1 · Teen B1",
           "scale": "twenty",
+          "pass_mark": 10,
           "state": "draft",
           "due_on": {
             "@day": 66,
@@ -13882,6 +14911,158 @@
       ]
     },
     {
+      "ref": "lesson_media",
+      "rows": [
+        {
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "kind": "video",
+          "captions_language": "en",
+          "seconds": 845,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "ref": "lesson_prerequisites",
+      "rows": [
+        {
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:11"
+          },
+          "needs_lesson_id": {
+            "@ref": "lesson:c7:10"
+          }
+        }
+      ]
+    },
+    {
+      "ref": "notes",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "21:14"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "at_second": 130,
+          "body": "Could you… vs Would you mind…"
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "21:20"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "at_second": 355,
+          "body": "\"I was wondering if\" sounds softer"
+        }
+      ]
+    },
+    {
+      "ref": "rooms",
+      "rows": [
+        {
+          "@label": "room:b1-a",
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "name": "B1 Evenings — Room A",
+          "open": true,
+          "meeting_link": "https://meet.example.com/tessera-b1-room-a"
+        }
+      ]
+    },
+    {
+      "ref": "room_members",
+      "rows": [
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:joana"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:rafael-gomes"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:mei-lin"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:amara-okeke"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:elif-kaya"
+          }
+        },
+        {
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:kenji-sato"
+          }
+        }
+      ]
+    },
+    {
       "ref": "posts",
       "rows": [
         {
@@ -13895,7 +15076,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:9"
+            "@ref": "lesson:c7:10"
           },
           "person_id": {
             "@ref": "person:aylin"
@@ -13919,7 +15100,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:9"
+            "@ref": "lesson:c7:10"
           },
           "person_id": {
             "@ref": "person:mei-lin"
@@ -13939,7 +15120,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:10"
+            "@ref": "lesson:c7:11"
           },
           "person_id": {
             "@ref": "person:kenji-sato"
@@ -13996,7 +15177,7 @@
             "@ref": "course:c7"
           },
           "lesson_id": {
-            "@ref": "lesson:c7:9"
+            "@ref": "lesson:c7:10"
           },
           "parent_id": {
             "@ref": "post:p1"
@@ -14005,6 +15186,57 @@
             "@person": "leonor"
           },
           "body": "It is fine for a request that asks a lot. For small things, \"Could you…\" is enough."
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "09:12"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:mei-lin"
+          },
+          "body": "Anyone free Wednesday 18:00 to practise the meeting phrases?"
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "10:40"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:kenji-sato"
+          },
+          "body": "Yes! I can do 18:00."
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "11:02"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "room_id": {
+            "@ref": "room:b1-a"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "body": "Me too. I'll bring the Unit 4 list."
         }
       ]
     },
@@ -14046,6 +15278,100 @@
           "decided_by": {
             "@person": "daniel"
           }
+        }
+      ]
+    },
+    {
+      "ref": "conversations",
+      "rows": [
+        {
+          "@label": "conv:leo-marta",
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "17:50"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "subject": "Room 4 on Wednesday",
+          "copies_guardian": true,
+          "state": "open"
+        },
+        {
+          "@label": "conv:leo-office",
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "10:05"
+          },
+          "person_id": {
+            "@ref": "person:leo"
+          },
+          "course_id": null,
+          "subject": "Your term 1 invoice",
+          "copies_guardian": true,
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "ref": "conversation_messages",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "10:05"
+          },
+          "conversation_id": {
+            "@ref": "conv:leo-office"
+          },
+          "from": "staff",
+          "staff_author": {
+            "@person": "rui"
+          },
+          "body": "Your term 1 invoice is paid. Thank you.",
+          "read_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "16:40"
+          }
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "17:50"
+          },
+          "conversation_id": {
+            "@ref": "conv:leo-marta"
+          },
+          "from": "staff",
+          "staff_author": {
+            "@person": "marta"
+          },
+          "body": "Wednesday we meet in Room 4. Bring your reading log.",
+          "read_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "18:15"
+          }
+        },
+        {
+          "created_at": {
+            "@day": -1,
+            "@week": true,
+            "@time": "18:20"
+          },
+          "conversation_id": {
+            "@ref": "conv:leo-marta"
+          },
+          "from": "person",
+          "body": "OK, thank you!"
         }
       ]
     },

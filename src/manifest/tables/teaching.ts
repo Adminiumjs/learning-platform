@@ -100,6 +100,9 @@ export const COURSES: Table = table(
     // The certificate needs a passed check (D54); its words follow the settings (D20).
     bool("certificate_needs_check", "Certificate needs a passed check", false),
     bool("certificate_on", "Certificate on completion", true),
+    // The scale its marks are on, and the pass mark (S11 "Marked on the course's scale", S14's chip): a school's default per kind.
+    choice("grade_scale", "Grade scale", { percent: "Percent", twenty: "0–20", letters: "Letters" }, { default: "percent" }),
+    decimal("pass_mark", "Pass mark", 2, opt),
     int("places", "Places", opt),
     bool("waiting_list_on", "Waiting list when full", true),
     bool("reviews_on", "Reviews", true),

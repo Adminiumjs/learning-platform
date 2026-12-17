@@ -336,6 +336,7 @@ export const REPORT_CARDS: Table = table(
     fk("term_id", "terms", "Term", true),
     text("title", 140, "Title"),
     choice("scale", "Scale", { percent: "Percent", twenty: "0–20", letters: "Letters" }, { default: "percent" }),
+    decimal("pass_mark", "Pass mark", 2, opt),
     decimal("attendance", "Attendance (%)", 1, opt),
     longText("comment", "Comment"),
     text("outcome", 140, "Outcome", opt),

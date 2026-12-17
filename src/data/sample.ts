@@ -129,15 +129,63 @@ interface Course {
   year?: string;
 }
 const COURSES = D.COURSES as Course[];
+/** The words the course pages draw (P1 S2, S2b, S2c): a subtitle, and the description's sections. */
+const COURSE_TEXT: Record<string, { subtitle: string; description?: string }> = {
+  c2: {
+    subtitle: "Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.",
+    description: [
+      "## What you'll learn",
+      "- Subject lines that get read",
+      "- Asking for things politely",
+      "- Saying no, and complaining, without offence",
+      "",
+      "## What this offer contains",
+      "Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.",
+    ].join("\n"),
+  },
+  c3: { subtitle: "Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons." },
+  c5: { subtitle: "Six short lessons for ordering in a café. Open to everyone." },
+};
+/** The programme pages' words (P1 S3). */
+const PROGRAMME_TEXT: Record<string, string> = {
+  b1: "Three terms, two evenings a week on the school's meeting tool, with Daniel Okafor and Sofia Brandão.",
+  teen: "For students aged 16 and 17, in Lisbon, after school. Three years: Teen A2, Teen B1, Teen B2. Report cards each term; guardians follow along.",
+};
 const teachersOf = (c: Course) => c.teachers ?? (c.teacher === undefined ? [] : [c.teacher]);
 
 /** The comps' named lessons in B1 Evenings (`POSTS` ask about them); the rest are numbered. */
-const UNIT_TITLES: Record<number, string> = { 3: "Opinions", 4: "Polite requests and complaints" };
+const UNIT_TITLES: Record<number, string> = { 3: "Opinions", 4: "Polite requests and complaints", 5: "Meetings" };
 const NAMED_LESSONS: Record<string, [number, string][]> = {
   c7: [
     [3, "Opinions"],
+    // P1 S8's unit outline: done, now, then Complaints.
+    [4, "Polite requests"],
     [4, "Making polite requests"],
     [4, "Complaints"],
+  ],
+  // P1 S7: Aylin resumes at lesson 4.
+  c2: [[2, "Saying no politely"]],
+};
+/** The text of a lesson the comps open (P1 S8's Overview). */
+const LESSON_BODY: Record<string, string> = {
+  "Making polite requests":
+    "Ask a colleague for something without sounding rude.\n\n## Three ways to ask\n\n- Could you send me the figures by Friday?\n- Would you mind checking the room booking?\n- I was wondering if you could join the call.\n\nThe longer the request, the softer it sounds. Keep the short ones for small things.",
+};
+/** The briefs of the work the comps open (P1 S11). */
+const BRIEFS: Record<string, string> = {
+  "A complaint e-mail": "Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.",
+};
+/** Lessons that open at a set moment (P1 S7b, S8: Unit 5 opens with session 10). */
+const OPENS: Record<string, { module: number; at: { date: string; time: string } }> = {
+  c7: { module: 5, at: { date: "2026-10-15", time: "19:00" } },
+};
+
+/** Modules the comps name, and how many lessons each holds (P1 S2's outline of Business English Emails). */
+const NAMED_MODULES: Record<string, [string, number][]> = {
+  c2: [
+    ["Writing clear subject lines", 3],
+    ["Requests and replies", 4],
+    ["Complaints and apologies", 5],
   ],
 };
 
@@ -150,11 +198,15 @@ function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
   if (count === 0 || total === 0) return { modules, lessons };
   const unit = c.id === "c7" ? "Unit" : "Module";
   for (let m = 1; m <= count; m++) {
-    modules.push({ "@label": `module:${c.id}:${String(m)}`, course_id: ref(`course:${c.id}`), title: UNIT_TITLES[m] !== undefined && c.id === "c7" ? `${unit} ${String(m)} · ${UNIT_TITLES[m]}` : `${unit} ${String(m)}`, position: m });
+    const named = NAMED_MODULES[c.id]?.[m - 1]?.[0];
+    const title = named ?? (UNIT_TITLES[m] !== undefined && c.id === "c7" ? `${unit} ${String(m)} · ${UNIT_TITLES[m]}` : `${unit} ${String(m)}`);
+    modules.push({ "@label": `module:${c.id}:${String(m)}`, course_id: ref(`course:${c.id}`), title, position: m });
   }
+  // A named split puts its own count of lessons in each module; otherwise they are spread evenly.
+  const split = NAMED_MODULES[c.id]?.flatMap(([, n], i) => Array.from({ length: n }, () => i + 1));
   const named = [...(NAMED_LESSONS[c.id] ?? [])];
   for (let n = 1; n <= total; n++) {
-    const m = Math.min(count, Math.floor(((n - 1) * count) / total) + 1);
+    const m = split?.[n - 1] ?? Math.min(count, Math.floor(((n - 1) * count) / total) + 1);
     const index = named.findIndex(([mod]) => mod === m);
     const title = index >= 0 ? named.splice(index, 1)[0]![1] : `Lesson ${String(n)}`;
     lessons.push({
@@ -166,6 +218,8 @@ function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
       kind: c.kind === "live online" ? "live" : "video",
       minutes: c.kind === "live online" ? 90 : 12,
       preview: n === 1,
+      ...(LESSON_BODY[title] !== undefined ? { body: LESSON_BODY[title] } : {}),
+      ...(OPENS[c.id] !== undefined && m >= OPENS[c.id]!.module ? { opens_at: at(OPENS[c.id]!.at) } : {}),
     });
   }
   return { modules, lessons };
@@ -325,6 +379,8 @@ export function buildSample(): SampleBundle {
       "@label": `course:${c.id}`,
       created_at: wall("2026-05-04", "10:00"),
       title: c.title,
+      subtitle: COURSE_TEXT[c.id]?.subtitle ?? null,
+      description: COURSE_TEXT[c.id]?.description ?? "",
       level: c.level,
       subject: c.lang,
       icon: c.icon,
@@ -341,6 +397,9 @@ export function buildSample(): SampleBundle {
       places: c.places ?? null,
       waiting_list_on: c.waiting !== undefined,
       records_sessions: c.recorded === true,
+      // The school's scales (P1 S14 "Percent · pass 60"; S14r "Scale 0–20 · pass 10"): a school year's course on 0–20.
+      grade_scale: D.GRADEBOOK[c.id as keyof typeof D.GRADEBOOK]?.scale === "0-20" ? "twenty" : "percent",
+      pass_mark: D.GRADEBOOK[c.id as keyof typeof D.GRADEBOOK]?.scale === "0-20" ? D.SCHOOL.gradeScales.school.pass : D.SCHOOL.gradeScales.academy.pass,
     })),
   );
   put(
@@ -383,7 +442,7 @@ export function buildSample(): SampleBundle {
   const programmes = D.PROGRAMMES as Programme[];
   put(
     "programmes",
-    programmes.map((p) => ({ "@label": `programme:${p.id}`, created_at: wall("2026-05-04", "10:00"), title: p.title, kind: p.kind, state: "running", applications_on: p.id === "b1" })),
+    programmes.map((p) => ({ "@label": `programme:${p.id}`, created_at: wall("2026-05-04", "10:00"), title: p.title, kind: p.kind, description: PROGRAMME_TEXT[p.id] ?? "", state: "running", applications_on: p.id === "b1" })),
   );
   const teen = programmes.find((p) => p.id === "teen")!;
   // O1's lines for each year, and the fee each term's invoice charges (the comps' €360.00).
@@ -493,6 +552,12 @@ export function buildSample(): SampleBundle {
     ...done.flatMap((n) =>
       ATTENDANCE[String(n)]!.map((a) => ({ session_id: ref(`session:c7:${String(n)}`), class_id: ref("class:c7"), person_id: personRef(a.name), mark: a.mark, by: a.mark === "absent" ? "staff" : "code" })),
     ),
+    // The teen classes' week before (P2 F "Leo's week"): everyone present.
+    ...(["c8", "c9"] as const).flatMap((c) =>
+      SESSIONS[c]!.filter((s) => s.date >= "2026-10-05" && s.date < "2026-10-12").flatMap((s) =>
+        ROSTERS[c]!.map((name) => ({ session_id: ref(`session:${c}:${String(s.n)}`), class_id: ref(`class:${c}`), person_id: personRef(name), mark: "present", by: "code" })),
+      ),
+    ),
     ...ROSTERS["c8"]!.map((name) => ({
       session_id: ref(`session:c8:${String(leoMonday.n)}`),
       class_id: ref("class:c8"),
@@ -519,6 +584,11 @@ export function buildSample(): SampleBundle {
     "applications",
     (D.APPLICATIONS as { person: string; sent: string; state: string }[]).map((a) => ({ created_at: wall(a.sent, "11:30"), person_id: personRef(a.person), programme_id: ref("programme:b1"), term_id: ref("term:t2"), state: "sent" })),
   );
+  // Aylin's saved courses (P1 S17), newest first on the screen.
+  put(
+    "saved_courses",
+    (["c7", "c10", "c3"] as const).map((c, i) => ({ created_at: wall("2026-10-0" + String(5 + i), "20:00"), person_id: personRef("aylin"), course_id: ref(`course:${c}`), saved: true })),
+  );
 
   // ── money: purchases and their payments (the payments the comps list, bar membership periods and the seats' invoice) ──
   const payments = (D.PAYMENTS as Payment[]).filter((p) => !p.what.startsWith("plan:") && p.what !== "seats");
@@ -537,8 +607,10 @@ export function buildSample(): SampleBundle {
       const net = D.netOf(price) as number;
       const refunded = list.some((p) => refunds.some((r) => r.payment === p.code));
       const withdrawn = withdrawals.some((w) => w.person === keyOf(first.person) && w.course === c.id);
-      // The start-now box (D13): as the comps record it, else ticked on a recorded course nobody gave back.
-      const startNow = first.startNow !== undefined ? first.startNow : c.kind === "recorded" && !withdrawn && !refunded ? "digital" : null;
+      // The start-now box (D13): as the comps record it, else ticked on a recorded course nobody gave back. Hugo did not
+      // tick it (P5 S5 Confirmed "Start now: Not asked"), so his purchase is inside its 14 days (P5 S20s Withdraw).
+      const notAsked = keyOf(first.person) === "hugo";
+      const startNow = first.startNow !== undefined ? first.startNow : c.kind === "recorded" && !withdrawn && !refunded && !notAsked ? "digital" : null;
       return {
         "@label": purchaseLabel(first.person, c.id),
         created_at: wall(first.date, first.time ?? "10:00"),
@@ -546,7 +618,8 @@ export function buildSample(): SampleBundle {
         learner_id: personRef(first.person),
         offer_id: ref(offerOf(c.id)),
         kind: KIND[c.kind]!,
-        refund_rule: "14 days from purchase, before you start.",
+        // The rule as sold (P5 S20m): a recorded course has the 14 days; a course with sessions refunds those not yet held.
+        refund_rule: KIND[c.kind] === "recorded" ? "14 days, never below the law" : "For sessions not yet held",
         price: euros(price),
         net: euros(net),
         vat: euros(price - net),
@@ -693,7 +766,11 @@ export function buildSample(): SampleBundle {
       completed_by: "time",
       seen_at: wall(D.addDays(from, i) as string, "21:00"),
     }));
-  put("progress", [...progressRows("aylin", "c1", lessonsOf("c1"), "2026-06-03"), ...progressRows("aylin", "c2", 3, "2026-10-03"), ...progressRows("aylin", "c6", 3, "2026-09-21"), ...progressRows("tom", "c3", 4, "2026-09-04")]);
+  put("progress", [
+    // S8: Aylin stopped "Making polite requests" at 6:42.
+    { person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(lessonLabel("c7", "Making polite requests", lessons)!), seconds: 402, position: 402, seen_at: wall("2026-10-12", "21:30") },
+    ...progressRows("aylin", "c7", 9, "2026-09-14"),
+    ...progressRows("aylin", "c1", lessonsOf("c1"), "2026-06-03"), ...progressRows("aylin", "c2", 3, "2026-10-03"), ...progressRows("aylin", "c6", 3, "2026-09-21"), ...progressRows("tom", "c3", 4, "2026-09-04")]);
 
   put(
     "approvals",
@@ -724,6 +801,16 @@ export function buildSample(): SampleBundle {
   const quizzes = D.QUIZZES as Quiz[];
   const assignmentsDue = D.ASSIGNMENTS as { id: string; course: string; title: string; due: { date: string; time: string }; draft?: { person: string; saved: { date: string; time: string } }; extensions: { person: string; to: { date: string; time: string } }[] }[];
   const peer = D.PEER_REVIEWS as { id: string; course: string; title: string; ends: { date: string; time: string }; reviewer: string; toReview: number; done: number }[];
+  // P1 S12: the questions a reviewer answers (feedback, never a mark).
+  put(
+    "rubrics",
+    peer.map((p) => ({
+      "@label": `rubric:${p.id}`,
+      course_id: ref(`course:${p.course}`),
+      title: `${p.title} · feedback`,
+      criteria: ["Is the opinion clear in the first sentence?", "Are there two reasons with examples?", "Is there a sentence for the other side?"].map((name) => ({ name, levels: ["Yes", "Partly", "Not yet"].map((label) => ({ label, points: 0 })) })),
+    })),
+  );
   put("assignments", [
     ...quizzes.map((q) => ({
       "@label": `assignment:${q.id}`,
@@ -740,8 +827,8 @@ export function buildSample(): SampleBundle {
       reveal: "after_close",
       locked: true,
     })),
-    ...assignmentsDue.map((a) => ({ "@label": `assignment:${a.id}`, created_at: wall("2026-10-06", "10:00"), course_id: ref(`course:${a.course}`), kind: "work", title: a.title, due_at: at(a.due), points: 20 })),
-    ...peer.map((p) => ({ "@label": `assignment:${p.id}`, created_at: wall("2026-10-01", "10:00"), course_id: ref(`course:${p.course}`), kind: "peer", title: p.title, due_at: wall("2026-10-08", "23:59"), peer_count: p.toReview, peer_ends_at: at(p.ends) })),
+    ...assignmentsDue.map((a) => ({ "@label": `assignment:${a.id}`, created_at: wall("2026-10-06", "10:00"), course_id: ref(`course:${a.course}`), kind: "work", title: a.title, instructions: BRIEFS[a.title] ?? null, due_at: at(a.due), points: 20 })),
+    ...peer.map((p) => ({ "@label": `assignment:${p.id}`, created_at: wall("2026-10-01", "10:00"), course_id: ref(`course:${p.course}`), kind: "peer", title: p.title, due_at: wall("2026-10-08", "23:59"), peer_count: p.toReview, peer_ends_at: at(p.ends), rubric_id: ref(`rubric:${p.id}`) })),
   ]);
   // Attempts: Aylin's (scored part 14 of 18, the essay waiting) and the other essays in the grading queue.
   const queue = D.GRADING_QUEUE as { person: string; item: string; handedIn: { date: string; time: string } }[];
@@ -756,7 +843,7 @@ export function buildSample(): SampleBundle {
   const elif = queue.find((q) => q.item === "Unit 3 opinion paragraph")!;
   const PARAGRAPHS = [elif.person, "Tiago Almeida"];
   put("submissions", [
-    ...assignmentsDue.filter((a) => a.draft !== undefined).map((a) => ({ created_at: at(a.draft!.saved), assignment_id: ref(`assignment:${a.id}`), course_id: ref(`course:${a.course}`), person_id: personRef(a.draft!.person), state: "draft", body: "Dear Sir or Madam, I am writing about…", saved_at: at(a.draft!.saved) })),
+    ...assignmentsDue.filter((a) => a.draft !== undefined).map((a) => ({ created_at: at(a.draft!.saved), assignment_id: ref(`assignment:${a.id}`), course_id: ref(`course:${a.course}`), person_id: personRef(a.draft!.person), state: "draft", body: "Dear Sir or Madam,\nI am writing to complain about order 4471, which arrived nine days late…", saved_at: at(a.draft!.saved) })),
     ...PARAGRAPHS.map((name, i) => ({
       "@label": `submission:pr-u3:${String(i)}`,
       created_at: i === 0 ? at(elif.handedIn) : wall("2026-10-08", "21:15"),
@@ -764,7 +851,7 @@ export function buildSample(): SampleBundle {
       course_id: ref("course:c7"),
       person_id: personRef(name),
       state: "handed_in",
-      body: "In my opinion, working from home suits some jobs better than others…",
+      body: i === 0 ? "In my opinion, working from home suits some jobs better than others…" : "In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.",
       handed_in_at: i === 0 ? at(elif.handedIn) : wall("2026-10-08", "21:15"),
     })),
   ]);
@@ -820,8 +907,8 @@ export function buildSample(): SampleBundle {
   const last = cards.find((c) => c.student !== undefined)!;
   const draft = cards.find((c) => c.course !== undefined)!;
   put("report_cards", [
-    { "@label": "card:leo:t0", created_at: wall("2026-07-06", "10:00"), person_id: personRef(last.student!), term_id: ref("term:t0"), title: last.title, scale: "twenty", attendance: last.attendance!, comment: last.comment!, outcome: last.outcome!, state: "published", published_at: wall(last.published!, "12:00"), teacher: who(last.teacher!) },
-    { created_at: wall("2026-10-12", "10:00"), person_id: personRef("leo"), class_id: ref(`class:${draft.course!}`), term_id: ref("term:t1"), title: draft.title, scale: "twenty", state: "draft", due_on: day(draft.due!), teacher: who(teacherOf(draft.course!)) },
+    { "@label": "card:leo:t0", created_at: wall("2026-07-06", "10:00"), person_id: personRef(last.student!), term_id: ref("term:t0"), title: last.title, scale: "twenty", pass_mark: D.SCHOOL.gradeScales.school.pass, attendance: last.attendance!, comment: last.comment!, outcome: last.outcome!, state: "published", published_at: wall(last.published!, "12:00"), teacher: who(last.teacher!) },
+    { created_at: wall("2026-10-12", "10:00"), person_id: personRef("leo"), class_id: ref(`class:${draft.course!}`), term_id: ref("term:t1"), title: draft.title, scale: "twenty", pass_mark: D.SCHOOL.gradeScales.school.pass, state: "draft", due_on: day(draft.due!), teacher: who(teacherOf(draft.course!)) },
   ]);
   put(
     "report_card_lines",
@@ -837,6 +924,24 @@ export function buildSample(): SampleBundle {
       title: c.title ?? COURSES.find((x) => x.id === c.course)!.title,
       issued_on: day(c.on),
     })),
+  );
+
+  // S8 (P1): Aylin's place in "Making polite requests" (resume at 6:42 of 14:05), its video and her two notes;
+  // "Complaints" asks for it first (S8s Prerequisite).
+  const polite = lessonLabel("c7", "Making polite requests", lessons)!;
+  const complaints = lessonLabel("c7", "Complaints", lessons)!;
+  put("lesson_media", [{ lesson_id: ref(polite), course_id: ref("course:c7"), kind: "video", captions_language: "en", seconds: 845, position: 1 }]);
+  put("lesson_prerequisites", [{ course_id: ref("course:c7"), lesson_id: ref(complaints), needs_lesson_id: ref(polite) }]);
+  put("notes", [
+    { created_at: wall("2026-10-12", "21:14"), person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(polite), at_second: 130, body: "Could you… vs Would you mind…" },
+    { created_at: wall("2026-10-12", "21:20"), person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(polite), at_second: 355, body: '"I was wondering if" sounds softer' },
+  ]);
+
+  // S10 (P1): B1 Evenings' Room A, seven of the class, and its posts.
+  put("rooms", [{ "@label": "room:b1-a", class_id: ref("class:c7"), course_id: ref("course:c7"), name: "B1 Evenings — Room A", open: true, meeting_link: "https://meet.example.com/tessera-b1-room-a" }]);
+  put(
+    "room_members",
+    (D.ROSTERS as Record<string, string[]>)["c7"]!.filter((n) => ["Aylin Demir", "Mei Lin", "Kenji Sato", "Joana Pires", "Rafael Gomes", "Amara Okeke", "Elif Kaya"].includes(n)).map((n) => ({ room_id: ref("room:b1-a"), person_id: personRef(n) })),
   );
 
   // ── talk ──
@@ -861,6 +966,14 @@ export function buildSample(): SampleBundle {
     ...posts
       .filter((p) => p.answer !== undefined)
       .map((p) => ({ created_at: at(p.answer!.at), course_id: ref(`course:${p.course}`), lesson_id: postLesson(p), parent_id: ref(`post:${p.id}`), staff_author: who(p.answer!.by), body: p.answer!.text })),
+    // S10: Room A's posts.
+    ...(
+      [
+        ["Mei Lin", "09:12", "Anyone free Wednesday 18:00 to practise the meeting phrases?"],
+        ["Kenji Sato", "10:40", "Yes! I can do 18:00."],
+        ["Aylin Demir", "11:02", "Me too. I'll bring the Unit 4 list."],
+      ] as const
+    ).map(([by, time, body]) => ({ created_at: wall("2026-10-12", time), course_id: ref("course:c7"), room_id: ref("room:b1-a"), person_id: personRef(by), body })),
   ]);
   const hidden = posts.filter((p) => p.hidden !== undefined);
   put(
@@ -871,6 +984,17 @@ export function buildSample(): SampleBundle {
     "report_decisions",
     hidden.map((p) => ({ created_at: wall(p.at.date, "14:00"), report_id: ref(`report:${p.id}`), decision: "hidden", reason: p.hidden!.reason, decided_by: who(p.hidden!.by) })),
   );
+  // S19 (P1): Leo's messages: Marta about Room 4 (his guardian copied, D17), and the office about his invoice.
+  put("conversations", [
+    { "@label": "conv:leo-marta", created_at: wall("2026-10-12", "17:50"), person_id: personRef("leo"), course_id: ref("course:c8"), subject: "Room 4 on Wednesday", copies_guardian: true, state: "open" },
+    { "@label": "conv:leo-office", created_at: wall("2026-10-12", "10:05"), person_id: personRef("leo"), course_id: null, subject: "Your term 1 invoice", copies_guardian: true, state: "closed" },
+  ]);
+  put("conversation_messages", [
+    { created_at: wall("2026-10-12", "10:05"), conversation_id: ref("conv:leo-office"), from: "staff", staff_author: who("rui"), body: "Your term 1 invoice is paid. Thank you.", read_at: wall("2026-10-12", "16:40") },
+    { created_at: wall("2026-10-12", "17:50"), conversation_id: ref("conv:leo-marta"), from: "staff", staff_author: who("marta"), body: "Wednesday we meet in Room 4. Bring your reading log.", read_at: wall("2026-10-12", "18:15") },
+    { created_at: wall("2026-10-12", "18:20"), conversation_id: ref("conv:leo-marta"), from: "person", body: "OK, thank you!" },
+  ]);
+
   put(
     "announcements",
     (D.ANNOUNCEMENTS as { to: string; by: string; at: { date: string; time: string }; text: string }[]).map((a) => ({

@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS learning_platform_posts CASCADE;
 DROP TABLE IF EXISTS learning_platform_room_members CASCADE;
 DROP TABLE IF EXISTS learning_platform_rooms CASCADE;
 DROP TABLE IF EXISTS learning_platform_year_moves CASCADE;
+DROP TABLE IF EXISTS learning_platform_notes CASCADE;
 DROP TABLE IF EXISTS learning_platform_progress CASCADE;
 DROP TABLE IF EXISTS learning_platform_saved_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_waiting_list CASCADE;
@@ -211,6 +212,8 @@ CREATE TABLE learning_platform_courses (
   "drip_days" INTEGER,
   "certificate_needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
   "certificate_on" BOOLEAN NOT NULL DEFAULT TRUE,
+  "grade_scale" TEXT NOT NULL DEFAULT 'percent' CHECK ("grade_scale" IN ('percent', 'twenty', 'letters')),
+  "pass_mark" NUMERIC(18, 2),
   "places" INTEGER,
   "waiting_list_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "reviews_on" BOOLEAN NOT NULL DEFAULT TRUE,
@@ -603,6 +606,7 @@ CREATE TABLE learning_platform_report_cards (
   "term_id" INTEGER REFERENCES learning_platform_terms (id),
   "title" VARCHAR(140) NOT NULL,
   "scale" TEXT NOT NULL DEFAULT 'percent' CHECK ("scale" IN ('percent', 'twenty', 'letters')),
+  "pass_mark" NUMERIC(18, 2),
   "attendance" NUMERIC(18, 1),
   "comment" TEXT,
   "outcome" VARCHAR(140),
@@ -806,6 +810,16 @@ CREATE TABLE learning_platform_progress (
   UNIQUE ("person_id", "lesson_id")
 );
 
+CREATE TABLE learning_platform_notes (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
+  "at_second" INTEGER,
+  "body" TEXT NOT NULL
+);
+
 CREATE TABLE learning_platform_year_moves (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -823,7 +837,8 @@ CREATE TABLE learning_platform_rooms (
   "class_id" INTEGER REFERENCES learning_platform_classes (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "name" VARCHAR(80) NOT NULL,
-  "open" BOOLEAN NOT NULL DEFAULT TRUE
+  "open" BOOLEAN NOT NULL DEFAULT TRUE,
+  "meeting_link" VARCHAR(500)
 );
 
 CREATE TABLE learning_platform_room_members (
@@ -1119,6 +1134,9 @@ CREATE INDEX idx_saved_courses_course_id ON learning_platform_saved_courses ("co
 CREATE INDEX idx_progress_person_id ON learning_platform_progress ("person_id");
 CREATE INDEX idx_progress_course_id ON learning_platform_progress ("course_id");
 CREATE INDEX idx_progress_lesson_id ON learning_platform_progress ("lesson_id");
+CREATE INDEX idx_notes_person_id ON learning_platform_notes ("person_id");
+CREATE INDEX idx_notes_course_id ON learning_platform_notes ("course_id");
+CREATE INDEX idx_notes_lesson_id ON learning_platform_notes ("lesson_id");
 CREATE INDEX idx_year_moves_person_id ON learning_platform_year_moves ("person_id");
 CREATE INDEX idx_year_moves_from_year_id ON learning_platform_year_moves ("from_year_id");
 CREATE INDEX idx_year_moves_to_year_id ON learning_platform_year_moves ("to_year_id");

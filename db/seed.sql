@@ -86,17 +86,23 @@ INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code
 INSERT INTO learning_platform_consents ("id", "created_at", "person_id", "purpose", "given_at", "withdrawn_at", "text_version") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 1, 'certificate_name', '2026-09-28T17:10:00.000Z'::timestamptz, NULL, '2');
 
-INSERT INTO learning_platform_courses ("id", "created_at", "client_key", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "owner", "instructor_id", "state", "published_at", "change_notice_at", "retires_on", "drip_days", "certificate_needs_check", "certificate_on", "places", "waiting_list_on", "reviews_on", "records_sessions") VALUES
-  (1, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Portuguese for Newcomers (A1)', NULL, NULL, NULL, 'A1', 'Portuguese', 'book-open', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, FALSE, TRUE, FALSE),
-  (2, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Business English Emails', NULL, NULL, NULL, 'B1', 'English', 'mail', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, FALSE, TRUE, FALSE),
-  (3, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Meetings in English', NULL, NULL, NULL, 'B1', 'English', 'presentation', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, FALSE, TRUE, FALSE),
-  (4, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Pronunciation Lab: English sounds', NULL, NULL, NULL, 'A2–B2', 'English', 'mic', 'recorded', FALSE, FALSE, TRUE, 'instructor', 9, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, FALSE, TRUE, FALSE),
-  (5, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Café Portuguese', NULL, NULL, NULL, 'A1', 'Portuguese', 'message-circle', 'recorded', TRUE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, FALSE, TRUE, FALSE),
-  (6, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Spanish Starter', NULL, NULL, NULL, 'A1', 'Spanish', 'languages', 'recorded', FALSE, TRUE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, 7, FALSE, TRUE, NULL, FALSE, TRUE, FALSE),
-  (7, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'B1 Evenings — Term 1', NULL, NULL, NULL, 'B1', 'English', 'video', 'live_online', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, FALSE, TRUE, TRUE),
-  (8, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B1 — 2026/27', NULL, NULL, NULL, 'B1', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, FALSE, TRUE, FALSE),
-  (9, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B2 — 2026/27', NULL, NULL, NULL, 'B2', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, FALSE, TRUE, FALSE),
-  (10, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'German A2 Intensive', NULL, NULL, NULL, 'A2', 'German', 'languages', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 12, TRUE, TRUE, FALSE);
+INSERT INTO learning_platform_courses ("id", "created_at", "client_key", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "owner", "instructor_id", "state", "published_at", "change_notice_at", "retires_on", "drip_days", "certificate_needs_check", "certificate_on", "grade_scale", "pass_mark", "places", "waiting_list_on", "reviews_on", "records_sessions") VALUES
+  (1, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Portuguese for Newcomers (A1)', NULL, '', NULL, 'A1', 'Portuguese', 'book-open', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (2, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Business English Emails', 'Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.', '## What you''ll learn
+- Subject lines that get read
+- Asking for things politely
+- Saying no, and complaining, without offence
+
+## What this offer contains
+Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.', NULL, 'B1', 'English', 'mail', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (3, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Meetings in English', 'Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.', '', NULL, 'B1', 'English', 'presentation', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (4, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Pronunciation Lab: English sounds', NULL, '', NULL, 'A2–B2', 'English', 'mic', 'recorded', FALSE, FALSE, TRUE, 'instructor', 9, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (5, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Café Portuguese', 'Six short lessons for ordering in a café. Open to everyone.', '', NULL, 'A1', 'Portuguese', 'message-circle', 'recorded', TRUE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (6, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Spanish Starter', NULL, '', NULL, 'A1', 'Spanish', 'languages', 'recorded', FALSE, TRUE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, 7, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (7, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'B1 Evenings — Term 1', NULL, '', NULL, 'B1', 'English', 'video', 'live_online', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, TRUE),
+  (8, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B1 — 2026/27', NULL, '', NULL, 'B1', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 'twenty', 10, NULL, FALSE, TRUE, FALSE),
+  (9, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B2 — 2026/27', NULL, '', NULL, 'B2', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (10, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'German A2 Intensive', NULL, '', NULL, 'A2', 'German', 'languages', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 'percent', 60, 12, TRUE, TRUE, FALSE);
 
 INSERT INTO learning_platform_course_staff ("id", "course_id", "staff_id", "role", "grades") VALUES
   (1, 1, 5, 'teacher', TRUE),
@@ -135,9 +141,9 @@ INSERT INTO learning_platform_modules ("id", "course_id", "title", "position", "
   (4, 1, 'Module 4', 4, NULL),
   (5, 1, 'Module 5', 5, NULL),
   (6, 1, 'Module 6', 6, NULL),
-  (7, 2, 'Module 1', 1, NULL),
-  (8, 2, 'Module 2', 2, NULL),
-  (9, 2, 'Module 3', 3, NULL),
+  (7, 2, 'Writing clear subject lines', 1, NULL),
+  (8, 2, 'Requests and replies', 2, NULL),
+  (9, 2, 'Complaints and apologies', 3, NULL),
   (10, 3, 'Module 1', 1, NULL),
   (11, 3, 'Module 2', 2, NULL),
   (12, 3, 'Module 3', 3, NULL),
@@ -154,7 +160,7 @@ INSERT INTO learning_platform_modules ("id", "course_id", "title", "position", "
   (23, 7, 'Unit 2', 2, NULL),
   (24, 7, 'Unit 3 · Opinions', 3, NULL),
   (25, 7, 'Unit 4 · Polite requests and complaints', 4, NULL),
-  (26, 7, 'Unit 5', 5, NULL),
+  (26, 7, 'Unit 5 · Meetings', 5, NULL),
   (27, 7, 'Unit 6', 6, NULL),
   (28, 7, 'Unit 7', 7, NULL),
   (29, 7, 'Unit 8', 8, NULL),
@@ -189,11 +195,11 @@ INSERT INTO learning_platform_lessons ("id", "created_at", "course_id", "module_
   (25, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 7, 'Lesson 1', 1, 'video', NULL, 12, TRUE, NULL, FALSE),
   (26, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 7, 'Lesson 2', 2, 'video', NULL, 12, FALSE, NULL, FALSE),
   (27, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 7, 'Lesson 3', 3, 'video', NULL, 12, FALSE, NULL, FALSE),
-  (28, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 7, 'Lesson 4', 4, 'video', NULL, 12, FALSE, NULL, FALSE),
+  (28, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 8, 'Saying no politely', 4, 'video', NULL, 12, FALSE, NULL, FALSE),
   (29, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 8, 'Lesson 5', 5, 'video', NULL, 12, FALSE, NULL, FALSE),
   (30, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 8, 'Lesson 6', 6, 'video', NULL, 12, FALSE, NULL, FALSE),
   (31, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 8, 'Lesson 7', 7, 'video', NULL, 12, FALSE, NULL, FALSE),
-  (32, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 8, 'Lesson 8', 8, 'video', NULL, 12, FALSE, NULL, FALSE),
+  (32, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 9, 'Lesson 8', 8, 'video', NULL, 12, FALSE, NULL, FALSE),
   (33, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 9, 'Lesson 9', 9, 'video', NULL, 12, FALSE, NULL, FALSE),
   (34, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 9, 'Lesson 10', 10, 'video', NULL, 12, FALSE, NULL, FALSE),
   (35, '2026-10-13T08:20:00.000Z'::timestamptz, 2, 9, 'Lesson 11', 11, 'video', NULL, 12, FALSE, NULL, FALSE),
@@ -246,28 +252,36 @@ INSERT INTO learning_platform_lessons ("id", "created_at", "course_id", "module_
   (82, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 23, 'Lesson 6', 6, 'live', NULL, 90, FALSE, NULL, FALSE),
   (83, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 24, 'Opinions', 7, 'live', NULL, 90, FALSE, NULL, FALSE),
   (84, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 24, 'Lesson 8', 8, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (85, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 25, 'Making polite requests', 9, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (86, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 25, 'Complaints', 10, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (87, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 25, 'Lesson 11', 11, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (88, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 26, 'Lesson 12', 12, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (89, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 26, 'Lesson 13', 13, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (90, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 27, 'Lesson 14', 14, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (91, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 27, 'Lesson 15', 15, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (92, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 27, 'Lesson 16', 16, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (93, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 28, 'Lesson 17', 17, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (94, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 28, 'Lesson 18', 18, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (95, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 28, 'Lesson 19', 19, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (96, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 29, 'Lesson 20', 20, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (97, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 29, 'Lesson 21', 21, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (98, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 30, 'Lesson 22', 22, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (99, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 30, 'Lesson 23', 23, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (100, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 30, 'Lesson 24', 24, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (101, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 31, 'Lesson 25', 25, 'live', NULL, 90, FALSE, NULL, FALSE),
-  (102, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 31, 'Lesson 26', 26, 'live', NULL, 90, FALSE, NULL, FALSE);
+  (85, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 25, 'Polite requests', 9, 'live', NULL, 90, FALSE, NULL, FALSE),
+  (86, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 25, 'Making polite requests', 10, 'live', 'Ask a colleague for something without sounding rude.
+
+## Three ways to ask
+
+- Could you send me the figures by Friday?
+- Would you mind checking the room booking?
+- I was wondering if you could join the call.
+
+The longer the request, the softer it sounds. Keep the short ones for small things.', 90, FALSE, NULL, FALSE),
+  (87, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 25, 'Complaints', 11, 'live', NULL, 90, FALSE, NULL, FALSE),
+  (88, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 26, 'Lesson 12', 12, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (89, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 26, 'Lesson 13', 13, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (90, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 27, 'Lesson 14', 14, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (91, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 27, 'Lesson 15', 15, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (92, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 27, 'Lesson 16', 16, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (93, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 28, 'Lesson 17', 17, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (94, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 28, 'Lesson 18', 18, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (95, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 28, 'Lesson 19', 19, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (96, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 29, 'Lesson 20', 20, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (97, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 29, 'Lesson 21', 21, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (98, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 30, 'Lesson 22', 22, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (99, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 30, 'Lesson 23', 23, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (100, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 30, 'Lesson 24', 24, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (101, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 31, 'Lesson 25', 25, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE),
+  (102, '2026-10-13T08:20:00.000Z'::timestamptz, 7, 31, 'Lesson 26', 26, 'live', NULL, 90, FALSE, '2026-10-15T18:00:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_programmes ("id", "created_at", "title", "kind", "description", "state", "applications_on") VALUES
-  (1, '2026-05-04T09:00:00.000Z'::timestamptz, 'B1 Evenings', 'track', NULL, 'running', TRUE),
-  (2, '2026-05-04T09:00:00.000Z'::timestamptz, 'Teen Programme', 'years', NULL, 'running', FALSE);
+  (1, '2026-05-04T09:00:00.000Z'::timestamptz, 'B1 Evenings', 'track', 'Three terms, two evenings a week on the school''s meeting tool, with Daniel Okafor and Sofia Brandão.', 'running', TRUE),
+  (2, '2026-05-04T09:00:00.000Z'::timestamptz, 'Teen Programme', 'years', 'For students aged 16 and 17, in Lisbon, after school. Three years: Teen A2, Teen B1, Teen B2. Report cards each term; guardians follow along.', 'running', FALSE);
 
 INSERT INTO learning_platform_year_levels ("id", "programme_id", "name", "position", "curriculum", "term_fee") VALUES
   (1, 2, 'Teen A2', 1, 'Everyday English, first exams', 360),
@@ -581,18 +595,62 @@ INSERT INTO learning_platform_attendance ("id", "session_id", "class_id", "perso
   (110, 8, 1, 27, 'present', 'code', NULL),
   (111, 8, 1, 28, 'present', 'code', NULL),
   (112, 8, 1, 29, 'present', 'code', NULL),
-  (113, 38, 2, 2, 'excused', 'staff', NULL),
-  (114, 38, 2, 3, 'present', 'staff', NULL),
-  (115, 38, 2, 30, 'present', 'staff', NULL),
-  (116, 38, 2, 31, 'present', 'staff', NULL),
-  (117, 38, 2, 32, 'present', 'staff', NULL),
-  (118, 38, 2, 33, 'present', 'staff', NULL),
-  (119, 38, 2, 34, 'present', 'staff', NULL),
-  (120, 38, 2, 35, 'present', 'staff', NULL),
-  (121, 38, 2, 36, 'present', 'staff', NULL),
-  (122, 38, 2, 37, 'present', 'staff', NULL),
-  (123, 38, 2, 38, 'present', 'staff', NULL),
-  (124, 38, 2, 39, 'present', 'staff', NULL);
+  (113, 36, 2, 2, 'present', 'code', NULL),
+  (114, 36, 2, 3, 'present', 'code', NULL),
+  (115, 36, 2, 30, 'present', 'code', NULL),
+  (116, 36, 2, 31, 'present', 'code', NULL),
+  (117, 36, 2, 32, 'present', 'code', NULL),
+  (118, 36, 2, 33, 'present', 'code', NULL),
+  (119, 36, 2, 34, 'present', 'code', NULL),
+  (120, 36, 2, 35, 'present', 'code', NULL),
+  (121, 36, 2, 36, 'present', 'code', NULL),
+  (122, 36, 2, 37, 'present', 'code', NULL),
+  (123, 36, 2, 38, 'present', 'code', NULL),
+  (124, 36, 2, 39, 'present', 'code', NULL),
+  (125, 37, 2, 2, 'present', 'code', NULL),
+  (126, 37, 2, 3, 'present', 'code', NULL),
+  (127, 37, 2, 30, 'present', 'code', NULL),
+  (128, 37, 2, 31, 'present', 'code', NULL),
+  (129, 37, 2, 32, 'present', 'code', NULL),
+  (130, 37, 2, 33, 'present', 'code', NULL),
+  (131, 37, 2, 34, 'present', 'code', NULL),
+  (132, 37, 2, 35, 'present', 'code', NULL),
+  (133, 37, 2, 36, 'present', 'code', NULL),
+  (134, 37, 2, 37, 'present', 'code', NULL),
+  (135, 37, 2, 38, 'present', 'code', NULL),
+  (136, 37, 2, 39, 'present', 'code', NULL),
+  (137, 74, 3, 17, 'present', 'code', NULL),
+  (138, 74, 3, 40, 'present', 'code', NULL),
+  (139, 74, 3, 41, 'present', 'code', NULL),
+  (140, 74, 3, 42, 'present', 'code', NULL),
+  (141, 74, 3, 43, 'present', 'code', NULL),
+  (142, 74, 3, 44, 'present', 'code', NULL),
+  (143, 74, 3, 45, 'present', 'code', NULL),
+  (144, 74, 3, 46, 'present', 'code', NULL),
+  (145, 74, 3, 47, 'present', 'code', NULL),
+  (146, 74, 3, 48, 'present', 'code', NULL),
+  (147, 75, 3, 17, 'present', 'code', NULL),
+  (148, 75, 3, 40, 'present', 'code', NULL),
+  (149, 75, 3, 41, 'present', 'code', NULL),
+  (150, 75, 3, 42, 'present', 'code', NULL),
+  (151, 75, 3, 43, 'present', 'code', NULL),
+  (152, 75, 3, 44, 'present', 'code', NULL),
+  (153, 75, 3, 45, 'present', 'code', NULL),
+  (154, 75, 3, 46, 'present', 'code', NULL),
+  (155, 75, 3, 47, 'present', 'code', NULL),
+  (156, 75, 3, 48, 'present', 'code', NULL),
+  (157, 38, 2, 2, 'excused', 'staff', NULL),
+  (158, 38, 2, 3, 'present', 'staff', NULL),
+  (159, 38, 2, 30, 'present', 'staff', NULL),
+  (160, 38, 2, 31, 'present', 'staff', NULL),
+  (161, 38, 2, 32, 'present', 'staff', NULL),
+  (162, 38, 2, 33, 'present', 'staff', NULL),
+  (163, 38, 2, 34, 'present', 'staff', NULL),
+  (164, 38, 2, 35, 'present', 'staff', NULL),
+  (165, 38, 2, 36, 'present', 'staff', NULL),
+  (166, 38, 2, 37, 'present', 'staff', NULL),
+  (167, 38, 2, 38, 'present', 'staff', NULL),
+  (168, 38, 2, 39, 'present', 'staff', NULL);
 
 INSERT INTO learning_platform_absence_notes ("id", "created_at", "person_id", "guardian_id", "from_on", "to_on", "reason", "note", "seen_by", "seen_at") VALUES
   (1, '2026-10-11T17:40:00.000Z'::timestamptz, 2, 12, '2026-10-12', '2026-10-12', 'family', NULL, 'marta', '2026-10-12T07:10:00.000Z'::timestamptz);
@@ -600,22 +658,27 @@ INSERT INTO learning_platform_absence_notes ("id", "created_at", "person_id", "g
 INSERT INTO learning_platform_applications ("id", "created_at", "person_id", "programme_id", "term_id", "state", "response_id", "decided_at", "decided_by") VALUES
   (1, '2026-10-10T10:30:00.000Z'::timestamptz, 9, 1, 3, 'sent', NULL, NULL, NULL);
 
+INSERT INTO learning_platform_saved_courses ("id", "created_at", "person_id", "course_id", "saved") VALUES
+  (1, '2026-10-05T19:00:00.000Z'::timestamptz, 1, 7, TRUE),
+  (2, '2026-10-06T19:00:00.000Z'::timestamptz, 1, 10, TRUE),
+  (3, '2026-10-07T19:00:00.000Z'::timestamptz, 1, 3, TRUE);
+
 INSERT INTO learning_platform_purchases ("id", "created_at", "client_key", "ref", "buyer_id", "learner_id", "offer_id", "kind", "refund_rule", "price", "net", "vat", "vat_rate", "tax_class", "currency", "parts", "parts_paid", "buyer_country", "country_proofs", "vat_number", "start_now", "start_now_at", "legal_version", "affiliate_id", "approval_id", "state") VALUES
-  (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PU-000001', 1, 1, 1, 'recorded', '14 days from purchase, before you start.', 89, 72.36, 16.64, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-06-02T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (2, '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'PU-000002', 1, 1, 5, 'live_online', '14 days from purchase, before you start.', 420, 341.46, 78.54, 23, 'standard', 'EUR', 3, 2, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'part_paid'),
-  (3, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000003', 4, 4, 5, 'live_online', '14 days from purchase, before you start.', 420, 341.46, 78.54, 23, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'part_paid'),
-  (4, '2026-09-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000004', 10, 10, 5, 'live_online', '14 days from purchase, before you start.', 420, 341.46, 78.54, 23, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, 'service', '2026-09-07T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'withdrawn'),
-  (5, '2026-09-04T09:00:00.000Z'::timestamptz, NULL, 'PU-000005', 20, 20, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-04T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (6, '2026-09-09T09:00:00.000Z'::timestamptz, NULL, 'PU-000006', 21, 21, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-09T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (7, '2026-09-12T09:00:00.000Z'::timestamptz, NULL, 'PU-000007', 22, 22, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-12T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (8, '2026-09-15T09:00:00.000Z'::timestamptz, NULL, 'PU-000008', 23, 23, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-15T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (9, '2026-09-18T09:00:00.000Z'::timestamptz, NULL, 'PU-000009', 25, 25, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-18T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (10, '2026-09-21T09:00:00.000Z'::timestamptz, NULL, 'PU-000010', 27, 27, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'refunded'),
-  (11, '2026-10-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000011', 28, 28, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-01T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (12, '2026-10-08T09:00:00.000Z'::timestamptz, NULL, 'PU-000012', 29, 29, 4, 'recorded', '14 days from purchase, before you start.', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-08T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
-  (13, '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000013', 7, 7, 2, 'recorded', '14 days from purchase, before you start.', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-07T09:00:00.000Z'::timestamptz, '2', 1, NULL, 'paid'),
-  (14, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PU-000014', 16, 16, 2, 'recorded', '14 days from purchase, before you start.', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-05T09:00:00.000Z'::timestamptz, '2', 1, NULL, 'paid'),
-  (15, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PU-000015', 8, 8, 3, 'recorded', '14 days from purchase, before you start.', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'withdrawn');
+  (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PU-000001', 1, 1, 1, 'recorded', '14 days, never below the law', 89, 72.36, 16.64, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-06-02T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (2, '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'PU-000002', 1, 1, 5, 'live_online', 'For sessions not yet held', 420, 341.46, 78.54, 23, 'standard', 'EUR', 3, 2, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'part_paid'),
+  (3, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000003', 4, 4, 5, 'live_online', 'For sessions not yet held', 420, 341.46, 78.54, 23, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'part_paid'),
+  (4, '2026-09-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000004', 10, 10, 5, 'live_online', 'For sessions not yet held', 420, 341.46, 78.54, 23, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, 'service', '2026-09-07T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'withdrawn'),
+  (5, '2026-09-04T09:00:00.000Z'::timestamptz, NULL, 'PU-000005', 20, 20, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-04T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (6, '2026-09-09T09:00:00.000Z'::timestamptz, NULL, 'PU-000006', 21, 21, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-09T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (7, '2026-09-12T09:00:00.000Z'::timestamptz, NULL, 'PU-000007', 22, 22, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-12T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (8, '2026-09-15T09:00:00.000Z'::timestamptz, NULL, 'PU-000008', 23, 23, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-15T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (9, '2026-09-18T09:00:00.000Z'::timestamptz, NULL, 'PU-000009', 25, 25, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-18T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (10, '2026-09-21T09:00:00.000Z'::timestamptz, NULL, 'PU-000010', 27, 27, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'refunded'),
+  (11, '2026-10-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000011', 28, 28, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-01T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (12, '2026-10-08T09:00:00.000Z'::timestamptz, NULL, 'PU-000012', 29, 29, 4, 'recorded', '14 days, never below the law', 39, 31.71, 7.29, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-08T09:00:00.000Z'::timestamptz, '2', NULL, NULL, 'paid'),
+  (13, '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000013', 7, 7, 2, 'recorded', '14 days, never below the law', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', 1, NULL, 'paid'),
+  (14, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PU-000014', 16, 16, 2, 'recorded', '14 days, never below the law', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-05T09:00:00.000Z'::timestamptz, '2', 1, NULL, 'paid'),
+  (15, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PU-000015', 8, 8, 3, 'recorded', '14 days, never below the law', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, 'withdrawn');
 
 INSERT INTO learning_platform_payments ("id", "created_at", "client_key", "ref", "purchase_id", "period_id", "amount", "currency", "part", "method", "paid_at", "fee", "refunded", "payment_ref", "provider", "recorded_by", "voided") VALUES
   (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PA-000001', 1, NULL, 89, 'EUR', NULL, 'online', '2026-06-02T09:00:00.000Z'::timestamptz, 1.59, 0, 'pi_sample_1001', 'payments-stripe', 'Adminium', FALSE),
@@ -649,7 +712,7 @@ INSERT INTO learning_platform_referrals ("id", "created_at", "affiliate_id", "pe
 INSERT INTO learning_platform_enrolments ("id", "created_at", "person_id", "course_id", "class_id", "way", "purchase_id", "seat_holder_id", "written_by", "starts_at", "ends_at", "state", "ended_why", "ended_at", "lessons_done", "lessons_of", "completed_at") VALUES
   (1, '2026-06-02T09:00:00.000Z'::timestamptz, 1, 1, NULL, 'paid', 1, NULL, 'payments', '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 24, 24, '2026-09-28T17:05:00.000Z'::timestamptz),
   (2, '2026-10-02T09:00:00.000Z'::timestamptz, 1, 2, NULL, 'credit', NULL, NULL, 'membership', '2026-10-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 3, 12, NULL),
-  (3, '2026-09-13T09:00:00.000Z'::timestamptz, 1, 7, 1, 'parts', 2, NULL, 'payments', '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL),
+  (3, '2026-09-13T09:00:00.000Z'::timestamptz, 1, 7, 1, 'parts', 2, NULL, 'payments', '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 9, 26, NULL),
   (4, '2026-09-20T09:00:00.000Z'::timestamptz, 1, 6, NULL, 'free', NULL, NULL, 'engine', '2026-09-20T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 3, 8, NULL),
   (5, '2026-09-01T09:00:00.000Z'::timestamptz, 4, 7, 1, 'paid', 3, NULL, 'payments', '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL),
   (6, '2026-09-02T09:00:00.000Z'::timestamptz, 2, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL),
@@ -724,40 +787,50 @@ INSERT INTO learning_platform_waiting_list ("id", "created_at", "course_id", "cl
   (3, '2026-09-20T11:00:00.000Z'::timestamptz, 10, 4, 25, 'waiting', NULL, NULL);
 
 INSERT INTO learning_platform_progress ("id", "person_id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "completed_at", "completed_by", "seen_at") VALUES
-  (1, 1, 1, 1, 720, 0, NULL, '2026-06-03T20:00:00.000Z'::timestamptz, 'time', '2026-06-03T20:00:00.000Z'::timestamptz),
-  (2, 1, 1, 2, 720, 0, NULL, '2026-06-04T20:00:00.000Z'::timestamptz, 'time', '2026-06-04T20:00:00.000Z'::timestamptz),
-  (3, 1, 1, 3, 720, 0, NULL, '2026-06-05T20:00:00.000Z'::timestamptz, 'time', '2026-06-05T20:00:00.000Z'::timestamptz),
-  (4, 1, 1, 4, 720, 0, NULL, '2026-06-06T20:00:00.000Z'::timestamptz, 'time', '2026-06-06T20:00:00.000Z'::timestamptz),
-  (5, 1, 1, 5, 720, 0, NULL, '2026-06-07T20:00:00.000Z'::timestamptz, 'time', '2026-06-07T20:00:00.000Z'::timestamptz),
-  (6, 1, 1, 6, 720, 0, NULL, '2026-06-08T20:00:00.000Z'::timestamptz, 'time', '2026-06-08T20:00:00.000Z'::timestamptz),
-  (7, 1, 1, 7, 720, 0, NULL, '2026-06-09T20:00:00.000Z'::timestamptz, 'time', '2026-06-09T20:00:00.000Z'::timestamptz),
-  (8, 1, 1, 8, 720, 0, NULL, '2026-06-10T20:00:00.000Z'::timestamptz, 'time', '2026-06-10T20:00:00.000Z'::timestamptz),
-  (9, 1, 1, 9, 720, 0, NULL, '2026-06-11T20:00:00.000Z'::timestamptz, 'time', '2026-06-11T20:00:00.000Z'::timestamptz),
-  (10, 1, 1, 10, 720, 0, NULL, '2026-06-12T20:00:00.000Z'::timestamptz, 'time', '2026-06-12T20:00:00.000Z'::timestamptz),
-  (11, 1, 1, 11, 720, 0, NULL, '2026-06-13T20:00:00.000Z'::timestamptz, 'time', '2026-06-13T20:00:00.000Z'::timestamptz),
-  (12, 1, 1, 12, 720, 0, NULL, '2026-06-14T20:00:00.000Z'::timestamptz, 'time', '2026-06-14T20:00:00.000Z'::timestamptz),
-  (13, 1, 1, 13, 720, 0, NULL, '2026-06-15T20:00:00.000Z'::timestamptz, 'time', '2026-06-15T20:00:00.000Z'::timestamptz),
-  (14, 1, 1, 14, 720, 0, NULL, '2026-06-16T20:00:00.000Z'::timestamptz, 'time', '2026-06-16T20:00:00.000Z'::timestamptz),
-  (15, 1, 1, 15, 720, 0, NULL, '2026-06-17T20:00:00.000Z'::timestamptz, 'time', '2026-06-17T20:00:00.000Z'::timestamptz),
-  (16, 1, 1, 16, 720, 0, NULL, '2026-06-18T20:00:00.000Z'::timestamptz, 'time', '2026-06-18T20:00:00.000Z'::timestamptz),
-  (17, 1, 1, 17, 720, 0, NULL, '2026-06-19T20:00:00.000Z'::timestamptz, 'time', '2026-06-19T20:00:00.000Z'::timestamptz),
-  (18, 1, 1, 18, 720, 0, NULL, '2026-06-20T20:00:00.000Z'::timestamptz, 'time', '2026-06-20T20:00:00.000Z'::timestamptz),
-  (19, 1, 1, 19, 720, 0, NULL, '2026-06-21T20:00:00.000Z'::timestamptz, 'time', '2026-06-21T20:00:00.000Z'::timestamptz),
-  (20, 1, 1, 20, 720, 0, NULL, '2026-06-22T20:00:00.000Z'::timestamptz, 'time', '2026-06-22T20:00:00.000Z'::timestamptz),
-  (21, 1, 1, 21, 720, 0, NULL, '2026-06-23T20:00:00.000Z'::timestamptz, 'time', '2026-06-23T20:00:00.000Z'::timestamptz),
-  (22, 1, 1, 22, 720, 0, NULL, '2026-06-24T20:00:00.000Z'::timestamptz, 'time', '2026-06-24T20:00:00.000Z'::timestamptz),
-  (23, 1, 1, 23, 720, 0, NULL, '2026-06-25T20:00:00.000Z'::timestamptz, 'time', '2026-06-25T20:00:00.000Z'::timestamptz),
-  (24, 1, 1, 24, 720, 0, NULL, '2026-06-26T20:00:00.000Z'::timestamptz, 'time', '2026-06-26T20:00:00.000Z'::timestamptz),
-  (25, 1, 2, 25, 720, 0, NULL, '2026-10-03T20:00:00.000Z'::timestamptz, 'time', '2026-10-03T20:00:00.000Z'::timestamptz),
-  (26, 1, 2, 26, 720, 0, NULL, '2026-10-04T20:00:00.000Z'::timestamptz, 'time', '2026-10-04T20:00:00.000Z'::timestamptz),
-  (27, 1, 2, 27, 720, 0, NULL, '2026-10-05T20:00:00.000Z'::timestamptz, 'time', '2026-10-05T20:00:00.000Z'::timestamptz),
-  (28, 1, 6, 69, 720, 0, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz),
-  (29, 1, 6, 70, 720, 0, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz),
-  (30, 1, 6, 71, 720, 0, NULL, '2026-09-23T20:00:00.000Z'::timestamptz, 'time', '2026-09-23T20:00:00.000Z'::timestamptz),
-  (31, 6, 3, 37, 720, 0, NULL, '2026-09-04T20:00:00.000Z'::timestamptz, 'time', '2026-09-04T20:00:00.000Z'::timestamptz),
-  (32, 6, 3, 38, 720, 0, NULL, '2026-09-05T20:00:00.000Z'::timestamptz, 'time', '2026-09-05T20:00:00.000Z'::timestamptz),
-  (33, 6, 3, 39, 720, 0, NULL, '2026-09-06T20:00:00.000Z'::timestamptz, 'time', '2026-09-06T20:00:00.000Z'::timestamptz),
-  (34, 6, 3, 40, 720, 0, NULL, '2026-09-07T20:00:00.000Z'::timestamptz, 'time', '2026-09-07T20:00:00.000Z'::timestamptz);
+  (1, 1, 7, 86, 402, 402, NULL, NULL, NULL, '2026-10-12T20:30:00.000Z'::timestamptz),
+  (2, 1, 7, 77, 720, 0, NULL, '2026-09-14T20:00:00.000Z'::timestamptz, 'time', '2026-09-14T20:00:00.000Z'::timestamptz),
+  (3, 1, 7, 78, 720, 0, NULL, '2026-09-15T20:00:00.000Z'::timestamptz, 'time', '2026-09-15T20:00:00.000Z'::timestamptz),
+  (4, 1, 7, 79, 720, 0, NULL, '2026-09-16T20:00:00.000Z'::timestamptz, 'time', '2026-09-16T20:00:00.000Z'::timestamptz),
+  (5, 1, 7, 80, 720, 0, NULL, '2026-09-17T20:00:00.000Z'::timestamptz, 'time', '2026-09-17T20:00:00.000Z'::timestamptz),
+  (6, 1, 7, 81, 720, 0, NULL, '2026-09-18T20:00:00.000Z'::timestamptz, 'time', '2026-09-18T20:00:00.000Z'::timestamptz),
+  (7, 1, 7, 82, 720, 0, NULL, '2026-09-19T20:00:00.000Z'::timestamptz, 'time', '2026-09-19T20:00:00.000Z'::timestamptz),
+  (8, 1, 7, 83, 720, 0, NULL, '2026-09-20T20:00:00.000Z'::timestamptz, 'time', '2026-09-20T20:00:00.000Z'::timestamptz),
+  (9, 1, 7, 84, 720, 0, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz),
+  (10, 1, 7, 85, 720, 0, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz),
+  (11, 1, 1, 1, 720, 0, NULL, '2026-06-03T20:00:00.000Z'::timestamptz, 'time', '2026-06-03T20:00:00.000Z'::timestamptz),
+  (12, 1, 1, 2, 720, 0, NULL, '2026-06-04T20:00:00.000Z'::timestamptz, 'time', '2026-06-04T20:00:00.000Z'::timestamptz),
+  (13, 1, 1, 3, 720, 0, NULL, '2026-06-05T20:00:00.000Z'::timestamptz, 'time', '2026-06-05T20:00:00.000Z'::timestamptz),
+  (14, 1, 1, 4, 720, 0, NULL, '2026-06-06T20:00:00.000Z'::timestamptz, 'time', '2026-06-06T20:00:00.000Z'::timestamptz),
+  (15, 1, 1, 5, 720, 0, NULL, '2026-06-07T20:00:00.000Z'::timestamptz, 'time', '2026-06-07T20:00:00.000Z'::timestamptz),
+  (16, 1, 1, 6, 720, 0, NULL, '2026-06-08T20:00:00.000Z'::timestamptz, 'time', '2026-06-08T20:00:00.000Z'::timestamptz),
+  (17, 1, 1, 7, 720, 0, NULL, '2026-06-09T20:00:00.000Z'::timestamptz, 'time', '2026-06-09T20:00:00.000Z'::timestamptz),
+  (18, 1, 1, 8, 720, 0, NULL, '2026-06-10T20:00:00.000Z'::timestamptz, 'time', '2026-06-10T20:00:00.000Z'::timestamptz),
+  (19, 1, 1, 9, 720, 0, NULL, '2026-06-11T20:00:00.000Z'::timestamptz, 'time', '2026-06-11T20:00:00.000Z'::timestamptz),
+  (20, 1, 1, 10, 720, 0, NULL, '2026-06-12T20:00:00.000Z'::timestamptz, 'time', '2026-06-12T20:00:00.000Z'::timestamptz),
+  (21, 1, 1, 11, 720, 0, NULL, '2026-06-13T20:00:00.000Z'::timestamptz, 'time', '2026-06-13T20:00:00.000Z'::timestamptz),
+  (22, 1, 1, 12, 720, 0, NULL, '2026-06-14T20:00:00.000Z'::timestamptz, 'time', '2026-06-14T20:00:00.000Z'::timestamptz),
+  (23, 1, 1, 13, 720, 0, NULL, '2026-06-15T20:00:00.000Z'::timestamptz, 'time', '2026-06-15T20:00:00.000Z'::timestamptz),
+  (24, 1, 1, 14, 720, 0, NULL, '2026-06-16T20:00:00.000Z'::timestamptz, 'time', '2026-06-16T20:00:00.000Z'::timestamptz),
+  (25, 1, 1, 15, 720, 0, NULL, '2026-06-17T20:00:00.000Z'::timestamptz, 'time', '2026-06-17T20:00:00.000Z'::timestamptz),
+  (26, 1, 1, 16, 720, 0, NULL, '2026-06-18T20:00:00.000Z'::timestamptz, 'time', '2026-06-18T20:00:00.000Z'::timestamptz),
+  (27, 1, 1, 17, 720, 0, NULL, '2026-06-19T20:00:00.000Z'::timestamptz, 'time', '2026-06-19T20:00:00.000Z'::timestamptz),
+  (28, 1, 1, 18, 720, 0, NULL, '2026-06-20T20:00:00.000Z'::timestamptz, 'time', '2026-06-20T20:00:00.000Z'::timestamptz),
+  (29, 1, 1, 19, 720, 0, NULL, '2026-06-21T20:00:00.000Z'::timestamptz, 'time', '2026-06-21T20:00:00.000Z'::timestamptz),
+  (30, 1, 1, 20, 720, 0, NULL, '2026-06-22T20:00:00.000Z'::timestamptz, 'time', '2026-06-22T20:00:00.000Z'::timestamptz),
+  (31, 1, 1, 21, 720, 0, NULL, '2026-06-23T20:00:00.000Z'::timestamptz, 'time', '2026-06-23T20:00:00.000Z'::timestamptz),
+  (32, 1, 1, 22, 720, 0, NULL, '2026-06-24T20:00:00.000Z'::timestamptz, 'time', '2026-06-24T20:00:00.000Z'::timestamptz),
+  (33, 1, 1, 23, 720, 0, NULL, '2026-06-25T20:00:00.000Z'::timestamptz, 'time', '2026-06-25T20:00:00.000Z'::timestamptz),
+  (34, 1, 1, 24, 720, 0, NULL, '2026-06-26T20:00:00.000Z'::timestamptz, 'time', '2026-06-26T20:00:00.000Z'::timestamptz),
+  (35, 1, 2, 25, 720, 0, NULL, '2026-10-03T20:00:00.000Z'::timestamptz, 'time', '2026-10-03T20:00:00.000Z'::timestamptz),
+  (36, 1, 2, 26, 720, 0, NULL, '2026-10-04T20:00:00.000Z'::timestamptz, 'time', '2026-10-04T20:00:00.000Z'::timestamptz),
+  (37, 1, 2, 27, 720, 0, NULL, '2026-10-05T20:00:00.000Z'::timestamptz, 'time', '2026-10-05T20:00:00.000Z'::timestamptz),
+  (38, 1, 6, 69, 720, 0, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz),
+  (39, 1, 6, 70, 720, 0, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz),
+  (40, 1, 6, 71, 720, 0, NULL, '2026-09-23T20:00:00.000Z'::timestamptz, 'time', '2026-09-23T20:00:00.000Z'::timestamptz),
+  (41, 6, 3, 37, 720, 0, NULL, '2026-09-04T20:00:00.000Z'::timestamptz, 'time', '2026-09-04T20:00:00.000Z'::timestamptz),
+  (42, 6, 3, 38, 720, 0, NULL, '2026-09-05T20:00:00.000Z'::timestamptz, 'time', '2026-09-05T20:00:00.000Z'::timestamptz),
+  (43, 6, 3, 39, 720, 0, NULL, '2026-09-06T20:00:00.000Z'::timestamptz, 'time', '2026-09-06T20:00:00.000Z'::timestamptz),
+  (44, 6, 3, 40, 720, 0, NULL, '2026-09-07T20:00:00.000Z'::timestamptz, 'time', '2026-09-07T20:00:00.000Z'::timestamptz);
 
 INSERT INTO learning_platform_approvals ("id", "created_at", "student_id", "guardian_id", "offer_id", "course_id", "state", "decided_at", "start_now_at") VALUES
   (1, '2026-10-12T19:14:00.000Z'::timestamptz, 2, 12, 4, 4, 'waiting', NULL, NULL);
@@ -765,11 +838,14 @@ INSERT INTO learning_platform_approvals ("id", "created_at", "student_id", "guar
 INSERT INTO learning_platform_year_moves ("id", "created_at", "person_id", "from_year_id", "to_year_id", "school_year", "kind", "decided_by") VALUES
   (1, '2026-07-10T11:00:00.000Z'::timestamptz, 2, 1, 2, '2025/26', 'promoted', 'ines');
 
+INSERT INTO learning_platform_rubrics ("id", "course_id", "title", "criteria") VALUES
+  (1, 7, 'Unit 3 opinion paragraph · feedback', '[{"name":"Is the opinion clear in the first sentence?","levels":[{"label":"Yes","points":0},{"label":"Partly","points":0},{"label":"Not yet","points":0}]},{"name":"Are there two reasons with examples?","levels":[{"label":"Yes","points":0},{"label":"Partly","points":0},{"label":"Not yet","points":0}]},{"name":"Is there a sentence for the other side?","levels":[{"label":"Yes","points":0},{"label":"Partly","points":0},{"label":"Not yet","points":0}]}]'::jsonb);
+
 INSERT INTO learning_platform_assignments ("id", "created_at", "course_id", "lesson_id", "kind", "title", "instructions", "opens_at", "due_at", "opened_live_at", "points", "rubric_id", "attempts", "minutes", "pool_draw", "reveal", "form_id", "locked", "peer_count", "peer_ends_at", "late_allowed") VALUES
   (1, '2026-10-05T09:00:00.000Z'::timestamptz, 7, NULL, 'quiz', 'Unit 4 check', NULL, '2026-10-08T19:30:00.000Z'::timestamptz, '2026-10-18T22:59:00.000Z'::timestamptz, NULL, 28, NULL, 2, 20, NULL, 'after_close', NULL, TRUE, NULL, NULL, FALSE),
   (2, '2026-10-05T09:00:00.000Z'::timestamptz, 8, NULL, 'quiz', 'Vocabulary 3', NULL, '2026-10-12T08:00:00.000Z'::timestamptz, '2026-10-16T22:59:00.000Z'::timestamptz, NULL, NULL, NULL, 1, 20, 6, 'after_close', NULL, TRUE, NULL, NULL, FALSE),
-  (3, '2026-10-06T09:00:00.000Z'::timestamptz, 7, NULL, 'work', 'A complaint e-mail', NULL, NULL, '2026-10-15T22:59:00.000Z'::timestamptz, NULL, 20, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, NULL, NULL, FALSE),
-  (4, '2026-10-01T09:00:00.000Z'::timestamptz, 7, NULL, 'peer', 'Unit 3 opinion paragraph', NULL, NULL, '2026-10-08T22:59:00.000Z'::timestamptz, NULL, NULL, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, 2, '2026-10-14T22:59:00.000Z'::timestamptz, FALSE);
+  (3, '2026-10-06T09:00:00.000Z'::timestamptz, 7, NULL, 'work', 'A complaint e-mail', 'Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.', NULL, '2026-10-15T22:59:00.000Z'::timestamptz, NULL, 20, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, NULL, NULL, FALSE),
+  (4, '2026-10-01T09:00:00.000Z'::timestamptz, 7, NULL, 'peer', 'Unit 3 opinion paragraph', NULL, NULL, '2026-10-08T22:59:00.000Z'::timestamptz, NULL, NULL, 1, 1, NULL, NULL, 'after_close', NULL, FALSE, 2, '2026-10-14T22:59:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "course_id", "person_id", "n", "started_at", "ends_at", "extra_time", "handed_in_at", "state", "score", "score_of", "essay_waiting", "copy_hash", "response_id") VALUES
   (1, '2026-10-11T20:20:00.000Z'::timestamptz, 1, 7, 1, 1, '2026-10-11T20:20:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T20:40:00.000Z'::timestamptz, 'scored', 14, 18, TRUE, NULL, NULL),
@@ -777,9 +853,10 @@ INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "co
   (3, '2026-10-12T18:30:00.000Z'::timestamptz, 1, 7, 22, 1, '2026-10-11T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-12T18:30:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL);
 
 INSERT INTO learning_platform_submissions ("id", "created_at", "assignment_id", "course_id", "person_id", "state", "body", "files", "saved_at", "handed_in_at", "late") VALUES
-  (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, 'draft', 'Dear Sir or Madam, I am writing about…', NULL, '2026-10-12T21:05:00.000Z'::timestamptz, NULL, FALSE),
+  (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, 'draft', 'Dear Sir or Madam,
+I am writing to complain about order 4471, which arrived nine days late…', NULL, '2026-10-12T21:05:00.000Z'::timestamptz, NULL, FALSE),
   (2, '2026-10-12T06:55:00.000Z'::timestamptz, 4, 7, 25, 'handed_in', 'In my opinion, working from home suits some jobs better than others…', NULL, NULL, '2026-10-12T06:55:00.000Z'::timestamptz, FALSE),
-  (3, '2026-10-08T20:15:00.000Z'::timestamptz, 4, 7, 26, 'handed_in', 'In my opinion, working from home suits some jobs better than others…', NULL, NULL, '2026-10-08T20:15:00.000Z'::timestamptz, FALSE);
+  (3, '2026-10-08T20:15:00.000Z'::timestamptz, 4, 7, 26, 'handed_in', 'In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.', NULL, NULL, '2026-10-08T20:15:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_peer_assignments ("id", "assignment_id", "course_id", "submission_id", "reviewer_id", "due_at") VALUES
   (1, 4, 7, 2, 1, '2026-10-14T22:59:00.000Z'::timestamptz),
@@ -865,9 +942,9 @@ INSERT INTO learning_platform_grades ("id", "created_at", "grade_item_id", "cour
   (50, '2026-10-09T17:00:00.000Z'::timestamptz, 9, 8, 32, 11, NULL, NULL, NULL, 'marta', '2026-10-09T17:00:00.000Z'::timestamptz, TRUE),
   (51, '2026-10-09T17:00:00.000Z'::timestamptz, 10, 8, 32, 13, NULL, NULL, NULL, 'marta', '2026-10-09T17:00:00.000Z'::timestamptz, TRUE);
 
-INSERT INTO learning_platform_report_cards ("id", "created_at", "person_id", "class_id", "term_id", "title", "scale", "attendance", "comment", "outcome", "state", "published_at", "due_on", "teacher") VALUES
-  (1, '2026-07-06T09:00:00.000Z'::timestamptz, 2, NULL, 1, '2025/26 · Term 3 · Teen A2', 'twenty', 96, 'A steady year. Leo should read in English every week over the summer.', 'Promoted to Teen B1', 'published', '2026-07-10T11:00:00.000Z'::timestamptz, NULL, 'marta'),
-  (2, '2026-10-12T09:00:00.000Z'::timestamptz, 2, 2, 2, '2026/27 · Term 1 · Teen B1', 'twenty', NULL, NULL, NULL, 'draft', NULL, '2026-12-18', 'marta');
+INSERT INTO learning_platform_report_cards ("id", "created_at", "person_id", "class_id", "term_id", "title", "scale", "pass_mark", "attendance", "comment", "outcome", "state", "published_at", "due_on", "teacher") VALUES
+  (1, '2026-07-06T09:00:00.000Z'::timestamptz, 2, NULL, 1, '2025/26 · Term 3 · Teen A2', 'twenty', 10, 96, 'A steady year. Leo should read in English every week over the summer.', 'Promoted to Teen B1', 'published', '2026-07-10T11:00:00.000Z'::timestamptz, NULL, 'marta'),
+  (2, '2026-10-12T09:00:00.000Z'::timestamptz, 2, 2, 2, '2026/27 · Term 1 · Teen B1', 'twenty', 10, NULL, NULL, NULL, 'draft', NULL, '2026-12-18', 'marta');
 
 INSERT INTO learning_platform_report_card_lines ("id", "report_card_id", "area", "mark", "comment", "position") VALUES
   (1, 1, 'Speaking', 15, 'Speaks with confidence in pairs.', 1),
@@ -880,19 +957,53 @@ INSERT INTO learning_platform_certificates ("id", "created_at", "code", "person_
   (1, '2026-09-28T17:05:00.000Z'::timestamptz, 'CRT-0000000001', 1, 1, NULL, 'Portuguese for Newcomers (A1)', '2026-09-28', NULL),
   (2, '2026-07-10T17:05:00.000Z'::timestamptz, 'CRT-0000000002', 2, NULL, 1, 'Teen A2 — 2025/26', '2026-07-10', NULL);
 
+INSERT INTO learning_platform_lesson_media ("id", "lesson_id", "course_id", "kind", "file", "link", "captions_language", "seconds", "position") VALUES
+  (1, 86, 7, 'video', NULL, NULL, 'en', 845, 1);
+
+INSERT INTO learning_platform_lesson_prerequisites ("id", "course_id", "lesson_id", "needs_lesson_id") VALUES
+  (1, 7, 87, 86);
+
+INSERT INTO learning_platform_notes ("id", "created_at", "person_id", "course_id", "lesson_id", "at_second", "body") VALUES
+  (1, '2026-10-12T20:14:00.000Z'::timestamptz, 1, 7, 86, 130, 'Could you… vs Would you mind…'),
+  (2, '2026-10-12T20:20:00.000Z'::timestamptz, 1, 7, 86, 355, '"I was wondering if" sounds softer');
+
+INSERT INTO learning_platform_rooms ("id", "created_at", "class_id", "course_id", "name", "open", "meeting_link") VALUES
+  (1, '2026-10-13T08:20:00.000Z'::timestamptz, 1, 7, 'B1 Evenings — Room A', TRUE, 'https://meet.example.com/tessera-b1-room-a');
+
+INSERT INTO learning_platform_room_members ("id", "room_id", "person_id") VALUES
+  (1, 1, 1),
+  (2, 1, 4),
+  (3, 1, 18),
+  (4, 1, 19),
+  (5, 1, 21),
+  (6, 1, 25),
+  (7, 1, 28);
+
 INSERT INTO learning_platform_posts ("id", "created_at", "course_id", "lesson_id", "room_id", "parent_id", "person_id", "staff_author", "body", "hidden", "answered_at") VALUES
-  (1, '2026-10-10T17:02:00.000Z'::timestamptz, 7, 85, NULL, NULL, 1, NULL, 'Is "Could you possibly…" too formal for a colleague?', FALSE, '2026-10-10T18:15:00.000Z'::timestamptz),
-  (2, '2026-10-12T07:40:00.000Z'::timestamptz, 7, 85, NULL, NULL, 19, NULL, 'When do we use "would you mind" + -ing?', FALSE, NULL),
-  (3, '2026-10-12T12:12:00.000Z'::timestamptz, 7, 86, NULL, NULL, 28, NULL, 'Can a complaint e-mail start with "Dear team"?', FALSE, NULL),
+  (1, '2026-10-10T17:02:00.000Z'::timestamptz, 7, 86, NULL, NULL, 1, NULL, 'Is "Could you possibly…" too formal for a colleague?', FALSE, '2026-10-10T18:15:00.000Z'::timestamptz),
+  (2, '2026-10-12T07:40:00.000Z'::timestamptz, 7, 86, NULL, NULL, 19, NULL, 'When do we use "would you mind" + -ing?', FALSE, NULL),
+  (3, '2026-10-12T12:12:00.000Z'::timestamptz, 7, 87, NULL, NULL, 28, NULL, 'Can a complaint e-mail start with "Dear team"?', FALSE, NULL),
   (4, '2026-10-12T20:30:00.000Z'::timestamptz, 7, 83, NULL, NULL, 26, NULL, 'Is "In my humble opinion" OK in an essay?', FALSE, NULL),
   (5, '2026-10-11T10:05:00.000Z'::timestamptz, 7, NULL, NULL, NULL, 24, NULL, 'Anyone selling a used bike?', TRUE, NULL),
-  (6, '2026-10-10T18:15:00.000Z'::timestamptz, 7, 85, NULL, 1, NULL, 'leonor', 'It is fine for a request that asks a lot. For small things, "Could you…" is enough.', FALSE, NULL);
+  (6, '2026-10-10T18:15:00.000Z'::timestamptz, 7, 86, NULL, 1, NULL, 'leonor', 'It is fine for a request that asks a lot. For small things, "Could you…" is enough.', FALSE, NULL),
+  (7, '2026-10-12T08:12:00.000Z'::timestamptz, 7, NULL, 1, NULL, 19, NULL, 'Anyone free Wednesday 18:00 to practise the meeting phrases?', FALSE, NULL),
+  (8, '2026-10-12T09:40:00.000Z'::timestamptz, 7, NULL, 1, NULL, 28, NULL, 'Yes! I can do 18:00.', FALSE, NULL),
+  (9, '2026-10-12T10:02:00.000Z'::timestamptz, 7, NULL, 1, NULL, 1, NULL, 'Me too. I''ll bring the Unit 4 list.', FALSE, NULL);
 
 INSERT INTO learning_platform_reports ("id", "created_at", "post_id", "reporter_id", "reason", "note", "state") VALUES
   (1, '2026-10-11T11:30:00.000Z'::timestamptz, 5, 23, 'off_topic', NULL, 'decided');
 
 INSERT INTO learning_platform_report_decisions ("id", "created_at", "report_id", "decision", "reason", "decided_by") VALUES
   (1, '2026-10-11T13:00:00.000Z'::timestamptz, 1, 'hidden', 'Off-topic', 'daniel');
+
+INSERT INTO learning_platform_conversations ("id", "created_at", "person_id", "course_id", "subject", "copies_guardian", "state") VALUES
+  (1, '2026-10-12T16:50:00.000Z'::timestamptz, 2, 8, 'Room 4 on Wednesday', TRUE, 'open'),
+  (2, '2026-10-12T09:05:00.000Z'::timestamptz, 2, NULL, 'Your term 1 invoice', TRUE, 'closed');
+
+INSERT INTO learning_platform_conversation_messages ("id", "created_at", "conversation_id", "from", "staff_author", "body", "read_at") VALUES
+  (1, '2026-10-12T09:05:00.000Z'::timestamptz, 2, 'staff', 'rui', 'Your term 1 invoice is paid. Thank you.', '2026-10-12T15:40:00.000Z'::timestamptz),
+  (2, '2026-10-12T16:50:00.000Z'::timestamptz, 1, 'staff', 'marta', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T17:15:00.000Z'::timestamptz),
+  (3, '2026-10-12T17:20:00.000Z'::timestamptz, 1, 'person', NULL, 'OK, thank you!', NULL);
 
 INSERT INTO learning_platform_announcements ("id", "created_at", "audience", "course_id", "class_id", "year_level_id", "title", "body", "sent_at", "sent_by") VALUES
   (1, '2026-10-12T16:50:00.000Z'::timestamptz, 'class', 8, 2, NULL, 'Room 4 on Wednesday', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T16:50:00.000Z'::timestamptz, 'marta');
@@ -937,6 +1048,7 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_attendance', 'id'), (SELECT MAX(id) FROM learning_platform_attendance));
   PERFORM setval(pg_get_serial_sequence('learning_platform_absence_notes', 'id'), (SELECT MAX(id) FROM learning_platform_absence_notes));
   PERFORM setval(pg_get_serial_sequence('learning_platform_applications', 'id'), (SELECT MAX(id) FROM learning_platform_applications));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_saved_courses', 'id'), (SELECT MAX(id) FROM learning_platform_saved_courses));
   PERFORM setval(pg_get_serial_sequence('learning_platform_purchases', 'id'), (SELECT MAX(id) FROM learning_platform_purchases));
   PERFORM setval(pg_get_serial_sequence('learning_platform_payments', 'id'), (SELECT MAX(id) FROM learning_platform_payments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_withdrawals', 'id'), (SELECT MAX(id) FROM learning_platform_withdrawals));
@@ -949,6 +1061,7 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_progress', 'id'), (SELECT MAX(id) FROM learning_platform_progress));
   PERFORM setval(pg_get_serial_sequence('learning_platform_approvals', 'id'), (SELECT MAX(id) FROM learning_platform_approvals));
   PERFORM setval(pg_get_serial_sequence('learning_platform_year_moves', 'id'), (SELECT MAX(id) FROM learning_platform_year_moves));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_rubrics', 'id'), (SELECT MAX(id) FROM learning_platform_rubrics));
   PERFORM setval(pg_get_serial_sequence('learning_platform_assignments', 'id'), (SELECT MAX(id) FROM learning_platform_assignments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_attempts', 'id'), (SELECT MAX(id) FROM learning_platform_attempts));
   PERFORM setval(pg_get_serial_sequence('learning_platform_submissions', 'id'), (SELECT MAX(id) FROM learning_platform_submissions));
@@ -961,9 +1074,16 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_report_cards', 'id'), (SELECT MAX(id) FROM learning_platform_report_cards));
   PERFORM setval(pg_get_serial_sequence('learning_platform_report_card_lines', 'id'), (SELECT MAX(id) FROM learning_platform_report_card_lines));
   PERFORM setval(pg_get_serial_sequence('learning_platform_certificates', 'id'), (SELECT MAX(id) FROM learning_platform_certificates));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_lesson_media', 'id'), (SELECT MAX(id) FROM learning_platform_lesson_media));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_lesson_prerequisites', 'id'), (SELECT MAX(id) FROM learning_platform_lesson_prerequisites));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_notes', 'id'), (SELECT MAX(id) FROM learning_platform_notes));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_rooms', 'id'), (SELECT MAX(id) FROM learning_platform_rooms));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_room_members', 'id'), (SELECT MAX(id) FROM learning_platform_room_members));
   PERFORM setval(pg_get_serial_sequence('learning_platform_posts', 'id'), (SELECT MAX(id) FROM learning_platform_posts));
   PERFORM setval(pg_get_serial_sequence('learning_platform_reports', 'id'), (SELECT MAX(id) FROM learning_platform_reports));
   PERFORM setval(pg_get_serial_sequence('learning_platform_report_decisions', 'id'), (SELECT MAX(id) FROM learning_platform_report_decisions));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_conversations', 'id'), (SELECT MAX(id) FROM learning_platform_conversations));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_conversation_messages', 'id'), (SELECT MAX(id) FROM learning_platform_conversation_messages));
   PERFORM setval(pg_get_serial_sequence('learning_platform_announcements', 'id'), (SELECT MAX(id) FROM learning_platform_announcements));
   PERFORM setval(pg_get_serial_sequence('learning_platform_membership_plans', 'id'), (SELECT MAX(id) FROM learning_platform_membership_plans));
   PERFORM setval(pg_get_serial_sequence('learning_platform_plan_courses', 'id'), (SELECT MAX(id) FROM learning_platform_plan_courses));

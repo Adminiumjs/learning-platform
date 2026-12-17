@@ -8,7 +8,7 @@
  * (`src/screens/staff/`). Order is the sidebar's order. Icons are lucide NAMES:
  * the Vite config reads this module.
  */
-import type { SurfaceNavEntry } from "@adminiumjs/app-kit/url";
+import type { SurfaceNavEntry, SurfaceParamEntry } from "@adminiumjs/app-kit/url";
 
 import type { MessageKey } from "./i18n/messages.ts";
 
@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals" | "students" | "student" | "week" | "invite" | "legal" | "help";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView =
   | "today"
@@ -39,6 +39,33 @@ export const SURFACE_NAV = [
   { id: "signin", path: "sign-in", view: "signin", side: "customer", labelKey: "signin.title" },
   // Adminium's sign-in link lands at `<surface>/c#<token>`: the sign-in, which opens it (read before the URL sync starts).
   { id: "signin-link", path: "c", view: "signin", side: "customer", labelKey: "signin.title" },
+  // The catalogue (slice 1): S3 and S17; S2 and S18 are reached with a course's id (`SURFACE_PARAMS`).
+  { id: "programmes", path: "programmes", view: "programmes", side: "customer", labelKey: "nav.programmes" },
+  { id: "saved", path: "saved", view: "saved", side: "customer", labelKey: "saved.title" },
+  // Enrol (slice 2): S4; S5 is reached with a course and a way (`SURFACE_PARAMS`).
+  { id: "membership", path: "membership", view: "membership", side: "customer", labelKey: "nav.membership" },
+  // Today (slice 3): S7 in its three shapes (the view `day`: the staff side owns `today`), My learning, and S15; S16 is reached with a session's id.
+  { id: "my-today", path: "today", view: "day", side: "customer", labelKey: "nav.today" },
+  { id: "learning", path: "learning", view: "learning", side: "customer", labelKey: "nav.learn" },
+  { id: "schedule", path: "schedule", view: "schedule", side: "customer", labelKey: "nav.schedule" },
+  // Lesson and talk (slice 4): S9, S10 and S19; S8 is reached with a lesson's id.
+  { id: "class", path: "class", view: "class", side: "customer", labelKey: "nav.class" },
+  { id: "rooms", path: "rooms", view: "rooms", side: "customer", labelKey: "rooms.title" },
+  { id: "messages", path: "messages", view: "messages", side: "customer", labelKey: "nav.messages" },
+  // Work (slice 5): the school's Work list; S11, S12 and S13 are reached with an assignment's id.
+  { id: "work", path: "work", view: "work", side: "customer", labelKey: "nav.work" },
+  // Results (slice 6): S14, and S22 for anyone; a report card's printed page and a QR's check are reached with an id.
+  { id: "grades", path: "grades", view: "grades", side: "customer", labelKey: "nav.grades" },
+  { id: "check", path: "check", view: "check", side: "customer", labelKey: "check.title" },
+  // Account (slice 7): S20, S20m (a tab is `money/<tab>`), S21, S23.
+  { id: "account", path: "account", view: "account", side: "customer", labelKey: "menu.account" },
+  { id: "money", path: "account/money", view: "money", side: "customer", labelKey: "money.title" },
+  { id: "team", path: "account/team", view: "team", side: "customer", labelKey: "menu.team" },
+  { id: "referrals", path: "account/referrals", view: "referrals", side: "customer", labelKey: "menu.referrals" },
+  // Guardians (slice 8): G1; G2 and F are reached with a student's id, the invitation with its token (`SURFACE_PARAMS`).
+  { id: "students", path: "students", view: "students", side: "customer", labelKey: "nav.students" },
+  // Shared (slice 9): Help; the legal pages are `legal/<kind>`.
+  { id: "help", path: "help", view: "help", side: "customer", labelKey: "help.title" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
   /*
@@ -59,3 +86,32 @@ export const SURFACE_NAV = [
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "staffnav.schoolSettings", requires: "table:@settings:update" },
   { id: "setup", path: "set-up", view: "setup", side: "staff", icon: "school", labelKey: "setup.title", requires: "table:@settings:update" },
 ] as const satisfies readonly Entry[];
+
+/** A course's id as it stands in a path: the row's id, never a slash. */
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** The screens a path with one parameter reaches: never in a sidebar, never in `surface.json`. */
+export const SURFACE_PARAMS = [
+  { id: "course", path: "courses", view: "course", side: "customer", rest: ID },
+  { id: "compare", path: "compare", view: "compare", side: "customer", rest: ID },
+  // S5: `enrol/<course>_<way>`, the way `o<offer>`, `free`, `credit` or `wait` (`src/screens/customer/enrol/route.ts`).
+  { id: "enrol", path: "enrol", view: "enrol", side: "customer", rest: ID },
+  // S16: `live/<session>`.
+  { id: "live", path: "live", view: "live", side: "customer", rest: ID },
+  // S8: `lesson/<lesson>`.
+  { id: "lesson", path: "lesson", view: "lesson", side: "customer", rest: ID },
+  // S11 `assignment/<id>`, S12 `peer/<assignment>`, S13 `quiz/<assignment>`.
+  { id: "assignment", path: "assignment", view: "assignment", side: "customer", rest: ID },
+  { id: "peer", path: "peer", view: "peer", side: "customer", rest: ID },
+  { id: "quiz", path: "quiz", view: "quiz", side: "customer", rest: ID },
+  // S14r `report/<id>`; S22 `check/<code>` (a certificate's QR).
+  { id: "report", path: "report", view: "report", side: "customer", rest: ID },
+  { id: "check-code", path: "check", view: "check", side: "customer", rest: ID },
+  { id: "money-tab", path: "account/money", view: "money", side: "customer", rest: ID },
+  { id: "student", path: "students", view: "student", side: "customer", rest: ID },
+  { id: "week", path: "students/week", view: "week", side: "customer", rest: ID },
+  { id: "invite", path: "guardian", view: "invite", side: "customer", rest: ID },
+  { id: "legal", path: "legal", view: "legal", side: "customer", rest: ID },
+  // An affiliate's link (S23): the courses, with the referral's consent line (D).
+  { id: "ref", path: "r", view: "home", side: "customer", rest: ID },
+] as const satisfies readonly SurfaceParamEntry<View>[];

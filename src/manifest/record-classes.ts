@@ -39,6 +39,7 @@ export const RECORD_CLASSES = [
     { n: 3, unit: "years", from: "created_at" },
   ),
   cls("attendance-notes", "Absence notes", { absence_notes: "person_id" }, { n: 2, unit: "years", from: "created_at" }),
+  cls("lesson-notes", "Lesson notes", { notes: "person_id" }, { n: 2, unit: "years", from: "created_at" }),
   cls("course-talk", "Questions and posts", { posts: "person_id", reports: "reporter_id" }, { n: 2, unit: "years", from: "created_at" }),
   cls("messages", "Messages with the school", { conversations: "person_id" }, { n: 2, unit: "years", from: "created_at" }),
   cls("report-cards", "Report cards", { report_cards: "person_id" }, { n: 10, unit: "years", from: "created_at" }),

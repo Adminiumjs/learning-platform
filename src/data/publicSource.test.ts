@@ -2,7 +2,7 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { describe, expect, it } from "vitest";
 
 import { SignInError, WaitingDoor } from "./port.ts";
-import { problemOf, publicSource } from "./publicSource.ts";
+import { listAll, problemOf, publicSource } from "./publicSource.ts";
 
 /** A client that answers what S6 asks, and nothing else. */
 function fakeClient(over: Partial<PublicClient> = {}): PublicClient {
@@ -56,5 +56,177 @@ describe("the public source", () => {
     expect(problemOf(err("PUBLIC_CODE_UNAVAILABLE")).problem).toBe("no-mail");
     expect(problemOf(new Error("x")).problem).toBe("other");
     expect(problemOf(new SignInError("expired")).problem).toBe("expired");
+  });
+});
+
+describe("the public source's catalogue (slice 1)", () => {
+  it("pages a list by offset until its total", async () => {
+    const all = Array.from({ length: 5 }, (_, i) => ({ id: i }));
+    const list = (async (_ref: string, o?: { offset?: number }) => {
+      const at = o?.offset ?? 0;
+      return { data: all.slice(at, at + 2), page: { limit: 2, offset: at, total: 5 } };
+    }) as PublicClient["list"];
+    expect(await listAll({ list }, "courses")).toEqual(all);
+  });
+  it("pages a list by cursor where the entry pages so", async () => {
+    const list = (async (_ref: string, o?: { cursor?: string }) =>
+      o?.cursor === undefined ? { data: [{ id: 1 }], cursor: { next: "n" } } : { data: [{ id: 2 }], cursor: { next: null } }) as PublicClient["list"];
+    expect(await listAll({ list }, "courses")).toEqual([{ id: 1 }, { id: 2 }]);
+  });
+  it("can't read a course's outline until LA24", async () => {
+    await expect(publicSource(fakeClient()).outline("1")).rejects.toBeInstanceOf(WaitingDoor);
+  });
+  it("saves on the course's own row: an update when it exists, a create when it doesn't", async () => {
+    const calls: string[] = [];
+    const port = publicSource(
+      fakeClient({
+        list: (async () => ({ data: [{ id: 9, course_id: 3, saved: false }] })) as PublicClient["list"],
+        update: (async (ref: string, id: string, v: Record<string, unknown>) => (calls.push(`update ${ref} ${id} ${JSON.stringify(v)}`), {})) as PublicClient["update"],
+        create: (async (ref: string, v: Record<string, unknown>) => (calls.push(`create ${ref} ${JSON.stringify(v)}`), {})) as PublicClient["create"],
+      }),
+    );
+    await port.setSaved("3", true);
+    await port.setSaved("4", true);
+    await port.setSaved("5", false);
+    expect(calls).toEqual(['update saved_courses 9 {"saved":true}', 'create saved_courses {"course_id":"4","saved":true}']);
+  });
+});
+
+describe("the public source's enrolments (slice 2)", () => {
+  it("joins a plan by its row's key, by the payment service, and goes to its page", async () => {
+    const asked: unknown[] = [];
+    const memberships = {
+      start: async (input: unknown) => (asked.push(input), { id: "9", next: "page", url: "https://pay.example/9" }),
+    } as unknown as PublicClient["memberships"];
+    expect(await publicSource(fakeClient({ memberships })).joinPlan("3", "en-US")).toBe("https://pay.example/9");
+    expect(asked).toEqual([{ plan: "3", way: "provider", locale: "en-US" }]);
+  });
+  it("reads the learner's memberships; the credits left wait on LA1", async () => {
+    const memberships = {
+      mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlan: null, actions: ["cancel", "change", "manage"] }] }),
+    } as unknown as PublicClient["memberships"];
+    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, can: { cancel: true, undo: false, change: true, manage: true } }]);
+  });
+  it("can't say whether a class is full (LA24), and every way of S5 but the waiting list waits", async () => {
+    const port = publicSource(fakeClient());
+    expect(await port.places("1")).toBeNull();
+    const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
+    expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["LA16"]);
+    expect(await waits({ way: "free", courseId: "1" })).toEqual(["LA1"]);
+    expect(await waits({ way: "credit", courseId: "1", membershipId: "1" })).toEqual(["LA1"]);
+    expect(await waits({ way: "guardian", offerId: "1" })).toEqual(["LA10"]);
+  });
+  it("joins the waiting list for the class", async () => {
+    const made: unknown[] = [];
+    const create = (async (ref: string, v: unknown) => (made.push([ref, v]), {})) as PublicClient["create"];
+    await publicSource(fakeClient({ create })).joinWaitingList("10", "4");
+    expect(made).toEqual([["waiting_list", { course_id: "10", class_id: "4" }]]);
+  });
+});
+
+describe("the public source's week (slice 3)", () => {
+  it("reads the learner's certificates", async () => {
+    const list = (async (ref: string) => ({ data: ref === "certificates" ? [{ id: 1, code: "CRT-0000000001", course_id: 1, title: "Portuguese for Newcomers (A1)", issued_on: "2026-09-28", revoked_at: null }] : [] })) as PublicClient["list"];
+    expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false }]);
+  });
+  it("the week and the live class wait on LA1 (and LA3), the calendar link on LA7", async () => {
+    const port = publicSource(fakeClient());
+    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
+    expect(await waits(port.agenda("2026-10-12", "2026-10-18"))).toEqual(["LA1"]);
+    expect(await waits(port.liveSession("9"))).toEqual(["LA1", "LA3"]);
+    expect(await waits(port.sendSessionCode("9", "7QK4"))).toEqual(["LA1"]);
+    expect(await waits(port.askLive("9", "?"))).toEqual(["LA1"]);
+    expect(await waits(port.calendarFeed())).toEqual(["LA7"]);
+    expect(await waits(port.resetCalendarFeed())).toEqual(["LA7"]);
+  });
+  it("counts from the real clock", () => {
+    const before = Date.now();
+    expect(publicSource(fakeClient()).now()).toBeGreaterThanOrEqual(before);
+  });
+});
+
+describe("the public source's lesson and talk (slice 4)", () => {
+  it("the lesson waits on LA1 and LA3; its notes, posts and rooms on LA1", async () => {
+    const port = publicSource(fakeClient());
+    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
+    expect(await waits(port.lesson("86"))).toEqual(["LA1", "LA3"]);
+    for (const p of [port.savePosition("86", 402), port.markDone("86", true), port.notes("86"), port.addNote("86", 1, "x"), port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")])
+      expect(await waits(p)).toEqual(["LA1"]);
+  });
+  it("reads the learner's conversations with their messages, the school speaking as one", async () => {
+    const list = (async (ref: string) => ({
+      data:
+        ref === "conversations"
+          ? [{ id: 1, subject: "Room 4 on Wednesday", state: "open", copies_guardian: true, created_at: "2026-10-12T16:50:00Z" }]
+          : ref === "conversation_messages"
+            ? [
+                { id: 2, conversation_id: 1, from: "person", body: "OK, thank you!", read_at: null, created_at: "2026-10-12T17:20:00Z" },
+                { id: 1, conversation_id: 1, from: "staff", staff_author: "marta", body: "Wednesday we meet in Room 4.", read_at: "2026-10-12T17:15:00Z", created_at: "2026-10-12T16:50:00Z" },
+              ]
+            : [],
+    })) as PublicClient["list"];
+    const [c] = await publicSource(fakeClient({ list })).conversations();
+    expect(c).toMatchObject({ id: "1", subject: "Room 4 on Wednesday", with: null, open: true, copiesGuardian: true });
+    expect(c!.messages.map((m) => [m.mine, m.body])).toEqual([
+      [false, "Wednesday we meet in Room 4."],
+      [true, "OK, thank you!"],
+    ]);
+  });
+  it("writes a reply, and a new conversation with its first message", async () => {
+    const made: [string, unknown][] = [];
+    const create = (async (ref: string, values: unknown) => {
+      made.push([ref, values]);
+      return { id: ref === "conversations" ? 5 : 9 };
+    }) as PublicClient["create"];
+    const port = publicSource(fakeClient({ create }));
+    await port.sendMessage("1", "Thanks");
+    expect(await port.startConversation("My invoice", null, "Is it paid?")).toBe("5");
+    expect(made).toEqual([
+      ["conversation_messages", { conversation_id: "1", body: "Thanks" }],
+      ["conversations", { subject: "My invoice" }],
+      ["conversation_messages", { conversation_id: "5", body: "Is it paid?" }],
+    ]);
+  });
+});
+
+describe("the public source's results (slice 6)", () => {
+  const lists: Record<string, Record<string, unknown>[]> = {
+    grades: [{ id: 1, grade_item_id: 11, mark: "78.00", comment: null }],
+    grade_items: [{ id: 11, course_id: 7, category_id: 21, title: "Homework 1", out_of: "100", position: 1 }],
+    grade_categories: [{ id: 21, course_id: 7, name: "Homework", weight: "30.00", position: 1 }],
+    courses: [{ id: 7, title: "B1 Evenings — Term 1", grade_scale: "percent", pass_mark: "60.00" }],
+    certificates: [{ code: "CRT-1", title: "B1", course_id: 7, issued_on: "2026-09-28", revoked_at: null }],
+  };
+  const asked: [string, unknown][] = [];
+  const list = (async (ref: string, q: unknown) => {
+    asked.push([ref, q]);
+    return { data: lists[ref] ?? [] };
+  }) as PublicClient["list"];
+  it("reads the released marks with their items and categories, decimals as numbers", async () => {
+    const [b1] = await publicSource(fakeClient({ list })).grades();
+    expect(b1).toEqual({ courseId: "7", title: "B1 Evenings — Term 1", scale: "percent", passMark: 60, categories: [{ name: "Homework", weight: 30 }], items: [{ id: "11", title: "Homework 1", category: "Homework", mark: 78, outOf: 100, comment: null }], waiting: [] });
+  });
+  it("checks a certificate by its code, without a name until the formula lands", async () => {
+    const check = await publicSource(fakeClient({ list })).checkCertificate(" crt-1 ");
+    expect(asked).toContainEqual(["certificates", { code: "CRT-1", limit: 1 }]);
+    expect(check).toEqual({ title: "B1", courseTitle: "B1 Evenings — Term 1", issuedOn: "2026-09-28", revokedAt: null, name: null, initials: false });
+  });
+});
+
+describe("the public source's work (slice 5)", () => {
+  it("work and peer feedback wait on LA1; the quiz on LA4", async () => {
+    const port = publicSource(fakeClient());
+    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
+    for (const p of [port.workList(), port.work("3"), port.saveDraft("3", "x"), port.handIn("3", "x", []), port.peerReview("4"), port.sendFeedback("1", ["Yes"], "x")]) expect(await waits(p)).toEqual(["LA1"]);
+    for (const p of [port.quiz("1"), port.startAttempt("1"), port.saveAnswer("9", 1, 0), port.handInAttempt("9")]) expect(await waits(p)).toEqual(["LA4"]);
+  });
+  it("asks for more time through the served extensions entry", async () => {
+    const made: [string, unknown][] = [];
+    const create = (async (ref: string, values: unknown) => {
+      made.push([ref, values]);
+      return { id: 3 };
+    }) as PublicClient["create"];
+    await publicSource(fakeClient({ create })).askExtension("3", "2026-10-17T22:59:00.000Z");
+    expect(made).toEqual([["extensions", { assignment_id: "3", until: "2026-10-17T22:59:00.000Z" }]]);
   });
 });

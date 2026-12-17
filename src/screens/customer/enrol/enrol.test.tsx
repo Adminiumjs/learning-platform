@@ -1,0 +1,133 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { catalogueOf } from "../../../data/catalogue.ts";
+import { sampleCatalogueRows, sampleExtras, sampleRows, sampleSource } from "../../../data/sampleSource.ts";
+import { schoolOf } from "../../../data/schoolRow.ts";
+import { I18nProvider } from "../../../i18n/index.tsx";
+import CoursePage from "../catalogue/CoursePage.tsx";
+import Enrol, { type EnrolProps } from "./Enrol.tsx";
+import Plans from "./Plans.tsx";
+import { enrolRest, parseEnrol } from "./route.ts";
+
+const MEMBER_REST = { renewsAt: null, cancelTakesAt: null, nextPlanId: null, can: { cancel: false, undo: false, change: false, manage: false } };
+
+const rows = sampleRows();
+const cat = catalogueOf(sampleCatalogueRows(rows), sampleExtras(rows));
+const school = schoolOf(rows["settings"]![0]!);
+const course = (title: string) => cat.courses.find((c) => c.title === title)!;
+const nop = () => undefined;
+const html = (node: React.ReactNode) => renderToStaticMarkup(<I18nProvider>{node}</I18nProvider>);
+const offerOf = (title: string, bundle = false) => cat.offers.find((o) => o.courseIds.includes(course(title).id) && o.bundle === bundle && !o.seats)!.id;
+const enrol = (title: string, way: EnrolProps["way"], over: Partial<EnrolProps> = {}) =>
+  html(
+    <Enrol cat={cat} school={school} course={course(title)} way={way} me={{ minor: false }} member={undefined} places={null} guardian={null} done={null} sending={false} onEnrol={nop} onWait={nop} onCourse={nop} onPlans={nop} {...over} />,
+  );
+
+describe("S5's address", () => {
+  it("is one segment: the course, then the way", () => {
+    for (const way of [{ kind: "offer", offerId: "7" }, { kind: "free" }, { kind: "credit" }, { kind: "wait" }] as const) {
+      expect(parseEnrol(enrolRest("12", way))).toEqual({ courseId: "12", way });
+    }
+    expect(parseEnrol("12_x")).toBeNull();
+    expect(parseEnrol("free")).toBeNull();
+    expect(parseEnrol(null)).toBeNull();
+  });
+});
+
+describe("the sample's enrolments (S5s)", () => {
+  it("Aylin holds Pick 3 with 2 of 3 credits left; using one leaves 1", async () => {
+    const port = sampleSource({ as: "aylin.demir@example.com" });
+    const [m] = await port.memberships();
+    expect(m).toMatchObject({ current: true, creditsLeft: 2 });
+    expect(await port.enrol({ way: "credit", courseId: course("Meetings in English").id, membershipId: m!.id })).toEqual({ kind: "opened", courseId: course("Meetings in English").id });
+    expect((await port.memberships())[0]!.creditsLeft).toBe(1);
+    expect((await port.holdings()).some((h) => h.courseId === course("Meetings in English").id && h.way === "credit")).toBe(true);
+  });
+  it("German A2 Intensive is full with 3 waiting; joining puts Hugo on the list", async () => {
+    const port = sampleSource({ as: "hugo.martins@example.com" });
+    const id = course("German A2 Intensive").id;
+    const places = (await port.places(id))!;
+    expect(places).toMatchObject({ full: true, waiting: 3, mine: false });
+    await port.joinWaitingList(id, places.classId);
+    expect(await port.places(id)).toMatchObject({ waiting: 4, mine: true });
+  });
+  it("Leo's guardian is Carla Santos, and asking her charges nothing", async () => {
+    const port = sampleSource({ as: "leo.santos@example.com" });
+    expect(await port.guardian()).toEqual({ name: "Carla Santos" });
+    expect(await port.enrol({ way: "guardian", offerId: offerOf("Pronunciation Lab: English sounds") })).toEqual({ kind: "asked", guardian: "Carla Santos" });
+  });
+  it("a purchase not started keeps 14 days to withdraw; started, none", async () => {
+    const port = sampleSource({ as: "hugo.martins@example.com" });
+    const kept = await port.enrol({ way: "buy", offerId: offerOf("Business English Emails"), parts: false, startNow: false });
+    expect(kept).toMatchObject({ kind: "paid", amount: 59, startNow: false });
+    if (kept.kind !== "paid") throw new Error();
+    expect(Date.parse(kept.withdrawUntil!) - Date.parse(kept.at)).toBe(14 * 86_400_000);
+    const started = await port.enrol({ way: "buy", offerId: offerOf("B1 Evenings — Term 1"), parts: true, startNow: true });
+    expect(started).toMatchObject({ amount: 140, withdrawUntil: null });
+  });
+  it("a visitor enrols in nothing", async () => {
+    await expect(sampleSource().enrol({ way: "free", courseId: "1" })).rejects.toThrow();
+  });
+});
+
+describe("S5 Enrol", () => {
+  it("a recorded course asks the digital start-now question, unticked, and says the VAT", () => {
+    const out = enrol("Business English Emails", { kind: "offer", offerId: offerOf("Business English Emails") });
+    expect(out).toContain("I want to start now. I understand that I lose my right to withdraw once I start.");
+    expect(out).not.toMatch(/type="checkbox"[^>]*checked/);
+    expect(out).toContain("Total, VAT 23% included");
+  });
+  it("a live course in parts: pay once or in 3 parts, and the service's start-now question", () => {
+    const out = enrol("B1 Evenings — Term 1", { kind: "offer", offerId: offerOf("B1 Evenings — Term 1") });
+    expect(out).toContain("Pay once · €420.00");
+    expect(out).toContain("3 parts of €140.00, one a month");
+    expect(out).toContain("If I withdraw, I pay for the sessions held.");
+  });
+  it("a minor's purchase goes to the guardian, or to the office when none is linked", () => {
+    const pron = { kind: "offer", offerId: offerOf("Pronunciation Lab: English sounds") } as const;
+    expect(enrol("Pronunciation Lab: English sounds", pron, { me: { minor: true }, guardian: { name: "Carla Santos" } })).toContain("Ask Carla");
+    const none = enrol("Pronunciation Lab: English sounds", pron, { me: { minor: true } });
+    expect(none).toContain("Ask Tessera Languages to link a guardian");
+    expect(none).not.toContain("Pay on the payment page");
+  });
+  it("a credit way with no credit left sends to the plans", () => {
+    expect(enrol("Meetings in English", { kind: "credit" }, { member: { id: "m", planId: "3", current: true, ending: false, paidThrough: null, endsAt: null, creditsLeft: 0, ...MEMBER_REST } })).toContain("See the membership plans");
+  });
+});
+
+describe("S2's ways lead somewhere this build serves", () => {
+  const page = (over: Partial<Parameters<typeof CoursePage>[0]>) =>
+    html(<CoursePage cat={cat} school={school} course={course("Meetings in English")} signedIn holding={undefined} saved={false} outline={{ status: "ready", value: [] }} onSave={nop} onCompare={nop} onEnrol={nop} onPlan={nop} {...over} />);
+  it("no Buy where checkout waits; plans still go to S4", () => {
+    const out = page({ can: { checkout: false, free: false, credit: false, waiting: false } });
+    expect(out).not.toContain(">Buy<");
+    expect(out).toContain(">Choose<");
+  });
+  it("a member's credit way reads her own credits (S2b)", () => {
+    const out = page({ member: { id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2, ...MEMBER_REST }, can: { checkout: true, free: true, credit: true, waiting: true } });
+    expect(out).toContain("Use 1 of your 2 credits");
+    expect(out).toContain(">Use a credit<");
+  });
+  it("a full course offers the waiting list in place of the ways", () => {
+    const out = html(
+      <CoursePage cat={cat} school={school} course={course("German A2 Intensive")} signedIn holding={undefined} saved={false} outline={{ status: "ready", value: [] }} onSave={nop} onCompare={nop} onEnrol={nop} places={{ classId: "4", full: true, waiting: 3, mine: false }} can={{ checkout: true, free: true, credit: true, waiting: true }} />,
+    );
+    expect(out).toContain("Join the waiting list");
+    expect(out).not.toContain(">Buy<");
+  });
+});
+
+describe("S4 plans", () => {
+  it("draws Join only while joining online is open", () => {
+    expect(html(<Plans cat={cat} school={school} memberships={[]} online sending={null} onJoin={nop} />).match(/>Join</g)).toHaveLength(3);
+    const closed = html(<Plans cat={cat} school={school} memberships={[]} online={false} sending={null} onJoin={nop} />);
+    expect(closed).not.toContain(">Join<");
+    expect(closed).toContain("Joining online isn&#x27;t open yet");
+  });
+  it("marks the learner's own plan and draws no Join on it", () => {
+    const out = html(<Plans cat={cat} school={school} memberships={[{ id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2, ...MEMBER_REST }]} online sending={null} onJoin={nop} />);
+    expect(out).toContain("Your plan");
+    expect(out.match(/>Join</g)).toHaveLength(2);
+  });
+});

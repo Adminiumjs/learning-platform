@@ -2,37 +2,154 @@
  * The school's own pages: the shell, the screen on show, the toast. Each slice
  * of T14 adds its screens to `SCREENS`.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { Shell } from "../components/Shell.tsx";
-import { CantReach, Loading, NothingYet } from "../components/States.tsx";
-import { Icon } from "../components/ui.tsx";
+import { CantReach, Loading, NotFound } from "../components/States.tsx";
+import { Btn, Icon } from "../components/ui.tsx";
 import { shapeFor } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { MessageKey } from "../i18n/messages.ts";
+import Compare from "../screens/customer/catalogue/Compare.tsx";
+import CoursePage from "../screens/customer/catalogue/CoursePage.tsx";
+import Courses from "../screens/customer/catalogue/Courses.tsx";
+import Programmes from "../screens/customer/catalogue/Programmes.tsx";
+import Saved from "../screens/customer/catalogue/Saved.tsx";
 import SignIn from "../screens/customer/SignIn.tsx";
-import { app, go, refresh, signOut, useApp } from "../state/app.ts";
+import Enrol from "../screens/customer/enrol/Enrol.tsx";
+import Plans from "../screens/customer/enrol/Plans.tsx";
+import { enrolRest, parseEnrol, type EnrolWay } from "../screens/customer/enrol/route.ts";
+import { firstLock, liveNow, nextLesson } from "../screens/customer/learn/agenda.ts";
+import Live, { liveStep } from "../screens/customer/learn/Live.tsx";
+import Schedule, { Feed } from "../screens/customer/learn/Schedule.tsx";
+import { AcademyToday, MyLearning, SchoolToday } from "../screens/customer/learn/Today.tsx";
+import { termWeek } from "../data/catalogue.ts";
+import { addDays, mondayOf, zonedDay } from "../i18n/format.ts";
+import type { EnrolDone, EnrolRequest, OutlineModule } from "../data/port.ts";
+import { app, go, refresh, refreshMine, setSaved, signInThen, signOut, useApp } from "../state/app.ts";
+import { useAsync } from "../state/useAsync.ts";
 import type { CustomerView } from "../surface-nav.ts";
-import { offered } from "./screens.ts";
+import { offered, partOffered } from "./screens.ts";
+import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes.tsx";
+import { CheckRoute, GradesRoute, ReportRoute } from "./ResultsRoutes.tsx";
+import { GuardianRoute, InviteRoute } from "./GuardianRoutes.tsx";
+import { AccountRoute, MoneyRoute, ReferralsRoute, TeamRoute, moneyTabOf } from "./AccountRoutes.tsx";
+import { Help } from "../screens/customer/shared/Help.tsx";
+import { LegalEmpty, LegalLinks, LegalPage, ReferralConsent } from "../screens/customer/shared/Legal.tsx";
+import { LEGAL_KINDS, type LegalKind } from "../data/port.ts";
+import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
 
 /** The menu item each view lights up. */
-const ACTIVE: Record<CustomerView, string | null> = { home: "courses", signin: null };
+const ACTIVE: Record<CustomerView, string | null> = {
+  home: "courses",
+  signin: null,
+  course: "courses",
+  compare: "courses",
+  programmes: "programmes",
+  saved: "learn",
+  membership: "plans",
+  enrol: "courses",
+  day: "today",
+  learning: "learn",
+  schedule: "schedule",
+  live: null,
+  lesson: "learn",
+  class: "class",
+  rooms: "class",
+  messages: "messages",
+  work: "work",
+  assignment: "learn",
+  peer: "learn",
+  quiz: "learn",
+  grades: "grades",
+  report: "grades",
+  check: null,
+  account: "account",
+  money: "account",
+  team: "account",
+  referrals: "account",
+  students: "students",
+  student: "students",
+  week: "students",
+  invite: null,
+  legal: null,
+  help: null,
+};
+
 
 export function CustomerApp() {
   const { t, locale, dir } = useI18n();
-  const { port, view, theme, school, me, modules, link, offline, toast } = useApp((s) => s);
+  const { port, view, rest, after, query, catalogue, mine, theme, school, me, modules, link, offline, toast } = useApp((s) => s);
+  const [sending, setSending] = useState<string | null>(null);
+  const [pickedPlan, setPickedPlan] = useState<string | null>(null);
+  const [done, setDone] = useState<{ rest: string; done: EnrolDone } | null>(null);
+  const [placesTick, setPlacesTick] = useState(0);
+  const outline = useAsync(async () => (port === null || view !== "course" || rest === null ? [] : port.outline(rest)), [port, view, rest]);
+  const enrolling = view === "enrol" ? parseEnrol(rest) : null;
+  const courseId = view === "course" ? rest : (enrolling?.courseId ?? null);
+  const places = useAsync(async () => (port === null || courseId === null ? null : port.places(courseId)), [port, courseId, me, placesTick]);
+  const online = useAsync(async () => (port === null || view !== "membership" ? null : port.joinOnline()), [port, view]);
+  const guardian = useAsync(async () => (port === null || view !== "enrol" || me?.minor !== true ? null : port.guardian()), [port, view, me]);
+  // Slice 3: the week (S7b, S7c, S15), the certificates and where each course picks up (S7), the live session (S16).
+  const [feed, setFeed] = useState<{ link: string | null } | null>(null);
+  const [joined, setJoined] = useState<ReadonlySet<string>>(new Set());
+  const [wrongCode, setWrongCode] = useState(false);
+  const [liveTick, setLiveTick] = useState(0);
+  const nowIso = port === null ? "" : new Date(port.now()).toISOString();
+  const zone = school?.zone ?? "UTC";
+  const dayNow = port === null ? "" : zonedDay(nowIso, zone);
+  const learnerShape = me === null ? "visitor" : shapeFor(modules, me);
+  const weekOn = port !== null && partOffered("day", "week", port.source) && (learnerShape === "academy" || learnerShape === "school");
+  const agenda = useAsync(
+    async () => (port === null || me === null || !((view === "day" && weekOn) || view === "schedule") ? null : port.agenda(mondayOf(dayNow), addDays(mondayOf(dayNow), 6))),
+    [port, view, me, weekOn, dayNow],
+  );
+  const certificates = useAsync(async () => (port === null || me === null || (view !== "day" && view !== "learning") ? [] : port.certificates()), [port, view, me]);
+  const heldIds = (mine?.holdings ?? []).filter((h) => h.state !== "ended").map((h) => h.courseId).join(",");
+  const outlines = useAsync(async () => {
+    if (port === null || me === null || (view !== "day" && view !== "learning")) return {};
+    const ids = heldIds === "" ? [] : heldIds.split(",");
+    const read = await Promise.all(ids.map((id) => port.outline(id).then((o) => [id, o] as const, () => [id, null] as const)));
+    return Object.fromEntries(read);
+  }, [port, view, me, heldIds]);
+  const live = useAsync(async () => (port === null || view !== "live" || rest === null ? null : port.liveSession(rest)), [port, view, rest, liveTick]);
+  // Slice 9: the owner's legal texts (the band links only what is written), and a referral link's visitor (D).
+  const legal = useAsync(async () => (port === null ? null : port.legal()), [port]);
+  const refCode = view === "home" && me === null ? rest : null;
+  const referrer = useAsync(async () => (port === null || refCode === null || !partOffered("home", "consent", port.source) ? null : port.referrer(refCode)), [port, refCode]);
+  const [consent, setConsent] = useState<"allowed" | "refused" | null>(null);
   useEffect(() => {
     if (toast === null) return;
     const id = setTimeout(() => app.set({ toast: null }), 4000);
     return () => clearTimeout(id);
   }, [toast]);
   if (port === null) return null;
-  const isOffered = (v: CustomerView) => offered(v, port.source);
-  const shape = me === null ? "visitor" : shapeFor(modules, me);
+  // Team and Referrals are offered to a learner who bought seats or refers people.
+  const isOffered = (v: CustomerView) => offered(v, port.source) && (v !== "team" || mine?.roles.team === true) && (v !== "referrals" || mine?.roles.affiliate === true);
+  // The band links the pages written, and Accessibility only where its door is served (LA14).
+  const legalKinds: readonly LegalKind[] =
+    legal.status === "ready" && legal.value !== null ? LEGAL_KINDS.filter((k) => legal.value!.texts[k] !== undefined && (k !== "accessibility" || partOffered("legal", "accessibility", port.source))) : [];
+  // A guardian (slice 8) has the guardian's menus and lands on G1.
+  const shape = me === null ? "visitor" : me.guards ? "guardian" : shapeFor(modules, me);
   const body = (() => {
     if (school === null) return offline ? null : <Loading />;
     if (offline) return <CantReach school={school.name} onRetry={() => void refresh()} />;
     switch (view) {
+      case "legal": {
+        const kind = LEGAL_KINDS.find((k) => k === rest);
+        const shelf = legal.status === "ready" ? legal.value : null;
+        if (legal.status === "loading") return <Loading />;
+        if (kind === undefined || shelf === null) return <NotFound onCourses={() => go("home")} />;
+        // An empty page: nothing links to it; the owner's preview shows it empty (C-acc-empty). Only the sample knows it is
+        // a preview: a connected build cannot tell the owner from a customer until LA31.
+        if (shelf.texts[kind] === undefined) return port.source === "sample" ? <LegalEmpty kind={kind} studio={null} /> : <NotFound onCourses={() => go("home")} />;
+        if (!legalKinds.includes(kind)) return <NotFound onCourses={() => go("home")} />;
+        // The online way to withdraw (S20m), once signed in; a visitor signs in first.
+        const withdrawOn = partOffered("money", "withdraw", port.source);
+        return <LegalPage kind={kind} shelf={shelf} onWithdraw={withdrawOn ? () => (me === null ? signInThen("money", "withdraw") : go("money", "withdraw")) : undefined} />;
+      }
+      case "help":
+        return <Help />;
       case "signin":
         return (
           <SignIn
@@ -41,18 +158,403 @@ export function CustomerApp() {
             link={link}
             onLinkTaken={() => app.set({ link: null })}
             onSignedIn={() => {
-              void refresh().then(() => go("home"));
+              void refresh().then(() => {
+                app.set({ after: null });
+                go(after?.view ?? "day", after?.rest ?? null);
+              });
             }}
             onBack={() => go("home")}
           />
         );
+    }
+    if (catalogue === null) return <Loading />;
+    const held = new Set((mine?.holdings ?? []).filter((h) => h.state !== "ended").map((h) => h.courseId));
+    const open = (id: string) => go("course", id);
+    // Today, as the school's pages count days (`YYYY-MM-DD`), by the source's clock.
+    const today = zonedDay(new Date(port.now()).toISOString(), school.zone);
+    const course = courseId === null ? undefined : catalogue.courses.find((c) => c.id === courseId);
+    const src = port.source;
+    const can = { checkout: partOffered("enrol", "checkout", src), free: partOffered("enrol", "free", src), credit: partOffered("enrol", "credit", src), waiting: partOffered("enrol", "waiting", src) };
+    const member = (mine?.memberships ?? []).find((x) => x.current);
+    const value = <T,>(a: { status: string; value?: T }): T | null => (a.status === "ready" ? (a.value ?? null) : null);
+    const toEnrol = (c: string, way: EnrolWay) => (me === null ? signInThen("enrol", enrolRest(c, way)) : go("enrol", enrolRest(c, way)));
+    switch (view) {
+      case "students":
+      case "student":
+      case "week":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <GuardianRoute port={port} school={school} view={view} rest={rest} />;
+      case "invite":
+        return <InviteRoute port={port} school={school} token={rest} />;
       case "home":
-        return <NothingYet title={t("state.nothingCourses")} text={t("state.nothingCoursesSub")} />;
+        if (me?.guards === true && isOffered("students")) return <GuardianRoute port={port} school={school} view="students" rest={null} />;
+        return (
+          <>
+            {referrer.status === "ready" && referrer.value !== null && consent === null ? (
+              <ReferralConsent school={school.name} name={referrer.value} onAllow={() => setConsent("allowed")} onRefuse={() => setConsent("refused")} />
+            ) : null}
+          <Courses
+            cat={catalogue}
+            school={school}
+            held={held}
+            query={query}
+            onQuery={(q) => app.set({ query: q })}
+            onOpen={open}
+            onSaved={me !== null ? () => go("saved") : undefined}
+            savedCount={mine?.saved.length ?? 0}
+          />
+          </>
+        );
+      case "course":
+        if (course === undefined) return <NotFound onCourses={() => go("home")} />;
+        return (
+          <CoursePage
+            cat={catalogue}
+            school={school}
+            course={course}
+            signedIn={me !== null}
+            holding={(mine?.holdings ?? []).find((h) => h.courseId === course.id && h.state !== "ended")}
+            saved={(mine?.saved ?? []).includes(course.id)}
+            outline={partOffered("course", "outline", port.source) ? outline : { status: "waiting", waits: ["LA24"] }}
+            now={new Date(port.now()).toISOString()}
+            onSave={(on) => void setSaved(course.id, on)}
+            onCompare={() => go("compare", course.id)}
+            member={member}
+            places={value(places)}
+            can={can}
+            onEnrol={(way) => toEnrol(course.id, way)}
+            onPlan={(planId) => {
+              setPickedPlan(planId);
+              go("membership");
+            }}
+          />
+        );
+      case "compare":
+        if (course === undefined) return <NotFound onCourses={() => go("home")} />;
+        return <Compare cat={catalogue} school={school} course={course} onBack={() => go("course", course.id)} />;
+      case "programmes":
+        return (
+          <Programmes
+            cat={catalogue}
+            school={school}
+            today={today}
+            signedIn={me !== null}
+            applications={mine?.applications ?? []}
+            sending={sending}
+            onOpenCourse={open}
+            onApply={(programmeId, termId) => {
+              if (me === null) {
+                signInThen("programmes");
+                return;
+              }
+              setSending(programmeId);
+              port
+                .apply(programmeId, termId)
+                .then(() => refreshMine())
+                .then(
+                  () => app.set({ toast: "programme.sent" }),
+                  () => app.set({ toast: "programme.notSent" }),
+                )
+                .finally(() => setSending(null));
+            }}
+          />
+        );
+      case "membership":
+        return (
+          <Plans
+            cat={catalogue}
+            school={school}
+            memberships={mine?.memberships ?? []}
+            online={value(online)}
+            sending={sending}
+            picked={pickedPlan}
+            onJoin={(planId) => {
+              if (me === null) {
+                signInThen("membership");
+                return;
+              }
+              setSending(planId);
+              port
+                .joinPlan(planId, locale)
+                .then(
+                  (url) => {
+                    if (url !== null) window.location.assign(url);
+                    else if (src === "sample") app.set({ toast: "plans.sample" });
+                    else void refreshMine();
+                  },
+                  () => app.set({ toast: "plans.notJoined" }),
+                )
+                .finally(() => setSending(null));
+            }}
+          />
+        );
+      case "enrol": {
+        if (enrolling === null || course === undefined) return <NotFound onCourses={() => go("home")} />;
+        const way = enrolling.way;
+        const part = way.kind === "offer" ? (me?.minor === true ? "guardian" : "checkout") : way.kind === "wait" ? "waiting" : way.kind;
+        if (!partOffered("enrol", part, src)) return <NotFound onCourses={() => go("home")} />;
+        if (me === null)
+          return (
+            <div className="narrow col" style={{ gap: 14 }}>
+              <h1 className="h1">{t("enrol.title")}</h1>
+              <p className="sub">{t("enrol.signIn")}</p>
+              <Btn kind="primary" onClick={() => signInThen("enrol", rest)}>
+                {t("shell.signIn")}
+              </Btn>
+            </div>
+          );
+        const send = (req: EnrolRequest) => {
+          setSending("enrol");
+          port
+            .enrol(req)
+            .then(
+              (d) => {
+                if (d.kind === "page") {
+                  window.location.assign(d.url);
+                  return;
+                }
+                setDone({ rest: rest ?? "", done: d });
+                if (src === "sample" && d.kind === "paid") app.set({ toast: "enrol.sampleSent" });
+                return refreshMine();
+              },
+              () => app.set({ toast: "enrol.notSent" }),
+            )
+            .finally(() => setSending(null));
+        };
+        return (
+          <Enrol
+            cat={catalogue}
+            school={school}
+            course={course}
+            way={way}
+            me={me}
+            member={member}
+            places={value(places)}
+            guardian={value(guardian)}
+            done={done !== null && done.rest === rest ? done.done : null}
+            sending={sending === "enrol"}
+            onEnrol={send}
+            onWait={(classId) => {
+              setSending("enrol");
+              port
+                .joinWaitingList(course.id, classId)
+                .then(
+                  () => {
+                    app.set({ toast: "enrol.listed" });
+                    setPlacesTick((n) => n + 1);
+                  },
+                  () => app.set({ toast: "enrol.notSent" }),
+                )
+                .finally(() => setSending(null));
+            }}
+            onCourse={() => go("course", course.id)}
+            onPlans={() => go("membership")}
+          />
+        );
+      }
+      case "day":
+      case "learning": {
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        // A guardian holds no course (D45): their first page is G1.
+        if (me.guards && isOffered("students")) return <GuardianRoute port={port} school={school} view="students" rest={null} />;
+        const week = termWeek(catalogue, today);
+        const a = value(agenda);
+        if (view === "day" && weekOn && a === null) return agenda.status === "error" ? <CantReach school={school.name} onRetry={agenda.reload} /> : <Loading />;
+        if (view === "day" && weekOn && a !== null) {
+          if (shape === "school")
+            return <SchoolToday school={school} name={(me.name ?? "").split(" ")[0] ?? ""} agenda={a} now={nowIso} term={week === null ? null : { name: week.term.name, week: week.week }} onWork={isOffered("assignment") ? openWork : undefined} />;
+          const s = liveNow(a.items, nowIso);
+          const o = s === null ? null : (value(outlines) as Record<string, OutlineModule[] | null> | null)?.[s.courseId];
+          return <AcademyToday school={school} agenda={a} now={nowIso} week={week === null ? null : { week: week.week, of: week.of }} lock={o == null ? null : firstLock(o, nowIso)} onLive={(id) => go("live", id)} onDue={isOffered("assignment") ? openWork : undefined} />;
+        }
+        const outs = (value(outlines) ?? {}) as Record<string, OutlineModule[] | null>;
+        const next = Object.fromEntries(
+          (mine?.holdings ?? []).flatMap((h) => {
+            const o = outs[h.courseId];
+            return o === undefined || o === null ? [] : [[h.courseId, nextLesson(o, h.lessonsDone ?? 0, nowIso)]];
+          }),
+        );
+        return (
+          <MyLearning
+            cat={catalogue}
+            school={school}
+            holdings={mine?.holdings ?? []}
+            certificates={value(certificates) ?? []}
+            member={member}
+            next={next}
+            title={view === "day" ? t("nav.today") : undefined}
+            onResume={(id) => {
+              const n = next[id];
+              if (n?.open === true && isOffered("lesson")) go("lesson", n.id);
+              else open(id);
+            }}
+            onUseCredit={() => go("home")}
+            onCourses={() => go("home")}
+          />
+        );
+      }
+      case "schedule": {
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        const a = value(agenda);
+        if (a === null) return agenda.status === "error" ? <CantReach school={school.name} onRetry={agenda.reload} /> : <Loading />;
+        const week = termWeek(catalogue, today);
+        const holidays = catalogue.breaks.filter((b) => b.kind === "holiday" && (week === null || b.termId === null || b.termId === week.term.id));
+        const feedOn = partOffered("schedule", "feed", src);
+        return (
+          <>
+            <Schedule
+              school={school}
+              title={shape === "school" ? t("nav.timetable") : t("nav.schedule")}
+              agenda={a}
+              monday={mondayOf(today)}
+              today={today}
+              week={week === null ? null : { week: week.week, of: week.of }}
+              holidays={holidays}
+              onFeed={
+                feedOn
+                  ? () => {
+                      setFeed({ link: null });
+                      port.calendarFeed().then(
+                        (link) => setFeed({ link }),
+                        () => {
+                          setFeed(null);
+                          app.set({ toast: "state.notSaved" });
+                        },
+                      );
+                    }
+                  : undefined
+              }
+            />
+            {feed !== null ? (
+              <div className="dlg-back" onClick={(e) => e.target === e.currentTarget && setFeed(null)}>
+                <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="feed-title">
+                  <Feed
+                    link={feed.link}
+                    sending={sending === "feed"}
+                    onClose={() => setFeed(null)}
+                    onCopy={() => {
+                      if (feed.link === null) return;
+                      navigator.clipboard?.writeText(feed.link).then(
+                        () => app.set({ toast: "feed.copied" }),
+                        () => app.set({ toast: "feed.notCopied" }),
+                      );
+                    }}
+                    onReset={() => {
+                      setSending("feed");
+                      port
+                        .resetCalendarFeed()
+                        .then(
+                          (link) => {
+                            setFeed({ link });
+                            app.set({ toast: "feed.wasReset" });
+                          },
+                          () => app.set({ toast: "state.notSaved" }),
+                        )
+                        .finally(() => setSending(null));
+                    }}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </>
+        );
+      }
+      case "live": {
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        const l = value(live);
+        if (live.status === "error") return <NotFound onCourses={() => go("day")} />;
+        if (l === null) return <Loading />;
+        return (
+          <Live
+            school={school}
+            live={l}
+            now={nowIso}
+            step={liveStep(l, nowIso, joined.has(l.id))}
+            sending={sending === "live"}
+            wrongCode={wrongCode}
+            onBack={() => go("day")}
+            onQuiz={l.quiz?.assignmentId != null && isOffered("quiz") ? () => go("quiz", l.quiz!.assignmentId!) : undefined}
+            onJoin={() => {
+              if (l.meetingLink !== null) window.open(l.meetingLink, "_blank", "noopener,noreferrer");
+              setJoined(new Set([...joined, l.id]));
+            }}
+            onCode={(code) => {
+              setSending("live");
+              port
+                .sendSessionCode(l.id, code)
+                .then(
+                  (ok) => {
+                    setWrongCode(!ok);
+                    if (ok) setLiveTick((n) => n + 1);
+                  },
+                  () => app.set({ toast: "live.notSent" }),
+                )
+                .finally(() => setSending(null));
+            }}
+            onAsk={(text) => {
+              port.askLive(l.id, text).then(
+                () => app.set({ toast: "live.asked" }),
+                () => app.set({ toast: "live.notAsked" }),
+              );
+            }}
+          />
+        );
+      }
+      case "lesson":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <LessonRoute port={port} school={school} lessonId={rest} />;
+      case "class":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <ClassRoute port={port} school={school} cat={catalogue} holdings={mine?.holdings ?? []} />;
+      case "rooms":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <RoomsRoute port={port} school={school} />;
+      case "messages":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <MessagesRoute port={port} school={school} me={me} />;
+      case "account":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <AccountRoute port={port} school={school} me={me} onSignOutEverywhere={() => void signOut(true)} />;
+      case "money":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <MoneyRoute port={port} school={school} me={me} tab={moneyTabOf(rest)} />;
+      case "team":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <TeamRoute port={port} school={school} />;
+      case "referrals":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <ReferralsRoute port={port} school={school} me={me} />;
+      case "grades":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <GradesRoute port={port} school={school} me={me} />;
+      case "report":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <ReportRoute port={port} school={school} me={me} reportId={rest} />;
+      case "check":
+        return <CheckRoute key={rest ?? ""} port={port} school={school} code={rest} />;
+      case "work":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <WorkListRoute port={port} school={school} />;
+      case "assignment":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <AssignmentRoute port={port} school={school} now={nowIso} assignmentId={rest} source={src} />;
+      case "peer":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <PeerRoute port={port} school={school} assignmentId={rest} />;
+      case "quiz":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <QuizRoute port={port} school={school} now={nowIso} assignmentId={rest} onSignIn={() => go("signin")} />;
+      case "saved":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <Saved cat={catalogue} saved={mine?.saved ?? []} today={today} onOpen={open} onRemove={(id) => void setSaved(id, false)} onCourses={() => go("home")} />;
     }
   })();
   return (
+    <LegalLinks.Provider value={{ kinds: legalKinds, open: (k) => go("legal", k) }}>
     <div className="lp" data-side="customer" data-theme={theme} data-signed-in={me !== null} dir={dir} lang={locale}>
-      {school === null ? (
+      {school !== null && view === "live" && me !== null ? (
+        body
+      ) : school === null ? (
         <main id="main" className="shell-main">
           {offline ? <CantReach school="" onRetry={() => void refresh()} /> : body}
         </main>
@@ -60,11 +562,21 @@ export function CustomerApp() {
         <Shell
           school={school}
           shape={shape}
-          active={ACTIVE[view]}
+          active={view === "schedule" && shape === "school" ? "timetable" : shape === "guardian" && (view === "home" || view === "day" || view === "learning") ? "students" : shape === "guardian" && view === "student" && app.get().wardTab === "messages" ? "messages" : shape === "guardian" && view === "money" ? "invoices" : ACTIVE[view]}
           who={me === null ? null : (me.name ?? me.email ?? "")}
           email={me?.email ?? null}
           isOffered={isOffered}
-          go={go}
+          go={(v) => {
+            // The guardian's Messages and Invoices open G2's Messages tab and S20m's Invoices.
+            if (shape === "guardian" && v === "student") app.set({ wardTab: "messages" });
+            if (shape === "guardian" && v === "money") return go("money", "invoices");
+            go(v);
+          }}
+          query={query}
+          onSearch={(q) => {
+            app.set({ query: q });
+            if (view !== "home") go("home");
+          }}
           onSignIn={() => go("signin")}
           onSignOutEverywhere={() => void signOut(true)}
         >
@@ -74,9 +586,11 @@ export function CustomerApp() {
       {toast !== null ? (
         <div role="status" className="toast">
           <Icon name="circle-check" size={16} />
-          <span>{t(toast as MessageKey)}</span>
+          {/* A key, or words already filled in (a name in them). */}
+          <span>{(t(toast as MessageKey) as string | undefined) ?? toast}</span>
         </div>
       ) : null}
     </div>
+    </LegalLinks.Provider>
   );
 }
