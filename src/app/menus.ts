@@ -1,0 +1,54 @@
+/**
+ * The student's menus by shape (A-shell; plan §9.3), the guardian's and the
+ * visitor's, from the comps' `MENUS` (`lib.mjs`). Account is the avatar, top
+ * right, on every shape (PN4, DP92-3). An item names the customer view it opens
+ * once its slice draws it; until then it has none and is not drawn.
+ */
+import type { IconName } from "../components/icons.ts";
+import type { MessageKey } from "../i18n/messages.ts";
+import type { Shape } from "../data/port.ts";
+import type { CustomerView } from "../surface-nav.ts";
+
+export interface MenuItem {
+  id: string;
+  labelKey: MessageKey;
+  icon: IconName;
+  /** The view it opens; null until its slice (the slice is named beside it). */
+  view: CustomerView | null;
+}
+
+const item = (id: string, labelKey: MessageKey, icon: IconName, view: CustomerView | null = null): MenuItem => ({ id, labelKey, icon, view });
+
+export type MenuShape = Shape | "visitor" | "guardian";
+
+export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
+  creator: [item("learn", "nav.learn", "book-open") /* S7, slice 3 */, item("courses", "nav.courses", "layout-grid", "home") /* S1, slice 1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
+  academy: [
+    item("today", "nav.today", "house") /* S7, slice 3 */,
+    item("learn", "nav.learn", "book-open") /* S7, slice 3 */,
+    item("schedule", "nav.schedule", "calendar-days") /* S15, slice 3 */,
+    item("class", "nav.class", "users-round") /* S10, slice 4 */,
+    item("grades", "nav.grades", "award") /* S14, slice 6 */,
+  ],
+  school: [
+    item("today", "nav.today", "house") /* S7c, slice 3 */,
+    item("timetable", "nav.timetable", "calendar-days") /* S15, slice 3 */,
+    item("work", "nav.work", "notebook-pen") /* S11, slice 5 */,
+    item("grades", "nav.grades", "award") /* S14, slice 6 */,
+    item("messages", "nav.messages", "message-square") /* S19, slice 4 */,
+  ],
+  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers") /* S3, slice 1 */, item("plans", "nav.membership", "repeat") /* S4, slice 2 */],
+  guardian: [item("students", "nav.students", "users-round") /* G1, slice 8 */, item("messages", "nav.messages", "message-square") /* S19, slice 8 */, item("invoices", "nav.invoices", "receipt") /* S20, slice 7 */],
+};
+
+/** The avatar's Account menu (A-shell "Avatar menu"), above Sign out everywhere: S20's parts, slice 7. */
+export const ACCOUNT_ITEMS: readonly MenuItem[] = [
+  item("account", "menu.account", "user-round"),
+  item("purchases", "menu.purchases", "receipt"),
+  item("devices", "menu.devices", "smartphone"),
+];
+
+/** The items to draw: those whose screen exists and is offered here (`all` draws every item, for the gallery). */
+export function menuItems(shape: MenuShape, isOffered: (view: CustomerView) => boolean, all = false): MenuItem[] {
+  return MENUS[shape].filter((i) => all || (i.view !== null && isOffered(i.view)));
+}

@@ -232,7 +232,7 @@ src/
   styles/      tokens.css (design tokens + accent), base.css, components.css,
                screen-<view>.css
 db/            schema.sql, seed.sql + the demo-data toolkit (db/README.md)
-public/fonts/  self-hosted Manrope + JetBrains Mono (woff2)
+public/fonts/  self-hosted Manrope, JetBrains Mono and IBM Plex Sans Arabic (woff2; Plex under the OFL, beside it)
 manifest.json  the Adminium install spec (17 tables, 9 pages, 2 roles)
 ```
 
