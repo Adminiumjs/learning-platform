@@ -13,6 +13,7 @@ import { StaffApp } from "../app/StaffApp.tsx";
 import SetUp from "../screens/staff/SetUp.tsx";
 import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
 import Instructors, { loadInstructors, type InstructorsData } from "../screens/staff/Instructors.tsx";
+import Memberships from "../screens/staff/Memberships.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -147,6 +148,10 @@ const BOARDS: Record<string, () => ReactNode> = {
   o4: () => owned("instructors", <O4 />, "head"),
   "o4-owner": () => owned("instructors", <O4 persona="ines" />, "ines"),
   "o4-handover": () => owned("instructors", <O4 dialog="handover" />, "head"),
+  o10: () => owned("memberships", <Memberships port={sampleStaff("beatriz")} />, "beatriz"),
+  "o10-member": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ member: "3" }} />, "beatriz"),
+  "o10-price": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "price" }} />, "beatriz"),
+  "o10-plan": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "plan" }} />, "beatriz"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),

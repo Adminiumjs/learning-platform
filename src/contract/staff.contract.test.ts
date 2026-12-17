@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
 import { figuresFromRows } from "../reports/o8.ts";
+import { loadMemberships, movePrice, savePlan } from "../screens/staff/Memberships.tsx";
 import { handOver, handOverPlan, inviteStaff, loadInstructors, review, rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
 import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
@@ -204,6 +205,30 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const v = { name: "Ana Prates", email: "ana.prates@example.com", kind: "teacher" };
           await expect(inviteStaff(await at.port("head"), v, t)).rejects.toThrow();
           expect(await inviteStaff(await at.port("owner"), v, t)).toMatchObject({ name: "Ana Prates", kind: "teacher" });
+        });
+      });
+
+      describe("O10 memberships, as finance", () => {
+        it("saves a collection plan, takes a course off it, and moves a plan's price", async () => {
+          const port = await at.port("finance");
+          const d = await loadMemberships(port);
+          const ids = d.courses.filter((c) => c["kind"] === "recorded").slice(0, 2).map((c) => String(c["id"]));
+          const row = await savePlan(port, d, null, { name: "Starter", price: "9", covers: "collection", credits: "", description: "Two courses", courses: ids }, t);
+          await savePlan(port, await loadMemberships(port), row, { name: "Starter", price: "9", covers: "collection", credits: "", description: "One course", courses: [ids[0]!] }, t);
+          const after = await loadMemberships(port);
+          expect(after.planCourses.filter((pc) => pc["plan_id"] === row["id"]).map((pc) => String(pc["course_id"]))).toEqual([ids[0]]);
+          const library = after.plans.find((p) => p["name"] === "Library")!;
+          // No members on a sample install (LA28): the plan moves, nobody is moved.
+          expect(await movePrice(port, after, library, "21", t)).toEqual({ moved: 0, left: 0 });
+          expect(Number((await port.rows("membership_plans")).find((p) => p["id"] === library["id"])!["price"])).toBe(21);
+        });
+        it("Adminium's desk keeps no record of a row it never made", async () => {
+          expect(await (await at.port("finance")).memberPanel(999999)).toBeNull();
+        });
+        it("the office may not edit a plan", async () => {
+          const office = await at.port("office");
+          const [plan] = await office.rows("membership_plans");
+          await expect(office.update("membership_plans", plan!["id"], { price: 30 })).rejects.toThrow();
         });
       });
     });

@@ -12,7 +12,7 @@ import { foldAnswers, reportQueries, type ReportScope } from "../reports/o8.ts";
 import { APP_KEY } from "../surface-nav.ts";
 import { normalise } from "./columns.ts";
 import { roleOf } from "./nav.ts";
-import type { ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
+import type { MemberPanel, ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
 
 const PAGE = 500;
 
@@ -77,6 +77,21 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       }
     },
     create: async (ref, values) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {}),
+    remove: async (ref, id) => {
+      await send(await dataPath(ref, id), "DELETE");
+    },
+    memberPanel: async (memberId) => {
+      const query = `connectionId=${encodeURIComponent(await transport.connection())}&table=${encodeURIComponent(await transport.tableId(config.tables["memberships"] ?? "memberships"))}&memberKey=${encodeURIComponent(String(memberId))}`;
+      try {
+        return (await transport.get<{ data: MemberPanel | null }>(`/api/v1/payments/memberships/member?${query}`)).data;
+      } catch (error) {
+        if ((error as { status?: number }).status === 404) return null;
+        throw error;
+      }
+    },
+    memberAction: async (id, input) => {
+      await send("/api/v1/payments/memberships/action", "POST", { id, ...input });
+    },
     update: async (ref, id, patch) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref, id), "PATCH", { values: patch })).data ?? {}),
     reports: async (scope) => {
       const connectionId = await transport.connection();

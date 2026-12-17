@@ -63,10 +63,14 @@
 
 /* Layouts the O screens share: two columns from 1200 px, a grid of cards. */
 .lp .s-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
-@media (min-width: 1200px) { .lp .s-cols.even { grid-template-columns: 1fr 1fr; align-items: stretch; } .lp .s-cols.r14 { grid-template-columns: 1.4fr 1fr; align-items: stretch; } .lp .s-cols.r15 { grid-template-columns: 1.5fr 1fr; align-items: stretch; } }
+@media (min-width: 1200px) { .lp .s-cols.even { grid-template-columns: 1fr 1fr; align-items: stretch; } .lp .s-cols.r14 { grid-template-columns: 1.4fr 1fr; align-items: stretch; } .lp .s-cols.r15 { grid-template-columns: 1.5fr 1fr; align-items: stretch; } .lp .s-cols.r13 { grid-template-columns: 1.3fr 1fr; align-items: stretch; } }
 .lp .s-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 1199px) { .lp .s-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1199px) { .lp .s-cols { grid-template-columns: 1fr; } }
 .lp .s-grid { display: grid; gap: 16px; }
 .lp .s-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .lp .kpi b .tiny { font-family: var(--font-text); font-weight: 600; font-size: 13px; }
+
+/* A name in a table that opens its record: the text, underlined on hover, a real button for the keyboard. */
+.lp .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.lp .linklike:hover b, .lp .linklike:focus-visible b { text-decoration: underline; }

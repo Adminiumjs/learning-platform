@@ -33,6 +33,7 @@ export function sampleExtra(): SampleExtra {
   type Inv = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; way?: string; reverseCharge?: boolean; seats?: number; perSeat?: number };
   return {
     factor: Object.fromEntries((D.STAFF as { id: string; factor: boolean }[]).map((s) => [s.id, s.factor])),
+    members: sampleMembers(),
     // The comps' one application is the sample's first (Samir's, for B1 Evenings — Term 2).
     answers: { "1": (D.APPLICATIONS as { answers: [string, string][] }[])[0]!.answers },
     // The comps keep money in cents.
@@ -104,6 +105,17 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
       Object.assign(row, patch);
       return { ...row };
     },
+    remove: async (ref, rowId) => {
+      refuse(ref, "delete");
+      const rows = rowsOf(ref);
+      const at = rows.findIndex((r) => r["id"] === rowId);
+      if (at >= 0) rows.splice(at, 1);
+    },
+    // The sample's members are drawings (LA28): Adminium's desk keeps no record of them.
+    memberPanel: async () => null,
+    memberAction: async () => {
+      throw Object.assign(new Error("The sample's members aren't kept by Adminium."), { status: 404, code: "NOT_FOUND" });
+    },
     reports: async (scope) => {
       const all = Object.fromEntries(Object.keys(base).map((ref) => [ref, rowsOf(ref)]));
       return figuresFromRows({ ...scope, connectionId: "sample", table: (ref) => ref }, all, (v) => (typeof v === "string" ? (v.length === 10 ? v : dayIn(v, ZONE)) : null));
@@ -116,4 +128,37 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     addSample: async () => undefined,
     extra: sampleExtra(),
   };
+}
+
+/** O10's members from the comps' list (LA28), shaped as the memberships, periods and credit unlocks tables. */
+function sampleMembers(): SampleExtra["members"] {
+  const rows = sampleRows();
+  type M = { person: string; name?: string; plan: string; status: string; since: string; paidThrough: string; lapsedOn?: string; periods: string[]; failed?: string };
+  type P = { id: string; name: string; price: number };
+  type C = { person: string; period: string; used: { course: string; on: string }[] };
+  const planId = (key: string) => rows["membership_plans"]!.find((p) => p["name"] === (D.PLANS as P[]).find((x) => x.id === key)!.name)!["id"];
+  const nameOf = (m: M) => m.name ?? (D.person(m.person) as { name: string }).name;
+  const personId = (m: M) => rows["people"]!.find((p) => p["name"] === nameOf(m))?.["id"] ?? null;
+  const memberships = (D.MEMBERSHIPS as M[]).map((m, i) => ({
+    id: i + 1,
+    person_id: personId(m),
+    name: nameOf(m),
+    plan_id: planId(m.plan),
+    status: m.status === "current" ? "active" : m.status,
+    paid_through: m.paidThrough,
+    joined_at: `${m.since}T09:00:00.000Z`,
+    failed_on: m.failed ?? null,
+  }));
+  const periods = (D.MEMBERSHIPS as M[]).flatMap((m, i) =>
+    m.periods.map((from, k) => {
+      const end = new Date(Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5, 7)), 0)).toISOString().slice(0, 10);
+      return { id: i * 10 + k + 1, membership_id: i + 1, plan_id: planId(m.plan), kind: "period", starts_on: from, ends_on: end, amount: (D.PLANS as P[]).find((p) => p.id === m.plan)!.price / 100, due: 0, state: "paid" };
+    }),
+  );
+  const courseId = (key: string) => rows["courses"]!.find((c) => c["title"] === (D.course(key) as { title: string }).title)?.["id"];
+  const unlocks = (D.CREDITS as C[]).flatMap((c) => {
+    const m = (D.MEMBERSHIPS as M[]).findIndex((x) => x.person === c.person);
+    return c.used.map((u, k) => ({ id: m * 10 + k + 1, membership_id: m + 1, course_id: courseId(u.course), unlocked_at: `${u.on}T10:00:00.000Z` }));
+  });
+  return { memberships, periods, unlocks };
 }

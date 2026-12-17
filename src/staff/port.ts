@@ -32,9 +32,25 @@ export interface SampleExtra {
   /** Who has a second factor set, by staff `user_id` (O4). */
   factor: Record<string, boolean>;
   /** The school's invoices (the Invoices add-on, CR-INV-1/2): O5, and O8's "Fees outstanding". Amounts in units. */
+  /**
+   * Plan 90's members as the comp draws them (LA28: a sample can't write Adminium's member rows), in the tables' own
+   * shape: memberships with the member's name, their periods, and the courses a lapsed member's credits had opened.
+   */
+  members: { memberships: Row[]; periods: Row[]; unlocks: Row[] };
   /** An application's answers (kept by the Forms add-on), by application id: O3. */
   answers: Record<string, [string, string][]>;
   invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null }[];
+}
+
+/** One action on one membership through Adminium's member desk (plan 90's staff routes; Bookings sends the same). */
+export type MemberActionInput = { action: "pause" | "resume" | "cancel" | "undo-cancel" | "move-price" } | { action: "cancel-now"; refund: string | null };
+export type MemberAction = "pause" | "resume" | "cancel" | "undo-cancel" | "change" | "upgrade" | "desk-payment" | "cancel-now" | "move-price" | "end-trial";
+
+/** A member as Adminium's desk shows them: its record's id, status and the actions this person may take. */
+export interface MemberPanel {
+  membership: { id: string; status: string; cancelAtPeriodEnd: boolean; pauseFrom: string | null; priceMoveFrom: string | null; needsLookReason: string | null };
+  actions: MemberAction[];
+  unused: { periodId: string; amount: string } | null;
 }
 
 export interface StaffPort {
@@ -48,6 +64,11 @@ export interface StaffPort {
   rows(ref: string): Promise<Row[]>;
   create(ref: string, values: Row): Promise<Row>;
   update(ref: string, id: unknown, patch: Row): Promise<Row>;
+  /** Delete a row (a collection's course taken off a plan). */
+  remove(ref: string, id: unknown): Promise<void>;
+  /** Adminium's member desk for one membership row (O10); null where Adminium keeps no record of it. */
+  memberPanel(memberId: unknown): Promise<MemberPanel | null>;
+  memberAction(id: string, input: MemberActionInput): Promise<void>;
   /** O8's figures for a scope (`src/reports/o8.ts`). */
   reports(scope: Omit<ReportScope, "connectionId" | "table">): Promise<Figures>;
   /** Switch a part of the app on or off (O11; the owner). */
