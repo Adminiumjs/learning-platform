@@ -1,0 +1,59 @@
+/**
+ * The staff side's one way to the school's data: the signed-in person, the rows of the app's tables, writes, and the
+ * report figures. Two sources satisfy it: `liveStaff.ts` (Adminium's session transport, the only one a staff build
+ * carries) and `sampleStaff.ts` (the Tessera sample in memory, for the gallery and the demo).
+ *
+ * A part of a screen whose door waits on an unbuilt change (`STAFF_DOORS` `waits`) reads `extra`: the sample school's
+ * own figures on the sample, `null` on a live install, where the screen says the part isn't available yet (DT16-4).
+ */
+import type { Figures, ReportScope } from "../reports/o8.ts";
+import type { StaffRole } from "./nav.ts";
+import type { TableAction } from "../manifest/doors.ts";
+
+export type Row = Record<string, unknown>;
+export type ModuleId = "creator" | "academy" | "school";
+
+export interface StaffMe {
+  name: string;
+  email: string;
+  role: StaffRole | null;
+  /** The role as the school names it ("School office"); the owner's is "Owner". */
+  roleName: string;
+  can: (table: string, action: TableAction) => boolean;
+}
+
+/**
+ * Figures for doors that wait (Invoices' CR-INV-1/2, the Earnings add-on, plan 90's members, LA23), on the sample only.
+ * Each slice adds the part its screen draws.
+ */
+export interface SampleExtra {
+  /** Who has a second factor set, by staff `user_id` (O4). */
+  factor: Record<string, boolean>;
+}
+
+export interface StaffPort {
+  readonly source: "sample" | "live";
+  me(): StaffMe;
+  /** The school's zone and currency, and today on its calendar (`YYYY-MM-DD`). */
+  zone(): string;
+  currency(): string;
+  today(): string;
+  modules(): Record<ModuleId, boolean>;
+  rows(ref: string): Promise<Row[]>;
+  create(ref: string, values: Row): Promise<Row>;
+  update(ref: string, id: unknown, patch: Row): Promise<Row>;
+  /** O8's figures for a scope (`src/reports/o8.ts`). */
+  reports(scope: Omit<ReportScope, "connectionId" | "table">): Promise<Figures>;
+  /** Switch a part of the app on or off (O11; the owner). */
+  setPart(part: ModuleId, on: boolean): Promise<void>;
+  readonly extra: SampleExtra | null;
+}
+
+/** A door that waits, asked on a live install. */
+export class WaitingPart extends Error {
+  readonly waits: readonly string[];
+  constructor(waits: readonly string[]) {
+    super(`waits on ${waits.join(", ")}`);
+    this.waits = waits;
+  }
+}

@@ -21,7 +21,10 @@ export const APP_LABEL_KEY: MessageKey = "app.name";
 /** The customer side's views. Each slice of T14 adds its screens' views. */
 export type CustomerView = "home" | "signin";
 /** The staff side's views: T15 and T16 add theirs. */
-export type StaffView = "today";
+export type StaffView =
+  | "today"
+  // T16: the office, finance, the head, memberships and set-up (O1–O11).
+  | "programmes" | "timetable" | "admissions" | "instructors" | "reportcards" | "fees" | "earnings" | "memberships" | "reports" | "settings" | "setup";
 export type View = CustomerView | StaffView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: MessageKey };
@@ -38,4 +41,21 @@ export const SURFACE_NAV = [
   { id: "signin-link", path: "c", view: "signin", side: "customer", labelKey: "signin.title" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
+  /*
+   * T16's screens (O1–O11), in the comps' menu order: Office, Money, Reports, Settings; set-up is reached from Settings.
+   * `requires` is a right only the roles whose menu has the screen hold (`staff/nav.test.ts`), so Adminium's sidebar
+   * offers each row to them alone. Earnings has none: the instructor, finance and the head share no right only they
+   * hold (DT16-6), so the screen itself says who may open it.
+   */
+  { id: "programmes", path: "programmes", view: "programmes", side: "staff", icon: "layers", labelKey: "nav.programmes", requires: "table:@people:update" },
+  { id: "timetable", path: "timetable", view: "timetable", side: "staff", icon: "calendar-days", labelKey: "staffnav.timetable", requires: "table:@people:update" },
+  { id: "admissions", path: "admissions", view: "admissions", side: "staff", icon: "user-plus", labelKey: "staffnav.admissions", requires: "table:@people:update" },
+  { id: "instructors", path: "instructors", view: "instructors", side: "staff", icon: "id-card", labelKey: "staffnav.instructors", requires: "table:@people:update" },
+  { id: "reportcards", path: "report-cards", view: "reportcards", side: "staff", icon: "file-text", labelKey: "staffnav.reportcards", requires: "table:@people:update" },
+  { id: "fees", path: "fees", view: "fees", side: "staff", icon: "receipt", labelKey: "staffnav.fees", requires: "table:@payments:update" },
+  { id: "earnings", path: "earnings", view: "earnings", side: "staff", icon: "hand-coins", labelKey: "staffnav.earnings" },
+  { id: "memberships", path: "memberships", view: "memberships", side: "staff", icon: "repeat", labelKey: "staffnav.memberships", requires: "table:@payments:update" },
+  { id: "reports", path: "reports", view: "reports", side: "staff", icon: "chart-column", labelKey: "staffnav.reports", requires: "table:@applications:read" },
+  { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "staffnav.schoolSettings", requires: "table:@settings:update" },
+  { id: "setup", path: "set-up", view: "setup", side: "staff", icon: "school", labelKey: "setup.title", requires: "table:@settings:update" },
 ] as const satisfies readonly Entry[];

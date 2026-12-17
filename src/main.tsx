@@ -90,18 +90,54 @@ async function bootCustomer(): Promise<void> {
   render(<CustomerApp />);
 }
 
-/** The staff side: the staff config, then T16's screens. */
+/** The staff side: the staff config, the person's port, the address kept in step, then the screens (T16, T15). */
 async function bootStaff(): Promise<void> {
   const { loadStaffConfig } = await import("./staffConnection.ts");
-  const staff = await loadStaffConfig().catch((error: unknown) => {
+  const staffConfig = await loadStaffConfig().catch((error: unknown) => {
     fail({ text: error instanceof Error ? error.message : String(error) }, codeOf(error));
     return undefined;
   });
-  if (staff === undefined) return;
-  if (staff === null) {
+  if (staffConfig === undefined) return;
+  if (staffConfig === null) {
     fail("startup.noConfig", "NO_BACKEND");
     return;
   }
+  const [{ liveStaff }, { staff, goStaff }, { attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY }, { schoolOf }] = await Promise.all([
+    import("./staff/liveStaff.ts"),
+    import("./staff/state.ts"),
+    import("@adminiumjs/app-kit/url"),
+    import("@adminiumjs/app-kit/embed"),
+    import("./surface-nav.ts"),
+    import("./data/schoolRow.ts"),
+  ]);
+  const port = liveStaff(staffConfig, async () => (await loadStaffConfig())?.csrfToken ?? null);
+  const theme = staffConfig.theme === "dark" || staffConfig.theme === "light" ? staffConfig.theme : systemTheme();
+  staff.set({ port, theme, school: staffConfig.appName ?? "" });
+
+  type V = import("./surface-nav.ts").StaffView;
+  let bridge: { navigated: (path: string) => void; embedded: boolean } | null = null;
+  const sync = attachUrlSync<V>({
+    nav: SURFACE_NAV.filter((e) => e.side === "staff") as unknown as readonly import("@adminiumjs/app-kit/url").SurfaceNavEntry<V>[],
+    side: "staff",
+    bakedBase: import.meta.env.BASE_URL,
+    go: (view) => goStaff(view),
+    current: () => staff.get().view,
+    onPath: (path) => bridge?.navigated(path),
+  });
+  bridge = await connectToHost(APP_KEY, "staff", sync.path(), {
+    onTheme: (next) => staff.set({ theme: next === "dark" ? "dark" : "light" }),
+    onPath: (path) => sync.applyPath(path),
+  });
+  staff.set({ embedded: bridge.embedded });
+  staff.subscribe(sync.reflect);
+  // The school's own name, from its settings row (the app's name as the operator renamed it until then).
+  void port
+    .rows("settings")
+    .then((rows) => {
+      const name = rows[0] === undefined ? "" : schoolOf(rows[0]).name;
+      if (name !== "") staff.set({ school: name });
+    })
+    .catch(() => undefined);
   const { StaffApp } = await import("./app/StaffApp.tsx");
   render(<StaffApp />);
 }

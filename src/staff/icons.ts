@@ -1,0 +1,22 @@
+/**
+ * The icons the staff side draws, by the comps' Lucide names (pinned 0.469 on the boards; the same names in
+ * `lucide-react`). Apart from the customer side's map (`components/icons.ts`) so neither bundle carries the other's.
+ */
+import {
+  Award, BookOpen, Building2, CalendarCheck, CalendarDays, ChartColumn, Check, ChevronDown, CircleAlert, CircleCheck, ClipboardCheck,
+  Database, DoorOpen, FileText, Fingerprint, HandCoins, House, IdCard, Info, KeyRound, Layers, LayoutGrid, ListChecks, LoaderCircle, Lock, Mail, MailX, Menu,
+  MessageSquare, MessagesSquare, Mic, Plus, Receipt, RefreshCw, Repeat, Scale, School, Settings, Table2, Undo2, UserPlus, UserRound, UsersRound, X,
+  type LucideIcon,
+} from "lucide-react";
+
+export const STAFF_ICONS = {
+  award: Award, "book-open": BookOpen, "building-2": Building2, "calendar-check": CalendarCheck, "calendar-days": CalendarDays,
+  "chart-column": ChartColumn, check: Check, "chevron-down": ChevronDown, "circle-alert": CircleAlert, "circle-check": CircleCheck,
+  "clipboard-check": ClipboardCheck, database: Database, "door-open": DoorOpen, "file-text": FileText, fingerprint: Fingerprint,
+  "hand-coins": HandCoins, house: House, "id-card": IdCard, info: Info, "key-round": KeyRound, layers: Layers, "layout-grid": LayoutGrid, "list-checks": ListChecks, "loader-circle": LoaderCircle,
+  lock: Lock, mail: Mail, "mail-x": MailX, menu: Menu, "message-square": MessageSquare, "messages-square": MessagesSquare, mic: Mic,
+  plus: Plus, receipt: Receipt, "refresh-cw": RefreshCw, repeat: Repeat, scale: Scale, school: School, settings: Settings, "table-2": Table2, "undo-2": Undo2,
+  "user-plus": UserPlus, "user-round": UserRound, "users-round": UsersRound, x: X,
+} satisfies Record<string, LucideIcon>;
+
+export type StaffIconName = keyof typeof STAFF_ICONS;

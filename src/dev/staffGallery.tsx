@@ -1,0 +1,130 @@
+/**
+ * DEV ONLY (never built: `vite.config.ts` builds `index.html` alone). The staff comps' boards drawn from the real
+ * screens on the Tessera sample, chosen by the address: `gallery-staff.html?b=<board>&theme=dark&dir=rtl`, at the width
+ * the viewport has. `GALLERY=gallery-staff.html node scripts/gallery-shots.mjs` screenshots them beside the comps
+ * (`workplan/92-t16/`).
+ */
+import { StrictMode, useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import "../styles/classroom.css";
+
+import { StaffApp } from "../app/StaffApp.tsx";
+import { I18nProvider } from "../i18n/index.tsx";
+import { Frame, Page, Picker } from "../staff/Frame.tsx";
+import { landingFor } from "../staff/nav.ts";
+import { Btn, Card, Chip, Confirm, Kpi, Mono, Note, Small, Table, Tabs, Toast } from "../staff/parts.tsx";
+import { sampleStaff, type Persona } from "../staff/sampleStaff.ts";
+import { staff } from "../staff/state.ts";
+import type { StaffView } from "../surface-nav.ts";
+
+const q = new URLSearchParams(location.search);
+const board = q.get("b") ?? "index";
+const theme = q.get("theme") === "dark" ? "dark" : "light";
+const dir = q.get("dir") === "rtl" ? "rtl" : "ltr";
+const SCHOOL = "Tessera Languages";
+const nop = () => undefined;
+const all = () => true;
+
+/** A screen as the person sees it, on the sample. */
+function screen(persona: Persona, view: StaffView): ReactNode {
+  staff.set({ port: sampleStaff(persona), view, school: SCHOOL, theme, embedded: q.get("embedded") === "1" });
+  return <StaffApp />;
+}
+
+function TermPicker() {
+  const [term, setTerm] = useState("t1");
+  return <Picker label="Term" value={term} onPick={setTerm} options={[{ key: "t3", label: "2025/26 · Term 3" }, { key: "t1", label: "2026/27 · Term 1" }]} />;
+}
+
+/** The bare shell for one of the comps' people, every menu item drawn (the comp's own board). */
+function shell(persona: Persona) {
+  const port = sampleStaff(persona);
+  const me = port.me();
+  const view = (landingFor(me.role!) ?? "today") as StaffView;
+  return (
+    <Frame school={SCHOOL} me={me} view={view} go={nop} built={all} embedded={false} theme={theme}>
+      <Page title="Programmes" sub="2 programmes · 1 track, 1 school year" picker={<TermPicker />} actions={<Btn kind="primary" icon="plus">New programme</Btn>}>
+        <Note>
+          The menu of <b>{me.name}</b> ({me.roleName}): the groups their role holds, cut by item.
+        </Note>
+        <div style={{ height: 420 }} />
+      </Page>
+    </Frame>
+  );
+}
+
+function Parts() {
+  const [tab, setTab] = useState<"a" | "b" | "c">("a");
+  return (
+    <Frame school={SCHOOL} me={sampleStaff("ines").me()} view="reports" go={nop} built={all} embedded={false} theme={theme}>
+      <Page title="The staff parts" sub="Tabs, figure cards, a table, chips, notes, the small-group rule">
+        <Tabs label="Sections" selected={tab} onSelect={setTab} tabs={[{ key: "a", label: "Overview" }, { key: "b", label: "Classes" }, { key: "c", label: "Money" }]} />
+        <div className="s-grid" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
+          <Kpi label="Sales so far" value="€1,609.00" sub="1 Sep – 13 Oct" />
+          <Kpi label="Refunds" value="€485.70" sub="3 refunds" />
+          <Kpi label="Finished recorded courses" value={<Small n={3} />} sub="Term 1" />
+          <Kpi label="Attendance" value="94%" sub="B1 Evenings" />
+        </div>
+        <Card title="Enrolments by way in" right={<Chip tone="t-info">Term 1</Chip>}>
+          <Table
+            label="Enrolments by way in"
+            cols={["Way in", "Enrolments"]}
+            rows={[
+              ["Added by the office", <Mono>22</Mono>],
+              ["Paid once or in parts", <Mono>29</Mono>],
+              ["Company seats", <Small n={1} />],
+              ["مريم الحسيني", <Small n={4} />],
+            ]}
+          />
+        </Card>
+        <div className="row wrap">
+          <Chip tone="t-pos" icon="circle-check">Paid</Chip>
+          <Chip tone="t-warn">Due</Chip>
+          <Chip tone="t-danger">Overdue</Chip>
+          <Chip>Draft</Chip>
+        </div>
+        <Note staff icon="lock">Staff note: only the office sees this.</Note>
+        <Note tone="t-warn" icon="circle-alert">A warning in the school's words.</Note>
+      </Page>
+    </Frame>
+  );
+}
+
+const BOARDS: Record<string, () => ReactNode> = {
+  "shell-owner": () => shell("ines"),
+  "shell-head": () => shell("head"),
+  "shell-office": () => shell("rui"),
+  "shell-finance": () => shell("beatriz"),
+  "shell-kofi": () => shell("kofi"),
+  parts: () => <Parts />,
+  confirm: () => (
+    <div className="lp" data-theme={theme} dir={dir} style={{ minHeight: 600 }}>
+      <Confirm title="Publish Teen B1's report cards?" confirm="Publish 5 report cards" typed="TEEN B1" onConfirm={nop} onCancel={nop}>
+        <p className="sub">Students and their guardians see them at once. You can take one back for a day.</p>
+      </Confirm>
+    </div>
+  ),
+  toast: () => (
+    <div className="lp" data-theme={theme} dir={dir} style={{ minHeight: 300 }}>
+      <Toast text="Term 1's dates saved" undo={nop} onDone={nop} />
+    </div>
+  ),
+  "app-office": () => screen("rui", "today"),
+};
+
+const index = (
+  <ul style={{ font: "14px system-ui", padding: 24, lineHeight: 2 }}>
+    {Object.keys(BOARDS).map((b) => (
+      <li key={b}>
+        <a href={`?b=${b}`}>{b}</a> · <a href={`?b=${b}&theme=dark`}>dark</a> · <a href={`?b=${b}&dir=rtl`}>rtl</a>
+      </li>
+    ))}
+  </ul>
+);
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <I18nProvider dir={dir}>{BOARDS[board]?.() ?? index}</I18nProvider>
+  </StrictMode>,
+);

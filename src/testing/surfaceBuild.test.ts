@@ -67,4 +67,9 @@ describe("the three builds", () => {
     expect(staff.replace(/\s/g, "")).not.toContain(CUSTOMER);
     for (const mark of SAMPLE_MARKS) expect(staff).not.toContain(mark);
   });
+  it("only the staff build carries the staff frame (T16)", () => {
+    expect(staff).toContain("s-aside");
+    expect(customer).not.toContain("s-aside");
+    expect(sample).not.toContain("s-aside");
+  });
 });

@@ -3,7 +3,7 @@
  * real components, at the comps' widths, @2x, in light and dark (and RTL where
  * asked), into an output folder beside the comp boards' own shots.
  *
- *   node scripts/gallery-shots.mjs <outdir> [board[:width][:dark][:rtl] …]
+ *   [GALLERY=gallery-staff.html] node scripts/gallery-shots.mjs <outdir> [board[:width][:dark][:rtl] …]
  *
  * It starts Vite in-process on a free port and closes it when done. Playwright
  * is not a dependency of the app: `PLAYWRIGHT_CORE` names a playwright-core
@@ -36,7 +36,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(`http://127.0.0.1:${port}/gallery.html?b=${board}${dark ? "&theme=dark" : ""}${rtl ? "&dir=rtl" : ""}`, { waitUntil: "networkidle" });
+    await page.goto(`http://127.0.0.1:${port}/${process.env.GALLERY ?? "gallery.html"}?b=${board}${dark ? "&theme=dark" : ""}${rtl ? "&dir=rtl" : ""}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     const name = `${board}-${width}${dark ? "-dark" : ""}${rtl ? "-rtl" : ""}.png`;
     if (process.env.AXE_CORE) {
