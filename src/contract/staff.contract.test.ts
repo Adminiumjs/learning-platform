@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { translator } from "../i18n/index.tsx";
 import { figuresFromRows } from "../reports/o8.ts";
 import { closePlan, closeYear, loadProgrammes, newProgramme } from "../screens/staff/Programmes.tsx";
+import { addChange, addHolidays, loadTimetable } from "../screens/staff/Timetable.tsx";
 import { loadMemberships, movePrice, savePlan } from "../screens/staff/Memberships.tsx";
 import { handOver, handOverPlan, inviteStaff, loadInstructors, review, rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
 import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
@@ -252,6 +253,45 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
         it("adds a draft programme; finance may not", async () => {
           expect(await newProgramme(await at.port("office"), { title: "Summer school", kind: "track", description: "" }, t)).toMatchObject({ state: "draft" });
           await expect(newProgramme(await at.port("finance"), { title: "X", kind: "track", description: "" }, t)).rejects.toThrow();
+        });
+      });
+
+      describe("O2 terms and timetable, as the office", () => {
+        it("pasted holidays keep their dates; a substitute and another room are written for a day the class meets", async () => {
+          const office = await at.port("office");
+          const d = await loadTimetable(office);
+          const term = d.terms.find((x) => x["school_year"] === "2026/27" && x["name"] === "Term 1")!;
+          // The contract's seed moves the sample's days to the real calendar: read them, don't assume them.
+          const republic = String(d.breaks.find((x) => x["name"] === "Republic Day")!["from_on"]).slice(0, 10);
+          const extra = String(term["ends_on"]).slice(0, 10);
+          expect(await addHolidays(office, d, term, `${republic} Implantação da República\n${extra} Last day`, t)).toEqual({ added: 1, skipped: [] });
+          const teenB1 = String(d.classes.find((c) => c["name"] === "Teen B1")!["id"]);
+          const tomas = String(d.staff.find((s) => s["name"] === "Tomás Reis")!["id"]);
+          const meets = (weekday: number) => {
+            const at = new Date(`${String(term["starts_on"]).slice(0, 10)}T12:00:00Z`);
+            at.setUTCDate(at.getUTCDate() + 14);
+            while (at.getUTCDay() !== weekday) at.setUTCDate(at.getUTCDate() + 1);
+            return at.toISOString().slice(0, 10);
+          };
+          const sub = await addChange(office, d, { classId: teenB1, on: meets(1), kind: "substitute", room: "", staffId: tomas, note: "" }, t);
+          expect(String(sub["staff_id"])).toBe(tomas);
+          await addChange(office, d, { classId: teenB1, on: meets(3), kind: "room", room: "Room 5", staffId: "", note: "" }, t);
+          const after = await loadTimetable(office);
+          expect(after.changes.filter((x) => String(x["class_id"]) === teenB1).map((x) => x["kind"])).toEqual(expect.arrayContaining(["substitute", "room"]));
+          expect(after.breaks.some((x) => String(x["from_on"]).startsWith(extra))).toBe(true);
+        });
+        it("finance may not", async () => {
+          const finance = await at.port("finance");
+          const d = await loadTimetable(finance);
+          const teenB1 = d.classes.find((c) => c["name"] === "Teen B1")!;
+          const term = d.terms.find((x) => String(x["id"]) === String(teenB1["term_id"]))!;
+          const at2 = new Date(`${String(term["starts_on"]).slice(0, 10)}T12:00:00Z`);
+          at2.setUTCDate(at2.getUTCDate() + 14);
+          while (at2.getUTCDay() !== 1) at2.setUTCDate(at2.getUTCDate() + 1);
+          const tried = addChange(finance, d, { classId: String(teenB1["id"]), on: at2.toISOString().slice(0, 10), kind: "cancelled", room: "", staffId: "", note: "" }, t);
+          // Refused by the engine, not by the screen's own checks.
+          await expect(tried).rejects.toThrow();
+          await expect(tried).rejects.not.toThrow(/meet|outside|Pick|Name the room/);
         });
       });
     });

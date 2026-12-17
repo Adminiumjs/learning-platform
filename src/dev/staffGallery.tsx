@@ -16,6 +16,7 @@ import Instructors, { loadInstructors, type InstructorsData } from "../screens/s
 import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes from "../screens/staff/Programmes.tsx";
 import Reports from "../screens/staff/Reports.tsx";
+import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
@@ -155,6 +156,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o10-plan": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "plan" }} />, "beatriz"),
   o1: () => owned("programmes", <Programmes port={sampleStaff("rui")} />, "rui"),
   "o1-refused": () => owned("programmes", <Programmes port={sampleStaff("rui")} close="2" />, "rui"),
+  o2: () => owned("timetable", <Timetable port={sampleStaff("rui")} />, "rui"),
+  "o2-change": () => owned("timetable", <Timetable port={sampleStaff("rui")} sheet />, "rui"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),
