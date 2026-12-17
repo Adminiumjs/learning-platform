@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Learning Platform \u2014 courses, academies and schools on your own database, for Adminium.",
+  "description": "Learning Platform — courses, academies and schools on your own database, for Adminium.",
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "manifest": "vite-node scripts/write-manifest.ts",
-    "manifest:draft": "vite-node scripts/write-manifest.ts --draft"
+    "manifest:draft": "vite-node scripts/write-manifest.ts --draft",
+    "sample": "vite-node db/write-sample.ts"
   },
   "dependencies": {
     "@adminiumjs/legal-kit": "0.4.0-rc.14",

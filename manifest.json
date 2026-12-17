@@ -14048,5 +14048,64 @@
       },
       "returnTo": "/account/membership"
     }
-  ]
+  ],
+  "sampleData": {
+    "file": "seeds/learning-platform.sample.json",
+    "people": [
+      {
+        "key": "ines",
+        "name": "Inês Carvalho",
+        "email": "ines.carvalho@example.com",
+        "role": "head"
+      },
+      {
+        "key": "rui",
+        "name": "Rui Matos",
+        "email": "rui.matos@example.com",
+        "role": "office"
+      },
+      {
+        "key": "beatriz",
+        "name": "Beatriz Lopes",
+        "email": "beatriz.lopes@example.com",
+        "role": "finance"
+      },
+      {
+        "key": "daniel",
+        "name": "Daniel Okafor",
+        "email": "daniel.okafor@example.com",
+        "role": "teacher"
+      },
+      {
+        "key": "sofia",
+        "name": "Sofia Brandão",
+        "email": "sofia.brandao@example.com",
+        "role": "teacher"
+      },
+      {
+        "key": "marta",
+        "name": "Marta Ferreira",
+        "email": "marta.ferreira@example.com",
+        "role": "teacher"
+      },
+      {
+        "key": "tomas",
+        "name": "Tomás Reis",
+        "email": "tomas.reis@example.com",
+        "role": "teacher"
+      },
+      {
+        "key": "leonor",
+        "name": "Leonor Dias",
+        "email": "leonor.dias@example.com",
+        "role": "assistant"
+      },
+      {
+        "key": "kofi",
+        "name": "Kofi Mensah",
+        "email": "kofi.mensah@example.com",
+        "role": "instructor"
+      }
+    ]
+  }
 }

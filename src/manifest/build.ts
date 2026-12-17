@@ -11,6 +11,7 @@
  * what the engine has not built yet (LA1–LA21): a word the engine does not know
  * stays out of this file until the rc that carries it.
  */
+import { SAMPLE_FILE, samplePeople } from "../data/sample.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
@@ -71,6 +72,8 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: [...PUBLIC_ACCESS, ...CHECK_ACCESS],
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
+    // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
+    sampleData: { file: SAMPLE_FILE, people: samplePeople() },
   };
 }
 
