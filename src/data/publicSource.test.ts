@@ -91,3 +91,35 @@ describe("the public source's catalogue (slice 1)", () => {
     expect(calls).toEqual(['update saved_courses 9 {"saved":true}', 'create saved_courses {"course_id":"4","saved":true}']);
   });
 });
+
+describe("the public source's enrolments (slice 2)", () => {
+  it("joins a plan by its row's key, by the payment service, and goes to its page", async () => {
+    const asked: unknown[] = [];
+    const memberships = {
+      start: async (input: unknown) => (asked.push(input), { id: "9", next: "page", url: "https://pay.example/9" }),
+    } as unknown as PublicClient["memberships"];
+    expect(await publicSource(fakeClient({ memberships })).joinPlan("3", "en-US")).toBe("https://pay.example/9");
+    expect(asked).toEqual([{ plan: "3", way: "provider", locale: "en-US" }]);
+  });
+  it("reads the learner's memberships; the credits left wait on LA1", async () => {
+    const memberships = {
+      mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null }] }),
+    } as unknown as PublicClient["memberships"];
+    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null }]);
+  });
+  it("can't say whether a class is full (LA24), and every way of S5 but the waiting list waits", async () => {
+    const port = publicSource(fakeClient());
+    expect(await port.places("1")).toBeNull();
+    const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
+    expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["LA16"]);
+    expect(await waits({ way: "free", courseId: "1" })).toEqual(["LA1"]);
+    expect(await waits({ way: "credit", courseId: "1", membershipId: "1" })).toEqual(["LA1"]);
+    expect(await waits({ way: "guardian", offerId: "1" })).toEqual(["LA10"]);
+  });
+  it("joins the waiting list for the class", async () => {
+    const made: unknown[] = [];
+    const create = (async (ref: string, v: unknown) => (made.push([ref, v]), {})) as PublicClient["create"];
+    await publicSource(fakeClient({ create })).joinWaitingList("10", "4");
+    expect(made).toEqual([["waiting_list", { course_id: "10", class_id: "4" }]]);
+  });
+});

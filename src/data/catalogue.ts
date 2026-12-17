@@ -32,6 +32,8 @@ export interface Course {
   certificate: boolean;
   places: number | null;
   waitingList: boolean;
+  /** A free course that opens a module every N days from joining (S5's "one module a week"), or null. */
+  dripDays: number | null;
   /** The teachers' names, where the source can say (LA24 on the public source). */
   teachers?: string[];
   /** The number of lessons, where the source can say (LA24). */
@@ -139,6 +141,7 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
     certificate: r["certificate_on"] === true,
     places: int(r["places"]),
     waitingList: r["waiting_list_on"] === true,
+    dripDays: int(r["drip_days"]),
     ...(extras.get(id(r["id"])) ?? {}),
   }));
   const known = new Set(courses.map((c) => c.id));

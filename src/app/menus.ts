@@ -37,7 +37,7 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
     item("messages", "nav.messages", "message-square") /* S19, slice 4 */,
   ],
-  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers", "programmes") /* S3 */, item("plans", "nav.membership", "repeat") /* S4, slice 2 */],
+  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers", "programmes") /* S3 */, item("plans", "nav.membership", "repeat", "membership") /* S4 */],
   guardian: [item("students", "nav.students", "users-round") /* G1, slice 8 */, item("messages", "nav.messages", "message-square") /* S19, slice 8 */, item("invoices", "nav.invoices", "receipt") /* S20, slice 7 */],
 };
 

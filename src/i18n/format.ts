@@ -34,3 +34,21 @@ export function dateOf(locale: string, iso: string): string {
   if (english(locale)) return `${String(d.getUTCDate())} ${MON[d.getUTCMonth()]!} ${String(d.getUTCFullYear())}`;
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
 }
+
+/** "18:42" in the school's zone (a purchase's moment, S5). */
+export function timeOf(locale: string, iso: string, zone: string): string {
+  try {
+    return new Intl.DateTimeFormat(english(locale) ? "en-GB" : locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(iso));
+  } catch {
+    return iso.slice(11, 16);
+  }
+}
+
+/** The calendar day of an instant in the school's zone, `YYYY-MM-DD`. */
+export function zonedDay(iso: string, zone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: zone }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 10);
+  }
+}

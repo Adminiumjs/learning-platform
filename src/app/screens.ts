@@ -17,6 +17,9 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   compare: ["Compare the ways in (S18)"],
   programmes: ["Programme page (S3)", "Apply to a programme (S3)"],
   saved: ["Saved (S17)", "Save or unsave"],
+  membership: ["Membership plans (S4)", "Membership"],
+  // S5 serves one way at a time; each way is a part with its own door.
+  enrol: [],
 };
 
 /**
@@ -25,6 +28,7 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
  */
 export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>> = {
   course: { outline: "Course page (S2)", openStart: "Open course, no sign-in (S2 open)" },
+  enrol: { checkout: "Start checkout (S5)", free: "Enrol free", credit: "Use a credit", waiting: "Join the waiting list", guardian: "Ask a guardian to approve" },
 };
 
 export const doorNamed = (name: string): Door | undefined => DOORS.find((d) => d.name === name);

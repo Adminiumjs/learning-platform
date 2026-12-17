@@ -5,14 +5,16 @@
  *
  * The outline is a published course's children, which the public entries can't
  * hand a visitor yet (LA24): on a connected build the page draws without it.
- * The ways' buttons, and an open course's start, lead to S5 and S8 (slices 2
- * and 4): until those screens exist they are not drawn.
+ * A way's button leads to S5 (one way) or S4 (a plan); a way whose door waits
+ * on this build (`can`) draws no button. An open course's start leads to S8
+ * (slice 4): until that screen exists it is not drawn.
  */
 import { Avatar, Btn, Chip, Icon, IconBtn, Mono, Note } from "../../../components/ui.tsx";
 import { MdBlocks, mdSections } from "../../../components/Md.tsx";
 import { waysInto, type Catalogue, type Course } from "../../../data/catalogue.ts";
-import type { Holding, OutlineModule, School } from "../../../data/port.ts";
+import type { Holding, MyMembership, OutlineModule, Places, School } from "../../../data/port.ts";
 import { dayOf } from "../../../i18n/format.ts";
+import type { EnrolWay } from "../enrol/route.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import type { Async } from "../../../state/useAsync.ts";
 import { Cover, Fill, heldWords, KindChip, soldBy, useMoney, wayPrice, wayWords } from "./parts.tsx";
@@ -28,17 +30,26 @@ export interface CoursePageProps {
   outline: Async<OutlineModule[]>;
   onSave: (on: boolean) => void;
   onCompare: () => void;
-  /** A way's button: S5 (slice 2). Not drawn until then. */
-  onChoose?: ((wayIndex: number) => void) | undefined;
+  /** The learner's current membership: the credit way reads "Use 1 of your N credits" (S2b). */
+  member?: MyMembership | undefined;
+  /** Whether the course's class is full, where the source can say (LA24): the waiting list replaces the ways. */
+  places?: Places | null;
+  /** Which of S5's ways this build serves (`SCREEN_PARTS.enrol`): a way it doesn't draws no button. */
+  can?: { checkout: boolean; free: boolean; credit: boolean; waiting: boolean };
+  /** A way's button: S5 with that way. */
+  onEnrol?: ((way: EnrolWay) => void) | undefined;
+  /** A plan's button: S4. */
+  onPlan?: ((planId: string) => void) | undefined;
   /** An open course's "Start now": S8 (slice 4). */
   onStart?: (() => void) | undefined;
+  /** The moment the outline's locks count from (ISO): the source's clock. */
+  now?: string;
   /** The way the stack marks as picked (the gallery draws the comp's). */
   picked?: number;
 }
 
-function Outline({ modules, holding }: { modules: OutlineModule[]; holding: Holding | undefined }) {
+function Outline({ modules, holding, now }: { modules: OutlineModule[]; holding: Holding | undefined; now: string }) {
   const { t, locale } = useI18n();
-  const now = new Date().toISOString();
   return (
     <ol className="outline">
       {modules.map((m, i) => {
@@ -64,8 +75,10 @@ function Outline({ modules, holding }: { modules: OutlineModule[]; holding: Hold
   );
 }
 
-export default function CoursePage({ cat, school, course, signedIn, holding, saved, outline, onSave, onCompare, onChoose, onStart, picked }: CoursePageProps) {
-  const { t } = useI18n();
+const NONE = { checkout: false, free: false, credit: false, waiting: false };
+
+export default function CoursePage({ cat, school, course, signedIn, holding, saved, outline, onSave, onCompare, member, places = null, can = NONE, onEnrol, onPlan, onStart, picked, now = new Date().toISOString() }: CoursePageProps) {
+  const { t, locale } = useI18n();
   const m = useMoney(school);
   const ways = waysInto(cat, course);
   const sections = mdSections(course.description);
@@ -133,44 +146,112 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
       {outline.status === "ready" && outline.value.length > 0 ? (
         <section className="card pad col">
           <h2 className="h3">{t("course.outline")}</h2>
-          <Outline modules={outline.value} holding={holding} />
+          <Outline modules={outline.value} holding={holding} now={now} />
         </section>
       ) : null}
     </div>
   );
 
+  // A way's button: what it leads to on this build, or nothing.
+  const action = (w: (typeof ways)[number]): { label: string; go: () => void } | null => {
+    if (w.kind === "buy" || w.kind === "bundle") {
+      return can.checkout && onEnrol !== undefined ? { label: t(w.kind === "buy" ? "way.buy" : "way.choose"), go: () => onEnrol({ kind: "offer", offerId: w.offer.id }) } : null;
+    }
+    if (w.kind === "credit" && member?.planId === w.plan.id) {
+      const left = member.creditsLeft;
+      return left !== null && left > 0 && can.credit && onEnrol !== undefined ? { label: t("way.useCredit"), go: () => onEnrol({ kind: "credit" }) } : null;
+    }
+    return onPlan !== undefined ? { label: t("way.choose"), go: () => onPlan(w.plan.id) } : null;
+  };
+  const full = places?.full === true && course.waitingList;
+  const box = (key: string | number, on: boolean, icon: Parameters<typeof Icon>[0]["name"], title: React.ReactNode, cond: React.ReactNode, price: React.ReactNode, act: { label: string; go: () => void } | null, extra: React.ReactNode = null) => (
+    <div key={key} className={`way${on ? " on" : ""}`}>
+      <Icon name={icon} size={18} style={{ color: "var(--accent)", marginTop: 2 }} />
+      <div className="grow">
+        <b>{title}</b>
+        <p className="tiny">{cond}</p>
+      </div>
+      <div className="end">
+        <b>{price}</b>
+        {extra}
+        {act !== null ? (
+          <Btn small kind={on ? "primary" : "plain"} onClick={act.go}>
+            {act.label}
+          </Btn>
+        ) : null}
+      </div>
+    </div>
+  );
+  const stackBody = full ? (
+    <>
+      <Note tone="t-n" icon="users-round">
+        {places.mine ? t("enrol.onList") : t("enrol.full")}
+      </Note>
+      {!places.mine && can.waiting && onEnrol !== undefined ? (
+        <Btn kind="primary" onClick={() => onEnrol({ kind: "wait" })}>
+          {t("enrol.joinList")}
+        </Btn>
+      ) : null}
+      {places.waiting > 0 ? (
+        <p className="tiny">
+          <Fill text={t("enrol.waiting")} parts={{ n: <Mono>{places.waiting}</Mono> }} />
+        </p>
+      ) : null}
+    </>
+  ) : course.freeSignup ? (
+    box(
+      "free",
+      true,
+      "circle-check",
+      t("way.freeTitle"),
+      course.dripDays === 7 ? t("enrol.freeWeekly") : course.dripDays !== null ? t("enrol.freeDrip", { n: course.dripDays }) : t("enrol.free"),
+      t("price.free"),
+      can.free && onEnrol !== undefined ? { label: t("enrol.joinFree"), go: () => onEnrol({ kind: "free" }) } : null,
+    )
+  ) : (
+    ways.map((w, i) => {
+      const words = wayWords(t, cat, course, w, school);
+      const mineCredit = w.kind === "credit" && member?.planId === w.plan.id && member.creditsLeft !== null;
+      if (mineCredit) {
+        const left = member.creditsLeft ?? 0;
+        return box(
+          i,
+          picked === i,
+          "ticket",
+          left > 0 ? t("way.useOf", { n: left }) : t("way.noCredits"),
+          member.paidThrough !== null ? (
+            <Fill text={t("way.creditUntil", { plan: w.plan.name })} parts={{ until: <Mono>{dayOf(locale, member.paidThrough)}</Mono> }} />
+          ) : (
+            w.plan.name
+          ),
+          t("way.oneCredit"),
+          action(w),
+        );
+      }
+      return box(
+        i,
+        picked === i,
+        words.icon,
+        words.title,
+        words.cond,
+        wayPrice(t, m, w),
+        action(w),
+        w.kind === "buy" && w.offer.parts !== null ? (
+          <span className="tiny">
+            <Fill text={t("price.parts")} parts={{ n: <Mono>{w.offer.parts.n}</Mono>, each: <Mono>{m(w.offer.parts.each)}</Mono> }} />
+          </span>
+        ) : null,
+      );
+    })
+  );
   const stack =
-    holding !== undefined || ways.length === 0 ? null : (
+    holding !== undefined || (ways.length === 0 && !course.freeSignup && !full) ? null : (
       <section className="card pad col sticky" aria-labelledby="ways-h" style={{ gap: 10 }}>
         <h2 className="h3" id="ways-h">
-          {t(signedIn ? "way.forYou" : "way.cheapest")}
+          {t(full ? "way.full" : signedIn ? "way.forYou" : "way.cheapest")}
         </h2>
-        {ways.map((w, i) => {
-          const words = wayWords(t, cat, course, w, school);
-          return (
-            <div key={i} className={`way${picked === i ? " on" : ""}`}>
-              <Icon name={words.icon} size={18} style={{ color: "var(--accent)", marginTop: 2 }} />
-              <div className="grow">
-                <b>{words.title}</b>
-                <p className="tiny">{words.cond}</p>
-              </div>
-              <div className="end">
-                <b>{wayPrice(t, m, w)}</b>
-                {w.kind === "buy" && w.offer.parts !== null ? (
-                  <span className="tiny">
-                    <Fill text={t("price.parts")} parts={{ n: <Mono>{w.offer.parts.n}</Mono>, each: <Mono>{m(w.offer.parts.each)}</Mono> }} />
-                  </span>
-                ) : null}
-                {onChoose !== undefined ? (
-                  <Btn small kind={picked === i ? "primary" : "plain"} onClick={() => onChoose(i)}>
-                    {t(w.kind === "buy" ? "way.buy" : "way.choose")}
-                  </Btn>
-                ) : null}
-              </div>
-            </div>
-          );
-        })}
-        {ways.length > 1 ? (
+        {stackBody}
+        {!full && ways.length > 1 ? (
           <a
             href={`compare/${encodeURIComponent(course.id)}`}
             className="row"

@@ -7,7 +7,7 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
 import { catalogueOf, type Row } from "./catalogue.ts";
 import { schoolOf } from "./schoolRow.ts";
-import { SignInError, WaitingDoor, type Application, type CodeResult, type Holding, type LearnerPort, type Me } from "./port.ts";
+import { SignInError, WaitingDoor, type Application, type CodeResult, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
 /** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
 const MOST_PAGES = 20;
@@ -152,6 +152,35 @@ export function publicSource(client: PublicClient): LearnerPort {
     },
     apply: async (programmeId, termId) => {
       await client.create("applications", { programme_id: programmeId, ...(termId === null ? {} : { term_id: termId }) });
+    },
+
+    now: () => Date.now(),
+    joinOnline: async () => (await client.memberships.available()).ways.provider,
+    // A plan's key is its row's (`membership_plans.id`). The credits a period has left are the app's unlocks, not readable yet (LA1).
+    memberships: async (): Promise<MyMembership[]> => {
+      if ((await client.signedInAs()) === null) return [];
+      return (await client.memberships.mine()).memberships.map((m) => ({
+        id: m.id,
+        planId: m.plan,
+        current: m.current,
+        ending: m.status === "cancelling",
+        paidThrough: m.paidThrough,
+        endsAt: m.endsAt,
+        creditsLeft: null,
+      }));
+    },
+    joinPlan: async (planId, lang) => {
+      const started = await client.memberships.start({ plan: planId, way: "provider", locale: lang });
+      return started.next === "page" ? started.url : null;
+    },
+    // Whether a class is full is a course's child (its class and enrolments), which a visitor can't read yet (LA24).
+    places: async () => null,
+    joinWaitingList: async (courseId, classId) => {
+      await client.create("waiting_list", { course_id: courseId, class_id: classId });
+    },
+    guardian: async () => null,
+    enrol: async (req): Promise<EnrolDone> => {
+      throw new WaitingDoor(req.way === "buy" ? ["LA16"] : req.way === "guardian" ? ["LA10"] : ["LA1"]);
     },
   };
 }

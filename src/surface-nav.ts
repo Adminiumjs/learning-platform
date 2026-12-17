@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView = "today";
 export type View = CustomerView | StaffView;
@@ -39,6 +39,8 @@ export const SURFACE_NAV = [
   // The catalogue (slice 1): S3 and S17; S2 and S18 are reached with a course's id (`SURFACE_PARAMS`).
   { id: "programmes", path: "programmes", view: "programmes", side: "customer", labelKey: "nav.programmes" },
   { id: "saved", path: "saved", view: "saved", side: "customer", labelKey: "saved.title" },
+  // Enrol (slice 2): S4; S5 is reached with a course and a way (`SURFACE_PARAMS`).
+  { id: "membership", path: "membership", view: "membership", side: "customer", labelKey: "nav.membership" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
 ] as const satisfies readonly Entry[];
@@ -50,4 +52,6 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 export const SURFACE_PARAMS = [
   { id: "course", path: "courses", view: "course", side: "customer", rest: ID },
   { id: "compare", path: "compare", view: "compare", side: "customer", rest: ID },
+  // S5: `enrol/<course>_<way>`, the way `o<offer>`, `free`, `credit` or `wait` (`src/screens/customer/enrol/route.ts`).
+  { id: "enrol", path: "enrol", view: "enrol", side: "customer", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

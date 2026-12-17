@@ -5,7 +5,7 @@
  */
 import { createStore, useStore } from "./store.ts";
 import type { Catalogue } from "../data/catalogue.ts";
-import type { Application, Holding, LearnerPort, Me, ModuleId, School } from "../data/port.ts";
+import type { Application, Holding, LearnerPort, Me, ModuleId, MyMembership, School } from "../data/port.ts";
 import type { CustomerView } from "../surface-nav.ts";
 
 /** What the signed-in learner holds, saved and applied for: read again after each sign-in and change. */
@@ -13,6 +13,7 @@ export interface Mine {
   holdings: Holding[];
   saved: string[];
   applications: Application[];
+  memberships: MyMembership[];
 }
 
 export interface AppState {
@@ -20,6 +21,8 @@ export interface AppState {
   view: CustomerView;
   /** The screen's parameter (a course's id on `course` and `compare`), or null. */
   rest: string | null;
+  /** Where a visitor goes once signed in: the screen that sent them to S6 (a way in, Join, Apply). */
+  after: { view: CustomerView; rest: string | null } | null;
   /** The courses search (the shell's box and S1's), "" for none. */
   query: string;
   catalogue: Catalogue | null;
@@ -39,6 +42,7 @@ export const app = createStore<AppState>({
   port: null,
   view: "home",
   rest: null,
+  after: null,
   query: "",
   catalogue: null,
   mine: null,
@@ -61,8 +65,8 @@ export const go = (view: CustomerView, rest: string | null = null): void => {
 /** The learner's own rows, or null for a visitor. */
 async function readMine(port: LearnerPort, me: Me | null): Promise<Mine | null> {
   if (me === null) return null;
-  const [holdings, saved, applications] = await Promise.all([port.holdings(), port.saved(), port.applications()]);
-  return { holdings, saved, applications };
+  const [holdings, saved, applications, memberships] = await Promise.all([port.holdings(), port.saved(), port.applications(), port.memberships().catch(() => [])]);
+  return { holdings, saved, applications, memberships };
 }
 
 /** Read the learner's rows again (after a save or an application). */
@@ -83,6 +87,12 @@ export async function refresh(): Promise<void> {
   } catch {
     app.set({ offline: true });
   }
+}
+
+/** Send a visitor to S6, and back to this screen once signed in. */
+export function signInThen(view: CustomerView, rest: string | null = null): void {
+  app.set({ after: { view, rest } });
+  go("signin");
 }
 
 export async function signOut(everywhere: boolean): Promise<void> {

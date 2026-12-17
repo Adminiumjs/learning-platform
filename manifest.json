@@ -13166,7 +13166,8 @@
         "retires_on",
         "places",
         "waiting_list_on",
-        "certificate_on"
+        "certificate_on",
+        "drip_days"
       ],
       "filters": [
         {

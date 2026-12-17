@@ -73,6 +73,12 @@ export class WaitingDoor extends Error {
 
 export interface LearnerPort {
   readonly source: "sample" | "public";
+  /**
+   * The moment the screens count from, in ms: the real clock, or the sample
+   * school's morning (Tue 13 Oct 2026, 09:20 Lisbon: `SAMPLE_MOMENT`), so its
+   * dated rows read as the comps draw them.
+   */
+  now(): number;
   school(): Promise<School>;
   /**
    * The modules turned on, or null when this Adminium can't say: the public
@@ -110,7 +116,63 @@ export interface LearnerPort {
   applications(): Promise<Application[]>;
   /** Apply to a programme for a term (S3); its questions are a Forms form, linked when that door lands. */
   apply(programmeId: string, termId: string | null): Promise<void>;
+
+  // ── enrol (slice 2: S4, S5) ──
+  /** Whether a plan can be joined online now (`memberships.available`): false while no live payment service is on. */
+  joinOnline(): Promise<boolean>;
+  /** The learner's memberships (`memberships.mine`), with the credits left where the source can say (LA1). */
+  memberships(): Promise<MyMembership[]>;
+  /** Join a plan (`memberships.start`): the payment page to go to, or null when it began at once. */
+  joinPlan(planId: string, lang: string): Promise<string | null>;
+  /** Whether a course's class is full and how many wait: null where the source can't say (a class is a course's child, LA24). */
+  places(courseId: string): Promise<Places | null>;
+  joinWaitingList(courseId: string, classId: string): Promise<void>;
+  /** The guardian who approves a minor's purchases (G1), or null: LA10 on the public source. */
+  guardian(): Promise<{ name: string } | null>;
+  /**
+   * Enrol by one way (S5): buy or a bundle (start checkout, LA16), free (LA1),
+   * a credit (LA1), or ask a guardian (LA10). Each waits on the public source;
+   * the sample holds it for the visit.
+   */
+  enrol(request: EnrolRequest): Promise<EnrolDone>;
 }
+
+/** One membership of the learner's, as S2, S4, S5 and S20 read it. */
+export interface MyMembership {
+  id: string;
+  planId: string;
+  /** Gives access now. */
+  current: boolean;
+  /** Cancelled and ending at `endsAt`. */
+  ending: boolean;
+  paidThrough: string | null;
+  endsAt: string | null;
+  /** Credits left this period, where the source can say (LA1): null otherwise. */
+  creditsLeft: number | null;
+}
+
+export interface Places {
+  classId: string;
+  full: boolean;
+  /** People on the waiting list. */
+  waiting: number;
+  /** The learner is on it. */
+  mine: boolean;
+}
+
+export type EnrolRequest =
+  | { way: "buy"; offerId: string; parts: boolean; startNow: boolean }
+  | { way: "free"; courseId: string }
+  | { way: "credit"; courseId: string; membershipId: string }
+  | { way: "guardian"; offerId: string };
+
+/** What an enrolment left: a purchase's record (S5 Confirmed), a course opened, or a guardian asked. */
+export type EnrolDone =
+  | { kind: "paid"; offerId: string; amount: number; at: string; startNow: boolean | null; withdrawUntil: string | null }
+  | { kind: "opened"; courseId: string }
+  | { kind: "asked"; guardian: string }
+  /** The payment service's page to go to. */
+  | { kind: "page"; url: string };
 
 export interface OutlineModule {
   id: string;

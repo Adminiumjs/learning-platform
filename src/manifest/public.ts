@@ -21,7 +21,7 @@
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, level: "verified" }) as const;
 
-const COURSE_CARD = ["id", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "instructor_id", "published_at", "retires_on", "places", "waiting_list_on", "certificate_on"];
+const COURSE_CARD = ["id", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "instructor_id", "published_at", "retires_on", "places", "waiting_list_on", "certificate_on", "drip_days"];
 
 export const PUBLIC_ACCESS = [
   // ── the catalogue (S1–S4, S18) ─────────────────────────────────────────────

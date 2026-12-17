@@ -16,6 +16,7 @@ import { Shell } from "../components/Shell.tsx";
 import { CantReach, Locked, NotFound, NothingYet, WaitingGrade } from "../components/States.tsx";
 import { catalogueOf } from "../data/catalogue.ts";
 import { sampleCatalogueRows, sampleExtras, sampleSource, sampleRows } from "../data/sampleSource.ts";
+import { SAMPLE_MOMENT } from "../data/sample.ts";
 import { schoolOf } from "../data/schoolRow.ts";
 import { I18nProvider, translator } from "../i18n/index.tsx";
 import Compare from "../screens/customer/catalogue/Compare.tsx";
@@ -24,6 +25,9 @@ import Courses from "../screens/customer/catalogue/Courses.tsx";
 import Programmes from "../screens/customer/catalogue/Programmes.tsx";
 import Saved from "../screens/customer/catalogue/Saved.tsx";
 import SignIn from "../screens/customer/SignIn.tsx";
+import Enrol, { type EnrolProps } from "../screens/customer/enrol/Enrol.tsx";
+import Plans from "../screens/customer/enrol/Plans.tsx";
+import type { EnrolWay } from "../screens/customer/enrol/route.ts";
 import type { Step } from "../screens/customer/signInFlow.ts";
 
 const q = new URLSearchParams(location.search);
@@ -38,7 +42,9 @@ const nop = () => undefined;
 const rows = sampleRows();
 const cat = catalogueOf(sampleCatalogueRows(rows), sampleExtras(rows));
 const aylin = sampleSource({ as: "aylin.demir@example.com" });
-const [holdings, saved, applications] = await Promise.all([aylin.holdings(), aylin.saved(), aylin.applications()]);
+const [holdings, saved, applications, memberships] = await Promise.all([aylin.holdings(), aylin.saved(), aylin.applications(), aylin.memberships()]);
+const leo = sampleSource({ as: "leo.santos@example.com" });
+const leoGuardian = await leo.guardian();
 const byTitle = (title: string) => {
   const c = cat.courses.find((x) => x.title === title);
   if (c === undefined) throw new Error(`no course "${title}" in the sample`);
@@ -49,10 +55,65 @@ const meetings = byTitle("Meetings in English");
 const cafe = byTitle("Café Portuguese");
 const outlineOf = async (id: string) => ({ status: "ready" as const, value: await aylin.outline(id) });
 const [emailsOutline, meetingsOutline] = await Promise.all([outlineOf(emails.id), outlineOf(meetings.id)]);
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date(SAMPLE_MOMENT).toISOString().slice(0, 10);
+const ALL = { checkout: true, free: true, credit: true, waiting: true };
 const course = (c: typeof emails, outline: typeof emailsOutline, signedIn: boolean, picked: number) => (
-  <CoursePage cat={cat} school={school} course={c} signedIn={signedIn} holding={undefined} saved={false} outline={outline} onSave={nop} onCompare={nop} onChoose={nop} picked={picked} />
+  <CoursePage
+    cat={cat}
+    school={school}
+    course={c}
+    signedIn={signedIn}
+    holding={undefined}
+    saved={false}
+    outline={outline}
+    onSave={nop}
+    onCompare={nop}
+    member={signedIn ? memberships[0] : undefined}
+    can={ALL}
+    onEnrol={nop}
+    onPlan={nop}
+    picked={picked}
+    now={new Date(SAMPLE_MOMENT).toISOString()}
+  />
 );
+
+// S5: Hugo buys Business English Emails; S5s every way, each as its own card.
+const german = byTitle("German A2 Intensive");
+const germanPlaces = await sampleSource({ as: "hugo.martins@example.com" }).places(german.id);
+const enrol = (c: typeof emails, way: EnrolWay, over: Partial<EnrolProps> = {}) => (
+  <Enrol
+    cat={cat}
+    school={school}
+    course={c}
+    way={way}
+    me={{ minor: false }}
+    member={undefined}
+    places={null}
+    guardian={null}
+    done={null}
+    sending={false}
+    onEnrol={nop}
+    onWait={nop}
+    onCourse={nop}
+    onPlans={nop}
+    {...over}
+  />
+);
+const offerOf = (c: typeof emails, bundle = false) => cat.offers.find((o) => o.courseIds.includes(c.id) && o.bundle === bundle && !o.seats)!.id;
+const pron = byTitle("Pronunciation Lab: English sounds");
+const evenings = byTitle("B1 Evenings — Term 1");
+const ENROL_STATES: [string, ReactNode][] = [
+  ["Free", enrol(byTitle("Spanish Starter"), { kind: "free" })],
+  ["In parts", enrol(evenings, { kind: "offer", offerId: offerOf(evenings) })],
+  ["Bundle", enrol(emails, { kind: "offer", offerId: offerOf(emails, true) })],
+  ["Credit", enrol(meetings, { kind: "credit" }, { member: memberships[0] })],
+  ["Waiting list", enrol(german, { kind: "wait" }, { places: germanPlaces })],
+  ["A minor", enrol(pron, { kind: "offer", offerId: offerOf(pron) }, { me: { minor: true }, guardian: leoGuardian })],
+  [
+    "Confirmed",
+    enrol(emails, { kind: "offer", offerId: offerOf(emails) }, { done: { kind: "paid", offerId: offerOf(emails), amount: 59, at: "2026-10-07T17:42:00Z", startNow: false, withdrawUntil: "2026-10-21T17:42:00Z" } }),
+  ],
+];
 
 const frame = (shape: MenuShape, who: string | null, active: string | null, body: ReactNode, menuOpen = false) => (
   <div className="lp" data-theme={theme} dir={dir} lang="en" data-signed-in={who !== null}>
@@ -122,6 +183,22 @@ const BOARDS: Record<string, () => ReactNode> = {
   s17: () => frame("creator", "Aylin Demir", "learn", <Saved cat={cat} saved={saved} today={today} onOpen={nop} onRemove={nop} onCourses={nop} />),
   "s17-empty": () => frame("creator", "Aylin Demir", "learn", <Saved cat={cat} saved={[]} today={today} onOpen={nop} onRemove={nop} onCourses={nop} />),
   s18: () => frame("visitor", null, "courses", <Compare cat={cat} school={school} course={emails} onBack={nop} />),
+  s4: () => frame("visitor", null, "plans", <Plans cat={cat} school={school} memberships={[]} online sending={null} onJoin={nop} picked={cat.plans.find((p) => p.covers === "credits")?.id ?? null} />),
+  "s4-aylin": () => frame("creator", "Aylin Demir", null, <Plans cat={cat} school={school} memberships={memberships} online sending={null} onJoin={nop} />),
+  "s4-closed": () => frame("visitor", null, "plans", <Plans cat={cat} school={school} memberships={[]} online={false} sending={null} onJoin={nop} />),
+  s5: () => frame("creator", "Hugo Martins", "courses", enrol(emails, { kind: "offer", offerId: offerOf(emails) })),
+  s5s: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="enrol-states">
+        {ENROL_STATES.map(([name, node]) => (
+          <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
+            <figcaption className="tiny">{name}</figcaption>
+            {node}
+          </figure>
+        ))}
+      </div>
+    </div>
+  ),
 };
 
 const index = (

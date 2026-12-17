@@ -39,6 +39,16 @@ describe("screens and their doors", () => {
   });
   it.todo("S6's 'keep me signed in' is offered on a connected build once LA13 lands (the school's limits, unticked)");
   it.todo("S2 draws its outline on a connected build once LA24 lands; an open course starts with no sign-in once LA24 and LA3 land");
+  it("S4 is served today (Adminium's memberships); of S5's ways only the waiting list is, and it needs a class's places (LA24)", () => {
+    expect(offered("membership", "public")).toBe(true);
+    expect(partOffered("enrol", "waiting", "public")).toBe(true);
+    for (const part of ["checkout", "free", "credit", "guardian"]) expect(partOffered("enrol", part, "public"), part).toBe(false);
+    for (const part of ["checkout", "free", "credit", "guardian", "waiting"]) expect(partOffered("enrol", part, "sample"), part).toBe(true);
+  });
+  it.todo("S5 buys, in parts or a bundle, on a connected build once LA16 lands (sale evidence: the checkout)");
+  it.todo("S5 enrols free and uses a credit on a connected build once LA1 lands (gate conditions)");
+  it.todo("S5 asks a minor's guardian to approve and pay once LA10 lands");
+  it.todo("S2 offers the waiting list on a connected build once LA24 lands (a class's places)");
 });
 
 describe("menus by shape (A-shell)", () => {
@@ -50,7 +60,7 @@ describe("menus by shape (A-shell)", () => {
     expect(MENUS.guardian.map((i) => i.id)).toEqual(["students", "messages", "invoices"]);
   });
   it("leaves out an item whose screen isn't drawn yet, or isn't offered", () => {
-    expect(menuItems("visitor", () => true).map((i) => i.id)).toEqual(["courses", "programmes"]);
+    expect(menuItems("visitor", () => true).map((i) => i.id)).toEqual(["courses", "programmes", "plans"]);
     expect(menuItems("visitor", () => false)).toEqual([]);
     expect(menuItems("academy", () => true, true)).toHaveLength(5);
   });
