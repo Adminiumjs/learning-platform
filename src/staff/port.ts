@@ -14,6 +14,8 @@ export type Row = Record<string, unknown>;
 export type ModuleId = "creator" | "academy" | "school";
 
 export interface StaffMe {
+  /** The signed-in person's id: what a staff column holds (a person who can sign in, or nothing). */
+  id: string | null;
   name: string;
   email: string;
   role: StaffRole | null;
@@ -30,6 +32,8 @@ export interface SampleExtra {
   /** Who has a second factor set, by staff `user_id` (O4). */
   factor: Record<string, boolean>;
   /** The school's invoices (the Invoices add-on, CR-INV-1/2): O5, and O8's "Fees outstanding". Amounts in units. */
+  /** An application's answers (kept by the Forms add-on), by application id: O3. */
+  answers: Record<string, [string, string][]>;
   invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null }[];
 }
 

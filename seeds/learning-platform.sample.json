@@ -671,6 +671,44 @@
           "minor": false,
           "state": "active",
           "certificate_name": "initials"
+        },
+        {
+          "@label": "person:mariana",
+          "name": "Mariana Leite",
+          "email": "mariana.leite@example.com",
+          "language": "en",
+          "age_confirmed": false,
+          "birth_date": null,
+          "minor": false,
+          "state": "invited",
+          "invited_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "11:00"
+          },
+          "bounced_at": null,
+          "certificate_name": "initials"
+        },
+        {
+          "@label": "person:joao",
+          "name": "João Brito",
+          "email": "joao.brito@example.com",
+          "language": "en",
+          "age_confirmed": false,
+          "birth_date": null,
+          "minor": false,
+          "state": "invited",
+          "invited_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "11:00"
+          },
+          "bounced_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "11:02"
+          },
+          "certificate_name": "initials"
         }
       ]
     },

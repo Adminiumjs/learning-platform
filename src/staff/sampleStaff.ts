@@ -33,6 +33,8 @@ export function sampleExtra(): SampleExtra {
   type Inv = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; way?: string; reverseCharge?: boolean; seats?: number; perSeat?: number };
   return {
     factor: Object.fromEntries((D.STAFF as { id: string; factor: boolean }[]).map((s) => [s.id, s.factor])),
+    // The comps' one application is the sample's first (Samir's, for B1 Evenings — Term 2).
+    answers: { "1": (D.APPLICATIONS as { answers: [string, string][] }[])[0]!.answers },
     // The comps keep money in cents.
     invoices: (D.INVOICES as Inv[]).map((i) => ({
       no: i.no,
@@ -56,6 +58,7 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
   const id = persona === "head" ? "ines" : persona;
   const person = (D.STAFF as { id: string; name: string; role: string }[]).find((s) => s.id === id)!;
   const me: StaffMe = {
+    id: person.id,
     name: person.name,
     email: `${person.name.split(" ")[0]!.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()}@example.com`,
     role,

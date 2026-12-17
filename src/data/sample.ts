@@ -274,7 +274,25 @@ export function buildSample(): SampleBundle {
         state: "active",
         certificate_name: key === "aylin" ? "full" : "initials",
       };
-    }),
+    }).concat(
+      // O3s's two invitations: one waiting (it expires after 7 days), one bounced. Neither has signed in yet.
+      [
+        { key: "mariana", name: "Mariana Leite", email: "mariana.leite@example.com", sent: "2026-10-08", bounced: null },
+        { key: "joao", name: "João Brito", email: "joao.brito@example.com", sent: "2026-10-06", bounced: "2026-10-06" },
+      ].map((p) => ({
+        "@label": `person:${p.key}`,
+        name: p.name,
+        email: p.email,
+        language: "en",
+        age_confirmed: false,
+        birth_date: null,
+        minor: false,
+        state: "invited",
+        invited_at: wall(p.sent, "11:00"),
+        bounced_at: p.bounced === null ? null : wall(p.bounced, "11:02"),
+        certificate_name: "initials",
+      })) as never[],
+    ),
   );
 
   // ── guardians (D45: two proofs before a link is active) ──

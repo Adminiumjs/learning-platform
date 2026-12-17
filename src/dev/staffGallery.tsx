@@ -11,6 +11,7 @@ import "../styles/classroom.css";
 
 import { StaffApp } from "../app/StaffApp.tsx";
 import SetUp from "../screens/staff/SetUp.tsx";
+import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -112,6 +113,25 @@ const setUp = (n: number) => {
 };
 
 const BOARDS: Record<string, () => ReactNode> = {
+  o3: () => owned("admissions", <Admissions port={sampleStaff("rui")} />, "rui"),
+  "o3-confirm": () => owned("admissions", <Admissions port={sampleStaff("rui")} sheet={{ confirm: "3" }} />, "rui"),
+  "o3-active": () =>
+    owned(
+      "admissions",
+      <ConfirmLink
+        port={sampleStaff("rui")}
+        link={{ id: 3 }}
+        guardian="Rita Costa"
+        student="Maya Costa"
+        staffName={() => "Rui Matos"}
+        onDone={nop}
+        onClose={nop}
+        done={{ id: 3, state: "active", office_check: "code on a letter", office_confirmed_at: "2026-10-13T09:10:00Z", office_confirmed_by: "rui" }}
+      />,
+      "rui",
+    ),
+  "o3-invitations": () => owned("admissions", <Admissions port={sampleStaff("rui")} tab="invitations" />, "rui"),
+  "o3-import": () => owned("admissions", <Admissions port={sampleStaff("rui")} tab="import" />, "rui"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),

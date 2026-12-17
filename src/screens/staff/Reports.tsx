@@ -13,6 +13,9 @@ import { Page, Picker } from "../../staff/Frame.tsx";
 import { Card, Failed, Kpi, Loading, Mono, Small, Table } from "../../staff/parts.tsx";
 import { fmtMoney } from "../../staff/format.ts";
 import type { Row, StaffPort } from "../../staff/port.ts";
+import { currentTerm } from "../../staff/terms.ts";
+
+export { currentTerm };
 
 type Scope = Omit<ReportScope, "connectionId" | "table">;
 
@@ -24,12 +27,6 @@ export interface ReportData {
 }
 
 const str = (v: unknown) => String(v ?? "");
-
-/** The term on show: the one today falls in, else the last that started, else the first. */
-export function currentTerm(terms: Row[], today: string): Row | null {
-  const sorted = [...terms].sort((a, b) => str(a["starts_on"]).localeCompare(str(b["starts_on"])));
-  return sorted.find((t) => str(t["starts_on"]) <= today && today <= str(t["ends_on"])) ?? [...sorted].reverse().find((t) => str(t["starts_on"]) <= today) ?? sorted[0] ?? null;
-}
 
 /** A class of a school year (it has a year level) marks out of 20; any other in percent (O9's scales). */
 export const isSchoolClass = (c: Row) => c["year_level_id"] !== null && c["year_level_id"] !== undefined;

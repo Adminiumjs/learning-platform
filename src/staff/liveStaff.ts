@@ -41,6 +41,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     can("settings", "update"),
   );
   const me: StaffMe = {
+    id: config.user?.id ?? null,
     name: config.user?.name ?? config.user?.email ?? "",
     email: config.user?.email ?? "",
     role,

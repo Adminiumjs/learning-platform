@@ -69,7 +69,9 @@ INSERT INTO learning_platform_people ("id", "created_at", "client_key", "name", 
   (45, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Santiago Cruz', 'santiago.cruz@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
   (46, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Aisha Diallo', 'aisha.diallo@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
   (47, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Noah Weber', 'noah.weber@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (48, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lucía Romero', 'lucia.romero@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL);
+  (48, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lucía Romero', 'lucia.romero@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
+  (49, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mariana Leite', 'mariana.leite@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-08T10:00:00.000Z'::timestamptz, NULL, 'initials', NULL),
+  (50, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'João Brito', 'joao.brito@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-06T10:00:00.000Z'::timestamptz, '2026-10-06T10:02:00.000Z'::timestamptz, 'initials', NULL);
 
 INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id", "student_id", "state", "started_by", "guardian_proved_at", "student_accepted_at", "office_confirmed_at", "office_confirmed_by", "office_check", "ended_at", "ended_by") VALUES
   (1, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 2, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),

@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
 import { figuresFromRows } from "../reports/o8.ts";
+import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { dayIn } from "../staff/format.ts";
@@ -125,6 +126,47 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const scope = scopeFor(currentTerm(data.terms, "2026-10-13")!, data, today, null);
           const expected = figuresFromRows({ ...scope, connectionId: at.connectionId, table: (r) => r }, all, (v) => (v === null || v === undefined ? null : String(v).length === 10 ? String(v) : dayIn(String(v), owner.zone())));
           for (const who of ["owner", "office", "finance", "head"] as const) expect(await (await at.port(who)).reports(scope), who).toEqual(expected);
+        });
+      });
+
+      describe("O3 admissions, as the office", () => {
+        it("the office's check makes Maya's link active, and keeps how, never the code", async () => {
+          const port = await at.port("office");
+          const d = await loadAdmissions(port);
+          const rita = d.people.find((p) => p["name"] === "Rita Costa")!;
+          const link = d.links.find((l) => l["guardian_id"] === rita["id"])!;
+          await confirmLink(port, link, "letter", "K7P-29Q", t);
+          const row = (await port.rows("guardian_links")).find((l) => l["id"] === link["id"])!;
+          expect(row).toMatchObject({ state: "active", office_check: "code on a letter" });
+          expect(row["office_confirmed_at"]).not.toBeNull();
+          expect(JSON.stringify(row)).not.toContain("K7P");
+        });
+        it("enrols with an outside payment, invites someone new, and the engine keeps both", async () => {
+          const port = await at.port("office");
+          const d = await loadAdmissions(port);
+          const samir = d.people.find((p) => p["name"] === "Samir Haddad")!;
+          const b1 = d.classes.find((c) => c["name"] === "B1 Evenings")!;
+          const r = await enrol(port, d, { personId: String(samir["id"]), name: "", email: "", classId: String(b1["id"]), paid: "bank", amount: "420" }, t);
+          expect(r.payment).toMatchObject({ method: "bank" });
+          expect(Number(r.payment!["amount"])).toBe(420);
+          expect(r.enrolment).toMatchObject({ way: "office", state: "active" });
+          const n = await enrol(port, await loadAdmissions(port), { personId: null, name: "Nuno Reis", email: "nuno.reis@example.com", classId: String(b1["id"]), paid: "none", amount: "" }, t);
+          expect(n.person).toMatchObject({ state: "invited" });
+          // Enrolled once: the engine's unique (person, course) and the screen's check agree.
+          await expect(enrol(port, await loadAdmissions(port), { personId: String(samir["id"]), name: "", email: "", classId: String(b1["id"]), paid: "none", amount: "" }, t)).rejects.toThrow("already enrolled");
+        });
+        it("decides an application and asks the applicant in a conversation", async () => {
+          const port = await at.port("office");
+          const [app] = (await port.rows("applications")).filter((a) => a["state"] === "sent");
+          const conv = await askMore(port, app!, "Your application", "Which evenings suit you?", t);
+          expect((await port.rows("conversation_messages")).some((m) => m["conversation_id"] === conv["id"] && m["from"] === "staff")).toBe(true);
+          await decide(port, app!, "accepted");
+          expect((await port.rows("applications")).find((a) => a["id"] === app!["id"])).toMatchObject({ state: "accepted" });
+        });
+        it("finance may not confirm a link", async () => {
+          const port = await at.port("finance");
+          const [link] = await port.rows("guardian_links");
+          await expect(port.update("guardian_links", link!["id"], { state: "ended" })).rejects.toThrow();
         });
       });
     });
