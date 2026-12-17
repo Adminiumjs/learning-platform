@@ -4,7 +4,7 @@
  * the viewport has. `GALLERY=gallery-staff.html node scripts/gallery-shots.mjs` screenshots them beside the comps
  * (`workplan/92-t16/`).
  */
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "../styles/classroom.css";
@@ -12,6 +12,7 @@ import "../styles/classroom.css";
 import { StaffApp } from "../app/StaffApp.tsx";
 import SetUp from "../screens/staff/SetUp.tsx";
 import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
+import Instructors, { loadInstructors, type InstructorsData } from "../screens/staff/Instructors.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -97,6 +98,17 @@ function Parts() {
 }
 
 /** A screen of the owner's drawn at a given state, inside the frame. */
+/** O4 with Kofi's course back in review after an edit (the comp's queue; the sample's course is on sale). */
+function O4({ persona = "head", dialog = null }: { persona?: Persona; dialog?: "handover" | null }) {
+  const port = sampleStaff(persona);
+  const [d, setD] = useState<InstructorsData | null>(null);
+  useEffect(() => {
+    void loadInstructors(port).then((x) => setD({ ...x, courses: x.courses.map((c) => (c["instructor_id"] === 9 ? { ...c, state: "review" } : c)) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return d === null ? null : <Instructors port={port} preload={d} dialog={dialog} />;
+}
+
 function owned(view: StaffView, body: ReactNode, persona: Persona = "ines") {
   const port = sampleStaff(persona);
   staff.set({ port, view, school: SCHOOL, theme });
@@ -132,6 +144,9 @@ const BOARDS: Record<string, () => ReactNode> = {
     ),
   "o3-invitations": () => owned("admissions", <Admissions port={sampleStaff("rui")} tab="invitations" />, "rui"),
   "o3-import": () => owned("admissions", <Admissions port={sampleStaff("rui")} tab="import" />, "rui"),
+  o4: () => owned("instructors", <O4 />, "head"),
+  "o4-owner": () => owned("instructors", <O4 persona="ines" />, "ines"),
+  "o4-handover": () => owned("instructors", <O4 dialog="handover" />, "head"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),

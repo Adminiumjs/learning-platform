@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
 import { figuresFromRows } from "../reports/o8.ts";
+import { handOver, handOverPlan, inviteStaff, loadInstructors, review, rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
 import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
@@ -167,6 +168,42 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const port = await at.port("finance");
           const [link] = await port.rows("guardian_links");
           await expect(port.update("guardian_links", link!["id"], { state: "ended" })).rejects.toThrow();
+        });
+      });
+
+      describe("O4 instructors", () => {
+        it("the head sends Kofi's course back and approves it; the office may not", async () => {
+          const head = await at.port("head");
+          const kofi = (await head.rows("courses")).find((c) => c["owner"] === "instructor")!;
+          // Kofi's edit sends it to review (D50); here the head stands in for that move.
+          await head.update("courses", kofi["id"], { state: "review" });
+          await review(head, kofi, false);
+          expect((await head.rows("courses")).find((c) => c["id"] === kofi["id"])).toMatchObject({ state: "draft" });
+          await head.update("courses", kofi["id"], { state: "review" });
+          await review(head, kofi, true);
+          expect((await head.rows("courses")).find((c) => c["id"] === kofi["id"])).toMatchObject({ state: "published" });
+          await expect(review(await at.port("office"), kofi, false)).rejects.toThrow();
+        });
+        it("the head changes a share from now: one rule ends, one starts", async () => {
+          const head = await at.port("head");
+          const [rule] = await head.rows("share_rules");
+          await setShare(head, rule!, "55", t);
+          const rows = await head.rows("share_rules");
+          expect(rows).toHaveLength(2);
+          expect(rulesInForce(rows, new Date(Date.now() + 5000).toISOString()).map((r) => Number(r["percent"]))).toEqual([55]);
+        });
+        it("the office hands Marta's class to Tomás", async () => {
+          const office = await at.port("office");
+          const d = await loadInstructors(office);
+          const id = (name: string) => String(d.staff.find((s) => s["name"] === name)!["id"]);
+          await handOver(office, handOverPlan(d, id("Marta Ferreira"), id("Tomás Reis")), id("Tomás Reis"));
+          const teen = (await office.rows("classes")).find((c) => c["name"] === "Teen B1")!;
+          expect((await office.rows("class_staff")).find((r) => r["class_id"] === teen["id"])).toMatchObject({ staff_id: Number(id("Tomás Reis")) });
+        });
+        it("only the owner adds a staff row (DT16-1)", async () => {
+          const v = { name: "Ana Prates", email: "ana.prates@example.com", kind: "teacher" };
+          await expect(inviteStaff(await at.port("head"), v, t)).rejects.toThrow();
+          expect(await inviteStaff(await at.port("owner"), v, t)).toMatchObject({ name: "Ana Prates", kind: "teacher" });
         });
       });
     });
