@@ -33,7 +33,7 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
   school: [
     item("today", "nav.today", "house", "day") /* S7c */,
     item("timetable", "nav.timetable", "calendar-days", "schedule") /* S15 */,
-    item("work", "nav.work", "notebook-pen") /* S11, slice 5 */,
+    item("work", "nav.work", "notebook-pen", "work") /* S11, S12, S13 */,
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
     item("messages", "nav.messages", "message-square", "messages") /* S19 */,
   ],

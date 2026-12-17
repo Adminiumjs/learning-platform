@@ -177,6 +177,42 @@ function dueWords(t: T, d: DueItem): { icon: IconName; title: string; state: str
   }
 }
 
+/** The rows of work due (S7b "Due this week", and the school's Work list). */
+export function DueRows({ school, items, onDue }: { school: School; items: readonly DueItem[]; onDue?: ((item: DueItem) => void) | undefined }) {
+  const { t, locale } = useI18n();
+  return (
+    <ul className="dues">
+      {items.map((d) => {
+        const w = dueWords(t, d);
+        const inner = (
+          <>
+            <Icon name={w.icon} size={18} style={{ color: "var(--accent)" }} />
+            <span className="grow">
+              <b>{w.title}</b>
+              <br />
+              <span className="tiny">
+                <Mono>{dayTimeOf(locale, d.dueAt, school.zone)}</Mono> · {w.state}
+              </span>
+            </span>
+            <Icon name="chevron-right" size={16} />
+          </>
+        );
+        return (
+          <li key={`${d.kind}-${d.id}`}>
+            {onDue !== undefined ? (
+              <button type="button" className="due-row" onClick={() => onDue(d)}>
+                {inner}
+              </button>
+            ) : (
+              <div className="due-row">{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export interface AcademyTodayProps {
   school: School;
   agenda: Agenda;
@@ -238,35 +274,7 @@ export function AcademyToday({ school, agenda, now, week, lock, onLive, onDue }:
       {due.length === 0 ? (
         <p className="sub">{t("today.nothingDue")}</p>
       ) : (
-        <ul className="dues">
-          {due.map((d) => {
-            const w = dueWords(t, d);
-            const inner = (
-              <>
-                <Icon name={w.icon} size={18} style={{ color: "var(--accent)" }} />
-                <span className="grow">
-                  <b>{w.title}</b>
-                  <br />
-                  <span className="tiny">
-                    <Mono>{dayTimeOf(locale, d.dueAt, school.zone)}</Mono> · {w.state}
-                  </span>
-                </span>
-                <Icon name="chevron-right" size={16} />
-              </>
-            );
-            return (
-              <li key={`${d.kind}-${d.id}`}>
-                {onDue !== undefined ? (
-                  <button type="button" className="due-row" onClick={() => onDue(d)}>
-                    {inner}
-                  </button>
-                ) : (
-                  <div className="due-row">{inner}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <DueRows school={school} items={due} onDue={onDue} />
       )}
     </section>
   );

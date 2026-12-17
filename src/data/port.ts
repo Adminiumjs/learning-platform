@@ -178,6 +178,109 @@ export interface LearnerPort {
   conversations(): Promise<Conversation[]>;
   sendMessage(conversationId: string, body: string): Promise<void>;
   startConversation(subject: string, courseId: string | null, body: string): Promise<string>;
+
+  // ── work (slice 5: S11, S12, S13) ──
+  /** The learner's work across the courses they hold, due soonest first (the school's Work). LA1. */
+  workList(): Promise<WorkItem[]>;
+  /** S11: the brief, the learner's own due time, their draft or hand-in, and the released mark. LA1. */
+  work(assignmentId: string): Promise<WorkView>;
+  /** Returns when the draft was saved. LA1. */
+  saveDraft(assignmentId: string, body: string): Promise<string>;
+  /** Hands the text in; late when the due time has passed (and the brief allows it). LA1 (+ LA14 with files). */
+  handIn(assignmentId: string, body: string, files: readonly string[]): Promise<{ late: boolean }>;
+  /** Asks the teacher for more time: served today (`extensions`). */
+  askExtension(assignmentId: string, until: string): Promise<void>;
+  /** S12: the paragraphs the learner was given to review, without their authors. Feedback waits on LA1. */
+  peerReview(assignmentId: string): Promise<PeerView>;
+  sendFeedback(peerAssignmentId: string, answers: readonly string[], improve: string): Promise<void>;
+  /** S13: the quiz's rules and the learner's attempts. LA4. */
+  quiz(assignmentId: string): Promise<QuizView>;
+  /** Starts the next attempt: the questions drawn, the end time fixed by the school's clock. LA4. */
+  startAttempt(assignmentId: string): Promise<AttemptStart | AttemptRefused>;
+  saveAnswer(attemptId: string, n: number, value: QuizAnswer): Promise<void>;
+  handInAttempt(attemptId: string): Promise<AttemptSummary>;
+}
+
+/** A piece of work: everything on the agenda but a session. */
+export type WorkItem = Exclude<AgendaItem, { kind: "session" }>;
+
+export interface WorkView {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  /** Markdown. */
+  instructions: string | null;
+  dueAt: string | null;
+  /** More time the teacher gave this learner, or asked for. */
+  extension: { until: string; state: "asked" | "granted" | "refused" } | null;
+  points: number | null;
+  lateAllowed: boolean;
+  submission: { state: "draft" | "handed_in" | "returned" | "graded"; body: string; savedAt: string | null; handedInAt: string | null; late: boolean; files: string[] } | null;
+  /** The released mark (S11s Graded). */
+  grade: { mark: number | null; outOf: number | null; comment: string | null; by: string | null } | null;
+}
+
+export interface PeerView {
+  assignmentId: string;
+  title: string;
+  endsAt: string | null;
+  /** The paragraphs to review, in order; `sent` once feedback went. */
+  items: { id: string; body: string; sent: boolean }[];
+  /** The rubric's questions and their answers (feedback, never a mark: D7). */
+  questions: { text: string; levels: string[] }[];
+}
+
+export type QuizAnswer = number | number[] | string;
+
+export interface QuizQuestion {
+  n: number;
+  kind: "single" | "multiple" | "short" | "essay";
+  points: number;
+  text: string;
+  options?: string[];
+}
+
+export interface AttemptSummary {
+  id: string;
+  n: number;
+  state: "open" | "handed_in" | "scored" | "graded" | "void";
+  score: number | null;
+  scoreOf: number | null;
+  essayWaiting: boolean;
+  handedInAt: string | null;
+  endsAt: string | null;
+  late: boolean;
+}
+
+export interface QuizView {
+  id: string;
+  courseId: string;
+  title: string;
+  /** The limit with this learner's extra time, and without. */
+  minutes: number | null;
+  baseMinutes: number | null;
+  extraTime: number | null;
+  attempts: number;
+  taken: AttemptSummary[];
+  opensAt: string | null;
+  closesAt: string | null;
+  reveal: "after_close" | "after_hand_in" | "never";
+  /** How many questions a teacher marks (essays), when the source can say. */
+  teacherMarked: number[] | null;
+  /** Drawn from a pool. */
+  pool: { draw: number; of: number } | null;
+}
+
+export interface AttemptStart {
+  attempt: AttemptSummary;
+  questions: QuizQuestion[];
+  answers: Record<number, QuizAnswer>;
+}
+
+export interface AttemptRefused {
+  refused: "not_open" | "closed" | "no_attempts" | "session_ends";
+  opensAt?: string;
 }
 
 export interface LessonStep {
@@ -305,7 +408,7 @@ export interface LiveSession {
   meetingLink: string | null;
   agenda: { title: string; now: boolean }[];
   /** A quiz the teacher opened live. */
-  quiz: { title: string; questions: number | null; minutes: number | null; by: string } | null;
+  quiz: { title: string; questions: number | null; minutes: number | null; by: string; /** Its assignment row (S13), when it has one. */ assignmentId: string | null } | null;
   materials: { name: string; url: string | null }[];
   /** The recording, once it is up. */
   recording: { url: string | null; removeOn: string | null } | null;

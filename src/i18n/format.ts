@@ -74,3 +74,18 @@ export function addDays(iso: string, days: number): string {
 export function mondayOf(iso: string): string {
   return addDays(iso, -((atNoon(iso).getUTCDay() + 6) % 7));
 }
+
+/** The instant a wall-clock time on a day has in a zone ("2026-10-17", "23:59", Lisbon → 22:59Z). */
+export function zonedInstant(day: string, time: string, zone: string): string {
+  const guess = Date.parse(`${day}T${time}:00Z`);
+  // The zone's offset at that moment, read back from how the zone shows the guess.
+  let shown: Intl.DateTimeFormatPart[];
+  try {
+    shown = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(guess));
+  } catch {
+    return new Date(guess).toISOString();
+  }
+  const part = (k: string) => shown.find((p) => p.type === k)?.value ?? "00";
+  const asUtc = Date.parse(`${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}:00Z`);
+  return new Date(guess - (asUtc - guess)).toISOString();
+}

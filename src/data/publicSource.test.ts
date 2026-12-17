@@ -188,3 +188,21 @@ describe("the public source's lesson and talk (slice 4)", () => {
     ]);
   });
 });
+
+describe("the public source's work (slice 5)", () => {
+  it("work and peer feedback wait on LA1; the quiz on LA4", async () => {
+    const port = publicSource(fakeClient());
+    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
+    for (const p of [port.workList(), port.work("3"), port.saveDraft("3", "x"), port.handIn("3", "x", []), port.peerReview("4"), port.sendFeedback("1", ["Yes"], "x")]) expect(await waits(p)).toEqual(["LA1"]);
+    for (const p of [port.quiz("1"), port.startAttempt("1"), port.saveAnswer("9", 1, 0), port.handInAttempt("9")]) expect(await waits(p)).toEqual(["LA4"]);
+  });
+  it("asks for more time through the served extensions entry", async () => {
+    const made: [string, unknown][] = [];
+    const create = (async (ref: string, values: unknown) => {
+      made.push([ref, values]);
+      return { id: 3 };
+    }) as PublicClient["create"];
+    await publicSource(fakeClient({ create })).askExtension("3", "2026-10-17T22:59:00.000Z");
+    expect(made).toEqual([["extensions", { assignment_id: "3", until: "2026-10-17T22:59:00.000Z" }]]);
+  });
+});

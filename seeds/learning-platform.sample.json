@@ -12131,6 +12131,71 @@
       ]
     },
     {
+      "ref": "rubrics",
+      "rows": [
+        {
+          "@label": "rubric:pr-u3",
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "title": "Unit 3 opinion paragraph · feedback",
+          "criteria": [
+            {
+              "name": "Is the opinion clear in the first sentence?",
+              "levels": [
+                {
+                  "label": "Yes",
+                  "points": 0
+                },
+                {
+                  "label": "Partly",
+                  "points": 0
+                },
+                {
+                  "label": "Not yet",
+                  "points": 0
+                }
+              ]
+            },
+            {
+              "name": "Are there two reasons with examples?",
+              "levels": [
+                {
+                  "label": "Yes",
+                  "points": 0
+                },
+                {
+                  "label": "Partly",
+                  "points": 0
+                },
+                {
+                  "label": "Not yet",
+                  "points": 0
+                }
+              ]
+            },
+            {
+              "name": "Is there a sentence for the other side?",
+              "levels": [
+                {
+                  "label": "Yes",
+                  "points": 0
+                },
+                {
+                  "label": "Partly",
+                  "points": 0
+                },
+                {
+                  "label": "Not yet",
+                  "points": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "ref": "assignments",
       "rows": [
         {
@@ -12203,6 +12268,7 @@
           },
           "kind": "work",
           "title": "A complaint e-mail",
+          "instructions": "Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.",
           "due_at": {
             "@day": 2,
             "@week": true,
@@ -12232,6 +12298,9 @@
             "@day": 1,
             "@week": true,
             "@time": "23:59"
+          },
+          "rubric_id": {
+            "@ref": "rubric:pr-u3"
           }
         }
       ]
@@ -12349,7 +12418,7 @@
             "@ref": "person:aylin"
           },
           "state": "draft",
-          "body": "Dear Sir or Madam, I am writing about…",
+          "body": "Dear Sir or Madam,\nI am writing to complain about order 4471, which arrived nine days late…",
           "saved_at": {
             "@day": -1,
             "@week": true,
@@ -12397,7 +12466,7 @@
             "@ref": "person:tiago-almeida"
           },
           "state": "handed_in",
-          "body": "In my opinion, working from home suits some jobs better than others…",
+          "body": "In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.",
           "handed_in_at": {
             "@day": -5,
             "@week": true,

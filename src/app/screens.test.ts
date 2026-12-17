@@ -70,6 +70,16 @@ describe("screens and their doors", () => {
   });
   it.todo("S8 is offered on a connected build once LA1 and LA3 land (the lesson's rows, progress, notes; its media)");
   it.todo("S9 and S10 are offered on a connected build once LA1 lands (posts, reports, rooms of a course the learner holds)");
+  it("S11 and the Work list wait on LA1 (S11's files on LA14), S12 on LA1, S13 on LA4; the sample draws them", () => {
+    expect(waitsOf("work")).toEqual(["LA1"]);
+    expect(waitsOf("assignment")).toEqual(["LA1", "LA14"]);
+    expect(waitsOf("peer")).toEqual(["LA1"]);
+    expect(waitsOf("quiz")).toEqual(["LA4"]);
+    for (const v of ["work", "assignment", "peer", "quiz"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([false, true]);
+  });
+  it.todo("S11 and the Work list are offered on a connected build once LA1 lands (the brief, the learner's draft); files once LA14 lands (the scan)");
+  it.todo("S12 is offered on a connected build once LA1 lands (the work's rubric; sending feedback)");
+  it.todo("S13 is offered on a connected build once LA4 lands (the attempt on the server's clock, its questions, its score)");
 });
 
 describe("menus by shape (A-shell)", () => {

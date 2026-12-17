@@ -39,6 +39,10 @@ import Discussion, { ReportSheet } from "../screens/customer/talk/Discussion.tsx
 import Lesson, { type LessonTab } from "../screens/customer/talk/Lesson.tsx";
 import Messages from "../screens/customer/talk/Messages.tsx";
 import Rooms from "../screens/customer/talk/Rooms.tsx";
+import Assignment from "../screens/customer/work/Assignment.tsx";
+import PeerReview from "../screens/customer/work/PeerReview.tsx";
+import { QuizResult, QuizRules, QuizTake } from "../screens/customer/work/Quiz.tsx";
+import { WorkListRoute } from "../app/WorkRoutes.tsx";
 
 const q = new URLSearchParams(location.search);
 const board = q.get("b") ?? "index";
@@ -174,6 +178,28 @@ const LESSONS = new Map(
 const omar = sampleSource({ as: "omar.benali@example.com" });
 const omarHidden = (await omar.posts(evId, "class")).filter((p) => p.hidden !== null);
 
+// Slice 5: Aylin's complaint e-mail, her peer review and Unit 4 check; Joana's extension; Leo's Vocabulary 3.
+const assignmentOf = (title: string) => String((rows["assignments"] ?? []).find((a) => a["title"] === title)?.["id"]);
+const complaint = await aylin.work(assignmentOf("A complaint e-mail"));
+const joanaComplaint = await sampleSource({ as: "joana.pires@example.com" }).work(complaint.id);
+const graded = {
+  ...complaint,
+  submission: { ...complaint.submission!, state: "graded" as const, handedInAt: "2026-10-15T20:10:00.000Z" },
+  grade: { mark: 78, outOf: 100, comment: "Clear and polite. Your request at the end is good; add a date by which you need an answer.", by: "Daniel Okafor" },
+};
+const aylinPeer = await aylin.peerReview(assignmentOf("Unit 3 opinion paragraph"));
+const unit4 = await aylin.quiz(assignmentOf("Unit 4 check"));
+const vocab3 = await leo.quiz(assignmentOf("Vocabulary 3"));
+const unit4Start = await aylin.startAttempt(unit4.id);
+const unit4Take = "refused" in unit4Start ? null : { ...unit4Start, attempt: { ...unit4Start.attempt, endsAt: "2026-10-13T08:41:00.000Z" }, answers: { 1: 1, 2: 1, 3: [0] } };
+const lateAttempt = { ...unit4.taken[0]!, id: "late", score: null, scoreOf: null, essayWaiting: false, state: "handed_in" as const, late: true, endsAt: "2026-10-13T08:41:00.000Z" };
+const quizState = (name: string, node: ReactNode) => (
+  <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
+    <figcaption className="tiny">{name}</figcaption>
+    {node}
+  </figure>
+);
+
 const frame = (shape: MenuShape, who: string | null, active: string | null, body: ReactNode, menuOpen = false) => (
   <div className="lp" data-theme={theme} dir={dir} lang="en" data-signed-in={who !== null}>
     <Shell school={school} shape={shape} active={active} who={who} email={who === null ? null : "aylin.demir@example.com"} isOffered={(v) => offered(v, "sample")} go={nop} onSignIn={nop} onSignOutEverywhere={nop} allItems menuOpen={menuOpen}>
@@ -303,6 +329,24 @@ const BOARDS: Record<string, () => ReactNode> = {
     ),
   "s19-write": () =>
     frame("school", "Leo Santos", "messages", <Messages school={school} conversations={leoMessages} selected={null} now={nowIso} guardian={leoGuardian?.name ?? null} sending={null} writing onSelect={nop} onWrite={nop} onSend={nop} onStart={nop} />),
+  s11: () => frame("academy", "Aylin Demir", "learn", <Assignment school={school} work={complaint} now={nowIso} sending={null} filesOn onAskMore={nop} onSave={nop} onHandIn={nop} />),
+  "s11s-extension": () => frame("academy", "Joana Pires", "learn", <Assignment school={school} work={joanaComplaint} now={nowIso} sending={null} filesOn onAskMore={nop} onSave={nop} onHandIn={nop} />),
+  "s11s-graded": () => frame("academy", "Aylin Demir", "learn", <Assignment school={school} work={graded} now="2026-10-20T09:00:00.000Z" sending={null} filesOn onSave={nop} onHandIn={nop} />),
+  s12: () => frame("academy", "Aylin Demir", "learn", <PeerReview school={school} peer={aylinPeer} sending={false} onSend={nop} onDone={nop} />),
+  s13: () => frame("academy", "Aylin Demir", "learn", unit4Take === null ? <p>refused</p> : <QuizTake school={school} quiz={unit4} start={unit4Take} first={2} saving={false} onAnswer={nop} onHandIn={nop} />),
+  s13s: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="enrol-states">
+        {quizState("Rules", <QuizRules school={school} quiz={unit4} now={nowIso} refused={null} starting={false} onStart={nop} onSignIn={nop} />)}
+        {quizState("Extra time", <QuizRules school={school} quiz={vocab3} now={nowIso} refused={null} starting={false} onStart={nop} onSignIn={nop} />)}
+        {quizState("Result", <QuizResult school={school} quiz={unit4} attempt={unit4.taken[0]!} />)}
+        {quizState("Not open", <QuizRules school={school} quiz={unit4} now={nowIso} refused={{ reason: "not_open", opensAt: "2026-10-19T08:00:00.000Z" }} starting={false} onStart={nop} onSignIn={nop} />)}
+        {quizState("Session ends", <QuizRules school={school} quiz={unit4} now={nowIso} refused={{ reason: "session_ends" }} starting={false} onStart={nop} onSignIn={nop} />)}
+        {quizState("Late", <QuizResult school={school} quiz={unit4} attempt={lateAttempt} />)}
+      </div>
+    </div>
+  ),
+  work: () => frame("school", "Leo Santos", "work", <WorkListRoute port={leo} school={school} />),
   s5: () => frame("creator", "Hugo Martins", "courses", enrol(emails, { kind: "offer", offerId: offerOf(emails) })),
   s5s: () => (
     <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>

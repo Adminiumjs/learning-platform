@@ -171,6 +171,10 @@ const LESSON_BODY: Record<string, string> = {
   "Making polite requests":
     "Ask a colleague for something without sounding rude.\n\n## Three ways to ask\n\n- Could you send me the figures by Friday?\n- Would you mind checking the room booking?\n- I was wondering if you could join the call.\n\nThe longer the request, the softer it sounds. Keep the short ones for small things.",
 };
+/** The briefs of the work the comps open (P1 S11). */
+const BRIEFS: Record<string, string> = {
+  "A complaint e-mail": "Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.",
+};
 /** Lessons that open at a set moment (P1 S7b, S8: Unit 5 opens with session 10). */
 const OPENS: Record<string, { module: number; at: { date: string; time: string } }> = {
   c7: { module: 5, at: { date: "2026-10-15", time: "19:00" } },
@@ -762,6 +766,16 @@ export function buildSample(): SampleBundle {
   const quizzes = D.QUIZZES as Quiz[];
   const assignmentsDue = D.ASSIGNMENTS as { id: string; course: string; title: string; due: { date: string; time: string }; draft?: { person: string; saved: { date: string; time: string } }; extensions: { person: string; to: { date: string; time: string } }[] }[];
   const peer = D.PEER_REVIEWS as { id: string; course: string; title: string; ends: { date: string; time: string }; reviewer: string; toReview: number; done: number }[];
+  // P1 S12: the questions a reviewer answers (feedback, never a mark).
+  put(
+    "rubrics",
+    peer.map((p) => ({
+      "@label": `rubric:${p.id}`,
+      course_id: ref(`course:${p.course}`),
+      title: `${p.title} · feedback`,
+      criteria: ["Is the opinion clear in the first sentence?", "Are there two reasons with examples?", "Is there a sentence for the other side?"].map((name) => ({ name, levels: ["Yes", "Partly", "Not yet"].map((label) => ({ label, points: 0 })) })),
+    })),
+  );
   put("assignments", [
     ...quizzes.map((q) => ({
       "@label": `assignment:${q.id}`,
@@ -778,8 +792,8 @@ export function buildSample(): SampleBundle {
       reveal: "after_close",
       locked: true,
     })),
-    ...assignmentsDue.map((a) => ({ "@label": `assignment:${a.id}`, created_at: wall("2026-10-06", "10:00"), course_id: ref(`course:${a.course}`), kind: "work", title: a.title, due_at: at(a.due), points: 20 })),
-    ...peer.map((p) => ({ "@label": `assignment:${p.id}`, created_at: wall("2026-10-01", "10:00"), course_id: ref(`course:${p.course}`), kind: "peer", title: p.title, due_at: wall("2026-10-08", "23:59"), peer_count: p.toReview, peer_ends_at: at(p.ends) })),
+    ...assignmentsDue.map((a) => ({ "@label": `assignment:${a.id}`, created_at: wall("2026-10-06", "10:00"), course_id: ref(`course:${a.course}`), kind: "work", title: a.title, instructions: BRIEFS[a.title] ?? null, due_at: at(a.due), points: 20 })),
+    ...peer.map((p) => ({ "@label": `assignment:${p.id}`, created_at: wall("2026-10-01", "10:00"), course_id: ref(`course:${p.course}`), kind: "peer", title: p.title, due_at: wall("2026-10-08", "23:59"), peer_count: p.toReview, peer_ends_at: at(p.ends), rubric_id: ref(`rubric:${p.id}`) })),
   ]);
   // Attempts: Aylin's (scored part 14 of 18, the essay waiting) and the other essays in the grading queue.
   const queue = D.GRADING_QUEUE as { person: string; item: string; handedIn: { date: string; time: string } }[];
@@ -794,7 +808,7 @@ export function buildSample(): SampleBundle {
   const elif = queue.find((q) => q.item === "Unit 3 opinion paragraph")!;
   const PARAGRAPHS = [elif.person, "Tiago Almeida"];
   put("submissions", [
-    ...assignmentsDue.filter((a) => a.draft !== undefined).map((a) => ({ created_at: at(a.draft!.saved), assignment_id: ref(`assignment:${a.id}`), course_id: ref(`course:${a.course}`), person_id: personRef(a.draft!.person), state: "draft", body: "Dear Sir or Madam, I am writing about…", saved_at: at(a.draft!.saved) })),
+    ...assignmentsDue.filter((a) => a.draft !== undefined).map((a) => ({ created_at: at(a.draft!.saved), assignment_id: ref(`assignment:${a.id}`), course_id: ref(`course:${a.course}`), person_id: personRef(a.draft!.person), state: "draft", body: "Dear Sir or Madam,\nI am writing to complain about order 4471, which arrived nine days late…", saved_at: at(a.draft!.saved) })),
     ...PARAGRAPHS.map((name, i) => ({
       "@label": `submission:pr-u3:${String(i)}`,
       created_at: i === 0 ? at(elif.handedIn) : wall("2026-10-08", "21:15"),
@@ -802,7 +816,7 @@ export function buildSample(): SampleBundle {
       course_id: ref("course:c7"),
       person_id: personRef(name),
       state: "handed_in",
-      body: "In my opinion, working from home suits some jobs better than others…",
+      body: i === 0 ? "In my opinion, working from home suits some jobs better than others…" : "In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.",
       handed_in_at: i === 0 ? at(elif.handedIn) : wall("2026-10-08", "21:15"),
     })),
   ]);

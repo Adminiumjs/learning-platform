@@ -30,6 +30,11 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   class: ["Discussion (S9)", "Ask or reply", "Report a post"],
   rooms: ["Study room (S10)", "Post to a room"],
   messages: ["Messages (S19)", "Write or reply"],
+  // The school's Work list reads what S11 reads (LA1); S11 itself writes.
+  work: ["Assignment (S11)"],
+  assignment: ["Save draft", "Hand in, with files", "Ask for an extension"],
+  peer: ["Peer review (S12)", "Send feedback"],
+  quiz: ["Quiz rules (S13)", "Start attempt", "Fetch a question", "Save an answer", "Hand in attempt", "Quiz result"],
 };
 
 /**

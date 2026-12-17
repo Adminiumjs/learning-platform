@@ -11,6 +11,8 @@ import manifest from "../../manifest.json" with { type: "json" };
 import { buildSample, SAMPLE_MOMENT } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
+import * as D from "./school-data.js";
+import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, QuizView, WorkItem, WorkView } from "./port.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
@@ -91,7 +93,8 @@ export const SAMPLE_LIVE: Record<string, Pick<LiveSession, "agenda" | "quiz" | "
       { title: "Role play: a project meeting", now: false },
       { title: "Quiz: meeting phrases", now: false },
     ],
-    quiz: { title: "Meeting phrases", questions: 5, minutes: 4, by: "Daniel" },
+    // The comps hold no questions for it, so it has no assignment row: S13 is not opened from here in the sample.
+    quiz: { title: "Meeting phrases", questions: 5, minutes: 4, by: "Daniel", assignmentId: null },
     materials: [{ name: "Unit 5 phrases.pdf", url: null }],
   },
 };
@@ -99,12 +102,18 @@ export const SAMPLE_LIVE: Record<string, Pick<LiveSession, "agenda" | "quiz" | "
 /** The code the sample's teacher shows on screen in session 9 (S16). */
 export const SAMPLE_SESSION_CODE = "7QK4";
 
+/** How many questions a pooled quiz draws from (P1 S13s: "6 questions drawn for you from 10"). */
+const QUIZ_POOLS: Record<string, number> = { "Vocabulary 3": 10 };
+
 /** The last day of this month, `YYYY-MM-DD`: a sample membership's paid-through day. */
 const monthEnd = (now: Date): string => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
 const addDays = (iso: string, n: number): string => new Date(Date.parse(iso) + n * 86_400_000).toISOString();
 
 export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { readonly signedInAs: string | null } {
-  const rows = opts.rows ?? sampleRows();
+  // The visit writes to its own copies of the work tables (slice 5), so the week reads what the learner did.
+  const given = opts.rows ?? sampleRows();
+  const rows: Record<string, Record<string, unknown>[]> = { ...given };
+  for (const t of ["submissions", "attempts", "peer_reviews", "extensions"]) rows[t] = (given[t] ?? []).map((r) => ({ ...r }));
   const people = rows["people"] ?? [];
   const byEmail = (email: string) => people.find((p) => String(p["email"]).toLowerCase() === email.trim().toLowerCase());
   const yearClasses = new Set((rows["classes"] ?? []).filter((c) => c["year_level_id"] !== null).map((c) => c["id"]));
@@ -143,6 +152,29 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   };
   const progressOf = (lessonId: unknown) => (rows["progress"] ?? []).find((p) => p["person_id"] === mine() && p["lesson_id"] === lessonId);
   const isDone = (lessonId: unknown) => doneNow.get(String(lessonId)) ?? (progressOf(lessonId)?.["completed_at"] != null || progressOf(lessonId)?.["marked_done_at"] != null);
+  const answersNow = new Map<string, Record<number, QuizAnswer>>();
+  const assignmentRow = (id: string) => (rows["assignments"] ?? []).find((a) => String(a["id"]) === id);
+  const summaryOf = (t: Record<string, unknown>): AttemptSummary => ({
+    id: String(t["id"]),
+    n: num(t["n"]) ?? 1,
+    state: t["state"] as AttemptSummary["state"],
+    score: num(t["score"]),
+    scoreOf: num(t["score_of"]),
+    essayWaiting: t["essay_waiting"] === true,
+    handedInAt: str(t["handed_in_at"]),
+    endsAt: str(t["ends_at"]),
+    late: t["late"] === true,
+  });
+  const attemptsOf = (assignment: unknown, who: unknown) =>
+    (rows["attempts"] ?? [])
+      .filter((t) => t["assignment_id"] === assignment && t["person_id"] === who)
+      .sort((x, y) => (num(x["n"]) ?? 0) - (num(y["n"]) ?? 0))
+      .map(summaryOf);
+  /** A quiz's questions as Forms would serve them (no keys); null where the sample holds none. */
+  const questionsOf = (a: Record<string, unknown>): QuizQuestion[] | null => {
+    const q = (D.QUIZZES as { title: string; questions?: QuizQuestion[] }[]).find((x) => x.title === a["title"]);
+    return q?.questions === undefined ? null : q.questions.map((x) => ({ n: x.n, kind: x.kind, points: x.points, text: x.text, ...(x.options === undefined ? {} : { options: [...x.options] }) }));
+  };
   const signedIn = () => {
     if (mine() === undefined) throw new SignInError("other");
     return mine()!;
@@ -574,6 +606,151 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       conversationsNow.push({ id, created_at: at(), person_id: who, course_id: courseId === null ? null : Number(courseId), subject, copies_guardian: people.find((p) => p["id"] === who)?.["minor"] === true, state: "open" });
       messagesNow.push({ id: nextId++, created_at: at(), conversation_id: id, from: "person", body, read_at: null });
       return String(id);
+    },
+    workList: async (): Promise<WorkItem[]> => {
+      const day = new Date(SAMPLE_MOMENT).toISOString().slice(0, 10);
+      const a = await port.agenda(addDays(day, -60).slice(0, 10), addDays(day, 120).slice(0, 10));
+      return a.items.filter((i): i is WorkItem => i.kind !== "session");
+    },
+    work: async (assignmentId): Promise<WorkView> => {
+      const who = signedIn();
+      const a = assignmentRow(assignmentId);
+      if (a === undefined || !holds(a["course_id"])) throw new SignInError("other");
+      const ext = (rows["extensions"] ?? []).find((x) => x["assignment_id"] === a["id"] && x["person_id"] === who);
+      const sub = (rows["submissions"] ?? []).find((x) => x["assignment_id"] === a["id"] && x["person_id"] === who);
+      // The mark is the gradebook's, on the course's scale (its grade item's out_of), once released.
+      const item = (rows["grade_items"] ?? []).find((g) => g["assignment_id"] === a["id"]);
+      const grade = item === undefined ? undefined : (rows["grades"] ?? []).find((g) => g["released"] === true && g["person_id"] === who && g["grade_item_id"] === item["id"]);
+      return {
+        id: assignmentId,
+        courseId: String(a["course_id"]),
+        courseTitle: str(courseOf(String(a["course_id"]))?.["title"]) ?? "",
+        title: str(a["title"]) ?? "",
+        instructions: str(a["instructions"]),
+        dueAt: str(a["due_at"]),
+        extension: ext === undefined ? null : { until: String(ext["until"]), state: ext["state"] as "asked" | "granted" | "refused" },
+        points: num(a["points"]),
+        lateAllowed: a["late_allowed"] === true,
+        submission:
+          sub === undefined
+            ? null
+            : { state: sub["state"] as "draft", body: str(sub["body"]) ?? "", savedAt: str(sub["saved_at"]), handedInAt: str(sub["handed_in_at"]), late: sub["late"] === true, files: Array.isArray(sub["files"]) ? (sub["files"] as { name: string }[]).map((f) => f.name) : [] },
+        grade: grade === undefined ? null : { mark: num(grade["mark"]), outOf: num(item?.["out_of"]), comment: str(grade["comment"]), by: staffNamed(grade["graded_by"]) },
+      };
+    },
+    saveDraft: async (assignmentId, body) => {
+      const who = signedIn();
+      const a = assignmentRow(assignmentId)!;
+      const sub = (rows["submissions"] ?? []).find((x) => x["assignment_id"] === a["id"] && x["person_id"] === who);
+      if (sub !== undefined && sub["state"] !== "draft") throw new Error("handed in");
+      const savedAt = at();
+      if (sub !== undefined) Object.assign(sub, { body, saved_at: savedAt });
+      else rows["submissions"]!.push({ id: nextId++, created_at: savedAt, assignment_id: a["id"], course_id: a["course_id"], person_id: who, state: "draft", body, saved_at: savedAt, handed_in_at: null, late: false });
+      return savedAt;
+    },
+    handIn: async (assignmentId, body, files) => {
+      const who = signedIn();
+      const a = assignmentRow(assignmentId)!;
+      const ext = (rows["extensions"] ?? []).find((x) => x["assignment_id"] === a["id"] && x["person_id"] === who && x["state"] === "granted");
+      const due = str(ext?.["until"]) ?? str(a["due_at"]);
+      const late = due !== null && at() > due;
+      if (late && a["late_allowed"] !== true) throw new Error("closed");
+      const sub = (rows["submissions"] ?? []).find((x) => x["assignment_id"] === a["id"] && x["person_id"] === who);
+      const now = at();
+      const kept = files.length === 0 ? null : files.map((name) => ({ name }));
+      if (sub !== undefined) Object.assign(sub, { body, files: kept, state: "handed_in", handed_in_at: now, late });
+      else rows["submissions"]!.push({ id: nextId++, created_at: now, assignment_id: a["id"], course_id: a["course_id"], person_id: who, state: "handed_in", body, files: kept, saved_at: null, handed_in_at: now, late });
+      return { late };
+    },
+    askExtension: async (assignmentId, until) => {
+      const who = signedIn();
+      const a = assignmentRow(assignmentId)!;
+      if ((rows["extensions"] ?? []).some((x) => x["assignment_id"] === a["id"] && x["person_id"] === who)) throw new Error("already asked");
+      rows["extensions"]!.push({ id: nextId++, created_at: at(), assignment_id: a["id"], person_id: who, until, state: "asked", decided_by: null });
+    },
+    peerReview: async (assignmentId): Promise<PeerView> => {
+      const who = signedIn();
+      const a = assignmentRow(assignmentId);
+      if (a === undefined || !holds(a["course_id"])) throw new SignInError("other");
+      const rubric = (rows["rubrics"] ?? []).find((r) => r["id"] === a["rubric_id"]);
+      const criteria = (Array.isArray(rubric?.["criteria"]) ? rubric["criteria"] : typeof rubric?.["criteria"] === "string" ? JSON.parse(rubric["criteria"] as string) : []) as { name: string; levels: { label: string }[] }[];
+      return {
+        assignmentId,
+        title: str(a["title"]) ?? "",
+        endsAt: str(a["peer_ends_at"]),
+        items: (rows["peer_assignments"] ?? [])
+          .filter((p) => p["assignment_id"] === a["id"] && p["reviewer_id"] === who)
+          .map((p) => ({
+            id: String(p["id"]),
+            body: str((rows["submissions"] ?? []).find((x) => x["id"] === p["submission_id"])?.["body"]) ?? "",
+            sent: (rows["peer_reviews"] ?? []).some((r) => r["peer_assignment_id"] === p["id"] && r["submitted_at"] != null),
+          })),
+        questions: criteria.map((c) => ({ text: c.name, levels: c.levels.map((l) => l.label) })),
+      };
+    },
+    sendFeedback: async (peerAssignmentId, answers, improve) => {
+      signedIn();
+      const p = (rows["peer_assignments"] ?? []).find((x) => String(x["id"]) === peerAssignmentId);
+      if (p === undefined) throw new Error("not yours");
+      const view = await port.peerReview(String(p["assignment_id"]));
+      const feedback = [...view.questions.map((q, i) => `- ${q.text} ${answers[i] ?? ""}`), "", improve].join("\n").trim();
+      rows["peer_reviews"]!.push({ id: nextId++, created_at: at(), peer_assignment_id: p["id"], course_id: p["course_id"], feedback, submitted_at: at(), hidden: false });
+    },
+    quiz: async (assignmentId): Promise<QuizView> => {
+      const who = signedIn();
+      const a = assignmentRow(assignmentId);
+      if (a === undefined || a["kind"] !== "quiz" || !holds(a["course_id"])) throw new SignInError("other");
+      const extra = num((rows["class_members"] ?? []).find((m) => m["person_id"] === who && m["left_on"] === null && m["extra_time"] !== null)?.["extra_time"]);
+      const base = num(a["minutes"]);
+      const qs = questionsOf(a);
+      return {
+        id: assignmentId,
+        courseId: String(a["course_id"]),
+        title: str(a["title"]) ?? "",
+        minutes: base === null ? null : Math.round(base * (1 + (extra ?? 0) / 100)),
+        baseMinutes: base,
+        extraTime: extra,
+        attempts: num(a["attempts"]) ?? 1,
+        taken: attemptsOf(a["id"], who),
+        opensAt: str(a["opens_at"]),
+        closesAt: str(a["due_at"]),
+        reveal: (str(a["reveal"]) ?? "after_close") as QuizView["reveal"],
+        teacherMarked: qs === null ? null : qs.filter((q) => q.kind === "essay").map((q) => q.n),
+        pool: num(a["pool_draw"]) === null ? null : { draw: num(a["pool_draw"])!, of: QUIZ_POOLS[str(a["title"]) ?? ""] ?? num(a["pool_draw"])! },
+      };
+    },
+    startAttempt: async (assignmentId) => {
+      const who = signedIn();
+      const q = await port.quiz(assignmentId);
+      const now = at();
+      if (q.opensAt !== null && now < q.opensAt) return { refused: "not_open", opensAt: q.opensAt };
+      if (q.closesAt !== null && now > q.closesAt) return { refused: "closed" };
+      const open = q.taken.find((t) => t.state === "open");
+      if (open === undefined && q.taken.length >= q.attempts) return { refused: "no_attempts" };
+      const a = assignmentRow(assignmentId)!;
+      let row = open === undefined ? undefined : (rows["attempts"] ?? []).find((t) => String(t["id"]) === open.id);
+      if (row === undefined) {
+        const endsAt = q.minutes === null ? null : new Date(SAMPLE_MOMENT + q.minutes * 60_000).toISOString();
+        row = { id: nextId++, created_at: now, assignment_id: a["id"], course_id: a["course_id"], person_id: who, n: q.taken.length + 1, started_at: now, ends_at: endsAt, extra_time: q.extraTime, handed_in_at: null, state: "open", score: null, score_of: null, essay_waiting: false };
+        rows["attempts"]!.push(row);
+      }
+      const start: AttemptStart = { attempt: summaryOf(row), questions: questionsOf(a) ?? [], answers: { ...(answersNow.get(String(row["id"])) ?? {}) } };
+      return start;
+    },
+    saveAnswer: async (attemptId, n, value) => {
+      signedIn();
+      answersNow.set(attemptId, { ...(answersNow.get(attemptId) ?? {}), [n]: value });
+    },
+    handInAttempt: async (attemptId) => {
+      signedIn();
+      const row = (rows["attempts"] ?? []).find((t) => String(t["id"]) === attemptId);
+      if (row === undefined) throw new Error("no attempt");
+      const now = at();
+      const late = typeof row["ends_at"] === "string" && now > row["ends_at"];
+      const a = assignmentRow(String(row["assignment_id"]));
+      // The sample holds no answer keys (LA4 scores on the server): the attempt waits to be scored.
+      Object.assign(row, { state: "handed_in", handed_in_at: now, essay_waiting: (questionsOf(a!) ?? []).some((q) => q.kind === "essay"), late });
+      return summaryOf(row);
     },
     enrol: async (req): Promise<EnrolDone> => {
       if (mine() === undefined) throw new SignInError("other");

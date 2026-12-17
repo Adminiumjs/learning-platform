@@ -792,11 +792,14 @@ INSERT INTO learning_platform_approvals ("id", "created_at", "student_id", "guar
 INSERT INTO learning_platform_year_moves ("id", "created_at", "person_id", "from_year_id", "to_year_id", "school_year", "kind", "decided_by") VALUES
   (1, '2026-07-10T11:00:00.000Z'::timestamptz, 2, 1, 2, '2025/26', 'promoted', 'ines');
 
+INSERT INTO learning_platform_rubrics ("id", "course_id", "title", "criteria") VALUES
+  (1, 7, 'Unit 3 opinion paragraph · feedback', '[{"name":"Is the opinion clear in the first sentence?","levels":[{"label":"Yes","points":0},{"label":"Partly","points":0},{"label":"Not yet","points":0}]},{"name":"Are there two reasons with examples?","levels":[{"label":"Yes","points":0},{"label":"Partly","points":0},{"label":"Not yet","points":0}]},{"name":"Is there a sentence for the other side?","levels":[{"label":"Yes","points":0},{"label":"Partly","points":0},{"label":"Not yet","points":0}]}]'::jsonb);
+
 INSERT INTO learning_platform_assignments ("id", "created_at", "course_id", "lesson_id", "kind", "title", "instructions", "opens_at", "due_at", "opened_live_at", "points", "rubric_id", "attempts", "minutes", "pool_draw", "reveal", "form_id", "locked", "peer_count", "peer_ends_at", "late_allowed") VALUES
   (1, '2026-10-05T09:00:00.000Z'::timestamptz, 7, NULL, 'quiz', 'Unit 4 check', NULL, '2026-10-08T19:30:00.000Z'::timestamptz, '2026-10-18T22:59:00.000Z'::timestamptz, NULL, 28, NULL, 2, 20, NULL, 'after_close', NULL, TRUE, NULL, NULL, FALSE),
   (2, '2026-10-05T09:00:00.000Z'::timestamptz, 8, NULL, 'quiz', 'Vocabulary 3', NULL, '2026-10-12T08:00:00.000Z'::timestamptz, '2026-10-16T22:59:00.000Z'::timestamptz, NULL, NULL, NULL, 1, 20, 6, 'after_close', NULL, TRUE, NULL, NULL, FALSE),
-  (3, '2026-10-06T09:00:00.000Z'::timestamptz, 7, NULL, 'work', 'A complaint e-mail', NULL, NULL, '2026-10-15T22:59:00.000Z'::timestamptz, NULL, 20, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, NULL, NULL, FALSE),
-  (4, '2026-10-01T09:00:00.000Z'::timestamptz, 7, NULL, 'peer', 'Unit 3 opinion paragraph', NULL, NULL, '2026-10-08T22:59:00.000Z'::timestamptz, NULL, NULL, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, 2, '2026-10-14T22:59:00.000Z'::timestamptz, FALSE);
+  (3, '2026-10-06T09:00:00.000Z'::timestamptz, 7, NULL, 'work', 'A complaint e-mail', 'Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.', NULL, '2026-10-15T22:59:00.000Z'::timestamptz, NULL, 20, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, NULL, NULL, FALSE),
+  (4, '2026-10-01T09:00:00.000Z'::timestamptz, 7, NULL, 'peer', 'Unit 3 opinion paragraph', NULL, NULL, '2026-10-08T22:59:00.000Z'::timestamptz, NULL, NULL, 1, 1, NULL, NULL, 'after_close', NULL, FALSE, 2, '2026-10-14T22:59:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "course_id", "person_id", "n", "started_at", "ends_at", "extra_time", "handed_in_at", "state", "score", "score_of", "essay_waiting", "copy_hash", "response_id") VALUES
   (1, '2026-10-11T20:20:00.000Z'::timestamptz, 1, 7, 1, 1, '2026-10-11T20:20:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T20:40:00.000Z'::timestamptz, 'scored', 14, 18, TRUE, NULL, NULL),
@@ -804,9 +807,10 @@ INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "co
   (3, '2026-10-12T18:30:00.000Z'::timestamptz, 1, 7, 22, 1, '2026-10-11T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-12T18:30:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL);
 
 INSERT INTO learning_platform_submissions ("id", "created_at", "assignment_id", "course_id", "person_id", "state", "body", "files", "saved_at", "handed_in_at", "late") VALUES
-  (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, 'draft', 'Dear Sir or Madam, I am writing about…', NULL, '2026-10-12T21:05:00.000Z'::timestamptz, NULL, FALSE),
+  (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, 'draft', 'Dear Sir or Madam,
+I am writing to complain about order 4471, which arrived nine days late…', NULL, '2026-10-12T21:05:00.000Z'::timestamptz, NULL, FALSE),
   (2, '2026-10-12T06:55:00.000Z'::timestamptz, 4, 7, 25, 'handed_in', 'In my opinion, working from home suits some jobs better than others…', NULL, NULL, '2026-10-12T06:55:00.000Z'::timestamptz, FALSE),
-  (3, '2026-10-08T20:15:00.000Z'::timestamptz, 4, 7, 26, 'handed_in', 'In my opinion, working from home suits some jobs better than others…', NULL, NULL, '2026-10-08T20:15:00.000Z'::timestamptz, FALSE);
+  (3, '2026-10-08T20:15:00.000Z'::timestamptz, 4, 7, 26, 'handed_in', 'In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.', NULL, NULL, '2026-10-08T20:15:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_peer_assignments ("id", "assignment_id", "course_id", "submission_id", "reviewer_id", "due_at") VALUES
   (1, 4, 7, 2, 1, '2026-10-14T22:59:00.000Z'::timestamptz),
@@ -1011,6 +1015,7 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_progress', 'id'), (SELECT MAX(id) FROM learning_platform_progress));
   PERFORM setval(pg_get_serial_sequence('learning_platform_approvals', 'id'), (SELECT MAX(id) FROM learning_platform_approvals));
   PERFORM setval(pg_get_serial_sequence('learning_platform_year_moves', 'id'), (SELECT MAX(id) FROM learning_platform_year_moves));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_rubrics', 'id'), (SELECT MAX(id) FROM learning_platform_rubrics));
   PERFORM setval(pg_get_serial_sequence('learning_platform_assignments', 'id'), (SELECT MAX(id) FROM learning_platform_assignments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_attempts', 'id'), (SELECT MAX(id) FROM learning_platform_attempts));
   PERFORM setval(pg_get_serial_sequence('learning_platform_submissions', 'id'), (SELECT MAX(id) FROM learning_platform_submissions));

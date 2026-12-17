@@ -294,3 +294,30 @@ input, button, select, textarea { font-family: inherit; }
   .lp .lesson-foot > .grow { display: none; }
   .lp .lesson-foot > .tiny { flex-basis: 100%; order: -1; }
 }
+
+/* ── slice 5: assignment (S11), peer review (S12), quiz (S13) ── */
+.lp .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lp .work-text { min-height: 160px; }
+.lp .answer { background: var(--surface-2); margin: 0; }
+.lp .pre { white-space: pre-wrap; }
+.lp .confirm { border-color: var(--accent); }
+.lp .wide { width: 100%; }
+.lp .quiz-card { max-width: 560px; }
+.lp .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lp .rules li { display: flex; align-items: center; gap: 8px; }
+.lp .rules li > svg { color: var(--accent); flex: none; }
+.lp .score { font-size: 15px; }
+.lp .score .m { font-size: 22px; font-weight: 700; }
+.lp .quiz-take > .row:first-child { position: sticky; top: 0; padding: 10px 0; z-index: 1; background: var(--bg); }
+.lp .qnav { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lp .qn { min-width: 40px; }
+.lp .qn.done { border-color: var(--accent); color: var(--accent); }
+.lp .qn.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.lp .qset { border: none; padding: 0; margin: 0; gap: 10px; min-width: 0; }
+.lp .qtext { padding: 0; margin-bottom: 6px; }
+@media (max-width: 767px) {
+  .lp .work-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp .quiz-take > nav { order: 10; }
+}
+.lp .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lp legend.lbl { padding: 0; }

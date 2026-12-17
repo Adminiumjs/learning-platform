@@ -68,6 +68,11 @@ const wait1 = async (): Promise<never> => {
   throw new WaitingDoor(["LA1"]);
 };
 
+/** A door that waits on LA4 (quiz attempts on the server's clock). */
+const wait4 = async (): Promise<never> => {
+  throw new WaitingDoor(["LA4"]);
+};
+
 export function publicSource(client: PublicClient): LearnerPort {
   return {
     source: "public",
@@ -257,6 +262,21 @@ export function publicSource(client: PublicClient): LearnerPort {
       await client.create("conversation_messages", { conversation_id: id, body });
       return id;
     },
+    // Work: the assignment's row, its rubric and the learner's draft are LA1's; a quiz's questions, clock and score LA4's.
+    workList: wait1,
+    work: wait1,
+    saveDraft: wait1,
+    handIn: wait1,
+    askExtension: async (assignmentId, until) => {
+      await client.create("extensions", { assignment_id: assignmentId, until });
+    },
+    // The paragraphs are served (`peer_assignments`), but not the work's title or rubric, nor sending feedback: LA1.
+    peerReview: wait1,
+    sendFeedback: wait1,
+    quiz: wait4,
+    startAttempt: wait4,
+    saveAnswer: wait4,
+    handInAttempt: wait4,
     enrol: async (req): Promise<EnrolDone> => {
       throw new WaitingDoor(req.way === "buy" ? ["LA16"] : req.way === "guardian" ? ["LA10"] : ["LA1"]);
     },

@@ -31,6 +31,7 @@ import { useAsync } from "../state/useAsync.ts";
 import type { CustomerView } from "../surface-nav.ts";
 import { offered, partOffered } from "./screens.ts";
 import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes.tsx";
+import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
 
 /** The menu item each view lights up. */
 const ACTIVE: Record<CustomerView, string | null> = {
@@ -50,6 +51,10 @@ const ACTIVE: Record<CustomerView, string | null> = {
   class: "class",
   rooms: "class",
   messages: "messages",
+  work: "work",
+  assignment: "learn",
+  peer: "learn",
+  quiz: "learn",
 };
 
 
@@ -298,10 +303,10 @@ export function CustomerApp() {
         if (view === "day" && weekOn && a === null) return agenda.status === "error" ? <CantReach school={school.name} onRetry={agenda.reload} /> : <Loading />;
         if (view === "day" && weekOn && a !== null) {
           if (shape === "school")
-            return <SchoolToday school={school} name={(me.name ?? "").split(" ")[0] ?? ""} agenda={a} now={nowIso} term={week === null ? null : { name: week.term.name, week: week.week }} />;
+            return <SchoolToday school={school} name={(me.name ?? "").split(" ")[0] ?? ""} agenda={a} now={nowIso} term={week === null ? null : { name: week.term.name, week: week.week }} onWork={isOffered("assignment") ? openWork : undefined} />;
           const s = liveNow(a.items, nowIso);
           const o = s === null ? null : (value(outlines) as Record<string, OutlineModule[] | null> | null)?.[s.courseId];
-          return <AcademyToday school={school} agenda={a} now={nowIso} week={week === null ? null : { week: week.week, of: week.of }} lock={o == null ? null : firstLock(o, nowIso)} onLive={(id) => go("live", id)} />;
+          return <AcademyToday school={school} agenda={a} now={nowIso} week={week === null ? null : { week: week.week, of: week.of }} lock={o == null ? null : firstLock(o, nowIso)} onLive={(id) => go("live", id)} onDue={isOffered("assignment") ? openWork : undefined} />;
         }
         const outs = (value(outlines) ?? {}) as Record<string, OutlineModule[] | null>;
         const next = Object.fromEntries(
@@ -409,6 +414,7 @@ export function CustomerApp() {
             sending={sending === "live"}
             wrongCode={wrongCode}
             onBack={() => go("day")}
+            onQuiz={l.quiz?.assignmentId != null && isOffered("quiz") ? () => go("quiz", l.quiz!.assignmentId!) : undefined}
             onJoin={() => {
               if (l.meetingLink !== null) window.open(l.meetingLink, "_blank", "noopener,noreferrer");
               setJoined(new Set([...joined, l.id]));
@@ -447,6 +453,18 @@ export function CustomerApp() {
       case "messages":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <MessagesRoute port={port} school={school} me={me} />;
+      case "work":
+        if (me === null) return <NotFound onCourses={() => go("home")} />;
+        return <WorkListRoute port={port} school={school} />;
+      case "assignment":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <AssignmentRoute port={port} school={school} now={nowIso} assignmentId={rest} source={src} />;
+      case "peer":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <PeerRoute port={port} school={school} assignmentId={rest} />;
+      case "quiz":
+        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        return <QuizRoute port={port} school={school} now={nowIso} assignmentId={rest} onSignIn={() => go("signin")} />;
       case "saved":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
         return <Saved cat={catalogue} saved={mine?.saved ?? []} today={today} onOpen={open} onRemove={(id) => void setSaved(id, false)} onCourses={() => go("home")} />;
