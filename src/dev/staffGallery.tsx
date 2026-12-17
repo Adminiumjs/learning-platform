@@ -16,6 +16,7 @@ import Instructors, { loadInstructors, type InstructorsData } from "../screens/s
 import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes from "../screens/staff/Programmes.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
+import Earnings from "../screens/staff/Earnings.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
@@ -163,6 +164,10 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o7-publish": () => owned("reportcards", <ReportCards port={sampleStaff("rui")} dialog="publish" />, "rui"),
   "o7-publish2": () => owned("reportcards", <ReportCards port={sampleStaff("rui")} dialog="publish2" />, "rui"),
   "o7-transcript": () => owned("reportcards", <ReportCards port={sampleStaff("rui")} dialog="transcript" />, "rui"),
+  o6: () => owned("earnings", <Earnings port={sampleStaff("beatriz")} />, "beatriz"),
+  "o6-kofi": () => owned("earnings", <Earnings port={sampleStaff("kofi")} />, "kofi"),
+  "o6-payout1": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} payout={1} />, "beatriz"),
+  "o6-payout2": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} payout={2} />, "beatriz"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),

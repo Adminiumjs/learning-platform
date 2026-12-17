@@ -37,6 +37,8 @@ export interface SampleExtra {
    * shape: memberships with the member's name, their periods, and the courses a lapsed member's credits had opened.
    */
   members: { memberships: Row[]; periods: Row[]; unlocks: Row[] };
+  /** The Earnings add-on's block (T12) as the comps draw it: O6, through `staff/earnings.ts`. */
+  earnings: import("./earnings.ts").Earnings;
   /** An application's answers (kept by the Forms add-on), by application id: O3. */
   answers: Record<string, [string, string][]>;
   invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null }[];

@@ -22,4 +22,5 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   programmes: lazy(() => import("../screens/staff/Programmes.tsx")),
   timetable: lazy(() => import("../screens/staff/Timetable.tsx")),
   reportcards: lazy(() => import("../screens/staff/ReportCards.tsx")),
+  earnings: lazy(() => import("../screens/staff/Earnings.tsx")),
 };

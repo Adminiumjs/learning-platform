@@ -29,11 +29,30 @@ const granted = new Map(ROLES.map((r) => [r.key, new Set<string>(r.permissions)]
 export const canAs = (role: StaffRole) => (table: string, action: TableAction): boolean =>
   role === "owner" || (granted.get(role)?.has(`table:@${table}:${action}`) ?? false);
 
+/** The comps' ledger (`D.LEDGER`, cents) in units, its payees named, the membership shares per payee. */
+function sampleEarnings(): SampleExtra["earnings"] {
+  type L = { id: string; payee: string; date: string; kind: string; course?: string; ref: string; amount: number; member?: string; why?: string };
+  type S = { member: string; month: string; gross: number; part: number; total: number; kofiLessons: number; kofiAmount: number };
+  const people = D.PEOPLE as { id: string; name: string }[];
+  const staffRows = D.STAFF as { id: string; name: string }[];
+  const name = (id: string) => staffRows.find((s) => s.id === id)?.name ?? people.find((p) => p.id === id)?.name ?? id;
+  const lines = (D.LEDGER.lines as L[]).map((l) => ({ id: l.id, payee: l.payee, date: l.date, kind: l.kind as never, course: l.course === undefined ? null : ((D.COURSES as { id: string; title: string }[]).find((c) => c.id === l.course)?.title ?? null), ref: l.ref, amount: l.amount / 100, member: l.member ?? null, why: l.why ?? null }));
+  return {
+    payees: [...new Set(lines.map((l) => l.payee))].map((id) => ({ id, name: name(id), tax: (D.PAYEE_TAX as Record<string, string>)[id] ?? null })),
+    lines,
+    shares: (D.LEDGER.shares as S[]).map((s) => ({ member: s.member, month: s.month, gross: s.gross / 100, part: s.part / 100, total: s.total, lessons: { kofi: s.kofiLessons }, amounts: { kofi: s.kofiAmount / 100 } })),
+    statements: (D.STATEMENTS as { no: string; payee: string; month: string; issued: string; kind: string; amount: number }[]).map((s) => ({ ...s, amount: s.amount / 100 })),
+    checked: ["2026-09"],
+    rule: "50% of the member's payment, net of VAT and the provider fee, shared by completed lessons.",
+  };
+}
+
 export function sampleExtra(): SampleExtra {
   type Inv = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; way?: string; reverseCharge?: boolean; seats?: number; perSeat?: number };
   return {
     factor: Object.fromEntries((D.STAFF as { id: string; factor: boolean }[]).map((s) => [s.id, s.factor])),
     members: sampleMembers(),
+    earnings: sampleEarnings(),
     // The comps' one application is the sample's first (Samir's, for B1 Evenings — Term 2).
     answers: { "1": (D.APPLICATIONS as { answers: [string, string][] }[])[0]!.answers },
     // The comps keep money in cents.
