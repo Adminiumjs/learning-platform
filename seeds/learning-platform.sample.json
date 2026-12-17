@@ -3179,7 +3179,9 @@
             "@ref": "programme:teen"
           },
           "name": "Teen A2",
-          "position": 1
+          "position": 1,
+          "curriculum": "Everyday English, first exams",
+          "term_fee": 360
         },
         {
           "@label": "year:teen-b1",
@@ -3187,7 +3189,9 @@
             "@ref": "programme:teen"
           },
           "name": "Teen B1",
-          "position": 2
+          "position": 2,
+          "curriculum": "Opinions, letters, longer listening",
+          "term_fee": 360
         },
         {
           "@label": "year:teen-b2",
@@ -3195,7 +3199,9 @@
             "@ref": "programme:teen"
           },
           "name": "Teen B2",
-          "position": 3
+          "position": 3,
+          "curriculum": "Debate, essays, B2 exam practice",
+          "term_fee": 360
         }
       ]
     },

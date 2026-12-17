@@ -30,7 +30,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   grade_items: {id:"n",course_id:"n",category_id:"n",assignment_id:"n",out_of:"n",position:"n"},
   grades: {id:"n",created_at:"t",grade_item_id:"n",course_id:"n",person_id:"n",mark:"n",attempt_id:"n",submission_id:"n",graded_at:"t",released:"b"},
   programmes: {id:"n",created_at:"t",applications_on:"b"},
-  year_levels: {id:"n",programme_id:"n",position:"n"},
+  year_levels: {id:"n",programme_id:"n",position:"n",term_fee:"n"},
   programme_courses: {id:"n",programme_id:"n",course_id:"n",year_level_id:"n",position:"n"},
   terms: {id:"n",starts_on:"d",ends_on:"d"},
   term_breaks: {id:"n",term_id:"n",from_on:"d",to_on:"d"},

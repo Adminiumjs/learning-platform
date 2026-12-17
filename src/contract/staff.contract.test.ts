@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
 import { figuresFromRows } from "../reports/o8.ts";
+import { closePlan, closeYear, loadProgrammes, newProgramme } from "../screens/staff/Programmes.tsx";
 import { loadMemberships, movePrice, savePlan } from "../screens/staff/Memberships.tsx";
 import { handOver, handOverPlan, inviteStaff, loadInstructors, review, rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
 import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
@@ -229,6 +230,28 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const office = await at.port("office");
           const [plan] = await office.rows("membership_plans");
           await expect(office.update("membership_plans", plan!["id"], { price: 30 })).rejects.toThrow();
+        });
+      });
+
+      describe("O1 programmes, as the office", () => {
+        it("closing Teen B1 is refused by its drafts; closing Teen B2 writes each move and ends the class", async () => {
+          const office = await at.port("office");
+          const d = await loadProgrammes(office);
+          const id = (name: string) => String(d.classes.find((c) => c["name"] === name)!["id"]);
+          const b1 = closePlan(d, id("Teen B1"))!;
+          expect(b1.drafts.length).toBeGreaterThan(0);
+          await expect(closeYear(office, d, b1, {}, t)).rejects.toThrow("publish them first");
+          const b2 = closePlan(d, id("Teen B2"))!;
+          expect(b2.drafts).toEqual([]);
+          expect(b2.next).toBeNull();
+          const n = b2.students.length;
+          expect(await closeYear(office, d, b2, Object.fromEntries(b2.students.map((m) => [String(m["person_id"]), "repeats"])), t)).toEqual({ promoted: 0, repeats: n, left: 0 });
+          expect((await office.rows("year_moves")).filter((m) => m["school_year"] === "2026/27" && m["kind"] === "repeats")).toHaveLength(n);
+          expect(closePlan(await loadProgrammes(office), id("Teen B2"))!.students).toEqual([]);
+        });
+        it("adds a draft programme; finance may not", async () => {
+          expect(await newProgramme(await at.port("office"), { title: "Summer school", kind: "track", description: "" }, t)).toMatchObject({ state: "draft" });
+          await expect(newProgramme(await at.port("finance"), { title: "X", kind: "track", description: "" }, t)).rejects.toThrow();
         });
       });
     });

@@ -386,9 +386,11 @@ export function buildSample(): SampleBundle {
     programmes.map((p) => ({ "@label": `programme:${p.id}`, created_at: wall("2026-05-04", "10:00"), title: p.title, kind: p.kind, state: "running", applications_on: p.id === "b1" })),
   );
   const teen = programmes.find((p) => p.id === "teen")!;
+  // O1's lines for each year, and the fee each term's invoice charges (the comps' €360.00).
+  const CURRICULUM: Record<string, string> = { "Teen A2": "Everyday English, first exams", "Teen B1": "Opinions, letters, longer listening", "Teen B2": "Debate, essays, B2 exam practice" };
   put(
     "year_levels",
-    teen.years!.map((name, i) => ({ "@label": yearLabel(name), programme_id: ref("programme:teen"), name, position: i + 1 })),
+    teen.years!.map((name, i) => ({ "@label": yearLabel(name), programme_id: ref("programme:teen"), name, position: i + 1, curriculum: CURRICULUM[name] ?? null, term_fee: 360 })),
   );
   put(
     "programme_courses",

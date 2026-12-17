@@ -269,10 +269,10 @@ INSERT INTO learning_platform_programmes ("id", "created_at", "title", "kind", "
   (1, '2026-05-04T09:00:00.000Z'::timestamptz, 'B1 Evenings', 'track', NULL, 'running', TRUE),
   (2, '2026-05-04T09:00:00.000Z'::timestamptz, 'Teen Programme', 'years', NULL, 'running', FALSE);
 
-INSERT INTO learning_platform_year_levels ("id", "programme_id", "name", "position") VALUES
-  (1, 2, 'Teen A2', 1),
-  (2, 2, 'Teen B1', 2),
-  (3, 2, 'Teen B2', 3);
+INSERT INTO learning_platform_year_levels ("id", "programme_id", "name", "position", "curriculum", "term_fee") VALUES
+  (1, 2, 'Teen A2', 1, 'Everyday English, first exams', 360),
+  (2, 2, 'Teen B1', 2, 'Opinions, letters, longer listening', 360),
+  (3, 2, 'Teen B2', 3, 'Debate, essays, B2 exam practice', 360);
 
 INSERT INTO learning_platform_programme_courses ("id", "programme_id", "course_id", "year_level_id", "position") VALUES
   (1, 1, 7, NULL, 1),

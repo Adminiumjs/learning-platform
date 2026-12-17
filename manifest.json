@@ -3887,6 +3887,23 @@
               "en-US": "Order"
             },
             "default": 1
+          },
+          {
+            "ref": "curriculum",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Curriculum"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "term_fee",
+            "type": "money",
+            "label": {
+              "en-US": "Fee per term"
+            },
+            "nullable": true
           }
         ],
         "keyField": "name",

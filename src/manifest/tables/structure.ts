@@ -20,7 +20,7 @@
  * pages are cut by module. Only what a school alone has — years, absence
  * notes, report cards — sits in `school`.
  */
-import { at, bool, choice, createdAt, date, decimal, fk, hhmm, id, int, opt, stampNow, table, text, WEEKDAYS, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, createdAt, date, decimal, fk, hhmm, id, int, money, opt, stampNow, table, text, WEEKDAYS, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
 
 function longText(ref: string, label: string): Column {
@@ -54,7 +54,15 @@ export const YEAR_LEVELS: Table = table(
   "year_levels",
   "Year",
   "Years",
-  [id, fk("programme_id", "programmes", "Programme"), text("name", 60, "Name"), int("position", "Order", { default: 1 })],
+  [
+    id,
+    fk("programme_id", "programmes", "Programme"),
+    text("name", 60, "Name"),
+    int("position", "Order", { default: 1 }),
+    // What the year teaches, in a line (O1), and its fee per term: what the term's invoices charge (O5).
+    text("curriculum", 140, "Curriculum", opt),
+    money("term_fee", "Fee per term", opt),
+  ],
   { keyField: "name", module: "school" },
 );
 

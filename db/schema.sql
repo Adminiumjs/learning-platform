@@ -428,7 +428,9 @@ CREATE TABLE learning_platform_year_levels (
   id SERIAL PRIMARY KEY,
   "programme_id" INTEGER NOT NULL REFERENCES learning_platform_programmes (id),
   "name" VARCHAR(60) NOT NULL,
-  "position" INTEGER NOT NULL DEFAULT 1
+  "position" INTEGER NOT NULL DEFAULT 1,
+  "curriculum" VARCHAR(140),
+  "term_fee" NUMERIC(12, 2)
 );
 
 CREATE TABLE learning_platform_programme_courses (
