@@ -15,6 +15,7 @@ import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
 import Instructors, { loadInstructors, type InstructorsData } from "../screens/staff/Instructors.tsx";
 import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes, { loadProgrammes } from "../screens/staff/Programmes.tsx";
+import { CourseIO } from "../screens/staff/CourseIO.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
 import Earnings from "../screens/staff/Earnings.tsx";
 import Fees from "../screens/staff/Fees.tsx";
@@ -199,6 +200,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o10-plan": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "plan" }} />, "beatriz"),
   o1: () => owned("programmes", <Programmes port={sampleStaff("rui")} />, "rui"),
   "o1-refused": () => owned("programmes", <Programmes port={sampleStaff("rui")} close="2" />, "rui"),
+  // T18: E2s "Export and import", the panel T15 mounts in E2's tab (a 520 px card, as the comp's state).
+  "e2s-export": () => owned("today", <div className="card pad" style={{ width: 520 }}><CourseIO port={sampleStaff("head")} courseId={headProgrammes.courses.find((c) => c["title"] === "Business English Emails")!["id"]} /></div>, "head"),
   // T18: O1 as the head, with the bundle editor (new; Work English cut from 99 to 89).
   "o1-head": () => owned("programmes", <Programmes port={sampleStaff("head")} />, "head"),
   "o1-bundle-new": () => owned("programmes", <Programmes port={sampleStaff("head")} bundle={null} />, "head"),

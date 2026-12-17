@@ -4,7 +4,7 @@
  */
 import {
   Award, BookOpen, Building2, CalendarCheck, CalendarDays, ChartColumn, Check, ChevronDown, CircleAlert, CircleCheck, ClipboardCheck,
-  Database, DoorOpen, FileText, Fingerprint, HandCoins, House, IdCard, Info, KeyRound, Layers, LayoutGrid, ListChecks, LoaderCircle, Lock, Mail, MailX, Menu,
+  Database, DoorOpen, Download, FileText, Fingerprint, HandCoins, House, IdCard, Info, KeyRound, Layers, LayoutGrid, ListChecks, LoaderCircle, Lock, Mail, MailX, Menu,
   MessageSquare, MessagesSquare, Mic, Plus, Printer, Send, Receipt, RefreshCw, Repeat, Scale, School, Settings, Table2, Trash2, Undo2, Upload, UserPlus, UserRound, UsersRound, X,
   type LucideIcon,
 } from "lucide-react";
@@ -12,7 +12,7 @@ import {
 export const STAFF_ICONS = {
   award: Award, "book-open": BookOpen, "building-2": Building2, "calendar-check": CalendarCheck, "calendar-days": CalendarDays,
   "chart-column": ChartColumn, check: Check, "chevron-down": ChevronDown, "circle-alert": CircleAlert, "circle-check": CircleCheck,
-  "clipboard-check": ClipboardCheck, database: Database, "door-open": DoorOpen, "file-text": FileText, fingerprint: Fingerprint,
+  "clipboard-check": ClipboardCheck, database: Database, "door-open": DoorOpen, download: Download, "file-text": FileText, fingerprint: Fingerprint,
   "hand-coins": HandCoins, house: House, "id-card": IdCard, info: Info, "key-round": KeyRound, layers: Layers, "layout-grid": LayoutGrid, "list-checks": ListChecks, "loader-circle": LoaderCircle,
   lock: Lock, mail: Mail, "mail-x": MailX, menu: Menu, "message-square": MessageSquare, "messages-square": MessagesSquare, mic: Mic,
   plus: Plus, printer: Printer, send: Send, receipt: Receipt, "refresh-cw": RefreshCw, repeat: Repeat, scale: Scale, school: School, settings: Settings, "table-2": Table2, "trash-2": Trash2, "undo-2": Undo2, upload: Upload,

@@ -29,6 +29,8 @@ import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/
 import { wallIn } from "../staff/format.ts";
 import { addRecording, loadRecordings, recordingsOf } from "../screens/staff/Recordings.tsx";
 import { coursesOf, endBundle, saveBundle } from "../screens/staff/Bundles.tsx";
+import { loadCourseSource } from "../screens/staff/CourseIO.tsx";
+import { exportZip, planImport, writeImport } from "../lib/course-io/format.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -443,6 +445,23 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           // Work English, on sale, ends and stays.
           const work = (await loadProgrammes(head)).offers.find((o) => o["title"] === "Work English" && o["seats"] !== true)!;
           expect((await endBundle(head, work))!["state"]).toBe("ended");
+        });
+      });
+      describe("course export and import (T18)", () => {
+        it("the head exports Business English Emails and imports it back as a new draft; the office may not", async () => {
+          const head = await at.port("head");
+          const course = (await head.rows("courses")).find((c) => c["title"] === "Business English Emails")!;
+          const src = await loadCourseSource(head, course["id"]);
+          const plan = planImport(exportZip(src, new Date().toISOString()));
+          if (typeof plan === "string") throw new Error(plan);
+          const made = await writeImport(head, plan, ` (imported ${engine})`);
+          expect(made["state"]).toBe("draft");
+          const copy = await loadCourseSource(head, made["id"]);
+          expect(copy.lessons.map((l) => String(l["title"])).sort()).toEqual(src.lessons.map((l) => String(l["title"])).sort());
+          expect(copy.modules).toHaveLength(src.modules.length);
+          expect(copy.assignments).toHaveLength(src.assignments.length);
+          expect(copy.prerequisites).toHaveLength(src.prerequisites.length);
+          await expect(writeImport(await at.port("office"), plan, " (office)")).rejects.toThrow();
         });
       });
       describe("E14 certificates (T18)", () => {
