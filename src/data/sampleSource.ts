@@ -22,6 +22,10 @@ import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, 
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
+import { strippedName } from "../lib/peer.ts";
+
+/** A submission's files, by name, whatever shape the row holds them in. */
+const filesOf = (v: unknown): string[] => (Array.isArray(v) ? (v as unknown[]).map((f) => (typeof f === "string" ? f : typeof (f as { name?: unknown })?.name === "string" ? (f as { name: string }).name : "")).filter((n) => n !== "") : []);
 
 /** The code the sample accepts, as S6's board shows it. */
 export const SAMPLE_CODE = "482917";
@@ -1153,6 +1157,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
           .map((p) => ({
             id: String(p["id"]),
             body: str((rows["submissions"] ?? []).find((x) => x["id"] === p["submission_id"])?.["body"]) ?? "",
+            files: filesOf((rows["submissions"] ?? []).find((x) => x["id"] === p["submission_id"])?.["files"]).map((f, i) => strippedName(f, i)),
             sent: (rows["peer_reviews"] ?? []).some((r) => r["peer_assignment_id"] === p["id"] && r["submitted_at"] != null),
           })),
         questions: criteria.map((c) => ({ text: c.name, levels: c.levels.map((l) => l.label) })),

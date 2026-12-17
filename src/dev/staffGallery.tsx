@@ -23,6 +23,7 @@ import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
+import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
 import { Frame, Page, Picker } from "../staff/Frame.tsx";
@@ -140,6 +141,10 @@ function walk(b: string): ReactNode | null {
 
 /** A course's id in the sample, by its title. */
 const courseId = (title: string) => String(sampleRows()["courses"]!.find((c) => c["title"] === title)!["id"]);
+// T18 peer panels: Daniel's Unit 3 opinion paragraph.
+const daniel = sampleStaff("daniel");
+const peer = await loadPeer(daniel);
+const unit3 = peer.assignments.find((a) => a["title"] === "Unit 3 opinion paragraph")!;
 
 const BOARDS: Record<string, () => ReactNode> = {
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
@@ -152,6 +157,9 @@ const BOARDS: Record<string, () => ReactNode> = {
   e14: () => owned("certificates", <Certificates port={sampleStaff("head")} today="2026-10-13" />, "head"),
   "e14-revoke": () => owned("certificates", <Certificates port={sampleStaff("head")} today="2026-10-13" dialog />, "head"),
   "e14-course": () => owned("certificates", <Certificates port={sampleStaff("daniel")} today="2026-10-13" courseId={courseId("B1 Evenings — Term 1")} />, "daniel"),
+  // T18: the peer review panels T15 mounts (E4's lesson kind, E8's context, who reviewed whom), shown here on their own.
+  "e4-peer": () => owned("gradebook", <Page title="Lesson editor" sub="Unit 3 · Peer review · paragraph"><PeerSettings port={daniel} d={peer} assignment={unit3} onSaved={nop} /></Page>, "daniel"),
+  "e8-peer": () => owned("gradebook", <Page title="Grading"><PeerRoster port={daniel} d={peer} assignmentId={unit3["id"]} now="2026-10-13T08:20:00.000Z" onChanged={nop} /><Card><PeerContext d={peer} personId={peer.people.find((p) => p["name"] === "Elif Kaya")!["id"]} /></Card></Page>, "daniel"),
   o3: () => owned("admissions", <Admissions port={sampleStaff("rui")} />, "rui"),
   "o3-confirm": () => owned("admissions", <Admissions port={sampleStaff("rui")} sheet={{ confirm: "3" }} />, "rui"),
   "o3-active": () =>

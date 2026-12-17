@@ -71,6 +71,18 @@ export default function PeerReview({ school, peer, sending, onSend, onDone }: Pe
         <blockquote className="card pad-s answer" dir="auto">
           {item.body}
         </blockquote>
+        {item.files.length > 0 ? (
+          <div className="col" style={{ gap: 6 }}>
+            <span className="lbl">{t("peer.files")}</span>
+            <div className="row wrap" style={{ gap: 6 }}>
+              {item.files.map((f) => (
+                <Chip key={f} icon="paperclip">
+                  {f}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </section>
       <form
         className="card pad col"

@@ -462,6 +462,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   "s11s-extension": () => frame("academy", "Joana Pires", "learn", <Assignment school={school} work={joanaComplaint} now={nowIso} sending={null} filesOn onAskMore={nop} onSave={nop} onHandIn={nop} />),
   "s11s-graded": () => frame("academy", "Aylin Demir", "learn", <Assignment school={school} work={graded} now="2026-10-20T09:00:00.000Z" sending={null} filesOn onSave={nop} onHandIn={nop} />),
   s12: () => frame("academy", "Aylin Demir", "learn", <PeerReview school={school} peer={aylinPeer} sending={false} onSend={nop} onDone={nop} />),
+  // T18: the paragraph's files, named by number (files stripped of names).
+  "s12-files": () => frame("academy", "Aylin Demir", "learn", <PeerReview school={school} peer={{ ...aylinPeer, items: aylinPeer.items.map((i, k) => (k === 1 ? { ...i, files: ["File 1.docx"] } : i)) }} sending={false} onSend={nop} onDone={nop} />),
   s13: () => frame("academy", "Aylin Demir", "learn", unit4Take === null ? <p>refused</p> : <QuizTake school={school} quiz={unit4} start={unit4Take} first={2} saving={false} onAnswer={nop} onHandIn={nop} />),
   s13s: () => (
     <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>

@@ -52,3 +52,26 @@ export function addDays(day: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+/** The school's wall clock at an instant (`YYYY-MM-DDTHH:mm`), as a `datetime-local` input holds it. */
+export function wallIn(v: string, zone: string): string {
+  const p = parts(dtf("en-CA", zone, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), new Date(v));
+  return `${p["year"]}-${p["month"]}-${p["day"]}T${p["hour"]}:${p["minute"]}`;
+}
+
+/** The instant a wall clock (`YYYY-MM-DDTHH:mm`) in the school's zone names, as ISO; null for one that isn't a time. */
+export function instantOfWall(wall: string, zone: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(wall);
+  if (m === null) return null;
+  const want = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  let guess = want;
+  // Twice: the offset at the first guess can differ from the offset at the answer across a clock change.
+  for (let i = 0; i < 2; i += 1) {
+    const seen = wallIn(new Date(guess).toISOString(), zone);
+    const [d, t] = seen.split("T") as [string, string];
+    const [y, mo, da] = d.split("-").map(Number) as [number, number, number];
+    const [h, mi] = t.split(":").map(Number) as [number, number];
+    guess += want - Date.UTC(y, mo - 1, da, h, mi);
+  }
+  return Number.isNaN(guess) ? null : new Date(guess).toISOString();
+}

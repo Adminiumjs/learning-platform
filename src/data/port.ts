@@ -370,8 +370,8 @@ export interface PeerView {
   assignmentId: string;
   title: string;
   endsAt: string | null;
-  /** The paragraphs to review, in order; `sent` once feedback went. */
-  items: { id: string; body: string; sent: boolean }[];
+  /** The paragraphs to review, in order; `sent` once feedback went. `files` are named "File 1.pdf", never by the author (T18). */
+  items: { id: string; body: string; sent: boolean; files: string[] }[];
   /** The rubric's questions and their answers (feedback, never a mark: D7). */
   questions: { text: string; levels: string[] }[];
 }

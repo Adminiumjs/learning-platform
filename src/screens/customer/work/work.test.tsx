@@ -102,6 +102,15 @@ describe("S12: Aylin's peer review", () => {
     expect(after.items.every((i) => i.sent)).toBe(true);
     expect(text(html(<PeerReview school={school} peer={after} sending={false} onSend={nop} onDone={nop} />))).toContain("All your feedback is sent.");
   });
+  it("shows the work's files by number, never by the author's file name (T18)", async () => {
+    const p = await aylin().peerReview(assignmentOf("Unit 3 opinion paragraph"));
+    expect(p.items.every((i) => i.files.length === 0)).toBe(true);
+    const withFiles = { ...p, items: p.items.map((i, k) => (k === 1 ? { ...i, files: ["File 1.docx", "File 2.mp3"] } : i)) };
+    const out = text(html(<PeerReview school={school} peer={withFiles} sending={false} onSend={nop} onDone={nop} />));
+    expect(out).toContain("Files (named without the author)");
+    expect(out).toContain("File 1.docx");
+    expect(out).toContain("File 2.mp3");
+  });
 });
 
 describe("S13: the Unit 4 check", () => {

@@ -25,6 +25,8 @@ import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
 import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights } from "../screens/staff/Gradebook.tsx";
 import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate } from "../screens/staff/Certificates.tsx";
+import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/staff/Peer.tsx";
+import { wallIn } from "../staff/format.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -366,6 +368,36 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const teen = d.courses.find((c) => c["title"] === "Teen B1 — 2026/27")!;
           await expect(addItem(office, d, teen["id"], { title: "Not mine", categoryId: null, outOf: "20" }, t)).rejects.toThrow();
           await expect(loadBook(await at.port("instructor"))).rejects.toThrow();
+        });
+      });
+      describe("peer review (T18)", () => {
+        it("the teacher sets the window, and late work joins the plan: never one's own, every piece reviewed", async () => {
+          const owner = await at.port("owner");
+          const all = await loadPeer(owner);
+          const unit3 = all.assignments.find((a) => a["title"] === "Unit 3 opinion paragraph")!;
+          const mei = all.people.find((p) => p["name"] === "Mei Lin")!;
+          // A new hand-in starts as a draft (the table's rule), then is handed in.
+          const draft = await owner.create("submissions", { assignment_id: unit3["id"], course_id: unit3["course_id"], person_id: mei["id"], state: "draft", body: `Mei's paragraph ${engine}` });
+          await owner.update("submissions", draft["id"], { state: "handed_in" });
+
+          const teacher = await at.port("teacher");
+          let d = await loadPeer(teacher);
+          const a = d.assignments.find((x) => x["id"] === unit3["id"])!;
+          const ends = wallIn(new Date(Date.now() + 7 * 86_400_000).toISOString(), teacher.zone());
+          await savePeerSettings(teacher, d, a, { count: "2", endsAt: ends, rubricId: String(a["rubric_id"]), lateAllowed: true }, t);
+          d = await loadPeer(teacher);
+          const now = new Date().toISOString();
+          expect(peerOf(d, a["id"], now)!.short).toBe(3);
+          const added = await assignReviewers(teacher, d, a["id"], now, t);
+          expect(added).toBeGreaterThan(0);
+          d = await loadPeer(teacher);
+          const p = peerOf(d, a["id"], now)!;
+          expect(p.short).toBe(0);
+          for (const x of d.tasks.filter((x) => String(x["assignment_id"]) === String(a["id"]))) {
+            const sub = d.submissions.find((s) => String(s["id"]) === String(x["submission_id"]))!;
+            expect(String(sub["person_id"])).not.toBe(String(x["reviewer_id"]));
+          }
+          expect(await assignReviewers(teacher, d, a["id"], now, t)).toBe(0);
         });
       });
       describe("E14 certificates (T18)", () => {

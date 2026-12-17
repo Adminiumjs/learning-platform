@@ -942,5 +942,6 @@
   "cert.qr": "Scan to check this certificate",
   "check.expired": "Expired",
   "check.expiredOn": "This certificate expired on",
-  "check.validUntil": "Valid until"
+  "check.validUntil": "Valid until",
+  "peer.files": "Files (named without the author)"
 }
