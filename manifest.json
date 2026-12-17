@@ -2199,6 +2199,14 @@
             "nullable": true
           },
           {
+            "ref": "price_since",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Price since"
+            },
+            "nullable": true
+          },
+          {
             "ref": "on_sale_from",
             "type": "timestamptz",
             "label": {
@@ -13475,6 +13483,7 @@
         "part_price",
         "materials",
         "lowest_30d",
+        "price_since",
         "on_sale_from",
         "on_sale_until",
         "seats"

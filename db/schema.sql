@@ -243,6 +243,7 @@ CREATE TABLE learning_platform_offers (
   "part_price" NUMERIC(12, 2),
   "materials" NUMERIC(12, 2),
   "lowest_30d" NUMERIC(12, 2),
+  "price_since" TIMESTAMPTZ,
   "on_sale_from" TIMESTAMPTZ,
   "on_sale_until" TIMESTAMPTZ,
   "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'on_sale', 'paused', 'ended')),

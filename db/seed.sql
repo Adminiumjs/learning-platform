@@ -118,15 +118,15 @@ INSERT INTO learning_platform_course_staff ("id", "course_id", "staff_id", "role
   (11, 9, 7, 'teacher', TRUE),
   (12, 10, 7, 'teacher', TRUE);
 
-INSERT INTO learning_platform_offers ("id", "created_at", "title", "course_id", "bundle", "kind", "price", "parts", "part_price", "materials", "lowest_30d", "on_sale_from", "on_sale_until", "state", "seats") VALUES
-  (1, '2026-10-13T08:20:00.000Z'::timestamptz, 'Portuguese for Newcomers (A1)', 1, FALSE, 'recorded', 89, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (2, '2026-10-13T08:20:00.000Z'::timestamptz, 'Business English Emails', 2, FALSE, 'recorded', 59, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (3, '2026-10-13T08:20:00.000Z'::timestamptz, 'Meetings in English', 3, FALSE, 'recorded', 59, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (4, '2026-10-13T08:20:00.000Z'::timestamptz, 'Pronunciation Lab: English sounds', 4, FALSE, 'recorded', 39, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (5, '2026-10-13T08:20:00.000Z'::timestamptz, 'B1 Evenings — Term 1', 7, FALSE, 'live_online', 420, 3, 140, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (6, '2026-10-13T08:20:00.000Z'::timestamptz, 'German A2 Intensive', 10, FALSE, 'in_person', 290, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (7, '2026-10-13T08:20:00.000Z'::timestamptz, 'Work English', NULL, TRUE, 'recorded', 99, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
-  (8, '2026-10-13T08:20:00.000Z'::timestamptz, 'Work English for teams', NULL, TRUE, 'recorded', 99, 1, NULL, NULL, NULL, NULL, NULL, 'on_sale', TRUE);
+INSERT INTO learning_platform_offers ("id", "created_at", "title", "course_id", "bundle", "kind", "price", "parts", "part_price", "materials", "lowest_30d", "price_since", "on_sale_from", "on_sale_until", "state", "seats") VALUES
+  (1, '2026-10-13T08:20:00.000Z'::timestamptz, 'Portuguese for Newcomers (A1)', 1, FALSE, 'recorded', 89, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (2, '2026-10-13T08:20:00.000Z'::timestamptz, 'Business English Emails', 2, FALSE, 'recorded', 59, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (3, '2026-10-13T08:20:00.000Z'::timestamptz, 'Meetings in English', 3, FALSE, 'recorded', 59, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (4, '2026-10-13T08:20:00.000Z'::timestamptz, 'Pronunciation Lab: English sounds', 4, FALSE, 'recorded', 39, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (5, '2026-10-13T08:20:00.000Z'::timestamptz, 'B1 Evenings — Term 1', 7, FALSE, 'live_online', 420, 3, 140, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (6, '2026-10-13T08:20:00.000Z'::timestamptz, 'German A2 Intensive', 10, FALSE, 'in_person', 290, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (7, '2026-10-13T08:20:00.000Z'::timestamptz, 'Work English', NULL, TRUE, 'recorded', 99, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', FALSE),
+  (8, '2026-10-13T08:20:00.000Z'::timestamptz, 'Work English for teams', NULL, TRUE, 'recorded', 99, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'on_sale', TRUE);
 
 INSERT INTO learning_platform_offer_courses ("id", "offer_id", "course_id") VALUES
   (1, 7, 2),

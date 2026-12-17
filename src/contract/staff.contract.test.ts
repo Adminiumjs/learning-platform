@@ -28,6 +28,7 @@ import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate
 import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/staff/Peer.tsx";
 import { wallIn } from "../staff/format.ts";
 import { addRecording, loadRecordings, recordingsOf } from "../screens/staff/Recordings.tsx";
+import { coursesOf, endBundle, saveBundle } from "../screens/staff/Bundles.tsx";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -417,6 +418,31 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await expect(addRecording(teacher, d, s6["id"], "https://meet.example.com/again", now, t)).rejects.toThrow("already has");
           await teacher.remove("recordings", row["id"]);
           expect((await loadRecordings(teacher)).recordings.some((r) => String(r["id"]) === String(row["id"]))).toBe(false);
+        });
+      });
+      describe("bundles (T18)", () => {
+        it("the head makes a bundle, cuts its price with D59's lowest, ends it; the office may not", async () => {
+          const head = await at.port("head");
+          let d = await loadProgrammes(head);
+          const ids = ["Business English Emails", "Portuguese for Newcomers (A1)"].map((x) => String(d.courses.find((c) => c["title"] === x)!["id"]));
+          const at0 = new Date().toISOString();
+          const row = await saveBundle(head, d, null, { title: `Start in Lisbon ${engine}`, courseIds: ids, price: "129" }, at0, t);
+          expect(row).toMatchObject({ bundle: true, state: "draft" });
+          d = await loadProgrammes(head);
+          expect(coursesOf(d, row["id"]).sort()).toEqual([...ids].sort());
+          const offer = d.offers.find((o) => String(o["id"]) === String(row["id"]))!;
+          const cut = await saveBundle(head, d, offer, { title: `Start in Lisbon ${engine}`, courseIds: ids, price: "119" }, new Date().toISOString(), t);
+          expect(Number(cut["price"])).toBe(119);
+          expect(Number(cut["lowest_30d"])).toBe(129);
+          const office = await at.port("office");
+          const od = await loadProgrammes(office);
+          await expect(saveBundle(office, od, od.offers.find((o) => String(o["id"]) === String(row["id"]))!, { title: "Not mine", courseIds: ids, price: "100" }, new Date().toISOString(), t)).rejects.toThrow();
+          // A draft never sold cannot end (`states.ts`): it is deleted with its links.
+          expect(await endBundle(head, cut, (await loadProgrammes(head)).offerCourses)).toBeNull();
+          expect((await loadProgrammes(head)).offers.some((o) => String(o["id"]) === String(row["id"]))).toBe(false);
+          // Work English, on sale, ends and stays.
+          const work = (await loadProgrammes(head)).offers.find((o) => o["title"] === "Work English" && o["seats"] !== true)!;
+          expect((await endBundle(head, work))!["state"]).toBe("ended");
         });
       });
       describe("E14 certificates (T18)", () => {

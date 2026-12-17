@@ -51,6 +51,12 @@ describe("S2 course page", () => {
     expect(out).not.toContain("Outline");
     expect(out).not.toContain(">Choose<");
   });
+  it("a cut price shows the lowest of the 30 days before, struck through, for 30 days (D59)", () => {
+    const cut = { ...cat, offers: cat.offers.map((o) => (o.title === "Work English" && !o.seats ? { ...o, price: 89, lowest30: 99, priceSince: "2026-10-01T09:00:00.000Z" } : o)) };
+    const draw = (now: string) => html(<CoursePage cat={cut} school={school} course={course("Business English Emails")} signedIn={false} holding={undefined} saved={false} outline={{ status: "ready", value: [] }} onSave={nop} onCompare={nop} now={now} />);
+    expect(draw("2026-10-13T09:20:00.000Z")).toMatch(/Lowest in the 30 days before: <s>.*99/);
+    expect(draw("2026-11-02T09:20:00.000Z")).not.toContain("Lowest in the 30 days before");
+  });
   it("an open course starts with no sign-in only once its lesson screen exists", () => {
     const out = page("Café Portuguese", { status: "ready", value: [] });
     expect(out).toContain("Sign in only if you want your progress kept.");

@@ -14,7 +14,7 @@ import SetUp from "../screens/staff/SetUp.tsx";
 import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
 import Instructors, { loadInstructors, type InstructorsData } from "../screens/staff/Instructors.tsx";
 import Memberships from "../screens/staff/Memberships.tsx";
-import Programmes from "../screens/staff/Programmes.tsx";
+import Programmes, { loadProgrammes } from "../screens/staff/Programmes.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
 import Earnings from "../screens/staff/Earnings.tsx";
 import Fees from "../screens/staff/Fees.tsx";
@@ -150,6 +150,9 @@ const unit3 = peer.assignments.find((a) => a["title"] === "Unit 3 opinion paragr
 const rec = await loadRecordings(daniel);
 const b1Class = rec.classes.find((c) => String(c["name"]).startsWith("B1 Evenings"))!;
 const session9 = rec.sessions.find((x) => x["class_id"] === b1Class["id"] && x["n"] === 9)!;
+// T18 bundles: the head's O1 with Work English.
+const headProgrammes = await loadProgrammes(sampleStaff("head"));
+const workEnglish = headProgrammes.offers.find((o) => o["title"] === "Work English" && o["seats"] !== true)!;
 
 const BOARDS: Record<string, () => ReactNode> = {
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
@@ -196,6 +199,10 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o10-plan": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "plan" }} />, "beatriz"),
   o1: () => owned("programmes", <Programmes port={sampleStaff("rui")} />, "rui"),
   "o1-refused": () => owned("programmes", <Programmes port={sampleStaff("rui")} close="2" />, "rui"),
+  // T18: O1 as the head, with the bundle editor (new; Work English cut from 99 to 89).
+  "o1-head": () => owned("programmes", <Programmes port={sampleStaff("head")} />, "head"),
+  "o1-bundle-new": () => owned("programmes", <Programmes port={sampleStaff("head")} bundle={null} />, "head"),
+  "o1-bundle": () => owned("programmes", <Programmes port={sampleStaff("head")} preload={headProgrammes} bundle={workEnglish} />, "head"),
   o2: () => owned("timetable", <Timetable port={sampleStaff("rui")} />, "rui"),
   "o2-change": () => owned("timetable", <Timetable port={sampleStaff("rui")} sheet />, "rui"),
   o7: () => owned("reportcards", <ReportCards port={sampleStaff("rui")} />, "rui"),

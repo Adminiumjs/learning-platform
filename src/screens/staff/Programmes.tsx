@@ -13,6 +13,7 @@ import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Failed, Field, Icon, Loading, Mono, Note, Table } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { goStaff, say, useStaff } from "../../staff/state.ts";
+import { BundleDialog } from "./Bundles.tsx";
 
 export interface ProgrammesData {
   programmes: Row[];
@@ -89,12 +90,14 @@ export async function newProgramme(port: StaffPort, v: { title: string; kind: st
   return port.create("programmes", { title: v.title.trim(), kind: v.kind, description: v.description.trim() === "" ? null : v.description.trim(), state: "draft" });
 }
 
-export default function Programmes({ port, preload, close: startClose = null }: ScreenProps & { preload?: ProgrammesData; close?: string | null }) {
+export default function Programmes({ port, preload, close: startClose = null, bundle: startBundle }: ScreenProps & { preload?: ProgrammesData; close?: string | null; bundle?: Row | null }) {
   const { t } = useI18n();
   const [d, setD] = useState<ProgrammesData | null>(preload ?? null);
   const [error, setError] = useState<string | null>(null);
   const [closing, setClosing] = useState<string | null>(startClose);
   const [adding, setAdding] = useState(false);
+  // T18: the bundle being changed (null: a new one).
+  const [bundle, setBundle] = useState<Row | null | undefined>(startBundle);
   const [year, setYear] = useState<string | null>(null);
   const school = useStaff((s) => s.school);
 
@@ -180,7 +183,16 @@ export default function Programmes({ port, preload, close: startClose = null }: 
   // A bundle sold to teams is the same courses: shown once, with its seats.
   const shown = bundles.filter((b, i) => bundles.findIndex((x) => x["price"] === b["price"] && d.offerCourses.filter((oc) => oc["offer_id"] === x["id"]).map((oc) => oc["course_id"]).join() === d.offerCourses.filter((oc) => oc["offer_id"] === b["id"]).map((oc) => oc["course_id"]).join()) === i);
   const bundlesCard = (
-    <Card title={t("o1.bundles")}>
+    <Card
+      title={t("o1.bundles")}
+      right={
+        me.can("offers", "create") ? (
+          <Btn small icon="plus" onClick={() => setBundle(null)}>
+            {t("bun.new")}
+          </Btn>
+        ) : undefined
+      }
+    >
       {shown.length === 0 ? <p className="tiny">{t("o1.noBundles")}</p> : null}
       {shown.map((b) => (
         <div key={str(b["id"])} className="row">
@@ -195,7 +207,13 @@ export default function Programmes({ port, preload, close: startClose = null }: 
                 .join(" + ")}
             </span>
           </span>
+          {b["state"] === "draft" ? <Chip>{t("bun.draft")}</Chip> : null}
           <b className="m">{fmtMoney(Number(b["price"]), port.currency())}</b>
+          {me.can("offers", "update") ? (
+            <Btn small kind="quiet" onClick={() => setBundle(b)}>
+              {t("bun.change")}
+            </Btn>
+          ) : null}
         </div>
       ))}
     </Card>
@@ -222,6 +240,7 @@ export default function Programmes({ port, preload, close: startClose = null }: 
       </div>
       {closing !== null ? <CloseYear port={port} d={d} classId={closing} onClose={() => setClosing(null)} onDone={load} /> : null}
       {adding ? <NewProgramme port={port} onClose={() => setAdding(false)} onDone={load} /> : null}
+      {bundle !== undefined ? <BundleDialog port={port} d={d} offer={bundle} onClose={() => setBundle(undefined)} onDone={load} /> : null}
     </Page>
   );
 }

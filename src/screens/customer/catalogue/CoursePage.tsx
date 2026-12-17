@@ -11,11 +11,12 @@
  */
 import { Avatar, Btn, Chip, Icon, IconBtn, Mono, Note } from "../../../components/ui.tsx";
 import { MdBlocks, mdSections } from "../../../components/Md.tsx";
-import { waysInto, type Catalogue, type Course } from "../../../data/catalogue.ts";
+import { waysInto, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
 import type { Holding, MyMembership, OutlineModule, Places, School } from "../../../data/port.ts";
 import { dayOf } from "../../../i18n/format.ts";
 import type { EnrolWay } from "../enrol/route.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { struckThrough } from "../../../lib/bundles.ts";
 import type { Async } from "../../../state/useAsync.ts";
 import { Cover, Fill, heldWords, KindChip, soldBy, useMoney, wayPrice, wayWords } from "./parts.tsx";
 
@@ -152,6 +153,8 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
     </div>
   );
 
+  // D59: a cut price shows the lowest of the 30 days before, struck through, for those 30 days.
+  const wasOf = (o: Offer) => struckThrough({ price: o.price, lowest30: o.lowest30, since: o.priceSince }, now);
   // A way's button: what it leads to on this build, or nothing.
   const action = (w: (typeof ways)[number]): { label: string; go: () => void } | null => {
     if (w.kind === "buy" || w.kind === "bundle") {
@@ -236,11 +239,18 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
         words.cond,
         wayPrice(t, m, w),
         action(w),
-        w.kind === "buy" && w.offer.parts !== null ? (
-          <span className="tiny">
-            <Fill text={t("price.parts")} parts={{ n: <Mono>{w.offer.parts.n}</Mono>, each: <Mono>{m(w.offer.parts.each)}</Mono> }} />
-          </span>
-        ) : null,
+        <>
+          {(w.kind === "buy" || w.kind === "bundle") && wasOf(w.offer) !== null ? (
+            <span className="tiny">
+              {t("price.lowest30")} <s><Mono>{m(wasOf(w.offer)!)}</Mono></s>
+            </span>
+          ) : null}
+          {w.kind === "buy" && w.offer.parts !== null ? (
+            <span className="tiny">
+              <Fill text={t("price.parts")} parts={{ n: <Mono>{w.offer.parts.n}</Mono>, each: <Mono>{m(w.offer.parts.each)}</Mono> }} />
+            </span>
+          ) : null}
+        </>,
       );
     })
   );

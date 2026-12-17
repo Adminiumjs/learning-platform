@@ -54,6 +54,9 @@ export interface Offer {
   parts: { n: number; each: number } | null;
   /** Sold by the seat, to a company (S21): never a learner's own way in. */
   seats: boolean;
+  /** D59: the lowest price of the 30 days before a cut, and when the price began (`lib/bundles.ts` `struckThrough`). */
+  lowest30: number | null;
+  priceSince: string | null;
 }
 
 export interface Plan {
@@ -191,6 +194,8 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
         price: amount(r["price"]),
         parts: n > 1 && each !== null ? { n, each } : null,
         seats: r["seats"] === true,
+        lowest30: r["lowest_30d"] === null || r["lowest_30d"] === undefined ? null : amount(r["lowest_30d"]),
+        priceSince: str(r["price_since"]),
       };
     })
     .filter((o) => o.courseIds.length > 0);

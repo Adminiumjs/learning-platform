@@ -152,6 +152,8 @@ export const OFFERS: Table = table(
     money("materials", "Materials", opt),
     // The lowest price of the last 30 days, shown beside a struck-through price (D59).
     money("lowest_30d", "Lowest price in the last 30 days", opt),
+    // When the current price began, so a cut knows the 30 days before it (D59; T18).
+    at("price_since", "Price since", opt),
     at("on_sale_from", "On sale from", opt),
     at("on_sale_until", "On sale until", opt),
     choice("state", "Status", { draft: "Draft", on_sale: "On sale", paused: "Paused", ended: "Ended" }, {

@@ -69,7 +69,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "offers",
     methods: ["GET"],
-    select: ["id", "title", "course_id", "bundle", "kind", "price", "parts", "part_price", "materials", "lowest_30d", "on_sale_from", "on_sale_until", "seats"],
+    select: ["id", "title", "course_id", "bundle", "kind", "price", "parts", "part_price", "materials", "lowest_30d", "price_since", "on_sale_from", "on_sale_until", "seats"],
     filters: [{ column: "state", op: "eq", value: "on_sale" }],
   },
   // Which courses an offer or a programme holds: link rows, no content.

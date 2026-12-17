@@ -943,5 +943,6 @@
   "check.expired": "Expired",
   "check.expiredOn": "This certificate expired on",
   "check.validUntil": "Valid until",
-  "peer.files": "Files (named without the author)"
+  "peer.files": "Files (named without the author)",
+  "price.lowest30": "Lowest in the 30 days before:"
 }
