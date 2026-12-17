@@ -5,8 +5,33 @@
  */
 import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
+import { catalogueOf, type Row } from "./catalogue.ts";
 import { schoolOf } from "./schoolRow.ts";
-import { SignInError, WaitingDoor, type CodeResult, type LearnerPort, type Me } from "./port.ts";
+import { SignInError, WaitingDoor, type Application, type CodeResult, type Holding, type LearnerPort, type Me } from "./port.ts";
+
+/** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
+const MOST_PAGES = 20;
+
+/** Every row of a list, page by page (by cursor where the entry pages so, else by offset). */
+export async function listAll(client: Pick<PublicClient, "list">, ref: string): Promise<Row[]> {
+  const out: Row[] = [];
+  let cursor: string | undefined;
+  for (let n = 0; n < MOST_PAGES; n += 1) {
+    const page = await client.list<Row>(ref, cursor === undefined ? { offset: out.length } : { cursor });
+    out.push(...page.data);
+    if (typeof page.cursor?.next === "string") {
+      cursor = page.cursor.next;
+      continue;
+    }
+    const p = page.page;
+    if (p === undefined || page.data.length === 0) break;
+    if (p.total !== null ? out.length < p.total : page.data.length === p.limit) continue;
+    break;
+  }
+  return out;
+}
+
+const byNewest = (a: Row, b: Row) => String(b["created_at"] ?? "").localeCompare(String(a["created_at"] ?? ""));
 
 /** A sign-in refusal, in the screen's words. */
 export function problemOf(error: unknown): SignInError {
@@ -82,6 +107,51 @@ export function publicSource(client: PublicClient): LearnerPort {
     signOutEverywhere: () => client.signOutEverywhere(),
     keepSignedIn: async () => {
       throw new WaitingDoor(["LA13"]);
+    },
+
+    catalogue: async () => {
+      const refs = ["courses", "offers", "offer_courses", "membership_plans", "plan_courses", "programmes", "programme_courses", "terms", "year_levels"] as const;
+      const lists = await Promise.all(refs.map((ref) => listAll(client, ref)));
+      const [courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels] = lists as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
+      return catalogueOf({ courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels });
+    },
+    // A published course's outline is a list's children, which a visitor can't read yet (LA24).
+    outline: async () => {
+      throw new WaitingDoor(["LA24"]);
+    },
+    holdings: async (): Promise<Holding[]> => {
+      if ((await client.signedInAs()) === null) return [];
+      return (await listAll(client, "enrolments")).map((e) => ({
+        courseId: String(e["course_id"]),
+        way: e["way"] as Holding["way"],
+        state: e["state"] as Holding["state"],
+        lessonsDone: typeof e["lessons_done"] === "number" ? e["lessons_done"] : null,
+        lessonsOf: typeof e["lessons_of"] === "number" ? e["lessons_of"] : null,
+      }));
+    },
+    saved: async () => {
+      if ((await client.signedInAs()) === null) return [];
+      return (await listAll(client, "saved_courses"))
+        .filter((r) => r["saved"] === true)
+        .sort(byNewest)
+        .map((r) => String(r["course_id"]));
+    },
+    // One row per course: unsaving clears `saved`, saving again sets it on the same row (`access.ts`).
+    setSaved: async (courseId, on) => {
+      const row = (await listAll(client, "saved_courses")).find((r) => String(r["course_id"]) === courseId);
+      if (row !== undefined) await client.update("saved_courses", String(row["id"]), { saved: on });
+      else if (on) await client.create("saved_courses", { course_id: courseId, saved: true });
+    },
+    applications: async (): Promise<Application[]> => {
+      if ((await client.signedInAs()) === null) return [];
+      return (await listAll(client, "applications")).map((a) => ({
+        programmeId: String(a["programme_id"]),
+        termId: a["term_id"] === null || a["term_id"] === undefined ? null : String(a["term_id"]),
+        state: String(a["state"]),
+      }));
+    },
+    apply: async (programmeId, termId) => {
+      await client.create("applications", { programme_id: programmeId, ...(termId === null ? {} : { term_id: termId }) });
     },
   };
 }

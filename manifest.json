@@ -13259,8 +13259,11 @@
       "filters": [
         {
           "column": "state",
-          "op": "eq",
-          "value": "published"
+          "op": "in",
+          "value": [
+            "open",
+            "running"
+          ]
         }
       ]
     },
@@ -13275,6 +13278,54 @@
         "course_id",
         "year_level_id",
         "position"
+      ]
+    },
+    {
+      "table": "year_levels",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "programme_id",
+        "name",
+        "position"
+      ]
+    },
+    {
+      "table": "membership_plans",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "period",
+        "period_count",
+        "covers",
+        "credits",
+        "content_kind",
+        "sort"
+      ],
+      "filters": [
+        {
+          "column": "active",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "table": "plan_courses",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "plan_id",
+        "course_id"
       ]
     },
     {

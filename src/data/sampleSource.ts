@@ -10,7 +10,8 @@
 import manifest from "../../manifest.json" with { type: "json" };
 import { buildSample } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
-import type { CodeResult, LearnerPort, Me, ModuleId } from "./port.ts";
+import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
+import type { Application, CodeResult, Holding, LearnerPort, Me, ModuleId, OutlineModule } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
 
@@ -37,6 +38,38 @@ export interface SampleSourceOptions {
   modules?: readonly ModuleId[];
 }
 
+const num = (v: unknown): number | null => (typeof v === "number" ? v : null);
+
+/** The catalogue's tables as the public entries would answer them: the same filters (`public.ts`). */
+export function sampleCatalogueRows(rows: SampleRows): CatalogueRows {
+  const t = (ref: string) => rows[ref] ?? [];
+  return {
+    courses: t("courses").filter((c) => c["state"] === "published"),
+    offers: t("offers").filter((o) => o["state"] === "on_sale"),
+    offer_courses: t("offer_courses"),
+    membership_plans: t("membership_plans").filter((p) => p["active"] === true),
+    plan_courses: t("plan_courses"),
+    programmes: t("programmes").filter((p) => p["state"] === "open" || p["state"] === "running"),
+    programme_courses: t("programme_courses"),
+    terms: t("terms"),
+    year_levels: t("year_levels"),
+  };
+}
+
+/** What only the sample can say on a card today (LA24): who teaches, and how many lessons. */
+export function sampleExtras(rows: SampleRows): CourseExtras {
+  const staff = new Map((rows["staff"] ?? []).map((s) => [s["id"], str(s["name"])]));
+  const out: CourseExtras = new Map();
+  for (const c of rows["courses"] ?? []) {
+    const teachers = (rows["course_staff"] ?? [])
+      .filter((cs) => cs["course_id"] === c["id"] && cs["role"] !== "assistant")
+      .flatMap((cs) => staff.get(cs["staff_id"]) ?? []);
+    const lessons = (rows["lessons"] ?? []).filter((l) => l["course_id"] === c["id"]).length;
+    out.set(String(c["id"]), { teachers, ...(lessons > 0 ? { lessons } : {}) });
+  }
+  return out;
+}
+
 export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { readonly signedInAs: string | null } {
   const rows = opts.rows ?? sampleRows();
   const people = rows["people"] ?? [];
@@ -48,6 +81,12 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   let tries = 5;
   const ageConfirmed = new Set<string>();
   const modules = new Set<ModuleId>(opts.modules ?? ["creator", "academy", "school"]);
+  /** The signed-in person's row id, or undefined. */
+  const mine = () => (session === null ? undefined : byEmail(session)?.["id"]);
+  // This read-only sample keeps a visit's saves and applications in memory (T17's demo world writes them).
+  const savedNow = new Set<string>();
+  const unsaved = new Set<string>();
+  const applied: Application[] = [];
 
   return {
     source: "sample",
@@ -102,5 +141,69 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       session = null;
     },
     keepSignedIn: async () => undefined,
+
+    catalogue: async () => catalogueOf(sampleCatalogueRows(rows), sampleExtras(rows)),
+    outline: async (courseId): Promise<OutlineModule[]> => {
+      const lessons = (rows["lessons"] ?? []).filter((l) => String(l["course_id"]) === courseId);
+      return (rows["modules"] ?? [])
+        .filter((m) => String(m["course_id"]) === courseId)
+        .sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0))
+        .map((m) => ({
+          id: String(m["id"]),
+          title: str(m["title"]) ?? "",
+          lessons: lessons
+            .filter((l) => l["module_id"] === m["id"])
+            .sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0))
+            .map((l) => ({ id: String(l["id"]), title: str(l["title"]) ?? "", preview: l["preview"] === true, opensAt: str(l["opens_at"]) })),
+        }));
+    },
+    holdings: async (): Promise<Holding[]> => {
+      const who = mine();
+      if (who === undefined) return [];
+      return (rows["enrolments"] ?? [])
+        .filter((e) => e["person_id"] === who)
+        .map((e) => ({
+          courseId: String(e["course_id"]),
+          way: e["way"] as Holding["way"],
+          state: e["state"] as Holding["state"],
+          lessonsDone: num(e["lessons_done"]),
+          lessonsOf: num(e["lessons_of"]),
+        }));
+    },
+    saved: async () => {
+      const who = mine();
+      if (who === undefined) return [];
+      const kept = (rows["saved_courses"] ?? [])
+        .filter((r) => r["person_id"] === who)
+        .sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"])))
+        .map((r) => String(r["course_id"]));
+      const out = [...savedNow].filter((c) => !kept.includes(c)).reverse();
+      for (const c of kept) if (!unsaved.has(c)) out.push(c);
+      return out;
+    },
+    setSaved: async (courseId, on) => {
+      if (mine() === undefined) throw new SignInError("other");
+      if (on) {
+        unsaved.delete(courseId);
+        savedNow.add(courseId);
+      } else {
+        savedNow.delete(courseId);
+        unsaved.add(courseId);
+      }
+    },
+    applications: async (): Promise<Application[]> => {
+      const who = mine();
+      if (who === undefined) return [];
+      return [
+        ...(rows["applications"] ?? [])
+          .filter((a) => a["person_id"] === who)
+          .map((a) => ({ programmeId: String(a["programme_id"]), termId: a["term_id"] === null ? null : String(a["term_id"]), state: String(a["state"]) })),
+        ...applied,
+      ];
+    },
+    apply: async (programmeId, termId) => {
+      if (mine() === undefined) throw new SignInError("other");
+      applied.push({ programmeId, termId, state: "sent" });
+    },
   };
 }

@@ -2,7 +2,7 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { describe, expect, it } from "vitest";
 
 import { SignInError, WaitingDoor } from "./port.ts";
-import { problemOf, publicSource } from "./publicSource.ts";
+import { listAll, problemOf, publicSource } from "./publicSource.ts";
 
 /** A client that answers what S6 asks, and nothing else. */
 function fakeClient(over: Partial<PublicClient> = {}): PublicClient {
@@ -56,5 +56,38 @@ describe("the public source", () => {
     expect(problemOf(err("PUBLIC_CODE_UNAVAILABLE")).problem).toBe("no-mail");
     expect(problemOf(new Error("x")).problem).toBe("other");
     expect(problemOf(new SignInError("expired")).problem).toBe("expired");
+  });
+});
+
+describe("the public source's catalogue (slice 1)", () => {
+  it("pages a list by offset until its total", async () => {
+    const all = Array.from({ length: 5 }, (_, i) => ({ id: i }));
+    const list = (async (_ref: string, o?: { offset?: number }) => {
+      const at = o?.offset ?? 0;
+      return { data: all.slice(at, at + 2), page: { limit: 2, offset: at, total: 5 } };
+    }) as PublicClient["list"];
+    expect(await listAll({ list }, "courses")).toEqual(all);
+  });
+  it("pages a list by cursor where the entry pages so", async () => {
+    const list = (async (_ref: string, o?: { cursor?: string }) =>
+      o?.cursor === undefined ? { data: [{ id: 1 }], cursor: { next: "n" } } : { data: [{ id: 2 }], cursor: { next: null } }) as PublicClient["list"];
+    expect(await listAll({ list }, "courses")).toEqual([{ id: 1 }, { id: 2 }]);
+  });
+  it("can't read a course's outline until LA24", async () => {
+    await expect(publicSource(fakeClient()).outline("1")).rejects.toBeInstanceOf(WaitingDoor);
+  });
+  it("saves on the course's own row: an update when it exists, a create when it doesn't", async () => {
+    const calls: string[] = [];
+    const port = publicSource(
+      fakeClient({
+        list: (async () => ({ data: [{ id: 9, course_id: 3, saved: false }] })) as PublicClient["list"],
+        update: (async (ref: string, id: string, v: Record<string, unknown>) => (calls.push(`update ${ref} ${id} ${JSON.stringify(v)}`), {})) as PublicClient["update"],
+        create: (async (ref: string, v: Record<string, unknown>) => (calls.push(`create ${ref} ${JSON.stringify(v)}`), {})) as PublicClient["create"],
+      }),
+    );
+    await port.setSaved("3", true);
+    await port.setSaved("4", true);
+    await port.setSaved("5", false);
+    expect(calls).toEqual(['update saved_courses 9 {"saved":true}', 'create saved_courses {"course_id":"4","saved":true}']);
   });
 });

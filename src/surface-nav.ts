@@ -8,7 +8,7 @@
  * (`src/screens/staff/`). Order is the sidebar's order. Icons are lucide NAMES:
  * the Vite config reads this module.
  */
-import type { SurfaceNavEntry } from "@adminiumjs/app-kit/url";
+import type { SurfaceNavEntry, SurfaceParamEntry } from "@adminiumjs/app-kit/url";
 
 import type { MessageKey } from "./i18n/messages.ts";
 
@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView = "today";
 export type View = CustomerView | StaffView;
@@ -36,6 +36,18 @@ export const SURFACE_NAV = [
   { id: "signin", path: "sign-in", view: "signin", side: "customer", labelKey: "signin.title" },
   // Adminium's sign-in link lands at `<surface>/c#<token>`: the sign-in, which opens it (read before the URL sync starts).
   { id: "signin-link", path: "c", view: "signin", side: "customer", labelKey: "signin.title" },
+  // The catalogue (slice 1): S3 and S17; S2 and S18 are reached with a course's id (`SURFACE_PARAMS`).
+  { id: "programmes", path: "programmes", view: "programmes", side: "customer", labelKey: "nav.programmes" },
+  { id: "saved", path: "saved", view: "saved", side: "customer", labelKey: "saved.title" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
 ] as const satisfies readonly Entry[];
+
+/** A course's id as it stands in a path: the row's id, never a slash. */
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** The screens a path with one parameter reaches: never in a sidebar, never in `surface.json`. */
+export const SURFACE_PARAMS = [
+  { id: "course", path: "courses", view: "course", side: "customer", rest: ID },
+  { id: "compare", path: "compare", view: "compare", side: "customer", rest: ID },
+] as const satisfies readonly SurfaceParamEntry<View>[];

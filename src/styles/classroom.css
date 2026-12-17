@@ -146,3 +146,39 @@ input, button, select, textarea { font-family: inherit; }
 .lp .narrow { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .lp .phone-only { display: none; }
 @media (max-width: 767px) { .lp .phone-only { display: flex; } }
+
+/* ── the catalogue (slice 1: S1, S2, S3, S17, S18) ───────────────────────── */
+.lp .cover{position:relative;border-radius:var(--radius-card) var(--radius-card) 0 0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),color-mix(in srgb,var(--accent-2) 26%,var(--surface)));color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lp .cover .chip{position:absolute;inset-block-start:10px;inset-inline-start:10px}
+.lp .cover.solo{border-radius:var(--radius-card)}
+.lp .tbl{width:100%;border-collapse:collapse;font-size:13px}
+.lp .tbl th{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-subtle);padding:8px 12px;border-bottom:1px solid var(--border);text-align:start;white-space:nowrap;background:var(--surface-2)}
+.lp .tbl td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;height:36px}
+.lp .tbl tr:last-child td{border-bottom:none}
+.lp .tbl td .m,.lp .tbl td.m{white-space:nowrap}
+.lp .tbl-box{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-card)}
+.lp .courses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lp .course-card{display:flex;flex-direction:column;overflow:hidden}
+.lp .course-card .body{display:flex;flex-direction:column;gap:8px;padding:18px}
+.lp .course-card h3 a{color:var(--fg);text-decoration:none}
+.lp .course-card h3 a:hover{text-decoration:underline}
+.lp .course-card h3 a::after{content:"";position:absolute;inset:0}
+.lp .course-card{position:relative}
+.lp .course-card .save{position:absolute;inset-block-start:8px;inset-inline-end:8px;z-index:1;background:var(--surface)}
+.lp .course-page{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+.lp .sticky{position:sticky;top:90px}
+.lp .way{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.lp .way.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.lp .way .end{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lp .outline{list-style:none;margin:0;padding:0}
+.lp .outline li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.lp .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lp .md p{margin:0}
+.lp .md ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lp .md li{display:flex;gap:8px;align-items:flex-start}
+.lp .stars{display:inline-flex;gap:2px;color:var(--accent-2)}
+@media (max-width:1180px){.lp .courses{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1023px){.lp .course-page{grid-template-columns:minmax(0,1fr)}.lp .sticky{position:static}.lp .courses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.lp .courses,.lp .years{grid-template-columns:minmax(0,1fr)}}
+.lp .tbl tbody th[scope="row"]{text-transform:none;letter-spacing:0;font-size:13px;color:var(--fg);background:transparent;font-weight:700;border-bottom:1px solid var(--border);white-space:normal}
+.lp .tbl tbody tr:last-child th{border-bottom:none}

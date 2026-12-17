@@ -9,6 +9,8 @@
  * public source refuses with `WaitingDoor`, and the screen is not offered on a
  * connected build (`screens.ts`).
  */
+import type { Catalogue } from "./catalogue.ts";
+
 export type Shape = "creator" | "academy" | "school";
 /** The app's three modules (`src/manifest/modules.ts`): which kinds of school this install is. */
 export type ModuleId = Shape;
@@ -26,6 +28,9 @@ export interface School {
   minimumAge: number;
   ageOfMajority: number;
   tagline: string | null;
+  /** The VAT rate in per cent, and whether the prices shown include it (S2, S18's small print). */
+  vatRate: number | null;
+  pricesIncludeVat: boolean;
 }
 
 /** The signed-in learner, from their own `people` row. */
@@ -90,6 +95,42 @@ export interface LearnerPort {
    * days and 7 idle. Waits on LA13 on the public source.
    */
   keepSignedIn(on: boolean): Promise<void>;
+
+  // ── the catalogue (slice 1: S1, S2, S3, S17, S18) ──
+  /** Published courses, offers on sale, active plans, programmes and terms. */
+  catalogue(): Promise<Catalogue>;
+  /** A course's outline: module and lesson titles, never a body. Waits on LA24 on the public source. */
+  outline(courseId: string): Promise<OutlineModule[]>;
+  /** The courses the signed-in learner holds, and how (their enrolments). Empty when nobody is signed in. */
+  holdings(): Promise<Holding[]>;
+  /** The courses the signed-in learner saved (S17), newest first. Empty when nobody is signed in. */
+  saved(): Promise<string[]>;
+  setSaved(courseId: string, saved: boolean): Promise<void>;
+  /** The learner's applications to programmes (S3 shows "Applied"). */
+  applications(): Promise<Application[]>;
+  /** Apply to a programme for a term (S3); its questions are a Forms form, linked when that door lands. */
+  apply(programmeId: string, termId: string | null): Promise<void>;
+}
+
+export interface OutlineModule {
+  id: string;
+  title: string;
+  lessons: { id: string; title: string; preview: boolean; opensAt: string | null }[];
+}
+
+/** One enrolment of the learner's: the course, the way in (`enrolments.way`), and how far. */
+export interface Holding {
+  courseId: string;
+  way: "free" | "paid" | "parts" | "bundle" | "membership" | "credit" | "programme" | "seat" | "office" | "import";
+  state: "active" | "paused" | "ended";
+  lessonsDone: number | null;
+  lessonsOf: number | null;
+}
+
+export interface Application {
+  programmeId: string;
+  termId: string | null;
+  state: string;
 }
 
 /**

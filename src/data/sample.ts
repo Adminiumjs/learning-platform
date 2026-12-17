@@ -129,6 +129,28 @@ interface Course {
   year?: string;
 }
 const COURSES = D.COURSES as Course[];
+/** The words the course pages draw (P1 S2, S2b, S2c): a subtitle, and the description's sections. */
+const COURSE_TEXT: Record<string, { subtitle: string; description?: string }> = {
+  c2: {
+    subtitle: "Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.",
+    description: [
+      "## What you'll learn",
+      "- Subject lines that get read",
+      "- Asking for things politely",
+      "- Saying no, and complaining, without offence",
+      "",
+      "## What this offer contains",
+      "Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.",
+    ].join("\n"),
+  },
+  c3: { subtitle: "Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons." },
+  c5: { subtitle: "Six short lessons for ordering in a café. Open to everyone." },
+};
+/** The programme pages' words (P1 S3). */
+const PROGRAMME_TEXT: Record<string, string> = {
+  b1: "Three terms, two evenings a week on the school's meeting tool, with Daniel Okafor and Sofia Brandão.",
+  teen: "For students aged 16 and 17, in Lisbon, after school. Three years: Teen A2, Teen B1, Teen B2. Report cards each term; guardians follow along.",
+};
 const teachersOf = (c: Course) => c.teachers ?? (c.teacher === undefined ? [] : [c.teacher]);
 
 /** The comps' named lessons in B1 Evenings (`POSTS` ask about them); the rest are numbered. */
@@ -141,6 +163,15 @@ const NAMED_LESSONS: Record<string, [number, string][]> = {
   ],
 };
 
+/** Modules the comps name, and how many lessons each holds (P1 S2's outline of Business English Emails). */
+const NAMED_MODULES: Record<string, [string, number][]> = {
+  c2: [
+    ["Writing clear subject lines", 3],
+    ["Requests and replies", 4],
+    ["Complaints and apologies", 5],
+  ],
+};
+
 /** A course's modules and lessons: its lessons spread over its modules in order, the first one a preview. */
 function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
   const modules: SampleRow[] = [];
@@ -150,11 +181,15 @@ function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
   if (count === 0 || total === 0) return { modules, lessons };
   const unit = c.id === "c7" ? "Unit" : "Module";
   for (let m = 1; m <= count; m++) {
-    modules.push({ "@label": `module:${c.id}:${String(m)}`, course_id: ref(`course:${c.id}`), title: UNIT_TITLES[m] !== undefined && c.id === "c7" ? `${unit} ${String(m)} · ${UNIT_TITLES[m]}` : `${unit} ${String(m)}`, position: m });
+    const named = NAMED_MODULES[c.id]?.[m - 1]?.[0];
+    const title = named ?? (UNIT_TITLES[m] !== undefined && c.id === "c7" ? `${unit} ${String(m)} · ${UNIT_TITLES[m]}` : `${unit} ${String(m)}`);
+    modules.push({ "@label": `module:${c.id}:${String(m)}`, course_id: ref(`course:${c.id}`), title, position: m });
   }
+  // A named split puts its own count of lessons in each module; otherwise they are spread evenly.
+  const split = NAMED_MODULES[c.id]?.flatMap(([, n], i) => Array.from({ length: n }, () => i + 1));
   const named = [...(NAMED_LESSONS[c.id] ?? [])];
   for (let n = 1; n <= total; n++) {
-    const m = Math.min(count, Math.floor(((n - 1) * count) / total) + 1);
+    const m = split?.[n - 1] ?? Math.min(count, Math.floor(((n - 1) * count) / total) + 1);
     const index = named.findIndex(([mod]) => mod === m);
     const title = index >= 0 ? named.splice(index, 1)[0]![1] : `Lesson ${String(n)}`;
     lessons.push({
@@ -304,6 +339,8 @@ export function buildSample(): SampleBundle {
       "@label": `course:${c.id}`,
       created_at: wall("2026-05-04", "10:00"),
       title: c.title,
+      subtitle: COURSE_TEXT[c.id]?.subtitle ?? null,
+      description: COURSE_TEXT[c.id]?.description ?? "",
       level: c.level,
       subject: c.lang,
       icon: c.icon,
@@ -362,7 +399,7 @@ export function buildSample(): SampleBundle {
   const programmes = D.PROGRAMMES as Programme[];
   put(
     "programmes",
-    programmes.map((p) => ({ "@label": `programme:${p.id}`, created_at: wall("2026-05-04", "10:00"), title: p.title, kind: p.kind, state: "running", applications_on: p.id === "b1" })),
+    programmes.map((p) => ({ "@label": `programme:${p.id}`, created_at: wall("2026-05-04", "10:00"), title: p.title, kind: p.kind, description: PROGRAMME_TEXT[p.id] ?? "", state: "running", applications_on: p.id === "b1" })),
   );
   const teen = programmes.find((p) => p.id === "teen")!;
   put(
@@ -495,6 +532,11 @@ export function buildSample(): SampleBundle {
   put(
     "applications",
     (D.APPLICATIONS as { person: string; sent: string; state: string }[]).map((a) => ({ created_at: wall(a.sent, "11:30"), person_id: personRef(a.person), programme_id: ref("programme:b1"), term_id: ref("term:t2"), state: "sent" })),
+  );
+  // Aylin's saved courses (P1 S17), newest first on the screen.
+  put(
+    "saved_courses",
+    (["c7", "c10", "c3"] as const).map((c, i) => ({ created_at: wall("2026-10-0" + String(5 + i), "20:00"), person_id: personRef("aylin"), course_id: ref(`course:${c}`), saved: true })),
   );
 
   // ── money: purchases and their payments (the payments the comps list, bar membership periods and the seats' invoice) ──

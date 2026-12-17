@@ -35,10 +35,13 @@ export interface ShellProps {
   allItems?: boolean;
   /** Start with the Account menu open (the gallery's A-shell board). */
   menuOpen?: boolean;
+  /** The courses search: what it holds, and a change to it (S1 lists the matches). */
+  query?: string;
+  onSearch?: (q: string) => void;
   children: ReactNode;
 }
 
-export function Shell({ school, shape, active, who, email = null, isOffered, go, onSignIn, onSignOutEverywhere, allItems = false, menuOpen = false, children }: ShellProps) {
+export function Shell({ school, shape, active, who, email = null, isOffered, go, onSignIn, onSignOutEverywhere, allItems = false, menuOpen = false, query = "", onSearch, children }: ShellProps) {
   const { t, locale } = useI18n();
   const items = menuItems(shape, isOffered, allItems);
   const [open, setOpen] = useState(menuOpen);
@@ -99,7 +102,7 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
         <span style={{ flex: 1 }} />
         <div role="search" className="search">
           <Icon name="search" size={16} />
-          <input type="search" className="in" aria-label={t("shell.search")} placeholder={t("shell.search")} />
+          <input type="search" className="in" aria-label={t("shell.search")} placeholder={t("shell.search")} value={query} onChange={(e) => onSearch?.(e.target.value)} />
         </div>
         <button type="button" className="btn btn-q btn-sm lang" aria-label={t("shell.language", { name: new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? lang })}>
           <Icon name="globe" size={16} />

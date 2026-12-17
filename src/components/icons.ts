@@ -4,9 +4,10 @@
  * name is the code's, and only these are bundled.
  */
 import {
-  ArrowLeft, Award, BookMarked, BookOpen, CalendarDays, Check, ChevronRight, CircleAlert, CircleCheck, CirclePause, CircleX,
-  Globe, Hourglass, House, Info, Layers, LayoutGrid, LoaderCircle, Lock, LogOut, Mail, MessageSquare, NotebookPen, Receipt,
-  RefreshCw, Repeat, Search, Smartphone, UserRound, UsersRound, WifiOff, X, type LucideIcon,
+  ArrowLeft, Award, BadgeCheck, BookMarked, BookOpen, Bookmark, CalendarCheck, CalendarDays, Check, ChevronRight, CircleAlert,
+  CircleCheck, CirclePause, CirclePlay, CircleX, Filter, Globe, Hourglass, House, Info, Languages, Layers, LayoutGrid, List,
+  LoaderCircle, Lock, LockOpen, LogOut, Mail, MapPin, MessageCircle, MessageSquare, Mic, NotebookPen, Presentation, Receipt,
+  RefreshCw, Repeat, School, Search, Smartphone, Star, Ticket, UserRound, UsersRound, Video, WifiOff, X, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -16,9 +17,16 @@ export const ICONS = {
   "loader-circle": LoaderCircle, lock: Lock, "log-out": LogOut, mail: Mail, "message-square": MessageSquare, "notebook-pen": NotebookPen,
   receipt: Receipt, "refresh-cw": RefreshCw, repeat: Repeat, search: Search, smartphone: Smartphone, "user-round": UserRound,
   "users-round": UsersRound, "wifi-off": WifiOff, x: X,
+  // the catalogue (slice 1), and the icons a course may carry (`courses.icon`)
+  "badge-check": BadgeCheck, bookmark: Bookmark, "calendar-check": CalendarCheck, "circle-play": CirclePlay, filter: Filter,
+  languages: Languages, list: List, "lock-open": LockOpen, "map-pin": MapPin, "message-circle": MessageCircle, mic: Mic,
+  presentation: Presentation, school: School, star: Star, ticket: Ticket, video: Video,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
 
 /** Icons that point a way: mirrored right-to-left (the comps' `data-flip`). */
 export const FLIPPED: ReadonlySet<IconName> = new Set(["arrow-left", "chevron-right", "log-out"]);
+
+/** A course's own icon (`courses.icon`, a Lucide name), or the open book when this build does not carry it. */
+export const courseIcon = (name: string | null): IconName => (name !== null && name in ICONS ? (name as IconName) : "book-open");

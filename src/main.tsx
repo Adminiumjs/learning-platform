@@ -64,6 +64,7 @@ async function bootCustomer(): Promise<void> {
     import("@adminiumjs/app-kit/embed"),
     import("./surface-nav.ts"),
   ]);
+  const { SURFACE_PARAMS } = await import("./surface-nav.ts");
   // A sign-in link carries its token in the fragment (`/c#<token>`): taken before the address is kept in step, and
   // wiped from the address at once so it is not shared or kept in history.
   const fromLink = linkFromFragment(location.hash);
@@ -76,8 +77,10 @@ async function bootCustomer(): Promise<void> {
     nav: SURFACE_NAV.filter((e) => e.side === "customer") as unknown as readonly import("@adminiumjs/app-kit/url").SurfaceNavEntry<V>[],
     side: "customer",
     bakedBase: import.meta.env.BASE_URL,
-    go: (view) => go(view),
+    go: (view, rest) => go(view, rest ?? null),
     current: () => app.get().view,
+    params: SURFACE_PARAMS.filter((e) => e.side === "customer") as unknown as readonly import("@adminiumjs/app-kit/url").SurfaceParamEntry<V>[],
+    currentRest: () => app.get().rest,
     onPath: (path) => bridge?.navigated(path),
   });
   bridge = await connectToHost(APP_KEY, "customer", sync.path(), {

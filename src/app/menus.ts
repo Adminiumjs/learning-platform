@@ -22,7 +22,7 @@ const item = (id: string, labelKey: MessageKey, icon: IconName, view: CustomerVi
 export type MenuShape = Shape | "visitor" | "guardian";
 
 export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
-  creator: [item("learn", "nav.learn", "book-open") /* S7, slice 3 */, item("courses", "nav.courses", "layout-grid", "home") /* S1, slice 1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
+  creator: [item("learn", "nav.learn", "book-open") /* S7, slice 3 */, item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
   academy: [
     item("today", "nav.today", "house") /* S7, slice 3 */,
     item("learn", "nav.learn", "book-open") /* S7, slice 3 */,
@@ -37,7 +37,7 @@ export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
     item("messages", "nav.messages", "message-square") /* S19, slice 4 */,
   ],
-  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers") /* S3, slice 1 */, item("plans", "nav.membership", "repeat") /* S4, slice 2 */],
+  visitor: [item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("programmes", "nav.programmes", "layers", "programmes") /* S3 */, item("plans", "nav.membership", "repeat") /* S4, slice 2 */],
   guardian: [item("students", "nav.students", "users-round") /* G1, slice 8 */, item("messages", "nav.messages", "message-square") /* S19, slice 8 */, item("invoices", "nav.invoices", "receipt") /* S20, slice 7 */],
 };
 

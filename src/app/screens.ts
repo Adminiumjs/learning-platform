@@ -10,9 +10,21 @@ import { DOORS, type Door } from "../manifest/doors.ts";
 import type { CustomerView } from "../surface-nav.ts";
 
 export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
-  // Until slice 1 draws S1, the first page is the shell with nothing yet: it serves no door.
-  home: [],
+  home: ["Courses (S1)"],
   signin: ["Send code (S6)", "Check code, keep me signed in (S6)", "Age question (S6)"],
+  // S2 reads what S1 and S18 read (the course row, its offers, the plans); its own door is the outline, a part (`SCREEN_PARTS`).
+  course: [],
+  compare: ["Compare the ways in (S18)"],
+  programmes: ["Programme page (S3)", "Apply to a programme (S3)"],
+  saved: ["Saved (S17)", "Save or unsave"],
+};
+
+/**
+ * Parts of a screen that wait on their own door while the screen is offered:
+ * drawn on the sample, left out on a connected build until the door is served.
+ */
+export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>> = {
+  course: { outline: "Course page (S2)", openStart: "Open course, no sign-in (S2 open)" },
 };
 
 export const doorNamed = (name: string): Door | undefined => DOORS.find((d) => d.name === name);
@@ -29,4 +41,12 @@ export function waitsOf(view: CustomerView): string[] {
 
 export function offered(view: CustomerView, source: "sample" | "public"): boolean {
   return source === "sample" || waitsOf(view).length === 0;
+}
+
+/** Whether a part of a screen is drawn on this source (`SCREEN_PARTS`). */
+export function partOffered(view: CustomerView, part: string, source: "sample" | "public"): boolean {
+  const name = SCREEN_PARTS[view]?.[part];
+  if (name === undefined || source === "sample") return true;
+  const door = doorNamed(name);
+  return door !== undefined && !("waits" in door);
 }

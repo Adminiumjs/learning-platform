@@ -74,8 +74,18 @@ export const PUBLIC_ACCESS = [
   // Which courses an offer or a programme holds: link rows, no content.
   { table: "offer_courses", methods: ["GET"], select: ["id", "offer_id", "course_id"] },
   { table: "staff", methods: ["GET"], select: ["id", "name", "bio", "photo"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "programmes", methods: ["GET"], select: ["id", "title", "kind", "description", "applications_on"], filters: [{ column: "state", op: "eq", value: "published" }] },
+  // A programme has no "published": it is shown while it takes applications or runs (`states.ts`).
+  { table: "programmes", methods: ["GET"], select: ["id", "title", "kind", "description", "applications_on"], filters: [{ column: "state", op: "in", value: ["open", "running"] }] },
   { table: "programme_courses", methods: ["GET"], select: ["id", "programme_id", "course_id", "year_level_id", "position"] },
+  { table: "year_levels", methods: ["GET"], select: ["id", "programme_id", "name", "position"] },
+  // The plans and what each opens (S2's ways in, S4, S18): Adminium's `memberships.available` names the price, not what a plan opens.
+  {
+    table: "membership_plans",
+    methods: ["GET"],
+    select: ["id", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "sort"],
+    filters: [{ column: "active", op: "eq", value: true }],
+  },
+  { table: "plan_courses", methods: ["GET"], select: ["id", "plan_id", "course_id"] },
   { table: "terms", methods: ["GET"], select: ["id", "name", "school_year", "starts_on", "ends_on"] },
 
   // ── signing in (S6) and the account (S20) ──────────────────────────────────

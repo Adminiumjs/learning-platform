@@ -872,6 +872,8 @@
             "@time": "10:00"
           },
           "title": "Portuguese for Newcomers (A1)",
+          "subtitle": null,
+          "description": "",
           "level": "A1",
           "subject": "Portuguese",
           "icon": "book-open",
@@ -901,6 +903,8 @@
             "@time": "10:00"
           },
           "title": "Business English Emails",
+          "subtitle": "Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.",
+          "description": "## What you'll learn\n- Subject lines that get read\n- Asking for things politely\n- Saying no, and complaining, without offence\n\n## What this offer contains\nRecorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.",
           "level": "B1",
           "subject": "English",
           "icon": "mail",
@@ -930,6 +934,8 @@
             "@time": "10:00"
           },
           "title": "Meetings in English",
+          "subtitle": "Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.",
+          "description": "",
           "level": "B1",
           "subject": "English",
           "icon": "presentation",
@@ -959,6 +965,8 @@
             "@time": "10:00"
           },
           "title": "Pronunciation Lab: English sounds",
+          "subtitle": null,
+          "description": "",
           "level": "A2–B2",
           "subject": "English",
           "icon": "mic",
@@ -990,6 +998,8 @@
             "@time": "10:00"
           },
           "title": "Café Portuguese",
+          "subtitle": "Six short lessons for ordering in a café. Open to everyone.",
+          "description": "",
           "level": "A1",
           "subject": "Portuguese",
           "icon": "message-circle",
@@ -1019,6 +1029,8 @@
             "@time": "10:00"
           },
           "title": "Spanish Starter",
+          "subtitle": null,
+          "description": "",
           "level": "A1",
           "subject": "Spanish",
           "icon": "languages",
@@ -1048,6 +1060,8 @@
             "@time": "10:00"
           },
           "title": "B1 Evenings — Term 1",
+          "subtitle": null,
+          "description": "",
           "level": "B1",
           "subject": "English",
           "icon": "video",
@@ -1077,6 +1091,8 @@
             "@time": "10:00"
           },
           "title": "Teen B1 — 2026/27",
+          "subtitle": null,
+          "description": "",
           "level": "B1",
           "subject": "English",
           "icon": "school",
@@ -1106,6 +1122,8 @@
             "@time": "10:00"
           },
           "title": "Teen B2 — 2026/27",
+          "subtitle": null,
+          "description": "",
           "level": "B2",
           "subject": "English",
           "icon": "school",
@@ -1135,6 +1153,8 @@
             "@time": "10:00"
           },
           "title": "German A2 Intensive",
+          "subtitle": null,
+          "description": "",
           "level": "A2",
           "subject": "German",
           "icon": "languages",
@@ -1470,7 +1490,7 @@
           "course_id": {
             "@ref": "course:c2"
           },
-          "title": "Module 1",
+          "title": "Writing clear subject lines",
           "position": 1
         },
         {
@@ -1478,7 +1498,7 @@
           "course_id": {
             "@ref": "course:c2"
           },
-          "title": "Module 2",
+          "title": "Requests and replies",
           "position": 2
         },
         {
@@ -1486,7 +1506,7 @@
           "course_id": {
             "@ref": "course:c2"
           },
-          "title": "Module 3",
+          "title": "Complaints and apologies",
           "position": 3
         },
         {
@@ -2054,7 +2074,7 @@
             "@ref": "course:c2"
           },
           "module_id": {
-            "@ref": "module:c2:1"
+            "@ref": "module:c2:2"
           },
           "title": "Lesson 4",
           "position": 4,
@@ -2110,7 +2130,7 @@
             "@ref": "course:c2"
           },
           "module_id": {
-            "@ref": "module:c2:2"
+            "@ref": "module:c2:3"
           },
           "title": "Lesson 8",
           "position": 8,
@@ -3112,6 +3132,7 @@
           },
           "title": "B1 Evenings",
           "kind": "track",
+          "description": "Three terms, two evenings a week on the school's meeting tool, with Daniel Okafor and Sofia Brandão.",
           "state": "running",
           "applications_on": true
         },
@@ -3124,6 +3145,7 @@
           },
           "title": "Teen Programme",
           "kind": "years",
+          "description": "For students aged 16 and 17, in Lisbon, after school. Three years: Teen A2, Teen B1, Teen B2. Report cards each term; guardians follow along.",
           "state": "running",
           "applications_on": false
         }
@@ -8098,6 +8120,53 @@
             "@ref": "term:t2"
           },
           "state": "sent"
+        }
+      ]
+    },
+    {
+      "ref": "saved_courses",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -8,
+            "@week": true,
+            "@time": "20:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c7"
+          },
+          "saved": true
+        },
+        {
+          "created_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "20:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c10"
+          },
+          "saved": true
+        },
+        {
+          "created_at": {
+            "@day": -6,
+            "@week": true,
+            "@time": "20:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c3"
+          },
+          "saved": true
         }
       ]
     },
