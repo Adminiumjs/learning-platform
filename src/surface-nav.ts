@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView = "today";
 export type View = CustomerView | StaffView;
@@ -41,6 +41,10 @@ export const SURFACE_NAV = [
   { id: "saved", path: "saved", view: "saved", side: "customer", labelKey: "saved.title" },
   // Enrol (slice 2): S4; S5 is reached with a course and a way (`SURFACE_PARAMS`).
   { id: "membership", path: "membership", view: "membership", side: "customer", labelKey: "nav.membership" },
+  // Today (slice 3): S7 in its three shapes (the view `day`: the staff side owns `today`), My learning, and S15; S16 is reached with a session's id.
+  { id: "my-today", path: "today", view: "day", side: "customer", labelKey: "nav.today" },
+  { id: "learning", path: "learning", view: "learning", side: "customer", labelKey: "nav.learn" },
+  { id: "schedule", path: "schedule", view: "schedule", side: "customer", labelKey: "nav.schedule" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
 ] as const satisfies readonly Entry[];
@@ -54,4 +58,6 @@ export const SURFACE_PARAMS = [
   { id: "compare", path: "compare", view: "compare", side: "customer", rest: ID },
   // S5: `enrol/<course>_<way>`, the way `o<offer>`, `free`, `credit` or `wait` (`src/screens/customer/enrol/route.ts`).
   { id: "enrol", path: "enrol", view: "enrol", side: "customer", rest: ID },
+  // S16: `live/<session>`.
+  { id: "live", path: "live", view: "live", side: "customer", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

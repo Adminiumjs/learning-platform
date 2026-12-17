@@ -87,6 +87,8 @@ export const PUBLIC_ACCESS = [
   },
   { table: "plan_courses", methods: ["GET"], select: ["id", "plan_id", "course_id"] },
   { table: "terms", methods: ["GET"], select: ["id", "name", "school_year", "starts_on", "ends_on"] },
+  // The school's holidays and breaks (S15: "Public holidays … No classes").
+  { table: "term_breaks", methods: ["GET"], select: ["id", "term_id", "name", "kind", "from_on", "to_on"] },
 
   // ── signing in (S6) and the account (S20) ──────────────────────────────────
   {
@@ -128,7 +130,7 @@ export const PUBLIC_ACCESS = [
   },
   { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "mark"], ...mine },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine },
-  { table: "certificates", methods: ["GET"], select: ["id", "course_id", "title", "issued_on", "revoked_at"], ...mine },
+  { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "revoked_at"], ...mine },
   {
     table: "report_cards",
     methods: ["GET"],

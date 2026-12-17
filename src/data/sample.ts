@@ -154,13 +154,19 @@ const PROGRAMME_TEXT: Record<string, string> = {
 const teachersOf = (c: Course) => c.teachers ?? (c.teacher === undefined ? [] : [c.teacher]);
 
 /** The comps' named lessons in B1 Evenings (`POSTS` ask about them); the rest are numbered. */
-const UNIT_TITLES: Record<number, string> = { 3: "Opinions", 4: "Polite requests and complaints" };
+const UNIT_TITLES: Record<number, string> = { 3: "Opinions", 4: "Polite requests and complaints", 5: "Meetings" };
 const NAMED_LESSONS: Record<string, [number, string][]> = {
   c7: [
     [3, "Opinions"],
     [4, "Making polite requests"],
     [4, "Complaints"],
   ],
+  // P1 S7: Aylin resumes at lesson 4.
+  c2: [[2, "Saying no politely"]],
+};
+/** Lessons that open at a set moment (P1 S7b, S8: Unit 5 opens with session 10). */
+const OPENS: Record<string, { module: number; at: { date: string; time: string } }> = {
+  c7: { module: 5, at: { date: "2026-10-15", time: "19:00" } },
 };
 
 /** Modules the comps name, and how many lessons each holds (P1 S2's outline of Business English Emails). */
@@ -201,6 +207,7 @@ function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
       kind: c.kind === "live online" ? "live" : "video",
       minutes: c.kind === "live online" ? 90 : 12,
       preview: n === 1,
+      ...(OPENS[c.id] !== undefined && m >= OPENS[c.id]!.module ? { opens_at: at(OPENS[c.id]!.at) } : {}),
     });
   }
   return { modules, lessons };

@@ -7,7 +7,8 @@ import {
   ArrowLeft, Award, BadgeCheck, BookMarked, BookOpen, Bookmark, CalendarCheck, CalendarDays, Check, ChevronRight, CircleAlert,
   CircleCheck, CirclePause, CirclePlay, CircleX, Filter, Globe, Hourglass, House, Info, Languages, Layers, LayoutGrid, List,
   LoaderCircle, Lock, LockOpen, LogOut, Mail, MapPin, MessageCircle, MessageSquare, Mic, NotebookPen, Presentation, Receipt,
-  RefreshCw, Repeat, School, Search, Send, Smartphone, ExternalLink, Star, Ticket, UserRound, UsersRound, Video, WifiOff, X, type LucideIcon,
+  RefreshCw, Repeat, School, Search, Send, Smartphone, ExternalLink, Star, Ticket, UserRound, UsersRound, Video, WifiOff, X,
+  CalendarPlus, CalendarX, CircleDot, Clock, Copy, DoorOpen, FileText, Paperclip, Timer, TriangleAlert, Users, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -23,6 +24,9 @@ export const ICONS = {
   presentation: Presentation, school: School, star: Star, ticket: Ticket, video: Video,
   // enrol (slice 2)
   "external-link": ExternalLink, send: Send,
+  // today, schedule, live (slice 3)
+  "calendar-plus": CalendarPlus, "calendar-x": CalendarX, "circle-dot": CircleDot, clock: Clock, copy: Copy, "door-open": DoorOpen,
+  "file-text": FileText, paperclip: Paperclip, timer: Timer, "triangle-alert": TriangleAlert, users: Users,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

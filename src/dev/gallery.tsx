@@ -28,6 +28,12 @@ import SignIn from "../screens/customer/SignIn.tsx";
 import Enrol, { type EnrolProps } from "../screens/customer/enrol/Enrol.tsx";
 import Plans from "../screens/customer/enrol/Plans.tsx";
 import type { EnrolWay } from "../screens/customer/enrol/route.ts";
+import { firstLock, nextLesson } from "../screens/customer/learn/agenda.ts";
+import Live, { type LiveStep } from "../screens/customer/learn/Live.tsx";
+import Schedule, { Feed } from "../screens/customer/learn/Schedule.tsx";
+import { AcademyToday, MyLearning, SchoolToday } from "../screens/customer/learn/Today.tsx";
+import { termWeek } from "../data/catalogue.ts";
+import { addDays, mondayOf } from "../i18n/format.ts";
 import type { Step } from "../screens/customer/signInFlow.ts";
 
 const q = new URLSearchParams(location.search);
@@ -76,6 +82,32 @@ const course = (c: typeof emails, outline: typeof emailsOutline, signedIn: boole
     now={new Date(SAMPLE_MOMENT).toISOString()}
   />
 );
+
+// Slice 3, at the sample's morning: Aylin's learning and week (S7, S7b, S15, S16), Leo's day (S7c).
+const nowIso = new Date(SAMPLE_MOMENT).toISOString();
+const monday = mondayOf(today);
+const [aylinCerts, aylinWeek, leoWeek, live9] = await Promise.all([aylin.certificates(), aylin.agenda(monday, addDays(monday, 6)), leo.agenda(monday, addDays(monday, 6)), aylin.liveSession("9")]);
+const going = holdings.filter((h) => h.state !== "ended");
+const nexts = Object.fromEntries(await Promise.all(going.map(async (h) => [h.courseId, nextLesson(await aylin.outline(h.courseId), h.lessonsDone ?? 0, nowIso)] as const)));
+const evOutline = await aylin.outline(byTitle("B1 Evenings — Term 1").id);
+const tw = termWeek(cat, today)!;
+const holidays = cat.breaks.filter((b) => b.kind === "holiday" && (b.termId === null || b.termId === tw.term.id));
+const learning = (title?: string) => (
+  <MyLearning cat={cat} school={school} holdings={holdings} certificates={aylinCerts} member={memberships[0]} next={nexts} title={title} onResume={nop} onCertificate={nop} onUseCredit={nop} onCourses={nop} />
+);
+const schedule = (mode: "week" | "list") => (
+  <Schedule school={school} title={t("nav.schedule")} agenda={aylinWeek} monday={monday} today={today} week={{ week: tw.week, of: tw.of }} holidays={holidays} onFeed={nop} mode={mode} />
+);
+// S16 at 19:05 (during) and after the class, its recording up.
+const LIVE_AT: Record<LiveStep, string> = { before: nowIso, during: "2026-10-13T18:05:00.000Z", after: "2026-10-13T19:40:00.000Z" };
+const liveBoard = (step: LiveStep) => {
+  const l = step === "after" ? { ...live9, present: true, recording: { url: "https://meet.example.com/recordings/tessera-b1-9", removeOn: null } } : live9;
+  return (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" data-signed-in>
+      <Live school={school} live={l} now={LIVE_AT[step]} step={step} sending={false} wrongCode={false} onJoin={nop} onCode={nop} onAsk={nop} onQuiz={nop} onBack={nop} />
+    </div>
+  );
+};
 
 // S5: Hugo buys Business English Emails; S5s every way, each as its own card.
 const german = byTitle("German A2 Intensive");
@@ -186,6 +218,28 @@ const BOARDS: Record<string, () => ReactNode> = {
   s4: () => frame("visitor", null, "plans", <Plans cat={cat} school={school} memberships={[]} online sending={null} onJoin={nop} picked={cat.plans.find((p) => p.covers === "credits")?.id ?? null} />),
   "s4-aylin": () => frame("creator", "Aylin Demir", null, <Plans cat={cat} school={school} memberships={memberships} online sending={null} onJoin={nop} />),
   "s4-closed": () => frame("visitor", null, "plans", <Plans cat={cat} school={school} memberships={[]} online={false} sending={null} onJoin={nop} />),
+  s7: () => frame("creator", "Aylin Demir", "learn", learning()),
+  s7b: () =>
+    frame(
+      "academy",
+      "Aylin Demir",
+      "today",
+      <AcademyToday school={school} agenda={aylinWeek} now={nowIso} week={{ week: tw.week, of: tw.of }} lock={firstLock(evOutline, nowIso)} onLive={nop} onDue={nop} />,
+    ),
+  s7c: () => frame("school", "Leo Santos", "today", <SchoolToday school={school} name="Leo" agenda={leoWeek} now={nowIso} term={{ name: tw.term.name, week: tw.week }} onWork={nop} />),
+  "s7-connected": () => frame("academy", "Aylin Demir", "today", learning(t("nav.today"))),
+  s15: () => frame("academy", "Aylin Demir", "schedule", schedule("week")),
+  "s15-list": () => frame("academy", "Aylin Demir", "schedule", schedule("list")),
+  s15f: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div className="dlg" style={{ width: 440, padding: 22 }}>
+        <Feed link="https://tessera.example/feed/u/9f2c…e41" sending={false} onCopy={nop} onReset={nop} />
+      </div>
+    </div>
+  ),
+  "s16-before": () => liveBoard("before"),
+  "s16-during": () => liveBoard("during"),
+  "s16-after": () => liveBoard("after"),
   s5: () => frame("creator", "Hugo Martins", "courses", enrol(emails, { kind: "offer", offerId: offerOf(emails) })),
   s5s: () => (
     <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>

@@ -11,7 +11,7 @@ import manifest from "../../manifest.json" with { type: "json" };
 import { buildSample, SAMPLE_MOMENT } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
-import type { Application, CodeResult, EnrolDone, Holding, LearnerPort, Me, ModuleId, MyMembership, OutlineModule, Places } from "./port.ts";
+import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, EnrolDone, Holding, LearnerPort, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
 
@@ -53,6 +53,7 @@ export function sampleCatalogueRows(rows: SampleRows): CatalogueRows {
     programme_courses: t("programme_courses"),
     terms: t("terms"),
     year_levels: t("year_levels"),
+    term_breaks: t("term_breaks"),
   };
 }
 
@@ -76,6 +77,27 @@ export function sampleExtras(rows: SampleRows): CourseExtras {
  * the comps draw her (S2b, S5 "Use 1 of your 2 credits").
  */
 export const SAMPLE_MEMBERS: Record<string, string> = { "aylin.demir@example.com": "Pick 3" };
+
+/**
+ * What a session's panel holds beyond the rows (S16): its agenda, the quiz the
+ * teacher opens live and the materials. Session plans are not a table yet
+ * (they are the teacher's, T15), so the sample holds the comps' session 9 here.
+ */
+export const SAMPLE_LIVE: Record<string, Pick<LiveSession, "agenda" | "quiz" | "materials">> = {
+  "9": {
+    agenda: [
+      { title: "Warm-up: weekend plans", now: false },
+      { title: "Interrupting politely", now: true },
+      { title: "Role play: a project meeting", now: false },
+      { title: "Quiz: meeting phrases", now: false },
+    ],
+    quiz: { title: "Meeting phrases", questions: 5, minutes: 4, by: "Daniel" },
+    materials: [{ name: "Unit 5 phrases.pdf", url: null }],
+  },
+};
+
+/** The code the sample's teacher shows on screen in session 9 (S16). */
+export const SAMPLE_SESSION_CODE = "7QK4";
 
 /** The last day of this month, `YYYY-MM-DD`: a sample membership's paid-through day. */
 const monthEnd = (now: Date): string => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
@@ -101,6 +123,8 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   // What this visit added: courses opened, waiting lists joined, credits used.
   const opened: Holding[] = [];
   const waitingNow = new Set<string>();
+  const presentAt = new Set<string>();
+  let feedToken = "9f2c4b7a1d8e6f30e41";
   const ownEmail = () => (session === null ? undefined : String(byEmail(session)?.["email"] ?? "").toLowerCase());
   const courseOf = (id: string) => (rows["courses"] ?? []).find((c) => String(c["id"]) === id);
   const offerOf = (id: string) => (rows["offers"] ?? []).find((o) => String(o["id"]) === id);
@@ -256,6 +280,107 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const link = (rows["guardian_links"] ?? []).find((l) => l["student_id"] === who && l["state"] === "active");
       const name = link === undefined ? null : str(people.find((p) => p["id"] === link["guardian_id"])?.["name"]);
       return name === null ? null : { name };
+    },
+    certificates: async () => {
+      const who = mine();
+      if (who === undefined) return [];
+      return (rows["certificates"] ?? [])
+        .filter((c) => c["person_id"] === who)
+        .map((c) => ({ courseId: c["course_id"] === null ? null : String(c["course_id"]), title: str(c["title"]) ?? "", issuedOn: String(c["issued_on"]), code: str(c["code"]), revoked: c["revoked_at"] !== null }));
+    },
+    agenda: async (from, to): Promise<Agenda> => {
+      const who = mine();
+      if (who === undefined) return { items: [], changes: [], notices: [], copyTo: null };
+      const inRange = (iso: unknown) => typeof iso === "string" && iso.slice(0, 10) >= from && iso.slice(0, 10) <= to;
+      const memberOf = (rows["class_members"] ?? []).filter((m) => m["person_id"] === who && m["left_on"] === null);
+      const classIds = new Set(memberOf.map((m) => m["class_id"]));
+      const classes = new Map((rows["classes"] ?? []).map((c) => [c["id"], c]));
+      const staffName = (id: unknown) => str((rows["staff"] ?? []).find((x) => x["id"] === id)?.["name"]) ?? "";
+      const held = new Set(enrolmentsOf(who).filter((e) => e["state"] === "active").map((e) => e["course_id"]));
+      const extra = num(memberOf.find((m) => m["extra_time"] !== null)?.["extra_time"]);
+      const items: AgendaItem[] = [];
+      for (const x of rows["sessions"] ?? []) {
+        if (!classIds.has(x["class_id"]) || !inRange(x["starts_at"])) continue;
+        const cls = classes.get(x["class_id"]);
+        items.push({ kind: "session", id: String(x["id"]), courseId: String(x["course_id"]), className: str(cls?.["name"]) ?? "", n: num(x["n"]) ?? 0, startsAt: String(x["starts_at"]), endsAt: String(x["ends_at"]), recorded: x["recorded"] === true, online: str(x["meeting_link"]) !== null, room: str(cls?.["room"]) });
+      }
+      for (const a of rows["assignments"] ?? []) {
+        if (!held.has(a["course_id"])) continue;
+        const base = { id: String(a["id"]), courseId: String(a["course_id"]), title: str(a["title"]) ?? "" };
+        if (a["kind"] === "peer") {
+          if (!inRange(a["peer_ends_at"])) continue;
+          const mineToDo = (rows["peer_assignments"] ?? []).filter((p) => p["assignment_id"] === a["id"] && p["reviewer_id"] === who);
+          const done = mineToDo.filter((p) => (rows["peer_reviews"] ?? []).some((r) => r["peer_assignment_id"] === p["id"])).length;
+          if (mineToDo.length > 0) items.push({ ...base, kind: "peer", dueAt: String(a["peer_ends_at"]), left: mineToDo.length - done, of: mineToDo.length });
+          continue;
+        }
+        if (!inRange(a["due_at"])) continue;
+        if (a["kind"] === "quiz") {
+          const taken = (rows["attempts"] ?? []).filter((t) => t["assignment_id"] === a["id"] && t["person_id"] === who).length;
+          const allowed = num(a["attempts"]) ?? 1;
+          if (taken >= allowed) continue;
+          const minutes = num(a["minutes"]);
+          items.push({ ...base, kind: "quiz", dueAt: String(a["due_at"]), attemptsLeft: allowed - taken, nextAttempt: taken + 1, minutes: minutes === null ? null : Math.round(minutes * (1 + (extra ?? 0) / 100)), extraTime: extra !== null && extra > 0 });
+        } else {
+          const sub = (rows["submissions"] ?? []).find((t) => t["assignment_id"] === a["id"] && t["person_id"] === who);
+          items.push({ ...base, kind: "work", dueAt: String(a["due_at"]), draftSaved: sub?.["state"] === "draft", handedIn: sub !== undefined && sub["state"] !== "draft" });
+        }
+      }
+      items.sort((a, b) => ("startsAt" in a ? a.startsAt : a.dueAt).localeCompare("startsAt" in b ? b.startsAt : b.dueAt));
+      const slots = new Map((rows["timetable_slots"] ?? []).map((t) => [t["id"], t]));
+      const changes: ClassChange[] = (rows["timetable_changes"] ?? [])
+        .filter((c) => classIds.has(c["class_id"]) && inRange(c["on_date"]))
+        .map((c) => ({
+          kind: (c["kind"] === "room" || c["kind"] === "substitute" || c["kind"] === "time" ? c["kind"] : "cancelled") as ClassChange["kind"],
+          on: String(c["on_date"]),
+          className: str(classes.get(c["class_id"])?.["name"]) ?? "",
+          room: str(c["room"]),
+          usualRoom: str(slots.get(c["slot_id"])?.["room"]) ?? str(classes.get(c["class_id"])?.["room"]),
+          teacher: c["staff_id"] === null ? null : staffName(c["staff_id"]),
+        }));
+      const staffByUser = (user: unknown) => str((rows["staff"] ?? []).find((x) => x["user_id"] === user)?.["name"]) ?? "";
+      const notices = (rows["announcements"] ?? [])
+        .filter((a) => classIds.has(a["class_id"]) && typeof a["sent_at"] === "string" && String(a["sent_at"]).slice(0, 10) <= to)
+        .map((a) => ({ from: staffByUser(a["sent_by"]), body: str(a["body"]) ?? "", at: String(a["sent_at"]) }));
+      const me = people.find((p) => p["id"] === who);
+      return { items, changes, notices, copyTo: me?.["minor"] === true ? ((await port.guardian())?.name ?? null) : null };
+    },
+    liveSession: async (sessionId): Promise<LiveSession> => {
+      const x = (rows["sessions"] ?? []).find((s) => String(s["id"]) === sessionId);
+      if (x === undefined) throw new SignInError("other");
+      const cls = (rows["classes"] ?? []).find((c) => c["id"] === x["class_id"]);
+      const recs = (rows["recordings"] ?? []).filter((r) => r["class_id"] === x["class_id"]);
+      const own = recs.find((r) => r["session_id"] === x["id"]);
+      const keep = recs.find((r) => r["remove_on"] !== null);
+      const keepDays = keep === undefined ? null : Math.round((Date.parse(`${String(keep["remove_on"])}T12:00:00Z`) - Date.parse(String(keep["created_at"]))) / 86_400_000);
+      const extra = SAMPLE_LIVE[sessionId] ?? { agenda: [], quiz: null, materials: [] };
+      return {
+        id: sessionId,
+        n: num(x["n"]) ?? 0,
+        className: str(cls?.["name"]) ?? "",
+        startsAt: String(x["starts_at"]),
+        endsAt: String(x["ends_at"]),
+        recorded: x["recorded"] === true,
+        keepDays,
+        meetingLink: str(x["meeting_link"]),
+        ...extra,
+        recording: own === undefined ? null : { url: str(own["link"]), removeOn: str(own["remove_on"]) },
+        present: presentAt.has(sessionId),
+      };
+    },
+    sendSessionCode: async (sessionId, code) => {
+      if (mine() === undefined) throw new SignInError("other");
+      const ok = code.replace(/\s/g, "").toUpperCase() === SAMPLE_SESSION_CODE;
+      if (ok) presentAt.add(sessionId);
+      return ok;
+    },
+    askLive: async () => {
+      if (mine() === undefined) throw new SignInError("other");
+    },
+    calendarFeed: async () => `https://tessera.example/feed/u/${feedToken}`,
+    resetCalendarFeed: async () => {
+      feedToken = `${feedToken.slice(4)}${feedToken.slice(0, 4)}`;
+      return `https://tessera.example/feed/u/${feedToken}`;
     },
     enrol: async (req): Promise<EnrolDone> => {
       if (mine() === undefined) throw new SignInError("other");

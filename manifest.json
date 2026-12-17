@@ -13343,6 +13343,20 @@
       ]
     },
     {
+      "table": "term_breaks",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "term_id",
+        "name",
+        "kind",
+        "from_on",
+        "to_on"
+      ]
+    },
+    {
       "table": "people",
       "methods": [
         "GET"
@@ -13558,6 +13572,7 @@
       ],
       "select": [
         "id",
+        "code",
         "course_id",
         "title",
         "issued_on",

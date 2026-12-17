@@ -93,12 +93,23 @@ export interface Term {
   endsOn: string | null;
 }
 
+/** A day or days with no classes (S15's holidays). */
+export interface TermBreak {
+  id: string;
+  termId: string | null;
+  name: string;
+  kind: "holiday" | "break";
+  from: string;
+  to: string;
+}
+
 export interface Catalogue {
   courses: Course[];
   offers: Offer[];
   plans: Plan[];
   programmes: Programme[];
   terms: Term[];
+  breaks: TermBreak[];
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
@@ -120,6 +131,7 @@ export interface CatalogueRows {
   programme_courses: Row[];
   terms: Row[];
   year_levels: Row[];
+  term_breaks?: Row[];
 }
 
 /** What the sample alone can add to a course card (LA24). */
@@ -215,7 +227,15 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
     .map((r) => ({ id: id(r["id"]), name: str(r["name"]) ?? "", schoolYear: str(r["school_year"]), startsOn: dateOf(r["starts_on"]), endsOn: dateOf(r["ends_on"]) }))
     .sort((a, b) => (a.startsOn ?? "").localeCompare(b.startsOn ?? ""));
 
-  return { courses, offers, plans, programmes, terms };
+  const breaks: TermBreak[] = (rows.term_breaks ?? [])
+    .flatMap((r) => {
+      const from = dateOf(r["from_on"]);
+      if (from === null) return [];
+      return [{ id: id(r["id"]), termId: r["term_id"] === null || r["term_id"] === undefined ? null : id(r["term_id"]), name: str(r["name"]) ?? "", kind: r["kind"] === "holiday" ? ("holiday" as const) : ("break" as const), from, to: dateOf(r["to_on"]) ?? from }];
+    })
+    .sort((a, b) => a.from.localeCompare(b.from));
+
+  return { courses, offers, plans, programmes, terms, breaks };
 }
 
 /** The offer a learner buys a course by on its own: not a bundle, not seats. */
@@ -271,3 +291,11 @@ export const isYearCourse = (cat: Catalogue, courseId: string): boolean =>
 
 /** The courses S1 lists: every published course but a school year's. */
 export const listedCourses = (cat: Catalogue): Course[] => cat.courses.filter((c) => !isYearCourse(cat, c.id));
+
+/** The term a day falls in, and its week: "Week 5 of 14" (S7b, S15). */
+export function termWeek(cat: Catalogue, day: string): { term: Term; week: number; of: number } | null {
+  const term = cat.terms.find((t) => t.startsOn !== null && t.endsOn !== null && t.startsOn <= day && day <= t.endsOn);
+  if (term === undefined || term.startsOn === null || term.endsOn === null) return null;
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+  return { term, week: Math.floor(days(term.startsOn, day) / 7) + 1, of: Math.ceil((days(term.startsOn, term.endsOn) + 1) / 7) };
+}

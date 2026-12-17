@@ -22,17 +22,17 @@ const item = (id: string, labelKey: MessageKey, icon: IconName, view: CustomerVi
 export type MenuShape = Shape | "visitor" | "guardian";
 
 export const MENUS: Record<MenuShape, readonly MenuItem[]> = {
-  creator: [item("learn", "nav.learn", "book-open") /* S7, slice 3 */, item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
+  creator: [item("learn", "nav.learn", "book-open", "learning") /* S7 */, item("courses", "nav.courses", "layout-grid", "home") /* S1 */, item("account", "nav.account", "user-round") /* S20, slice 7 */],
   academy: [
-    item("today", "nav.today", "house") /* S7, slice 3 */,
-    item("learn", "nav.learn", "book-open") /* S7, slice 3 */,
-    item("schedule", "nav.schedule", "calendar-days") /* S15, slice 3 */,
+    item("today", "nav.today", "house", "day") /* S7b */,
+    item("learn", "nav.learn", "book-open", "learning") /* S7 */,
+    item("schedule", "nav.schedule", "calendar-days", "schedule") /* S15 */,
     item("class", "nav.class", "users-round") /* S10, slice 4 */,
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
   ],
   school: [
-    item("today", "nav.today", "house") /* S7c, slice 3 */,
-    item("timetable", "nav.timetable", "calendar-days") /* S15, slice 3 */,
+    item("today", "nav.today", "house", "day") /* S7c */,
+    item("timetable", "nav.timetable", "calendar-days", "schedule") /* S15 */,
     item("work", "nav.work", "notebook-pen") /* S11, slice 5 */,
     item("grades", "nav.grades", "award") /* S14, slice 6 */,
     item("messages", "nav.messages", "message-square") /* S19, slice 4 */,

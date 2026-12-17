@@ -49,6 +49,18 @@ describe("screens and their doors", () => {
   it.todo("S5 enrols free and uses a credit on a connected build once LA1 lands (gate conditions)");
   it.todo("S5 asks a minor's guardian to approve and pay once LA10 lands");
   it.todo("S2 offers the waiting list on a connected build once LA24 lands (a class's places)");
+  it("S7 is served today (enrolments); its week, S15 and S16 wait on LA1, the calendar link on LA7", () => {
+    expect(offered("day", "public")).toBe(true);
+    expect(offered("learning", "public")).toBe(true);
+    expect(partOffered("day", "week", "public")).toBe(false);
+    expect(waitsOf("schedule")).toEqual(["LA1"]);
+    expect(waitsOf("live")).toEqual(["LA1", "LA3"]);
+    for (const part of ["feed", "reset"]) expect(partOffered("schedule", part, "public"), part).toBe(false);
+    for (const v of ["day", "learning", "schedule", "live"] as const) expect(offered(v, "sample"), v).toBe(true);
+  });
+  it.todo("S7b and S7c draw the week, and S15 is offered, on a connected build once LA1 lands (a class's sessions, a course's work)");
+  it.todo("S16 is offered on a connected build once LA1 and LA3 land (the session, its code, its recording)");
+  it.todo("S15's calendar link is offered once LA7 lands (the private feed and its reset)");
 });
 
 describe("menus by shape (A-shell)", () => {

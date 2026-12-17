@@ -198,3 +198,46 @@ input, button, select, textarea { font-family: inherit; }
 .lp .facts dd{margin:0}
 .lp .enrol-states{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:24px;align-items:start}
 @media (max-width:1023px){.lp .plans{grid-template-columns:minmax(0,1fr)}}
+
+/* ── today, schedule, live (slice 3: S7, S15, S16) ─────────────────────────── */
+.lp .bar { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.lp .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.lp .link { border: none; background: none; padding: 0; min-height: var(--hit); color: var(--accent); font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lp .ml-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.lp .today-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+.lp .today-grid.school { grid-template-columns: 1.3fr 1fr; }
+.lp .dues { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lp .dues > li { border-top: 1px solid var(--border); }
+.lp .due-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border: none; background: none; color: var(--fg); text-align: start; font: inherit; }
+.lp button.due-row { cursor: pointer; }
+.lp .sched-week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.lp .sched-day { min-height: 220px; }
+.lp .sched-day.on { border-color: var(--accent); }
+.lp .sched[data-mode="week"] .sched-list, .lp .sched[data-mode="list"] .sched-week { display: none; }
+.lp .sched-list { list-style: none; margin: 0; padding: 0; }
+.lp .sched-when { width: 110px; font-size: 12.5px; flex-shrink: 0; }
+.lp .ev { padding: 8px; border-radius: 8px; font-size: 12.5px; line-height: 1.4; }
+.lp .ev-info { background: color-mix(in srgb, var(--info) 12%, var(--surface)); }
+.lp .ev-warn { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); }
+.lp .ev-acc { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.lp .dlg-back { position: fixed; inset: 0; background: color-mix(in srgb, #000 40%, transparent); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 40; }
+.lp .dlg-back > .dlg { width: 440px; padding: 22px; }
+.lp .live-panel { width: 440px; max-width: 100%; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); border-inline: 1px solid var(--border); }
+.lp .live-head { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 5; }
+.lp .live-body { padding: 14px; gap: 12px; }
+.lp .live-code { letter-spacing: .3em; font-size: 18px; text-transform: uppercase; }
+.lp .live-agenda { list-style: none; margin: 0; padding: 0; gap: 4px; font-size: 13px; }
+.lp .live-agenda > li { gap: 8px; }
+.lp .live-quiz { border-color: var(--accent); }
+@media (max-width: 1023px) {
+  .lp .today-grid, .lp .today-grid.school, .lp .ml-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .lp .sched[data-mode] .sched-week { display: none; }
+  .lp .sched[data-mode] .sched-list { display: flex; }
+  .lp .sched-toggle { display: none; }
+}
+.lp .live-mark { border: none; background: none; padding: 0; min-height: var(--hit); display: inline-flex; align-items: center; cursor: pointer; }
+.lp .live-mark .mark { width: 26px; height: 26px; border-radius: 7px; }
+.lp .live-body a:not(.btn) { color: var(--accent); }
+.lp .pageh > h1.grow { min-width: auto; }

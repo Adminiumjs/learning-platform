@@ -135,6 +135,85 @@ export interface LearnerPort {
    * the sample holds it for the visit.
    */
   enrol(request: EnrolRequest): Promise<EnrolDone>;
+
+  // ── today, schedule, live (slice 3: S7, S15, S16) ──
+  /** The learner's certificates (S7's Finished, S14). */
+  certificates(): Promise<MyCertificate[]>;
+  /**
+   * The learner's week between two days (S7, S15): their classes' sessions,
+   * their work due, the changes to their timetable and their classes'
+   * announcements. Rows under a course and a class, which wait on LA1.
+   */
+  agenda(from: string, to: string): Promise<Agenda>;
+  /** One session's panel beside the meeting (S16): LA1 and LA3 (its recording). */
+  liveSession(sessionId: string): Promise<LiveSession>;
+  /** The code the teacher shows on screen: present (S16). False for a wrong code. LA1. */
+  sendSessionCode(sessionId: string, code: string): Promise<boolean>;
+  /** Ask the teacher during the session (S16). LA1. */
+  askLive(sessionId: string, text: string): Promise<void>;
+  /** The private calendar link (S15f), and a new one in its place. LA7. */
+  calendarFeed(): Promise<string>;
+  resetCalendarFeed(): Promise<string>;
+}
+
+export interface MyCertificate {
+  courseId: string | null;
+  title: string;
+  issuedOn: string;
+  code: string | null;
+  revoked: boolean;
+}
+
+/** One dated thing in the learner's week. */
+export type AgendaItem =
+  | { kind: "session"; id: string; courseId: string; className: string; n: number; startsAt: string; endsAt: string; recorded: boolean; online: boolean; room: string | null }
+  | { kind: "work"; id: string; courseId: string; title: string; dueAt: string; draftSaved: boolean; handedIn: boolean }
+  | { kind: "peer"; id: string; courseId: string; title: string; dueAt: string; left: number; of: number }
+  | { kind: "quiz"; id: string; courseId: string; title: string; dueAt: string; attemptsLeft: number; nextAttempt: number; minutes: number | null; extraTime: boolean };
+
+export interface ClassChange {
+  kind: "room" | "substitute" | "time" | "cancelled";
+  on: string;
+  className: string;
+  /** The new room, and the slot's usual one. */
+  room: string | null;
+  usualRoom: string | null;
+  /** Who teaches instead. */
+  teacher: string | null;
+}
+
+export interface Notice {
+  from: string;
+  body: string;
+  at: string;
+}
+
+export interface Agenda {
+  items: AgendaItem[];
+  changes: ClassChange[];
+  notices: Notice[];
+  /** A minor's staff messages go in copy to the guardian (S7c's line): their name, or null. */
+  copyTo: string | null;
+}
+
+export interface LiveSession {
+  id: string;
+  n: number;
+  className: string;
+  startsAt: string;
+  endsAt: string;
+  recorded: boolean;
+  /** Days the recording is kept. */
+  keepDays: number | null;
+  meetingLink: string | null;
+  agenda: { title: string; now: boolean }[];
+  /** A quiz the teacher opened live. */
+  quiz: { title: string; questions: number | null; minutes: number | null; by: string } | null;
+  materials: { name: string; url: string | null }[];
+  /** The recording, once it is up. */
+  recording: { url: string | null; removeOn: string | null } | null;
+  /** The learner's attendance once the code was sent. */
+  present: boolean;
 }
 
 /** One membership of the learner's, as S2, S4, S5 and S20 read it. */

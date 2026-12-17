@@ -110,10 +110,10 @@ export function publicSource(client: PublicClient): LearnerPort {
     },
 
     catalogue: async () => {
-      const refs = ["courses", "offers", "offer_courses", "membership_plans", "plan_courses", "programmes", "programme_courses", "terms", "year_levels"] as const;
+      const refs = ["courses", "offers", "offer_courses", "membership_plans", "plan_courses", "programmes", "programme_courses", "terms", "year_levels", "term_breaks"] as const;
       const lists = await Promise.all(refs.map((ref) => listAll(client, ref)));
-      const [courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels] = lists as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
-      return catalogueOf({ courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels });
+      const [courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels, term_breaks] = lists as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
+      return catalogueOf({ courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels, term_breaks });
     },
     // A published course's outline is a list's children, which a visitor can't read yet (LA24).
     outline: async () => {
@@ -179,6 +179,35 @@ export function publicSource(client: PublicClient): LearnerPort {
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
     guardian: async () => null,
+    certificates: async () => {
+      if ((await client.signedInAs()) === null) return [];
+      return (await listAll(client, "certificates")).map((c) => ({
+        courseId: c["course_id"] === null || c["course_id"] === undefined ? null : String(c["course_id"]),
+        title: typeof c["title"] === "string" ? c["title"] : "",
+        issuedOn: String(c["issued_on"] ?? ""),
+        code: typeof c["code"] === "string" ? c["code"] : null,
+        revoked: c["revoked_at"] !== null && c["revoked_at"] !== undefined,
+      }));
+    },
+    // A class's sessions, a course's work and a class's notices are rows a learner reads because they hold a place (LA1).
+    agenda: async () => {
+      throw new WaitingDoor(["LA1"]);
+    },
+    liveSession: async () => {
+      throw new WaitingDoor(["LA1", "LA3"]);
+    },
+    sendSessionCode: async () => {
+      throw new WaitingDoor(["LA1"]);
+    },
+    askLive: async () => {
+      throw new WaitingDoor(["LA1"]);
+    },
+    calendarFeed: async () => {
+      throw new WaitingDoor(["LA7"]);
+    },
+    resetCalendarFeed: async () => {
+      throw new WaitingDoor(["LA7"]);
+    },
     enrol: async (req): Promise<EnrolDone> => {
       throw new WaitingDoor(req.way === "buy" ? ["LA16"] : req.way === "guardian" ? ["LA10"] : ["LA1"]);
     },

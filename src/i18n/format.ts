@@ -52,3 +52,25 @@ export function zonedDay(iso: string, zone: string): string {
     return iso.slice(0, 10);
   }
 }
+
+/** "Wednesday": a calendar day's weekday, spelled out. */
+export function weekdayOf(locale: string, iso: string): string {
+  return new Intl.DateTimeFormat(tag(locale), { weekday: "long", timeZone: "UTC" }).format(atNoon(iso));
+}
+
+/** "Thu 15 Oct, 19:00": an instant as the school's zone reads it. */
+export function dayTimeOf(locale: string, iso: string, zone: string): string {
+  return `${dayOf(locale, zonedDay(iso, zone))}, ${timeOf(locale, iso, zone)}`;
+}
+
+/** A calendar day moved by whole days (`YYYY-MM-DD`). */
+export function addDays(iso: string, days: number): string {
+  const d = atNoon(iso);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The Monday of a calendar day's week. */
+export function mondayOf(iso: string): string {
+  return addDays(iso, -((atNoon(iso).getUTCDay() + 6) % 7));
+}

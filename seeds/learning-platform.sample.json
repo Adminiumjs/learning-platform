@@ -1642,7 +1642,7 @@
           "course_id": {
             "@ref": "course:c7"
           },
-          "title": "Unit 5",
+          "title": "Unit 5 · Meetings",
           "position": 5
         },
         {
@@ -2076,7 +2076,7 @@
           "module_id": {
             "@ref": "module:c2:2"
           },
-          "title": "Lesson 4",
+          "title": "Saying no politely",
           "position": 4,
           "kind": "video",
           "minutes": 12,
@@ -2920,7 +2920,12 @@
           "position": 12,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:13",
@@ -2934,7 +2939,12 @@
           "position": 13,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:14",
@@ -2948,7 +2958,12 @@
           "position": 14,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:15",
@@ -2962,7 +2977,12 @@
           "position": 15,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:16",
@@ -2976,7 +2996,12 @@
           "position": 16,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:17",
@@ -2990,7 +3015,12 @@
           "position": 17,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:18",
@@ -3004,7 +3034,12 @@
           "position": 18,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:19",
@@ -3018,7 +3053,12 @@
           "position": 19,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:20",
@@ -3032,7 +3072,12 @@
           "position": 20,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:21",
@@ -3046,7 +3091,12 @@
           "position": 21,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:22",
@@ -3060,7 +3110,12 @@
           "position": 22,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:23",
@@ -3074,7 +3129,12 @@
           "position": 23,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:24",
@@ -3088,7 +3148,12 @@
           "position": 24,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:25",
@@ -3102,7 +3167,12 @@
           "position": 25,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         },
         {
           "@label": "lesson:c7:26",
@@ -3116,7 +3186,12 @@
           "position": 26,
           "kind": "live",
           "minutes": 90,
-          "preview": false
+          "preview": false,
+          "opens_at": {
+            "@day": 2,
+            "@week": true,
+            "@time": "19:00"
+          }
         }
       ]
     },

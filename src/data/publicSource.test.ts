@@ -123,3 +123,24 @@ describe("the public source's enrolments (slice 2)", () => {
     expect(made).toEqual([["waiting_list", { course_id: "10", class_id: "4" }]]);
   });
 });
+
+describe("the public source's week (slice 3)", () => {
+  it("reads the learner's certificates", async () => {
+    const list = (async (ref: string) => ({ data: ref === "certificates" ? [{ id: 1, code: "CRT-0000000001", course_id: 1, title: "Portuguese for Newcomers (A1)", issued_on: "2026-09-28", revoked_at: null }] : [] })) as PublicClient["list"];
+    expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false }]);
+  });
+  it("the week and the live class wait on LA1 (and LA3), the calendar link on LA7", async () => {
+    const port = publicSource(fakeClient());
+    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
+    expect(await waits(port.agenda("2026-10-12", "2026-10-18"))).toEqual(["LA1"]);
+    expect(await waits(port.liveSession("9"))).toEqual(["LA1", "LA3"]);
+    expect(await waits(port.sendSessionCode("9", "7QK4"))).toEqual(["LA1"]);
+    expect(await waits(port.askLive("9", "?"))).toEqual(["LA1"]);
+    expect(await waits(port.calendarFeed())).toEqual(["LA7"]);
+    expect(await waits(port.resetCalendarFeed())).toEqual(["LA7"]);
+  });
+  it("counts from the real clock", () => {
+    const before = Date.now();
+    expect(publicSource(fakeClient()).now()).toBeGreaterThanOrEqual(before);
+  });
+});

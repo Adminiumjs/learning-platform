@@ -20,6 +20,12 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   membership: ["Membership plans (S4)", "Membership"],
   // S5 serves one way at a time; each way is a part with its own door.
   enrol: [],
+  // S7 is one entry in three shapes; the week it shows (academy, school) is a part.
+  day: ["Today (S7, one entry, three shapes)"],
+  // My learning is S7's creator shape, also the academy's Learn: the door is the one `day` names.
+  learning: [],
+  schedule: ["Schedule (S15)"],
+  live: ["Live class panel (S16)", "Session code", "Ask the teacher, live"],
 };
 
 /**
@@ -29,6 +35,9 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
 export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>> = {
   course: { outline: "Course page (S2)", openStart: "Open course, no sign-in (S2 open)" },
   enrol: { checkout: "Start checkout (S5)", free: "Enrol free", credit: "Use a credit", waiting: "Join the waiting list", guardian: "Ask a guardian to approve" },
+  // S7b and S7c read the week S15 reads (LA1); without it Today is My learning.
+  day: { week: "Schedule (S15)" },
+  schedule: { feed: "Calendar feed (ICS)", reset: "Reset the feed link" },
 };
 
 export const doorNamed = (name: string): Door | undefined => DOORS.find((d) => d.name === name);
