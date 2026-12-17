@@ -130,6 +130,12 @@ const setUp = (n: number) => {
   return owned("setup", <SetUp port={port} start={n} preload={{ settings: sampleRows()["settings"]![0]!, courses: [] }} />);
 };
 
+/** The slice-14 walk: `walk-<persona>-<view>`, the real app as that person on that screen (never as an admin). */
+function walk(b: string): ReactNode | null {
+  const m = /^walk-([a-z]+)-([a-z]+)$/.exec(b);
+  return m === null ? null : screen(m[1] as Persona, m[2] as StaffView);
+}
+
 const BOARDS: Record<string, () => ReactNode> = {
   o3: () => owned("admissions", <Admissions port={sampleStaff("rui")} />, "rui"),
   "o3-confirm": () => owned("admissions", <Admissions port={sampleStaff("rui")} sheet={{ confirm: "3" }} />, "rui"),
@@ -213,6 +219,6 @@ const index = (
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <I18nProvider dir={dir}>{BOARDS[board]?.() ?? index}</I18nProvider>
+    <I18nProvider dir={dir}>{BOARDS[board]?.() ?? walk(board) ?? index}</I18nProvider>
   </StrictMode>,
 );
