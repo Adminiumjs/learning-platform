@@ -127,7 +127,7 @@ describe("the public source's enrolments (slice 2)", () => {
 describe("the public source's week (slice 3)", () => {
   it("reads the learner's certificates", async () => {
     const list = (async (ref: string) => ({ data: ref === "certificates" ? [{ id: 1, code: "CRT-0000000001", course_id: 1, title: "Portuguese for Newcomers (A1)", issued_on: "2026-09-28", revoked_at: null }] : [] })) as PublicClient["list"];
-    expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false }]);
+    expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false, expiresOn: null, revokedAt: null, revokedReason: null }]);
   });
   it("the week and the live class wait on LA1 (and LA3), the calendar link on LA7", async () => {
     const port = publicSource(fakeClient());
@@ -209,7 +209,7 @@ describe("the public source's results (slice 6)", () => {
   it("checks a certificate by its code, without a name until the formula lands", async () => {
     const check = await publicSource(fakeClient({ list })).checkCertificate(" crt-1 ");
     expect(asked).toContainEqual(["certificates", { code: "CRT-1", limit: 1 }]);
-    expect(check).toEqual({ title: "B1", courseTitle: "B1 Evenings — Term 1", issuedOn: "2026-09-28", revokedAt: null, name: null, initials: false });
+    expect(check).toEqual({ title: "B1", courseTitle: "B1 Evenings — Term 1", issuedOn: "2026-09-28", expiresOn: null, revokedAt: null, name: null, initials: false });
   });
 });
 

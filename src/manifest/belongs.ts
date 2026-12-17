@@ -52,4 +52,6 @@ export const BELONGS: Record<string, unknown[]> = {
   ...Object.fromEntries(CLASS_ROWS.map((ref) => [ref, viaClass])),
   // A report is about a post, which is its course's.
   reports: [{ via: "post_id" }],
+  // A course's certificate is its course's (E14); a school year's (a report card's) is the office's alone.
+  certificates: viaCourse,
 };

@@ -134,7 +134,7 @@ export const PUBLIC_ACCESS = [
   { table: "grade_categories", methods: ["GET"], select: ["id", "course_id", "name", "weight", "position"], ...under("grade_items", "category_id") },
   { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "mark"], ...mine },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine },
-  { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "revoked_at"], ...mine },
+  { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "expires_on", "revoked_at", "revoked_reason"], ...mine },
   {
     table: "report_cards",
     methods: ["GET"],
@@ -230,7 +230,7 @@ export const CHECK_ACCESS = [
   {
     table: "certificates",
     methods: ["GET"],
-    select: ["title", "course_id", "issued_on", "revoked_at"],
+    select: ["title", "course_id", "issued_on", "expires_on", "revoked_at"],
     unlockBy: { header: true, column: "code", self: true, length: 10 },
   },
 ];

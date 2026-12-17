@@ -26,4 +26,5 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   fees: lazy(() => import("../screens/staff/Fees.tsx")),
   // T18: the extras' screens.
   gradebook: lazy(() => import("../screens/staff/Gradebook.tsx")),
+  certificates: lazy(() => import("../screens/staff/Certificates.tsx")),
 };

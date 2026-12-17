@@ -78,7 +78,7 @@ const TEACHER_WRITES = [
   "report_cards",
 ];
 /** What a teacher reads of their students' work. */
-const TEACHER_READS = ["enrolments", "progress", "attempts", "submissions", "peer_reviews", "class_members", "reports", "reviews_seen", "timetable_slots", "timetable_changes", "absence_notes", "offers", "offer_courses"];
+const TEACHER_READS = ["enrolments", "progress", "attempts", "submissions", "peer_reviews", "class_members", "reports", "reviews_seen", "timetable_slots", "timetable_changes", "absence_notes", "offers", "offer_courses", "certificates"];
 
 const OFFICE_WRITES = [
   "people",
@@ -133,6 +133,8 @@ const TEACHER_PERMISSIONS = [
   ...grant("submissions", "update"),
   ...grant("attempts", "update"),
   ...grant("reports", "update"),
+  // E14 (T18): a teacher revokes a certificate of their own course, with a reason.
+  ...grant("certificates", "update"),
   ...grant("report_decisions", "read", "create"),
   ...grant("courses", "update"),
   ...pages("courses", "classes", "sessions", "assignments", "submissions", "grades", "attendance", "posts", "reports", "lessons", "modules"),
@@ -162,7 +164,7 @@ export const ROLES = [
     name: "Teacher",
     modules: ["creator", "academy", "school"],
     permissions: TEACHER_PERMISSIONS,
-    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes", "reports"], {
+    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes", "reports", "certificates"], {
       // A teacher marks handed-in work and moves it along; the student's text and files stay the student's.
       submissions: { writable: ["state"], writableValues: { state: ["returned", "graded"] } },
       // The score is the engine's (LA5): a teacher only voids an attempt.
@@ -170,7 +172,9 @@ export const ROLES = [
       // A teacher decides a report about a post in their course (D18).
       reports: { writable: ["state"] },
       // A course's own settings; whether it is published is the head's.
-      courses: { writable: ["subtitle", "description", "cover", "level", "subject", "icon", "drip_days", "certificate_needs_check", "certificate_on", "places", "waiting_list_on", "reviews_on", "records_sessions"] },
+      courses: { writable: ["subtitle", "description", "cover", "level", "subject", "icon", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "places", "waiting_list_on", "reviews_on", "records_sessions"] },
+      // Revoking is all a teacher writes on a certificate (E14s).
+      certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
     }),
   },
   {

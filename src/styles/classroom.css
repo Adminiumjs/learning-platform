@@ -327,6 +327,7 @@ input, button, select, textarea { font-family: inherit; }
 .lp .cert { background: var(--surface-2); text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .lp .cert .mark { width: 36px; height: 36px; }
 .lp .cert-title { font-size: 18px; }
+.lp .cert-qr { display: none; }
 .lp .report-page { max-width: 620px; }
 .lp .report-head { border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
 .lp .check-form { align-items: flex-end; }
@@ -342,6 +343,7 @@ input, button, select, textarea { font-family: inherit; }
   [data-printing], [data-printing] * { visibility: visible; }
   [data-printing] { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; }
   .no-print { display: none; }
+  .lp [data-printing] .cert-qr { display: block; width: 96px; height: 96px; margin-top: 6px; }
 }
 
 /* ── slice 7: account (S20), money (S20m, S20s), team (S21), referrals (S23) ── */

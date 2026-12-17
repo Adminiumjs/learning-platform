@@ -91,6 +91,7 @@ export const SURFACE_NAV = [
    * roles whose menu has it hold: the teacher, the head and the owner.
    */
   { id: "gradebook", path: "gradebook", view: "gradebook", side: "staff", icon: "table-2", labelKey: "staffnav.gradebook", requires: "table:@grade_categories:update" },
+  { id: "certificates", path: "certificates", view: "certificates", side: "staff", icon: "award", labelKey: "staffnav.certificates", requires: "table:@grade_categories:update" },
   { id: "setup", path: "set-up", view: "setup", side: "staff", icon: "school", labelKey: "setup.title", requires: "table:@settings:update" },
 ] as const satisfies readonly Entry[];
 

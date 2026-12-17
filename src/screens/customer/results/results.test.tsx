@@ -74,7 +74,7 @@ describe("S22: the certificate check", () => {
     expect(text(html(<Check school={school} code="x" state={{ kind: "unknown" }} onCode={nop} onCheck={nop} onScan={nop} />))).toContain("No certificate with this code.");
   });
   it("leaves the Name row out where the source cannot say it yet", () => {
-    const out = text(html(<CheckResult school={school} check={{ title: "T", courseTitle: "C", issuedOn: "2026-09-28", revokedAt: null, name: null, initials: false }} />));
+    const out = text(html(<CheckResult school={school} check={{ title: "T", courseTitle: "C", issuedOn: "2026-09-28", expiresOn: null, revokedAt: null, name: null, initials: false }} />));
     expect(out).not.toContain("Name");
   });
   it("reads the code out of a QR's check link", () => {

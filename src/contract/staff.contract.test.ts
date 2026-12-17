@@ -24,6 +24,7 @@ import { dayIn } from "../staff/format.ts";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
 import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights } from "../screens/staff/Gradebook.tsx";
+import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate } from "../screens/staff/Certificates.tsx";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -365,6 +366,33 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const teen = d.courses.find((c) => c["title"] === "Teen B1 — 2026/27")!;
           await expect(addItem(office, d, teen["id"], { title: "Not mine", categoryId: null, outOf: "20" }, t)).rejects.toThrow();
           await expect(loadBook(await at.port("instructor"))).rejects.toThrow();
+        });
+      });
+      describe("E14 certificates (T18)", () => {
+        it("the teacher revokes their own course's certificate with a reason, sets its expiry, and touches no other", async () => {
+          const owner = await at.port("owner");
+          const all = await loadCertificates(owner);
+          const teen = all.courses.find((c) => c["title"] === "Teen B1 — 2026/27")!;
+          const maya = all.people.find((p) => p["name"] === "Maya Costa")!;
+          const made = await owner.create("certificates", { person_id: maya["id"], course_id: teen["id"], title: String(teen["title"]), issued_on: "2026-10-13", expires_on: "2028-10-13" });
+          expect(String(made["code"]).slice(0, 4)).toBe("CRT-");
+          const aylins = all.certificates.find((c) => c["course_id"] !== null)!;
+
+          const teacher = await at.port("teacher");
+          const d = await loadCertificates(teacher);
+          // Adminium gives a teacher their own courses' certificates alone.
+          expect(d.certificates.map((c) => String(c["id"]))).toEqual([String(made["id"])]);
+          const mine = issuedFor(d, teacher.me(), ALL_COURSES, "2026-10-13");
+          expect(mine.map((i) => [i.student, i.state])).toEqual([["Maya Costa", "valid"]]);
+          await revoke(teacher, mine[0]!.row, `Issued by mistake ${engine}`, new Date().toISOString(), t);
+          const after = (await loadCertificates(teacher)).certificates[0]!;
+          expect(after).toMatchObject({ revoked_reason: `Issued by mistake ${engine}` });
+          expect(after["revoked_at"]).not.toBeNull();
+          await expect(revoke(teacher, aylins, "Not mine", new Date().toISOString(), t)).rejects.toThrow();
+          // A teacher writes only the revoke on a certificate: its dates stay the school's.
+          await expect(teacher.update("certificates", made["id"], { expires_on: "2030-01-01" })).rejects.toThrow();
+          await saveCourseCertificate(teacher, d.courses.find((c) => c["id"] === teen["id"])!, { certificate_months: 24, certificate_needs_check: true });
+          expect((await loadCertificates(teacher)).courses.find((c) => c["id"] === teen["id"])).toMatchObject({ certificate_months: 24, certificate_needs_check: true });
         });
       });
     });

@@ -86,23 +86,23 @@ INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code
 INSERT INTO learning_platform_consents ("id", "created_at", "person_id", "purpose", "given_at", "withdrawn_at", "text_version") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 1, 'certificate_name', '2026-09-28T17:10:00.000Z'::timestamptz, NULL, '2');
 
-INSERT INTO learning_platform_courses ("id", "created_at", "client_key", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "owner", "instructor_id", "state", "published_at", "change_notice_at", "retires_on", "drip_days", "certificate_needs_check", "certificate_on", "grade_scale", "pass_mark", "places", "waiting_list_on", "reviews_on", "records_sessions") VALUES
-  (1, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Portuguese for Newcomers (A1)', NULL, '', NULL, 'A1', 'Portuguese', 'book-open', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+INSERT INTO learning_platform_courses ("id", "created_at", "client_key", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "owner", "instructor_id", "state", "published_at", "change_notice_at", "retires_on", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "grade_scale", "pass_mark", "places", "waiting_list_on", "reviews_on", "records_sessions") VALUES
+  (1, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Portuguese for Newcomers (A1)', NULL, '', NULL, 'A1', 'Portuguese', 'book-open', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
   (2, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Business English Emails', 'Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.', '## What you''ll learn
 - Subject lines that get read
 - Asking for things politely
 - Saying no, and complaining, without offence
 
 ## What this offer contains
-Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.', NULL, 'B1', 'English', 'mail', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
-  (3, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Meetings in English', 'Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.', '', NULL, 'B1', 'English', 'presentation', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
-  (4, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Pronunciation Lab: English sounds', NULL, '', NULL, 'A2–B2', 'English', 'mic', 'recorded', FALSE, FALSE, TRUE, 'instructor', 9, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
-  (5, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Café Portuguese', 'Six short lessons for ordering in a café. Open to everyone.', '', NULL, 'A1', 'Portuguese', 'message-circle', 'recorded', TRUE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
-  (6, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Spanish Starter', NULL, '', NULL, 'A1', 'Spanish', 'languages', 'recorded', FALSE, TRUE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, 7, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
-  (7, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'B1 Evenings — Term 1', NULL, '', NULL, 'B1', 'English', 'video', 'live_online', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, 'percent', 60, NULL, FALSE, TRUE, TRUE),
-  (8, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B1 — 2026/27', NULL, '', NULL, 'B1', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 'twenty', 10, NULL, FALSE, TRUE, FALSE),
-  (9, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B2 — 2026/27', NULL, '', NULL, 'B2', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 'percent', 60, NULL, FALSE, TRUE, FALSE),
-  (10, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'German A2 Intensive', NULL, '', NULL, 'A2', 'German', 'languages', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, 'percent', 60, 12, TRUE, TRUE, FALSE);
+Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.', NULL, 'B1', 'English', 'mail', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (3, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Meetings in English', 'Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.', '', NULL, 'B1', 'English', 'presentation', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (4, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Pronunciation Lab: English sounds', NULL, '', NULL, 'A2–B2', 'English', 'mic', 'recorded', FALSE, FALSE, TRUE, 'instructor', 9, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (5, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Café Portuguese', 'Six short lessons for ordering in a café. Open to everyone.', '', NULL, 'A1', 'Portuguese', 'message-circle', 'recorded', TRUE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (6, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Spanish Starter', NULL, '', NULL, 'A1', 'Spanish', 'languages', 'recorded', FALSE, TRUE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, 7, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (7, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'B1 Evenings — Term 1', NULL, '', NULL, 'B1', 'English', 'video', 'live_online', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, TRUE),
+  (8, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B1 — 2026/27', NULL, '', NULL, 'B1', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'twenty', 10, NULL, FALSE, TRUE, FALSE),
+  (9, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B2 — 2026/27', NULL, '', NULL, 'B2', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE),
+  (10, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'German A2 Intensive', NULL, '', NULL, 'A2', 'German', 'languages', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'percent', 60, 12, TRUE, TRUE, FALSE);
 
 INSERT INTO learning_platform_course_staff ("id", "course_id", "staff_id", "role", "grades") VALUES
   (1, 1, 5, 'teacher', TRUE),
@@ -953,9 +953,9 @@ INSERT INTO learning_platform_report_card_lines ("id", "report_card_id", "area",
   (4, 1, 'Writing', 13, 'Needs to plan paragraphs.', 4),
   (5, 1, 'Grammar', 14, 'Past tenses secure.', 5);
 
-INSERT INTO learning_platform_certificates ("id", "created_at", "code", "person_id", "course_id", "report_card_id", "title", "issued_on", "revoked_at") VALUES
-  (1, '2026-09-28T17:05:00.000Z'::timestamptz, 'CRT-0000000001', 1, 1, NULL, 'Portuguese for Newcomers (A1)', '2026-09-28', NULL),
-  (2, '2026-07-10T17:05:00.000Z'::timestamptz, 'CRT-0000000002', 2, NULL, 1, 'Teen A2 — 2025/26', '2026-07-10', NULL);
+INSERT INTO learning_platform_certificates ("id", "created_at", "code", "person_id", "course_id", "report_card_id", "title", "issued_on", "expires_on", "revoked_at", "revoked_reason", "revoked_by") VALUES
+  (1, '2026-09-28T17:05:00.000Z'::timestamptz, 'CRT-0000000001', 1, 1, NULL, 'Portuguese for Newcomers (A1)', '2026-09-28', NULL, NULL, NULL, NULL),
+  (2, '2026-07-10T17:05:00.000Z'::timestamptz, 'CRT-0000000002', 2, NULL, 1, 'Teen A2 — 2025/26', '2026-07-10', NULL, NULL, NULL, NULL);
 
 INSERT INTO learning_platform_lesson_media ("id", "lesson_id", "course_id", "kind", "file", "link", "captions_language", "seconds", "position") VALUES
   (1, 86, 7, 'video', NULL, NULL, 'en', 845, 1);

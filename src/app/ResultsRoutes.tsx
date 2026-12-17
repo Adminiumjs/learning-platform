@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { CantReach, Loading, NotFound } from "../components/States.tsx";
 import type { LearnerPort, Me, MyCertificate, School } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { linkedInLink } from "../lib/certificates.ts";
 import Check, { type CheckState } from "../screens/customer/results/Check.tsx";
 import Grades, { initialsOf } from "../screens/customer/results/Grades.tsx";
 import ReportCard from "../screens/customer/results/ReportCard.tsx";
@@ -46,11 +47,8 @@ export function GradesRoute({ port, school, me }: { port: LearnerPort; school: S
   const g = ready(grades);
   if (g === null) return <Loading />;
   const name = me.certificateName === "full" ? (me.name ?? "") : initialsOf(me.name ?? "");
-  const linkedIn = (c: MyCertificate) => {
-    const [year, month] = c.issuedOn.split("-");
-    const q = new URLSearchParams({ startTask: "CERTIFICATION_NAME", name: c.title, organizationName: school.name, issueYear: year ?? "", issueMonth: String(Number(month ?? "1")), ...(c.code === null ? {} : { certUrl: checkLink(c.code), certId: c.code }) });
-    window.open(`https://www.linkedin.com/profile/add?${q.toString()}`, "_blank", "noopener,noreferrer");
-  };
+  // LinkedIn's form carries the expiry when the certificate has one (T18).
+  const linkedIn = (c: MyCertificate) => window.open(linkedInLink(c, school.name, checkLink), "_blank", "noopener,noreferrer");
   return (
     <Grades
       school={school}
@@ -69,6 +67,7 @@ export function GradesRoute({ port, school, me }: { port: LearnerPort; school: S
         )
       }
       onReport={(id) => go("report", id)}
+      linkOf={checkLink}
     />
   );
 }

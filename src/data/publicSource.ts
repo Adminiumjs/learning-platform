@@ -403,7 +403,7 @@ export function publicSource(client: PublicClient): LearnerPort {
       const c = (data as Row[])[0];
       if (c === undefined) return null;
       const course = c["course_id"] == null ? undefined : (await listAll(client, "courses")).find((x) => String(x["id"]) === String(c["course_id"]));
-      return { title: strOf(c["title"]) ?? "", courseTitle: strOf(course?.["title"]), issuedOn: String(c["issued_on"]), revokedAt: strOf(c["revoked_at"]), name: null, initials: false };
+      return { title: strOf(c["title"]) ?? "", courseTitle: strOf(course?.["title"]), issuedOn: String(c["issued_on"]), expiresOn: strOf(c["expires_on"]), revokedAt: strOf(c["revoked_at"]), name: null, initials: false };
     },
     certificates: async () => {
       if ((await client.signedInAs()) === null) return [];
@@ -413,6 +413,9 @@ export function publicSource(client: PublicClient): LearnerPort {
         issuedOn: String(c["issued_on"] ?? ""),
         code: typeof c["code"] === "string" ? c["code"] : null,
         revoked: c["revoked_at"] !== null && c["revoked_at"] !== undefined,
+        expiresOn: strOf(c["expires_on"]),
+        revokedAt: strOf(c["revoked_at"]),
+        revokedReason: strOf(c["revoked_reason"]),
       }));
     },
     // A class's sessions, a course's work and a class's notices are rows a learner reads because they hold a place (LA1).

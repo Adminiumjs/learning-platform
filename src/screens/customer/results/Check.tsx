@@ -25,8 +25,9 @@ export interface CheckProps {
   onCheck: (code: string) => void;
 }
 
-export function CheckResult({ school, check }: { school: School; check: CertificateCheck }) {
+export function CheckResult({ school, check, today = new Date().toISOString().slice(0, 10) }: { school: School; check: CertificateCheck; today?: string }) {
   const { t, locale } = useI18n();
+  const expired = check.expiresOn !== null && check.expiresOn.slice(0, 10) < today;
   if (check.revokedAt !== null)
     return (
       <Note tone="t-danger" icon="circle-x">
@@ -34,16 +35,21 @@ export function CheckResult({ school, check }: { school: School; check: Certific
       </Note>
     );
   return (
-    <section className="card pad col check-ok" style={{ gap: 12 }} aria-labelledby="check-valid">
+    <section className={`card pad col${expired ? "" : " check-ok"}`} style={{ gap: 12 }} aria-labelledby="check-valid">
       <div className="row">
-        <Icon name="badge-check" size={28} style={{ color: "var(--pos)" }} />
+        <Icon name={expired ? "clock" : "badge-check"} size={28} style={{ color: expired ? "var(--warn)" : "var(--pos)" }} />
         <div className="grow">
           <b id="check-valid" className="check-big">
-            {t("check.valid")}
+            {expired ? t("check.expired") : t("check.valid")}
           </b>
           <p className="tiny">{school.certificateTitle}</p>
         </div>
       </div>
+      {expired && check.expiresOn !== null ? (
+        <Note tone="t-warn" icon="clock">
+          {t("check.expiredOn")} <Mono>{dateOf(locale, check.expiresOn.slice(0, 10))}</Mono>.
+        </Note>
+      ) : null}
       <dl className="check-dl">
         <dt className="tiny">{t("check.course")}</dt>
         <dd>
@@ -62,6 +68,14 @@ export function CheckResult({ school, check }: { school: School; check: Certific
         <dd>
           <Mono>{dateOf(locale, check.issuedOn)}</Mono>
         </dd>
+        {check.expiresOn !== null && !expired ? (
+          <>
+            <dt className="tiny">{t("check.validUntil")}</dt>
+            <dd>
+              <Mono>{dateOf(locale, check.expiresOn.slice(0, 10))}</Mono>
+            </dd>
+          </>
+        ) : null}
         <dt className="tiny">{t("check.issuedBy")}</dt>
         <dd>{school.name}</dd>
       </dl>

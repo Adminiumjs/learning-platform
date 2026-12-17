@@ -7,12 +7,16 @@
  * Served today: `grades` with their items and categories, `certificates`,
  * `report_cards`. On a connected build only marked items are listed.
  */
+import { useEffect, useState } from "react";
+
 import { Btn, Chip, Icon, Mono, Note } from "../../../components/ui.tsx";
 import type { GradeScale } from "../../../data/catalogue.ts";
 import type { CourseGrades, MyCertificate, ReportCardView, School } from "../../../data/port.ts";
 import { dateOf } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { certificateState } from "../../../lib/certificates.ts";
 import { resultOn, resultShare } from "../../../lib/gradebook.ts";
+import { qrPath, type QrPath } from "../../../lib/qr.ts";
 
 type T = ReturnType<typeof useI18n>["t"];
 
@@ -114,11 +118,41 @@ export interface CertificateCardProps {
   onPrint: () => void;
   onLinkedIn: () => void;
   onCopy: () => void;
+  /** The full check link the printed card's QR holds; no QR without one. */
+  link?: string;
+  /** Today (`YYYY-MM-DD`): when an expiry has passed. */
+  today?: string;
 }
 
+/** The check link as a QR (T18): drawn once the generator has loaded, shown on the printed card only. */
+export function CertificateQr({ text, label }: { text: string; label: string }) {
+  const [qr, setQr] = useState<QrPath | null>(null);
+  useEffect(() => {
+    let live = true;
+    qrPath(text).then(
+      (q) => live && setQr(q),
+      () => live && setQr(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [text]);
+  if (qr === null) return null;
+  const side = qr.size + 8;
+  return (
+    <svg className="cert-qr" viewBox={`-4 -4 ${String(side)} ${String(side)}`} role="img" aria-label={label} shapeRendering="crispEdges">
+      <rect x={-4} y={-4} width={side} height={side} fill="#fff" />
+      <path d={qr.d} fill="#000" />
+    </svg>
+  );
+}
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
 /** One certificate (S14's card), the part a Print prints. */
-export function CertificateCard({ school, certificate, name, checkAt, printing, onPrint, onLinkedIn, onCopy }: CertificateCardProps) {
+export function CertificateCard({ school, certificate, name, checkAt, printing, onPrint, onLinkedIn, onCopy, link, today = todayIso() }: CertificateCardProps) {
   const { t, locale } = useI18n();
+  const expired = certificateState({ revokedAt: null, expiresOn: certificate.expiresOn }, today) === "expired";
   return (
     <div className="col" style={{ gap: 12 }}>
       <div className="card pad cert" data-printing={printing ? "" : undefined}>
@@ -135,7 +169,18 @@ export function CertificateCard({ school, certificate, name, checkAt, printing, 
             {t("cert.checkAt", { where: checkAt })} · <Mono>{certificate.code}</Mono>
           </p>
         ) : null}
+        {certificate.expiresOn !== null && !expired ? (
+          <p className="tiny">
+            {t("cert.validUntil")} <Mono>{dateOf(locale, certificate.expiresOn)}</Mono>
+          </p>
+        ) : null}
+        {certificate.code !== null && link !== undefined ? <CertificateQr text={link} label={t("cert.qr")} /> : null}
       </div>
+      {expired && certificate.expiresOn !== null ? (
+        <Note tone="t-warn" icon="clock">
+          {t("cert.expiredOn")} <Mono>{dateOf(locale, certificate.expiresOn)}</Mono>.
+        </Note>
+      ) : null}
       <div className="row wrap">
         <Btn small icon="printer" onClick={onPrint}>
           {t("cert.print")}
@@ -165,11 +210,15 @@ export interface GradesProps {
   onLinkedIn: (certificate: MyCertificate) => void;
   onCopy: (code: string) => void;
   onReport: (id: string) => void;
+  /** A code's full check link, for the printed card's QR. */
+  linkOf?: (code: string) => string;
+  today?: string;
 }
 
-export default function Grades({ school, grades, certificates, reportCards, name, checkAt, printing, onPrint, onLinkedIn, onCopy, onReport }: GradesProps) {
+export default function Grades({ school, grades, certificates, reportCards, name, checkAt, printing, onPrint, onLinkedIn, onCopy, onReport, linkOf = (code) => `https://${checkAt}/${encodeURIComponent(code)}`, today }: GradesProps) {
   const { t, locale } = useI18n();
   const live = certificates.filter((c) => !c.revoked);
+  const revoked = certificates.filter((c) => c.revoked);
   const side = (
     <div className="col" style={{ gap: 16 }}>
       <section className="card pad col" style={{ gap: 12 }} aria-labelledby="g-certs">
@@ -188,7 +237,21 @@ export default function Grades({ school, grades, certificates, reportCards, name
             onPrint={() => onPrint(c.code ?? c.title)}
             onLinkedIn={() => onLinkedIn(c)}
             onCopy={() => onCopy(c.code ?? "")}
+            link={c.code === null ? undefined : linkOf(c.code)}
+            today={today}
           />
+        ))}
+        {revoked.map((c) => (
+          <Note key={c.code ?? c.title} tone="t-danger" icon="circle-x">
+            <b>{c.title}</b> · {t("cert.revokedTitle")}
+            {c.revokedAt !== null ? <> · {t("cert.revokedOn", { date: dateOf(locale, c.revokedAt.slice(0, 10)) })}</> : null}
+            {c.revokedReason !== null ? (
+              <>
+                <br />
+                {c.revokedReason}
+              </>
+            ) : null}
+          </Note>
         ))}
       </section>
       {reportCards.length > 0 ? (

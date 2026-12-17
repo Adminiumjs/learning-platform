@@ -733,7 +733,16 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       if (who === undefined) return [];
       return (rows["certificates"] ?? [])
         .filter((c) => c["person_id"] === who)
-        .map((c) => ({ courseId: c["course_id"] === null ? null : String(c["course_id"]), title: str(c["title"]) ?? "", issuedOn: String(c["issued_on"]), code: str(c["code"]), revoked: c["revoked_at"] !== null }));
+        .map((c) => ({
+          courseId: c["course_id"] === null ? null : String(c["course_id"]),
+          title: str(c["title"]) ?? "",
+          issuedOn: String(c["issued_on"]),
+          code: str(c["code"]),
+          revoked: c["revoked_at"] !== null,
+          expiresOn: str(c["expires_on"]),
+          revokedAt: str(c["revoked_at"]),
+          revokedReason: str(c["revoked_reason"]),
+        }));
     },
     agenda: async (from, to): Promise<Agenda> => {
       const who = mine();
@@ -1059,6 +1068,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         title: str(c["title"]) ?? "",
         courseTitle: c["course_id"] === null ? null : str(courseOf(String(c["course_id"]))?.["title"]),
         issuedOn: String(c["issued_on"]),
+        expiresOn: str(c["expires_on"]),
         revokedAt: str(c["revoked_at"]),
         name: initials ? initialsOf(full) : full,
         initials,

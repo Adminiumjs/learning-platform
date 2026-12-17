@@ -377,7 +377,13 @@ export const CERTIFICATES: Table = table(
     fk("report_card_id", "report_cards", "Report card", true),
     text("title", 140, "Title"),
     date("issued_on", "Issued"),
+    // Expiry (§4.6): set when it is issued, from the course's months; empty = never. Changing a course's months later
+    // never moves a certificate already issued.
+    date("expires_on", "Valid until", opt),
     at("revoked_at", "Revoked", opt),
+    // Revoked with a reason the student is sent (E14s); the check page says only "Revoked by the school" and the date.
+    text("revoked_reason", 500, "Why it was revoked", opt),
+    text("revoked_by", 120, "Revoked by", opt),
   ],
 );
 

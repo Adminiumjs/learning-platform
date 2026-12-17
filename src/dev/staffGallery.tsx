@@ -21,6 +21,7 @@ import Fees from "../screens/staff/Fees.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
+import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
@@ -146,6 +147,11 @@ const BOARDS: Record<string, () => ReactNode> = {
   "e15-marta": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} />, "marta"),
   "e15-weights": () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} dialog="weights" />, "daniel"),
   "e15-item": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} dialog="item" />, "marta"),
+  // T18: E14 Certificates as the head (the comp's rows span two teachers' courses: a teacher sees only their own), its
+  // revoke dialog (E14s), and a course picked for the look's expiry.
+  e14: () => owned("certificates", <Certificates port={sampleStaff("head")} today="2026-10-13" />, "head"),
+  "e14-revoke": () => owned("certificates", <Certificates port={sampleStaff("head")} today="2026-10-13" dialog />, "head"),
+  "e14-course": () => owned("certificates", <Certificates port={sampleStaff("daniel")} today="2026-10-13" courseId={courseId("B1 Evenings — Term 1")} />, "daniel"),
   o3: () => owned("admissions", <Admissions port={sampleStaff("rui")} />, "rui"),
   "o3-confirm": () => owned("admissions", <Admissions port={sampleStaff("rui")} sheet={{ confirm: "3" }} />, "rui"),
   "o3-active": () =>

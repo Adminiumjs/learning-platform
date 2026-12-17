@@ -619,6 +619,8 @@ export interface CertificateCheck {
   title: string;
   courseTitle: string | null;
   issuedOn: string;
+  /** The last day it is valid (T18), or null: it never expires. */
+  expiresOn: string | null;
   revokedAt: string | null;
   /** As the student chose (D53), or null where the source cannot say yet. */
   name: string | null;
@@ -631,6 +633,11 @@ export interface MyCertificate {
   issuedOn: string;
   code: string | null;
   revoked: boolean;
+  /** The last day it is valid (T18), or null: it never expires. */
+  expiresOn: string | null;
+  revokedAt: string | null;
+  /** The school's reason, which the student is told (T18). */
+  revokedReason: string | null;
 }
 
 /** One dated thing in the learner's week. */

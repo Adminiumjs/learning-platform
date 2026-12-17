@@ -212,6 +212,7 @@ CREATE TABLE learning_platform_courses (
   "drip_days" INTEGER,
   "certificate_needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
   "certificate_on" BOOLEAN NOT NULL DEFAULT TRUE,
+  "certificate_months" INTEGER,
   "grade_scale" TEXT NOT NULL DEFAULT 'percent' CHECK ("grade_scale" IN ('percent', 'twenty', 'letters')),
   "pass_mark" NUMERIC(18, 2),
   "places" INTEGER,
@@ -635,7 +636,10 @@ CREATE TABLE learning_platform_certificates (
   "report_card_id" INTEGER REFERENCES learning_platform_report_cards (id),
   "title" VARCHAR(140) NOT NULL,
   "issued_on" DATE NOT NULL,
-  "revoked_at" TIMESTAMPTZ
+  "expires_on" DATE,
+  "revoked_at" TIMESTAMPTZ,
+  "revoked_reason" VARCHAR(500),
+  "revoked_by" VARCHAR(120)
 );
 
 CREATE TABLE learning_platform_approvals (

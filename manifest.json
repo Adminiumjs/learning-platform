@@ -1881,6 +1881,14 @@
             }
           },
           {
+            "ref": "certificate_months",
+            "type": "int",
+            "label": {
+              "en-US": "Certificates valid for (months)"
+            },
+            "nullable": true
+          },
+          {
             "ref": "grade_scale",
             "type": "enum",
             "enum": [
@@ -5828,12 +5836,43 @@
             }
           },
           {
+            "ref": "expires_on",
+            "type": "date",
+            "label": {
+              "en-US": "Valid until"
+            },
+            "nullable": true
+          },
+          {
             "ref": "revoked_at",
             "type": "timestamptz",
             "label": {
               "en-US": "Revoked"
             },
             "nullable": true
+          },
+          {
+            "ref": "revoked_reason",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Why it was revoked"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "revoked_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Revoked by"
+            },
+            "nullable": true
+          }
+        ],
+        "belongs": [
+          {
+            "via": "course_id"
           }
         ]
       },
@@ -11671,6 +11710,7 @@
         "table:@absence_notes:read",
         "table:@offers:read",
         "table:@offer_courses:read",
+        "table:@certificates:read",
         "table:@modules:read",
         "table:@modules:create",
         "table:@modules:update",
@@ -11758,6 +11798,7 @@
         "table:@submissions:update",
         "table:@attempts:update",
         "table:@reports:update",
+        "table:@certificates:update",
         "table:@report_decisions:read",
         "table:@report_decisions:create",
         "table:@courses:update",
@@ -11835,10 +11876,26 @@
             "drip_days",
             "certificate_needs_check",
             "certificate_on",
+            "certificate_months",
             "places",
             "waiting_list_on",
             "reviews_on",
             "records_sessions"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "certificates": {
+          "writable": [
+            "revoked_at",
+            "revoked_reason",
+            "revoked_by"
           ],
           "rows": {
             "read": {
@@ -13820,7 +13877,9 @@
         "course_id",
         "title",
         "issued_on",
-        "revoked_at"
+        "expires_on",
+        "revoked_at",
+        "revoked_reason"
       ],
       "claimedBy": {
         "table": "people",
@@ -14223,6 +14282,7 @@
         "title",
         "course_id",
         "issued_on",
+        "expires_on",
         "revoked_at"
       ],
       "unlockBy": {
