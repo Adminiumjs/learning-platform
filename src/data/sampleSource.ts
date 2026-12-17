@@ -23,6 +23,7 @@ import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversa
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
 import { strippedName } from "../lib/peer.ts";
+import { lastWeek, nextWeekOf, weekOf as weekCounts } from "../lib/week.ts";
 
 /** A submission's files, by name, whatever shape the row holds them in. */
 const filesOf = (v: unknown): string[] => (Array.isArray(v) ? (v as unknown[]).map((f) => (typeof f === "string" ? f : typeof (f as { name?: unknown })?.name === "string" ? (f as { name: string }).name : "")).filter((n) => n !== "") : []);
@@ -672,25 +673,25 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     wardWeek: async (studentId: string, weekOf: string): Promise<WardWeek> => {
       const p = wardRow(studentId);
       const child = childOf(p);
-      // The week before the one that holds `weekOf` (the summary goes out on Monday): Monday to Friday.
-      const d = new Date(weekOf);
-      const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7));
-      const from = monday.toISOString().slice(0, 10);
-      const to = addDays(monday.toISOString(), 4).slice(0, 10);
-      const inWeek = (iso: string) => from <= iso.slice(0, 10) && iso.slice(0, 10) <= to;
-      const held = sessionsOfClass(yearClassOf(p["id"])).filter((s) => inWeek(String(s["starts_at"])) && s["state"] !== "cancelled");
-      const marks = attendanceOf(p).filter((a) => from <= a.on && a.on <= to);
-      const handedIn = [...(rows["submissions"] ?? []), ...(rows["attempts"] ?? [])].filter((s) => s["person_id"] === p["id"] && inWeek(String(s["handed_in_at"] ?? s["submitted_at"] ?? ""))).length;
-      const open = (await child.workList()).filter((w) => !(w.kind === "work" && w.handedIn) && Date.parse(w.dueAt) > Date.parse(`${to}T23:59:59Z`));
+      // The rule is `lib/week.ts` (T18): the school week before `weekOf`'s, Monday to Friday.
+      const range = lastWeek(weekOf);
+      const { from, to } = range;
       const titleOf = new Map((await child.grades()).flatMap((g) => g.items.map((i) => [i.id, i] as const)));
-      const grades = (rows["grades"] ?? [])
-        .filter((g) => g["person_id"] === p["id"] && g["released"] === true && inWeek(String(g["graded_at"] ?? "")))
-        .flatMap((g) => {
-          const item = titleOf.get(String(g["grade_item_id"]));
-          return item === undefined || item.mark === null ? [] : [{ title: item.title, mark: item.mark, outOf: item.outOf }];
-        });
-      const agenda = await child.agenda(`${addDays(`${to}T00:00:00Z`, 3).slice(0, 10)}T00:00:00Z`, addDays(`${to}T00:00:00Z`, 10));
-      return { student: cardOf(p), from, to, present: marks.filter((m) => m.mark === "present" || m.mark === "late").length, classes: held.length, handedIn, due: open.map((w) => w.title), grades, changes: agenda.changes };
+      const counts = weekCounts(range, {
+        sessions: sessionsOfClass(yearClassOf(p["id"])).map((s) => ({ startsAt: String(s["starts_at"]), cancelled: s["state"] === "cancelled" })),
+        marks: attendanceOf(p),
+        handIns: [...(rows["submissions"] ?? []), ...(rows["attempts"] ?? [])].filter((s) => s["person_id"] === p["id"]).map((s) => (s["handed_in_at"] ?? s["submitted_at"] ?? null) as string | null),
+        open: (await child.workList()).map((w) => ({ title: w.title, dueAt: w.dueAt, handedIn: w.kind === "work" && w.handedIn })),
+        grades: (rows["grades"] ?? [])
+          .filter((g) => g["person_id"] === p["id"])
+          .flatMap((g) => {
+            const item = titleOf.get(String(g["grade_item_id"]));
+            return item === undefined ? [] : [{ title: item.title, mark: item.mark, outOf: item.outOf, released: g["released"] === true, gradedAt: (g["graded_at"] ?? null) as string | null }];
+          }),
+      });
+      const next = nextWeekOf(range);
+      const agenda = await child.agenda(`${next.from}T00:00:00Z`, `${next.to}T23:59:59Z`);
+      return { student: cardOf(p), from, to, ...counts, changes: agenda.changes };
     },
     answerApproval: async (approvalId: string, approve: boolean) => {
       const a = (rows["approvals"] ?? []).find((x) => String(x["id"]) === approvalId && x["guardian_id"] === signedIn());
