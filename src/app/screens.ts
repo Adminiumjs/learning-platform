@@ -43,6 +43,9 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   student: ["Student, read-only tabs (G2)"],
   week: ["Weekly summary"],
   invite: ["Invitation", "Prove e-mail (send code)", "Prove e-mail (check code)"],
+  // P8: four of the band's pages are Adminium's legal texts; Accessibility is a part (LA14). Help is the app's own words.
+  legal: ["Legal notice", "Privacy", "Terms", "Withdrawal"],
+  help: [],
   report: ["Report card (print)"],
   check: ["Certificate check (S22)"],
   quiz: ["Quiz rules (S13)", "Start attempt", "Fetch a question", "Save an answer", "Hand in attempt", "Quiz result"],
@@ -63,6 +66,9 @@ export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>>
   money: { invoices: "Invoices", withdraw: "Withdraw (confirm)" },
   referrals: { tax: "Tax details" },
   student: { absence: "Absence note" },
+  legal: { accessibility: "Accessibility" },
+  // A visitor from an affiliate's link: the cookie's consent line (D, S23) waits on LA16.
+  home: { consent: "Referral consent (S23)" },
 };
 
 export const doorNamed = (name: string): Door | undefined => DOORS.find((d) => d.name === name);

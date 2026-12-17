@@ -8,6 +8,8 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { catalogueOf, type GradeScale, type Row } from "./catalogue.ts";
 import type { CertificateCheck, CourseGrades, PurchaseView, ReferralsView, ReportCardView, WithdrawalView } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
+import { written } from "@adminiumjs/legal-kit";
+import type { LegalShelf } from "./port.ts";
 import { SignInError, WaitingDoor, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
 /** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
@@ -293,6 +295,18 @@ export function publicSource(client: PublicClient): LearnerPort {
     },
     invoices: async () => {
       throw new WaitingDoor(["invoices"]);
+    },
+    referrer: async () => {
+      throw new WaitingDoor(["LA16"]);
+    },
+    legal: async () => {
+      const l = await client.legal();
+      const texts: LegalShelf["texts"] = {};
+      for (const [from, to] of [["legal_notice", "notice"], ["privacy", "privacy"], ["terms", "terms"], ["withdrawal_info", "withdrawal"]] as const) {
+        const x = l.texts[from];
+        if (x !== undefined && written(x.body)) texts[to] = { body: x.body, language: x.language ?? null };
+      }
+      return { version: l.version, publishedAt: l.publishedAt, texts };
     },
     accountRoles: async () => ({ team: false, affiliate: (await listAll(client, "affiliates")).some((a) => a["state"] === "active") }),
     team: async () => {

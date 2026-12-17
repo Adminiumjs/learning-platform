@@ -51,6 +51,10 @@ import Referrals from "../screens/customer/account/Referrals.tsx";
 import Team from "../screens/customer/account/Team.tsx";
 import Grades from "../screens/customer/results/Grades.tsx";
 import ReportCard from "../screens/customer/results/ReportCard.tsx";
+import { Help } from "../screens/customer/shared/Help.tsx";
+import { LegalEmpty, LegalLinks, LegalPage, PrivacyLine, ReferralConsent } from "../screens/customer/shared/Legal.tsx";
+import * as SampleText from "../data/school-sample-text.js";
+import type { LegalKind } from "../data/port.ts";
 
 const q = new URLSearchParams(location.search);
 const board = q.get("b") ?? "index";
@@ -272,6 +276,28 @@ const guard = (id: string, body: ReactNode) =>
   );
 const studentTab = (tab: StudentTab) => guard(carlaWards[0]!.id, <Student school={school} ward={leoWard!} tab={tab} canNote onTab={nop} onAbsence={nop} />);
 const inviteFrame = (node: ReactNode) => frame("visitor", null, null, node);
+const shelf = await sampleSource().legal();
+const ptShelf = { ...shelf, texts: { privacy: { body: SampleText.PRIVACY_PT.map(([h, p]) => `## ${h}\n\n${p}`).join("\n\n"), language: "pt-PT" } } };
+const legalBoard = (kind: LegalKind) => frame("visitor", null, null, <LegalPage kind={kind} shelf={kind === "privacy" && q.get("pt") !== null ? ptShelf : shelf} onWithdraw={nop} />);
+const privacyCard = (label: string, node: ReactNode) => (
+  <figure className="col" style={{ gap: 8, margin: 0 }}>
+    <figcaption className="tiny">{label}</figcaption>
+    <div className="card pad col" style={{ gap: 10 }}>
+      {node}
+    </div>
+  </figure>
+);
+const privacyField = (id: string, label: string, value: string, line: ReactNode) => (
+  <div className="fld">
+    <label className="lbl" htmlFor={id}>
+      {label}
+    </label>
+    <input id={id} className="in" type="email" defaultValue={value} aria-describedby={`${id}-h`} />
+    <span className="tiny" id={`${id}-h`}>
+      {line}
+    </span>
+  </div>
+);
 const quizState = (name: string, node: ReactNode) => (
   <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
     <figcaption className="tiny">{name}</figcaption>
@@ -316,6 +342,30 @@ const states = (
 );
 
 const BOARDS: Record<string, () => ReactNode> = {
+  // Slice 9: P8 C the legal pages, B the band, D the privacy lines; P1 F Help.
+  "c-terms": () => legalBoard("terms"),
+  "c-privacy": () => legalBoard("privacy"),
+  "c-withdrawal": () => legalBoard("withdrawal"),
+  "c-accessibility": () => legalBoard("accessibility"),
+  "c-notice": () => legalBoard("notice"),
+  "c-ar": () => frame("visitor", null, null, <LegalPage kind="privacy" shelf={ptShelf} />),
+  "c-acc-empty": () => frame("visitor", null, null, <LegalEmpty kind="accessibility" studio="#" />),
+  "b-privacy-only": () => <LegalLinks.Provider value={{ kinds: ["privacy"], open: nop }}>{frame("visitor", null, "courses", <div style={{ height: 120 }} />)}</LegalLinks.Provider>,
+  d: () => (
+    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 24 }}>
+        {privacyCard("Sign-up (S6): e-mail", <>{privacyField("d-1", t("signin.email"), "aylin.demir@example.com", <PrivacyLine>{t("legal.signUpLine")}</PrivacyLine>)}<button type="button" className="btn btn-p wide">{t("signin.send")}</button></>)}
+        {privacyCard("Buy (S5): before paying", <><button type="button" className="btn btn-p wide">{t("enrol.pay")}</button><PrivacyLine>{t("legal.buyLine", { school: school.name })}</PrivacyLine></>)}
+        {privacyCard("Guardian (P2 A): prove your e-mail", privacyField("d-3", t("g.yourEmail"), "rita.costa@example.com", <PrivacyLine>{t("legal.proveLine", { name: "Maya" })}</PrivacyLine>))}
+        {privacyCard("Absence note (P2 E): no health details", <div className="fld"><label className="lbl" htmlFor="d-4">{t("g.noteOptional")}</label><textarea id="d-4" className="in" rows={4} aria-describedby="d-4-h" /><span className="tiny" id="d-4-h"><PrivacyLine>{t("legal.absenceLine", { name: "Leo" })}</PrivacyLine></span></div>)}
+        <figure className="col" style={{ gap: 8, margin: 0 }}>
+          <figcaption className="tiny">Referral (S23): the visitor's consent line</figcaption>
+          <ReferralConsent school={school.name} name="Ella" onAllow={nop} onRefuse={nop} />
+        </figure>
+      </div>
+    </div>
+  ),
+  help: () => frame("academy", "Aylin Demir", null, <Help open={1} />),
   "shell-visitor": () => frame("visitor", null, "courses", shellNote("visitor")),
   "shell-creator": () => frame("creator", "Aylin Demir", "learn", shellNote("creator")),
   "shell-academy": () => frame("academy", "Aylin Demir", "today", shellNote("academy")),

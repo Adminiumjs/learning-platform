@@ -257,6 +257,14 @@ export interface LearnerPort {
   changePlan(id: string, planId: string): Promise<string | null>;
   /** Change card: the payment service's page. */
   manageCard(id: string, lang: string): Promise<string | null>;
+  /**
+   * P8 the owner's legal texts, newest published version: each kind written, in the language it was written in
+   * (never translated). Legal notice, privacy, terms and withdrawal are Adminium's (`legal()`); accessibility waits
+   * on LA14.
+   */
+  legal(): Promise<LegalShelf>;
+  /** D the first name behind a referral link (`/r/<code>`), for the visitor's consent line; null for no such link. Waits on LA16. */
+  referrer(code: string): Promise<string | null>;
   /** Whether the learner bought seats (S21) or refers people (S23): the avatar menu's extra items. */
   accountRoles(): Promise<{ team: boolean; affiliate: boolean }>;
   /** S21 the seats a company bought. Waits on LA6. */
@@ -751,4 +759,21 @@ export function shapeFor(modules: ReadonlySet<ModuleId> | null, me: Pick<Me, "in
   if (modules.has("school") && me?.inSchool === true) return "school";
   if (modules.has("academy")) return "academy";
   return "creator";
+}
+
+/** The legal band's five pages (P8 B), in its order. */
+export const LEGAL_KINDS = ["notice", "privacy", "terms", "withdrawal", "accessibility"] as const;
+export type LegalKind = (typeof LEGAL_KINDS)[number];
+
+/** One legal text: the owner's Markdown and the language it is written in (a BCP 47 tag; null when not said). */
+export interface LegalText {
+  body: string;
+  language: string | null;
+}
+
+/** P8 the published legal texts: only the kinds written; a page that is empty has no link (P8 B). */
+export interface LegalShelf {
+  version: number | null;
+  publishedAt: string | null;
+  texts: Partial<Record<LegalKind, LegalText>>;
 }

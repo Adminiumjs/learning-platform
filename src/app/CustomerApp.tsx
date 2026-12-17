@@ -34,6 +34,9 @@ import { ClassRoute, LessonRoute, MessagesRoute, RoomsRoute } from "./TalkRoutes
 import { CheckRoute, GradesRoute, ReportRoute } from "./ResultsRoutes.tsx";
 import { GuardianRoute, InviteRoute } from "./GuardianRoutes.tsx";
 import { AccountRoute, MoneyRoute, ReferralsRoute, TeamRoute, moneyTabOf } from "./AccountRoutes.tsx";
+import { Help } from "../screens/customer/shared/Help.tsx";
+import { LegalEmpty, LegalLinks, LegalPage, ReferralConsent } from "../screens/customer/shared/Legal.tsx";
+import { LEGAL_KINDS, type LegalKind } from "../data/port.ts";
 import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
 
 /** The menu item each view lights up. */
@@ -69,6 +72,8 @@ const ACTIVE: Record<CustomerView, string | null> = {
   student: "students",
   week: "students",
   invite: null,
+  legal: null,
+  help: null,
 };
 
 
@@ -108,6 +113,11 @@ export function CustomerApp() {
     return Object.fromEntries(read);
   }, [port, view, me, heldIds]);
   const live = useAsync(async () => (port === null || view !== "live" || rest === null ? null : port.liveSession(rest)), [port, view, rest, liveTick]);
+  // Slice 9: the owner's legal texts (the band links only what is written), and a referral link's visitor (D).
+  const legal = useAsync(async () => (port === null ? null : port.legal()), [port]);
+  const refCode = view === "home" && me === null ? rest : null;
+  const referrer = useAsync(async () => (port === null || refCode === null || !partOffered("home", "consent", port.source) ? null : port.referrer(refCode)), [port, refCode]);
+  const [consent, setConsent] = useState<"allowed" | "refused" | null>(null);
   useEffect(() => {
     if (toast === null) return;
     const id = setTimeout(() => app.set({ toast: null }), 4000);
@@ -116,12 +126,30 @@ export function CustomerApp() {
   if (port === null) return null;
   // Team and Referrals are offered to a learner who bought seats or refers people.
   const isOffered = (v: CustomerView) => offered(v, port.source) && (v !== "team" || mine?.roles.team === true) && (v !== "referrals" || mine?.roles.affiliate === true);
+  // The band links the pages written, and Accessibility only where its door is served (LA14).
+  const legalKinds: readonly LegalKind[] =
+    legal.status === "ready" && legal.value !== null ? LEGAL_KINDS.filter((k) => legal.value!.texts[k] !== undefined && (k !== "accessibility" || partOffered("legal", "accessibility", port.source))) : [];
   // A guardian (slice 8) has the guardian's menus and lands on G1.
   const shape = me === null ? "visitor" : me.guards ? "guardian" : shapeFor(modules, me);
   const body = (() => {
     if (school === null) return offline ? null : <Loading />;
     if (offline) return <CantReach school={school.name} onRetry={() => void refresh()} />;
     switch (view) {
+      case "legal": {
+        const kind = LEGAL_KINDS.find((k) => k === rest);
+        const shelf = legal.status === "ready" ? legal.value : null;
+        if (legal.status === "loading") return <Loading />;
+        if (kind === undefined || shelf === null) return <NotFound onCourses={() => go("home")} />;
+        // An empty page: nothing links to it; the owner's preview shows it empty (C-acc-empty). Only the sample knows it is
+        // a preview: a connected build cannot tell the owner from a customer until LA31.
+        if (shelf.texts[kind] === undefined) return port.source === "sample" ? <LegalEmpty kind={kind} studio={null} /> : <NotFound onCourses={() => go("home")} />;
+        if (!legalKinds.includes(kind)) return <NotFound onCourses={() => go("home")} />;
+        // The online way to withdraw (S20m), once signed in; a visitor signs in first.
+        const withdrawOn = partOffered("money", "withdraw", port.source);
+        return <LegalPage kind={kind} shelf={shelf} onWithdraw={withdrawOn ? () => (me === null ? signInThen("money", "withdraw") : go("money", "withdraw")) : undefined} />;
+      }
+      case "help":
+        return <Help />;
       case "signin":
         return (
           <SignIn
@@ -161,6 +189,10 @@ export function CustomerApp() {
       case "home":
         if (me?.guards === true && isOffered("students")) return <GuardianRoute port={port} school={school} view="students" rest={null} />;
         return (
+          <>
+            {referrer.status === "ready" && referrer.value !== null && consent === null ? (
+              <ReferralConsent school={school.name} name={referrer.value} onAllow={() => setConsent("allowed")} onRefuse={() => setConsent("refused")} />
+            ) : null}
           <Courses
             cat={catalogue}
             school={school}
@@ -171,6 +203,7 @@ export function CustomerApp() {
             onSaved={me !== null ? () => go("saved") : undefined}
             savedCount={mine?.saved.length ?? 0}
           />
+          </>
         );
       case "course":
         if (course === undefined) return <NotFound onCourses={() => go("home")} />;
@@ -517,6 +550,7 @@ export function CustomerApp() {
     }
   })();
   return (
+    <LegalLinks.Provider value={{ kinds: legalKinds, open: (k) => go("legal", k) }}>
     <div className="lp" data-side="customer" data-theme={theme} data-signed-in={me !== null} dir={dir} lang={locale}>
       {school !== null && view === "live" && me !== null ? (
         body
@@ -557,5 +591,6 @@ export function CustomerApp() {
         </div>
       ) : null}
     </div>
+    </LegalLinks.Provider>
   );
 }

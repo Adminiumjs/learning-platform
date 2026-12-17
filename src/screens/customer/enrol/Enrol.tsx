@@ -19,6 +19,7 @@ import { dayOf, timeOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { byline, Fill, kindLabel, soldBy, useMoney } from "../catalogue/parts.tsx";
 import type { EnrolWay } from "./route.ts";
+import { PrivacyLine } from "../shared/Legal.tsx";
 
 export interface EnrolProps {
   cat: Catalogue;
@@ -168,6 +169,7 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
           <Btn kind="primary" icon="external-link" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && offer.parts !== null, startNow })}>
             {t("enrol.pay")}
           </Btn>
+          <PrivacyLine>{t("legal.buyLine", { school: school.name })}</PrivacyLine>
           <p className="tiny">{t("enrol.agree", { school: school.name })}</p>
         </>
       )}

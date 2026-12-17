@@ -12,6 +12,11 @@ describe("screens and their doors", () => {
     for (const view of customerViews) expect(SCREEN_DOORS[view], view).toBeDefined();
     for (const names of Object.values(SCREEN_DOORS)) for (const name of names) expect(DOORS.some((d) => d.name === name), name).toBe(true);
   });
+  it("the fidelity audit: every one of the 85 doors is placed on a screen or a part of one", () => {
+    const placed = new Set([...Object.values(SCREEN_DOORS).flat(), ...Object.values(SCREEN_PARTS).flatMap((p) => Object.values(p ?? {}))]);
+    expect(DOORS).toHaveLength(85);
+    expect(DOORS.filter((d) => !placed.has(d.name)).map((d) => d.name)).toEqual([]);
+  });
   it("no door is claimed by two screens", () => {
     const all = Object.values(SCREEN_DOORS).flat();
     expect(new Set(all).size).toBe(all.length);

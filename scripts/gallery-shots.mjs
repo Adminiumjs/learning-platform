@@ -44,6 +44,9 @@ try {
       const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.map((v) => `${v.id} (${v.nodes.length})`));
       if (found.length > 0) errors.push(`axe: ${found.join(", ")}`);
     }
+    // A page wider than the viewport scrolls sideways: the 390 and right-to-left pass looks for it.
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (wide > width + 1) errors.push(`overflow: ${wide - width}px wider than ${width}`);
     await page.screenshot({ path: join(out, name), fullPage: true });
     if (errors.length > 0) console.error(`${name}: ${errors.join(" | ")}`);
     else console.log(name);

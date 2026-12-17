@@ -5,18 +5,16 @@
  * band, on every desktop page and on phones for visitors; a signed-in learner's
  * phone keeps the legal links in the Account menu (DP92-8).
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { ACCOUNT_ITEMS, menuItems, type MenuShape } from "../app/menus.ts";
 import { maskEmail } from "../screens/customer/signInFlow.ts";
 import type { School } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
-import type { MessageKey } from "../i18n/messages.ts";
+import { LEGAL_TITLE, LegalLinks } from "../screens/customer/shared/Legal.tsx";
 import type { CustomerView } from "../surface-nav.ts";
 import { Avatar, Icon } from "./ui.tsx";
 
-/** The legal band's five pages (P8 B), served by Adminium's legal pages; Accessibility waits on LA14 (slice 9). */
-export const LEGAL_LINKS: readonly MessageKey[] = ["legal.notice", "legal.privacy", "legal.terms", "legal.withdrawal", "legal.accessibility"];
 
 export interface ShellProps {
   school: School;
@@ -45,6 +43,7 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
   const { t, locale } = useI18n();
   const items = menuItems(shape, isOffered, allItems);
   const [open, setOpen] = useState(menuOpen);
+  const legal = useContext(LegalLinks);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -155,9 +154,17 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
                 </button>
                 <div className="sep phone-only" />
                 <nav aria-label={t("legal.band")} className="phone-only col" style={{ gap: 0 }}>
-                  {LEGAL_LINKS.map((k) => (
-                    <a key={k} className="acct-item" href="#">
-                      {t(k)}
+                  {legal.kinds.map((k) => (
+                    <a
+                      key={k} className="acct-item"
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setOpen(false);
+                        legal.open(k);
+                      }}
+                    >
+                      {t(LEGAL_TITLE[k])}
                     </a>
                   ))}
                 </nav>
@@ -177,9 +184,17 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
         <span>{school.address}</span>
         <span style={{ flex: 1 }} />
         <nav aria-label={t("legal.band")} className="row wrap" style={{ gap: 18 }}>
-          {LEGAL_LINKS.map((k) => (
-            <a key={k} href="#">
-              {t(k)}
+          {legal.kinds.map((k) => (
+            <a
+              key={k}
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                setOpen(false);
+                legal.open(k);
+              }}
+            >
+              {t(LEGAL_TITLE[k])}
             </a>
           ))}
         </nav>

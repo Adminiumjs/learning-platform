@@ -12,6 +12,8 @@ import { buildSample, SAMPLE_MOMENT } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
 import { catalogueOf, type CatalogueRows, type CourseExtras } from "./catalogue.ts";
 import * as D from "./school-data.js";
+import * as T from "./school-sample-text.js";
+import type { LegalShelf } from "./port.ts";
 import type { GradeScale } from "./catalogue.ts";
 import type { GuardianInvite, WardCard, WardView, WardWeek } from "./port.ts";
 import type { CertificateCheck, CourseGrades, DeviceView, GuardianLinkView, MyInvoice, PurchaseView, ReferralsView, ReportCardView, TeamView, WithdrawalView } from "./port.ts";
@@ -523,6 +525,25 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const names = new Set([str(people.find((x) => x["id"] === signedIn())?.["name"]), ...myWards().map((p) => str(p["name"]))]);
       const all = D.INVOICES as readonly { no: string; what: string; amount: number; state: string; student?: string; due?: string; paid?: string | null }[];
       return all.filter((i) => names.has(i.student ?? null)).map((i) => ({ no: i.no, what: i.what, amount: i.amount / 100, state: i.state === "paid" ? "paid" : "due", due: i.due ?? null, paid: i.paid ?? null }));
+    },
+    referrer: async (code) => {
+      const aff = (rows["affiliates"] ?? []).find((a) => a["state"] === "active" && (str(a["code"]) ?? SAMPLE_REFERRAL_CODE) === code);
+      const name = str((rows["people"] ?? []).find((x) => x["id"] === aff?.["person_id"])?.["name"]);
+      return aff === undefined || name === null ? null : name.split(" ")[0]!;
+    },
+    legal: async (): Promise<LegalShelf> => {
+      const md = (sections: readonly (readonly [string, string])[]) => sections.map(([h, p]) => `## ${h}\n\n${p}`).join("\n\n");
+      const S = D.SCHOOL as { name: string; address: string; email: string; phone: string };
+      const notice: [string, string][] = [
+        ["Who runs this site", `${S.name}, ${S.address}. (SAMPLE)`],
+        ["Contact", `${S.email}, ${S.phone}. (SAMPLE)`],
+      ];
+      const en = (body: string) => ({ body, language: "en" });
+      return {
+        version: T.VERSION.n,
+        publishedAt: "2026-10-01T00:00:00.000Z",
+        texts: { notice: en(md(notice)), privacy: en(md(T.LEGAL.privacy.sections)), terms: en(md(T.LEGAL.terms.sections)), withdrawal: en(md(T.LEGAL.withdrawal.sections)), accessibility: en(md(T.LEGAL.accessibility.sections)) },
+      };
     },
     accountRoles: async () => {
       const who = mine();

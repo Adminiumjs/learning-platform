@@ -373,3 +373,30 @@ input, button, select, textarea { font-family: inherit; }
 .lp .g-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .lp .g-narrow { max-width: 420px; }
 @media (max-width: 1023px) { .lp .g-grid, .lp .g-tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── slice 9: legal pages (P8 C), privacy lines (D), help (P1 F) ─────────── */
+.lp .legal { max-width: 720px; gap: 0; }
+.lp .legal > .h1 { margin-block-end: 10px; }
+.lp .legal-v { color: var(--fg-muted); margin: 0 0 18px; }
+.lp .legal-lang { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--fg-muted); margin-block-end: 18px; }
+.lp .legal-body h2, .lp .legal-body .legal-h { font-size: 15px; font-weight: 700; margin: 18px 0 6px; }
+.lp .legal-body > :first-child { margin-block-start: 0; }
+.lp .legal-body p, .lp .legal-body li { margin: 0; line-height: 1.55; white-space: pre-line; }
+.lp .legal-body ul, .lp .legal-body ol { margin: 0; padding-inline-start: 22px; }
+.lp .legal-act { margin-block-start: 22px; gap: 10px; }
+.lp .legal > .chip { margin-block-end: 10px; }
+.lp .legal > .note + .btn { margin-block-start: 14px; }
+.lp .legal-act p { margin: 0; }
+.lp .privacy-line { display: flex; gap: 6px; align-items: flex-start; color: var(--fg-muted); margin: 0; }
+.lp .privacy-line svg { margin-block-start: 2px; }
+.lp .help-list { padding: 0 18px; }
+.lp .help-item + .help-item { border-block-start: 1px solid var(--border); }
+.lp .help-item summary { display: flex; align-items: center; gap: 10px; padding: 16px 0; cursor: pointer; list-style: none; font-weight: 600; min-height: 24px; }
+.lp .help-item summary::-webkit-details-marker { display: none; }
+.lp .help-item[open] .help-chev { transform: rotate(90deg); }
+.lp[dir="rtl"] .help-item[open] .help-chev { transform: scaleX(-1) rotate(90deg); }
+.lp .help-item p { margin: 0 0 16px; line-height: 1.55; color: var(--fg-muted); }
+.lp .consent { gap: 12px; margin-block-end: 18px; max-width: 560px; }
+.lp .consent p { margin: 0; }
+/* A card's title link is a target of its own (WCAG 2.2 target size, found by the 390 right-to-left pass). */
+.lp .h3 > a { display: inline-block; min-block-size: 24px; }

@@ -49,6 +49,7 @@ export const ACCOUNT_ITEMS: readonly MenuItem[] = [
   // Only for a learner who bought seats, or who refers people (`Mine.roles`).
   item("team", "menu.team", "users", "team"),
   item("referrals", "menu.referrals", "link", "referrals"),
+  item("help", "help.menu", "circle-help", "help"),
 ];
 
 /** The items to draw: those whose screen exists and is offered here (`all` draws every item, for the gallery). */

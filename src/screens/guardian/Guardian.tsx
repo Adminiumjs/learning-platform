@@ -16,6 +16,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import ReportCard from "../customer/results/ReportCard.tsx";
 import { markWords } from "../customer/results/Grades.tsx";
 import { maskEmail } from "../customer/signInFlow.ts";
+import { PrivacyLine } from "../customer/shared/Legal.tsx";
 
 type T = ReturnType<typeof useI18n>["t"];
 const first = (name: string) => name.split(/\s+/)[0] ?? name;
@@ -423,8 +424,8 @@ export function AbsenceNote({ name, days, sending, sent, zone, onSend }: Absence
           <Radio key={r} name="ab-reason" checked={reason === r} onChange={() => setReason(r)} label={t(`g.reason.${r}`)} />
         ))}
       </fieldset>
-      <Field id="ab-note" label={t("g.noteOptional")} hint={t("g.noHealth")}>
-        <textarea id="ab-note" className="in" rows={4} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+      <Field id="ab-note" label={t("g.noteOptional")} hint={<PrivacyLine>{t("legal.absenceLine", { name })}</PrivacyLine>}>
+        <textarea id="ab-note" aria-describedby="ab-note-h" className="in" rows={4} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <div className="row">
         <span className="grow" />
@@ -599,8 +600,8 @@ export function Invite({ invite, zone, step, sending, onEmail, onCode }: InviteP
     >
       <h1 className="h1">{t("g.follow", { name })}</h1>
       <p className="sub">{t("g.invited", { school: invite.school, student: invite.student })}</p>
-      <Field id="gi-email" label={t("g.yourEmail")}>
-        <input id="gi-email" className="in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <Field id="gi-email" label={t("g.yourEmail")} hint={<PrivacyLine>{t("legal.proveLine", { name })}</PrivacyLine>}>
+        <input id="gi-email" aria-describedby="gi-email-h" className="in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </Field>
       <Btn type="submit" kind="primary" className="wide" disabled={sending || email.trim() === ""}>
         {t("g.sendCode")}
