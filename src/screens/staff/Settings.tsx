@@ -1,0 +1,273 @@
+/**
+ * O9 School settings (the owner; comps P4 O9 and O9s, `designs/plan-92/build/p4.mjs:85–98`). The school's details,
+ * its ages (D15, D16), its grading (the pass marks O8 counts against), the weekly release and the grace after a due
+ * date; what is kept and why (the manifest's record classes); sign-in limits (Q20); the years a purchase is kept
+ * (Q25, D56); the shape, and Germany's distance-learning notice. Saved together, with Undo. Map: `workplan/92-t16/4-o9.md`.
+ */
+import { useEffect, useId, useState, type ReactNode } from "react";
+
+import type { ScreenProps } from "../../app/staffScreens.ts";
+import { useI18n, type T } from "../../i18n/index.tsx";
+import type { MessageKey } from "../../i18n/messages.ts";
+import { RECORD_CLASSES } from "../../manifest/record-classes.ts";
+import { Page, Picker } from "../../staff/Frame.tsx";
+import { Btn, Card, Failed, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
+import type { ModuleId, Row } from "../../staff/port.ts";
+import { goStaff, say, useStaff } from "../../staff/state.ts";
+
+export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+/** The columns this screen edits, as the form holds them (text, so a half-typed number is kept as typed). */
+export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "fernusg_notice"] as const;
+type Key = (typeof EDITED)[number];
+export type SettingsForm = Record<Key, string | boolean>;
+
+const NUMBERS: Partial<Record<Key, [number, number]>> = {
+  minimum_age: [0, 99],
+  age_of_majority: [0, 99],
+  academy_pass: [0, 100],
+  school_pass: [0, 20],
+  grace_days: [0, 60],
+  // Q20 (LA13): keep me signed in at most 30 days, at most 7 idle.
+  keep_signed_in_days: [1, 30],
+  idle_days: [1, 7],
+  keep_years: [1, 50],
+};
+
+export const formOf = (row: Row): SettingsForm =>
+  Object.fromEntries(EDITED.map((k) => [k, k === "fernusg_notice" ? row[k] === true : row[k] === null || row[k] === undefined ? "" : String(row[k])])) as SettingsForm;
+
+/** The form as a patch of what changed; the school's words for the first thing wrong, if any. */
+export function patchOf(before: Row, form: SettingsForm, t: T): { patch: Row; problem: string | null } {
+  const patch: Row = {};
+  for (const k of EDITED) {
+    const v = form[k];
+    if (k === "fernusg_notice") {
+      if (v !== (before[k] === true)) patch[k] = v;
+      continue;
+    }
+    const range = NUMBERS[k];
+    if (range !== undefined) {
+      const n = Number(v);
+      if (v === "" || !Number.isInteger(n) || n < range[0] || n > range[1]) return { patch, problem: t("o9.range", { what: t(`o9.f.${k}` as MessageKey), from: range[0], to: range[1] }) };
+      if (n !== Number(before[k])) patch[k] = n;
+    } else if (v !== String(before[k] ?? "")) patch[k] = k === "school_name" ? String(v).trim() : v;
+  }
+  if (String(form.school_name).trim() === "") return { patch, problem: t("setup.needName") };
+  if (Number(form.minimum_age) > Number(form.age_of_majority)) return { patch, problem: t("o9.agesOrder") };
+  return { patch, problem: null };
+}
+
+const H3 = ({ children }: { children: ReactNode }) => <h2 className="h3">{children}</h2>;
+
+/** A number typed inside a sentence (the comp's "Keep purchases for at least [5] years"). */
+function Inline({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return <input className="in m" inputMode="numeric" aria-label={label} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} style={{ width: 64, minHeight: 34, display: "inline-block", padding: "4px 8px" }} />;
+}
+
+/** The comp's sentence with its holes: `{a}` in the words takes the first part given, `{b}` the second. */
+function Sentence({ text, parts }: { text: string; parts: Record<string, ReactNode> }) {
+  const bits = text.split(/(\{\w+\})/g);
+  return (
+    <span className="row wrap" style={{ gap: 8 }}>
+      {bits.map((b, i) => {
+        const m = /^\{(\w+)\}$/.exec(b);
+        return m !== null ? <span key={i}>{parts[m[1]!]}</span> : b.trim() === "" ? null : <span key={i}>{b.trim()}</span>;
+      })}
+    </span>
+  );
+}
+
+export default function Settings({ port, preload }: ScreenProps & { preload?: Row }) {
+  const { t } = useI18n();
+  const id = useId();
+  const school = useStaff((s) => s.school);
+  const [row, setRow] = useState<Row | null>(preload ?? null);
+  const [form, setForm] = useState<SettingsForm | null>(preload !== undefined ? formOf(preload) : null);
+  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = () => {
+    setError(null);
+    port
+      .rows("settings")
+      .then(([r]) => {
+        setRow(r ?? {});
+        setForm(formOf(r ?? {}));
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  };
+  useEffect(() => {
+    if (preload === undefined) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [port]);
+
+  if (error !== null) return <Page title={t("staffnav.schoolSettings")}>{<Failed message={error} onRetry={load} />}</Page>;
+  if (row === null || form === null) return <Page title={t("staffnav.schoolSettings")}>{<Loading />}</Page>;
+
+  const set = (k: Key, v: string | boolean) => setForm({ ...form, [k]: v });
+  const { patch, problem: wrong } = patchOf(row, form, t);
+  const dirty = Object.keys(patch).length > 0;
+
+  const write = async (values: Row, before: Row) => {
+    const saved = await port.update("settings", row["id"], values);
+    const next = { ...row, ...saved };
+    setRow(next);
+    setForm(formOf(next));
+    return before;
+  };
+  const save = async () => {
+    setProblem(wrong);
+    if (wrong !== null || !dirty) return;
+    setBusy(true);
+    const before = Object.fromEntries(Object.keys(patch).map((k) => [k, row[k]]));
+    try {
+      await write(patch, before);
+      say(t("o9.saved"), () => void write(before, patch).catch((e: unknown) => setProblem(e instanceof Error ? e.message : String(e))));
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const modules = port.modules();
+  const shape = (["creator", "academy", "school"] as ModuleId[]).filter((m) => modules[m]);
+  const live = port.source === "live";
+  const num = (k: Key, hint?: string) => (
+    <Field id={`${id}-${k}`} label={t(`o9.f.${k}` as MessageKey)} {...(hint !== undefined ? { hint } : {})}>
+      <input id={`${id}-${k}`} className="in m" inputMode="numeric" value={String(form[k])} aria-describedby={hint !== undefined ? `${id}-${k}-h` : undefined} onChange={(e) => set(k, e.target.value.replace(/\D/g, ""))} />
+    </Field>
+  );
+  const grid = (children: ReactNode) => <div className="s-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>{children}</div>;
+
+  const a = (
+    <Card>
+      <H3>{t("o9.details")}</H3>
+      {grid(
+        <>
+          <Field id={`${id}-sn`} label={t("o9.f.school_name")}>
+            <input id={`${id}-sn`} className="in" maxLength={80} value={String(form.school_name)} onChange={(e) => set("school_name", e.target.value)} />
+          </Field>
+          <Field id={`${id}-sz`} label={t("o9.f.zone")}>
+            <input id={`${id}-sz`} className="in" value={String(form.zone)} onChange={(e) => set("zone", e.target.value)} />
+          </Field>
+        </>,
+      )}
+      <H3>{t("o9.age")}</H3>
+      {grid(
+        <>
+          {num("minimum_age", t("o9.minimumAgeHint"))}
+          {num("age_of_majority", t("o9.majorityHint"))}
+        </>,
+      )}
+      <H3>{t("o9.scales")}</H3>
+      <div className="tiny">
+        <Sentence
+          text={t("o9.scalesLine")}
+          parts={{
+            a: <Inline label={t("o9.f.academy_pass")} value={String(form.academy_pass)} onChange={(v) => set("academy_pass", v)} />,
+            b: <Inline label={t("o9.f.school_pass")} value={String(form.school_pass)} onChange={(v) => set("school_pass", v)} />,
+          }}
+        />
+      </div>
+      {grid(
+        <>
+          <Field id={`${id}-rd`} label={t("o9.f.release_day")}>
+            <select id={`${id}-rd`} className="in" value={String(form.release_day)} onChange={(e) => set("release_day", e.target.value)}>
+              {DAYS.map((d) => (
+                <option key={d} value={d}>
+                  {t(`o9.day.${d}` as MessageKey)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id={`${id}-gr`} label={t("o9.f.grace_days")}>
+            <span className="row" style={{ gap: 8 }}>
+              <input id={`${id}-gr`} className="in m" inputMode="numeric" value={String(form.grace_days)} onChange={(e) => set("grace_days", e.target.value.replace(/\D/g, ""))} />
+              <span className="tiny">{t("o9.days")}</span>
+            </span>
+          </Field>
+        </>,
+      )}
+    </Card>
+  );
+
+  const b = (
+    <Card>
+      <H3>{t("o9.records")}</H3>
+      <Table
+        label={t("o9.retention")}
+        cols={[t("o9.record"), t("o9.kept"), t("o9.why")]}
+        rows={[
+          ...RECORD_CLASSES.map((c) => [c.label["en-US"] ?? c.key, t(`o9.keep.${c.keep.n === 1 ? c.keep.unit.slice(0, -1) : c.keep.unit}` as MessageKey, { n: c.keep.n }), t("law" in c && c.law === "tax" ? "o9.why.tax" : "o9.why.education")]),
+          [t("o9.recordings"), t("o9.recordingsKept"), t("o9.why.revision")],
+        ]}
+      />
+      <H3>{t("o9.signIn")}</H3>
+      <div className="tiny">
+        <Sentence
+          text={t("o9.signInLine")}
+          parts={{
+            a: <Inline label={t("o9.f.keep_signed_in_days")} value={String(form.keep_signed_in_days)} onChange={(v) => set("keep_signed_in_days", v)} />,
+            b: <Inline label={t("o9.f.idle_days")} value={String(form.idle_days)} onChange={(v) => set("idle_days", v)} />,
+          }}
+        />
+      </div>
+      {live ? <NotYet what={t("o9.signInApplied")} /> : null}
+      <H3>{t("o9.players")}</H3>
+      {live ? <NotYet what={t("o9.players")} /> : <p className="tiny">{t("o9.playersLine")}</p>}
+      <div className="row" style={{ gap: 8 }}>
+        <Sentence text={t("o9.keepLine")} parts={{ a: <Inline label={t("o9.f.keep_years")} value={String(form.keep_years)} onChange={(v) => set("keep_years", v)} /> }} />
+      </div>
+      <p className="tiny">{t("o9.keepQuote", { school: String(form.school_name), n: String(form.keep_years) })}</p>
+      <H3>{t("o9.shape")}</H3>
+      <p className="tiny">
+        {shape.map((m) => t(`setup.shape.${m}` as MessageKey)).join(" · ")} ·{" "}
+        <a
+          href="#set-up"
+          onClick={(e) => {
+            e.preventDefault();
+            goStaff("setup");
+          }}
+        >
+          {t("o9.changeShape")}
+        </a>
+      </p>
+      {row["country"] === "DE" ? (
+        <>
+          <Note icon="scale">
+            <b>FernUSG.</b> {t("o9.fernusg")}
+          </Note>
+          <label htmlFor={`${id}-fu`} className="row" style={{ gap: 10, cursor: "pointer", alignItems: "flex-start" }}>
+            <input id={`${id}-fu`} type="checkbox" checked={form.fernusg_notice === true} onChange={(e) => set("fernusg_notice", e.target.checked)} />
+            <span style={{ fontWeight: 600 }}>{t("o9.f.fernusg_notice")}</span>
+          </label>
+        </>
+      ) : null}
+    </Card>
+  );
+
+  return (
+    <Page
+      title={t("staffnav.schoolSettings")}
+      {...(school !== "" ? { picker: <Picker label={t("setup.schoolPicker")} value="school" options={[{ key: "school", label: school }]} onPick={() => undefined} /> } : {})}
+      actions={
+        <Btn kind="primary" disabled={busy || !dirty} aria-busy={busy} onClick={() => void save()}>
+          {t("o9.save")}
+        </Btn>
+      }
+    >
+      {problem !== null ? (
+        <Note tone="t-danger" icon="circle-alert">
+          {problem}
+        </Note>
+      ) : null}
+      <div className="s-cols even">
+        {a}
+        {b}
+      </div>
+    </Page>
+  );
+}

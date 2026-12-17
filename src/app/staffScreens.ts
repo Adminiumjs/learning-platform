@@ -14,4 +14,5 @@ export interface ScreenProps {
 /** Each screen is its own chunk: a person loads only the screens they open. */
 export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<ScreenProps>>> = {
   setup: lazy(() => import("../screens/staff/SetUp.tsx")),
+  settings: lazy(() => import("../screens/staff/Settings.tsx")),
 };

@@ -63,6 +63,7 @@
 
 /* Layouts the O screens share: two columns from 1200 px, a grid of cards. */
 .lp .s-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+@media (min-width: 1200px) { .lp .s-cols.even { grid-template-columns: 1fr 1fr; align-items: stretch; } }
 @media (max-width: 1199px) { .lp .s-cols { grid-template-columns: 1fr; } }
 .lp .s-grid { display: grid; gap: 16px; }
 .lp .s-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 12px; }

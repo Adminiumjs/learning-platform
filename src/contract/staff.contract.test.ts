@@ -11,6 +11,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
+import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -89,6 +90,25 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await expect(saveStep(port, 2, input(row!), t)).rejects.toThrow();
           await expect(port.setPart("school", false)).rejects.toThrow();
           expect((await at.port("owner")).modules()["school"]).toBe(true);
+        });
+      });
+
+      describe("O9 school settings", () => {
+        it("the owner saves the pass marks, the grace, the sign-in limits; they read back on this engine", async () => {
+          const port = await at.port("owner");
+          const [row] = await port.rows("settings");
+          expect(row).toMatchObject({ academy_pass: 60, school_pass: 10, grace_days: 0 });
+          const { patch, problem } = patchOf(row!, { ...formOf(row!), academy_pass: "65", school_pass: "12", grace_days: "2", idle_days: "5", release_day: "tue" }, t);
+          expect(problem).toBeNull();
+          await port.update("settings", row!["id"], patch);
+          expect((await (await at.port("owner")).rows("settings"))[0]).toMatchObject({ academy_pass: 65, school_pass: 12, grace_days: 2, idle_days: 5, release_day: "tue" });
+        });
+        it("the head and the office are refused", async () => {
+          for (const who of ["head", "office"] as const) {
+            const port = await at.port(who);
+            const [row] = await port.rows("settings");
+            await expect(port.update("settings", row!["id"], { grace_days: 9 })).rejects.toThrow();
+          }
         });
       });
     });
