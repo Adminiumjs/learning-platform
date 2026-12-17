@@ -20,19 +20,19 @@ const zoneFor = (v: string, zone: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? "U
 const parts = (f: Intl.DateTimeFormat, d: Date) => Object.fromEntries(f.formatToParts(d).map((p) => [p.type, p.value]));
 
 /** "Tue 13 Oct". */
-export function fmtDay(v: string, zone: string, locale = "en-GB"): string {
+export function fmtDay(v: string, zone: string, locale = "en-US"): string {
   const p = parts(dtf(locale, zoneFor(v, zone), { weekday: "short", day: "numeric", month: "short" }), asInstant(v));
   return `${p["weekday"]} ${p["day"]} ${p["month"]}`;
 }
 
 /** "13 Oct 2026". */
-export function fmtDate(v: string, zone: string, locale = "en-GB"): string {
+export function fmtDate(v: string, zone: string, locale = "en-US"): string {
   const p = parts(dtf(locale, zoneFor(v, zone), { day: "numeric", month: "short", year: "numeric" }), asInstant(v));
   return `${p["day"]} ${p["month"]} ${p["year"]}`;
 }
 
 /** "19:00". */
-export function fmtTime(v: string, zone: string, locale = "en-GB"): string {
+export function fmtTime(v: string, zone: string, locale = "en-US"): string {
   return dtf(locale, zone, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(v));
 }
 
@@ -43,7 +43,7 @@ export function dayIn(v: string, zone: string): string {
 }
 
 /** "€1,609.00", in the school's currency. */
-export function fmtMoney(amount: number, currency: string, locale = "en-GB"): string {
+export function fmtMoney(amount: number, currency: string, locale = "en-US"): string {
   return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount);
 }
 

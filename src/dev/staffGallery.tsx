@@ -11,6 +11,7 @@ import "../styles/classroom.css";
 
 import { StaffApp } from "../app/StaffApp.tsx";
 import SetUp from "../screens/staff/SetUp.tsx";
+import Reports from "../screens/staff/Reports.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
@@ -111,6 +112,8 @@ const setUp = (n: number) => {
 };
 
 const BOARDS: Record<string, () => ReactNode> = {
+  o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
+  "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),
   "o9-de": () => owned("settings", <Settings port={sampleStaff("ines")} preload={{ ...sampleRows()["settings"]![0]!, country: "DE", school_name: "Brücke Sprachen" }} />),
   o11: () => setUp(1),

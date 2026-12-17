@@ -30,7 +30,25 @@ export const canAs = (role: StaffRole) => (table: string, action: TableAction): 
   role === "owner" || (granted.get(role)?.has(`table:@${table}:${action}`) ?? false);
 
 export function sampleExtra(): SampleExtra {
-  return { factor: Object.fromEntries((D.STAFF as { id: string; factor: boolean }[]).map((s) => [s.id, s.factor])) };
+  type Inv = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; way?: string; reverseCharge?: boolean; seats?: number; perSeat?: number };
+  return {
+    factor: Object.fromEntries((D.STAFF as { id: string; factor: boolean }[]).map((s) => [s.id, s.factor])),
+    // The comps keep money in cents.
+    invoices: (D.INVOICES as Inv[]).map((i) => ({
+      no: i.no,
+      to: i.to,
+      student: i.student ?? null,
+      what: i.what,
+      amount: i.amount / 100,
+      state: i.state,
+      due: i.due ?? null,
+      paid: i.paid ?? null,
+      way: i.way ?? null,
+      reverseCharge: i.reverseCharge === true,
+      seats: i.seats ?? null,
+      perSeat: i.perSeat === undefined ? null : i.perSeat / 100,
+    })),
+  };
 }
 
 export function sampleStaff(persona: Persona = "ines"): StaffPort {

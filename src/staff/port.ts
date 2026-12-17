@@ -29,6 +29,8 @@ export interface StaffMe {
 export interface SampleExtra {
   /** Who has a second factor set, by staff `user_id` (O4). */
   factor: Record<string, boolean>;
+  /** The school's invoices (the Invoices add-on, CR-INV-1/2): O5, and O8's "Fees outstanding". Amounts in units. */
+  invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null }[];
 }
 
 export interface StaffPort {

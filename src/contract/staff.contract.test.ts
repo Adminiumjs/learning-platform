@@ -11,7 +11,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
+import { figuresFromRows } from "../reports/o8.ts";
+import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
+import { dayIn } from "../staff/format.ts";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -109,6 +112,19 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
             const [row] = await port.rows("settings");
             await expect(port.update("settings", row!["id"], { grace_days: 9 })).rejects.toThrow();
           }
+        });
+      });
+
+      describe("O8 reports", () => {
+        it("each role that has Reports gets the engine's figures through the screen's port", async () => {
+          const owner = await at.port("owner");
+          const all: Record<string, Record<string, unknown>[]> = {};
+          for (const ref of ["terms", "classes", "sessions", "settings", "courses", "payments", "enrolments", "attendance", "grades"]) all[ref] = await owner.rows(ref);
+          const data = { terms: all["terms"]!, classes: all["classes"]!, sessions: all["sessions"]!, settings: all["settings"]![0]! };
+          const today = owner.today();
+          const scope = scopeFor(currentTerm(data.terms, "2026-10-13")!, data, today, null);
+          const expected = figuresFromRows({ ...scope, connectionId: at.connectionId, table: (r) => r }, all, (v) => (v === null || v === undefined ? null : String(v).length === 10 ? String(v) : dayIn(String(v), owner.zone())));
+          for (const who of ["owner", "office", "finance", "head"] as const) expect(await (await at.port(who)).reports(scope), who).toEqual(expected);
         });
       });
     });
