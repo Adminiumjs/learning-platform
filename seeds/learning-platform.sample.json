@@ -6605,7 +6605,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6618,7 +6623,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6631,7 +6641,8 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "absent",
-          "by": "staff"
+          "by": "staff",
+          "recorded_notice_at": null
         },
         {
           "session_id": {
@@ -6644,7 +6655,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6657,7 +6673,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6670,7 +6691,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -6683,7 +6709,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6696,7 +6727,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6709,7 +6745,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6722,7 +6763,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6735,7 +6781,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6748,7 +6799,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6761,7 +6817,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6774,7 +6835,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6787,7 +6853,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6800,7 +6871,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6813,7 +6889,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6826,7 +6907,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6839,7 +6925,8 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "absent",
-          "by": "staff"
+          "by": "staff",
+          "recorded_notice_at": null
         },
         {
           "session_id": {
@@ -6852,7 +6939,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6865,7 +6957,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6878,7 +6975,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6891,7 +6993,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6904,7 +7011,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6917,7 +7029,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -6930,7 +7047,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6943,7 +7065,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6956,7 +7083,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -26,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6969,7 +7101,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6982,7 +7119,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -6995,7 +7137,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -7008,7 +7155,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7021,7 +7173,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7034,7 +7191,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7047,7 +7209,8 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "absent",
-          "by": "staff"
+          "by": "staff",
+          "recorded_notice_at": null
         },
         {
           "session_id": {
@@ -7060,7 +7223,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7073,7 +7241,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7086,7 +7259,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7099,7 +7277,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7112,7 +7295,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7125,7 +7313,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7138,7 +7331,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -21,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7151,7 +7349,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7164,7 +7367,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7177,7 +7385,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7190,7 +7403,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7203,7 +7421,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7216,7 +7439,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7229,7 +7457,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7242,7 +7475,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -7255,7 +7493,8 @@
             "@ref": "person:omar-benali"
           },
           "mark": "absent",
-          "by": "staff"
+          "by": "staff",
+          "recorded_notice_at": null
         },
         {
           "session_id": {
@@ -7268,7 +7507,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7281,7 +7525,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7294,7 +7543,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7307,7 +7561,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7320,7 +7579,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -19,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7333,7 +7597,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7346,7 +7615,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7359,7 +7633,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7372,7 +7651,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7385,7 +7669,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7398,7 +7687,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7411,7 +7705,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7424,7 +7723,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7437,7 +7741,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7450,7 +7759,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7463,7 +7777,8 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "absent",
-          "by": "staff"
+          "by": "staff",
+          "recorded_notice_at": null
         },
         {
           "session_id": {
@@ -7476,7 +7791,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7489,7 +7809,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -7502,7 +7827,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -14,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7515,7 +7845,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7528,7 +7863,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7541,7 +7881,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7554,7 +7899,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7567,7 +7917,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -7580,7 +7935,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7593,7 +7953,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7606,7 +7971,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7619,7 +7989,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7632,7 +8007,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7645,7 +8025,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7658,7 +8043,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7671,7 +8061,8 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "absent",
-          "by": "staff"
+          "by": "staff",
+          "recorded_notice_at": null
         },
         {
           "session_id": {
@@ -7684,7 +8075,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7697,7 +8093,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7710,7 +8111,12 @@
             "@ref": "person:joana"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7723,7 +8129,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7736,7 +8147,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7749,7 +8165,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7762,7 +8183,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7775,7 +8201,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7788,7 +8219,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7801,7 +8237,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7814,7 +8255,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -7827,7 +8273,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7840,7 +8291,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7853,7 +8309,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7866,7 +8327,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -7,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7879,7 +8345,12 @@
             "@ref": "person:aylin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7892,7 +8363,12 @@
             "@ref": "person:joana"
           },
           "mark": "late",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "19:09"
+          }
         },
         {
           "session_id": {
@@ -7905,7 +8381,12 @@
             "@ref": "person:rafael-gomes"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7918,7 +8399,12 @@
             "@ref": "person:mei-lin"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7931,7 +8417,12 @@
             "@ref": "person:lucas-ferreira"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7944,7 +8435,12 @@
             "@ref": "person:amara-okeke"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7957,7 +8453,12 @@
             "@ref": "person:sven-larsson"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7970,7 +8471,12 @@
             "@ref": "person:chiara-bianchi"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7983,7 +8489,12 @@
             "@ref": "person:omar-benali"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -7996,7 +8507,12 @@
             "@ref": "person:elif-kaya"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -8009,7 +8525,12 @@
             "@ref": "person:tiago-almeida"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -8022,7 +8543,12 @@
             "@ref": "person:nadia-petrova"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -8035,7 +8561,12 @@
             "@ref": "person:kenji-sato"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {
@@ -8048,7 +8579,12 @@
             "@ref": "person:fatima-zahra"
           },
           "mark": "present",
-          "by": "code"
+          "by": "code",
+          "recorded_notice_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "18:58"
+          }
         },
         {
           "session_id": {

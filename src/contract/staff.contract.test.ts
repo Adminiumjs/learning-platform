@@ -27,6 +27,7 @@ import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights 
 import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate } from "../screens/staff/Certificates.tsx";
 import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/staff/Peer.tsx";
 import { wallIn } from "../staff/format.ts";
+import { addRecording, loadRecordings, recordingsOf } from "../screens/staff/Recordings.tsx";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -398,6 +399,24 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
             expect(String(sub["person_id"])).not.toBe(String(x["reviewer_id"]));
           }
           expect(await assignReviewers(teacher, d, a["id"], now, t)).toBe(0);
+        });
+      });
+      describe("recordings (T18)", () => {
+        it("the teacher adds a past recorded session's link, kept the school's days, and removes it now", async () => {
+          const teacher = await at.port("teacher");
+          let d = await loadRecordings(teacher);
+          const b1 = d.classes.find((c) => String(c["name"]).startsWith("B1 Evenings"))!;
+          const now = new Date().toISOString();
+          const s6 = d.sessions.find((x) => String(x["class_id"]) === String(b1["id"]) && Number(x["n"]) === 6)!;
+          const row = await addRecording(teacher, d, s6["id"], `https://meet.example.com/recordings/${engine}-6`, now, t);
+          expect(row).toMatchObject({ kind: "link" });
+          d = await loadRecordings(teacher);
+          const line = recordingsOf(d, b1["id"], teacher.today()).find((l) => String(l.row["id"]) === String(row["id"]))!;
+          expect(line.left).toBeLessThanOrEqual(90);
+          expect(line.left).toBeGreaterThan(60);
+          await expect(addRecording(teacher, d, s6["id"], "https://meet.example.com/again", now, t)).rejects.toThrow("already has");
+          await teacher.remove("recordings", row["id"]);
+          expect((await loadRecordings(teacher)).recordings.some((r) => String(r["id"]) === String(row["id"]))).toBe(false);
         });
       });
       describe("E14 certificates (T18)", () => {

@@ -18,7 +18,7 @@ import { goStaff, say, useStaff } from "../../staff/state.ts";
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /** The columns this screen edits, as the form holds them (text, so a half-typed number is kept as typed). */
-export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "fernusg_notice"] as const;
+export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "fernusg_notice"] as const;
 type Key = (typeof EDITED)[number];
 export type SettingsForm = Record<Key, string | boolean>;
 
@@ -32,6 +32,8 @@ const NUMBERS: Partial<Record<Key, [number, number]>> = {
   keep_signed_in_days: [1, 30],
   idle_days: [1, 7],
   keep_years: [1, 50],
+  // A recording is for revision: at most a year (D28).
+  recordings_keep_days: [1, 365],
 };
 
 export const formOf = (row: Row): SettingsForm =>
@@ -202,7 +204,7 @@ export default function Settings({ port, preload }: ScreenProps & { preload?: Ro
         cols={[t("o9.record"), t("o9.kept"), t("o9.why")]}
         rows={[
           ...RECORD_CLASSES.map((c) => [c.label["en-US"] ?? c.key, t(`o9.keep.${c.keep.n === 1 ? c.keep.unit.slice(0, -1) : c.keep.unit}` as MessageKey, { n: c.keep.n }), t("law" in c && c.law === "tax" ? "o9.why.tax" : "o9.why.education")]),
-          [t("o9.recordings"), t("o9.recordingsKept"), t("o9.why.revision")],
+          [t("o9.recordings"), <Sentence text={t("o9.recordingsKept")} parts={{ a: <Inline label={t("o9.f.recordings_keep_days")} value={String(form.recordings_keep_days)} onChange={(v) => set("recordings_keep_days", v)} /> }} />, t("o9.why.revision")],
         ]}
       />
       <H3>{t("o9.signIn")}</H3>

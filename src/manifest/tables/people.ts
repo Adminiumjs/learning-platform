@@ -41,6 +41,8 @@ export const SETTINGS: Table = table(
     // Keep me signed in (Q20, LA13): at most 30 days, at most 7 idle.
     int("keep_signed_in_days", "Keep me signed in (days)", { default: 30 }),
     int("idle_days", "Signed out after idle (days)", { default: 7 }),
+    // A live class's recording is kept this many days after the class, then removed (D19, D28; T18).
+    int("recordings_keep_days", "Recordings kept for (days)", { default: 90 }),
     choice("release_day", "Weekly release day", { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }, { default: "mon" }),
     hhmm("release_time", "Release time"),
     // Grading (O9): the academy marks in percent, the school out of 20; each kind with its pass mark (O8's "Passing so far").

@@ -94,6 +94,7 @@ CREATE TABLE learning_platform_settings (
   "keep_years" INTEGER NOT NULL DEFAULT 5,
   "keep_signed_in_days" INTEGER NOT NULL DEFAULT 30,
   "idle_days" INTEGER NOT NULL DEFAULT 7,
+  "recordings_keep_days" INTEGER NOT NULL DEFAULT 90,
   "release_day" TEXT NOT NULL DEFAULT 'mon' CHECK ("release_day" IN ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')),
   "release_time" VARCHAR(5) NOT NULL,
   "academy_pass" INTEGER NOT NULL DEFAULT 60,

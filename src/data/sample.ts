@@ -59,6 +59,12 @@ const day = (date: string) => ({ "@day": D.daysBetween(TODAY, date) as number, "
 /** A wall time on the school's clock. */
 const wall = (date: string, time: string) => ({ ...day(date), "@time": time });
 const at = (moment: { date: string; time: string }) => wall(moment.date, moment.time);
+/** "19:00" moved by minutes, on the same day ("18:58", "19:09"). */
+const addMinutes = (hhmm: string, minutes: number) => {
+  const [h, m] = hhmm.split(":").map(Number) as [number, number];
+  const t = Math.min(Math.max(h * 60 + m + minutes, 0), 23 * 60 + 59);
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+};
 const ref = (label: string) => ({ "@ref": label });
 /** A year level's label: its name, as a label may spell it ("Teen B1" → "year:teen-b1"). */
 const yearLabel = (name: string) => `year:${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -550,7 +556,11 @@ export function buildSample(): SampleBundle {
   const leoMonday = SESSIONS["c8"]!.find((s) => s.date === "2026-10-12")!;
   put("attendance", [
     ...done.flatMap((n) =>
-      ATTENDANCE[String(n)]!.map((a) => ({ session_id: ref(`session:c7:${String(n)}`), class_id: ref("class:c7"), person_id: personRef(a.name), mark: a.mark, by: a.mark === "absent" ? "staff" : "code" })),
+      // B1 Evenings is recorded: a student who joins by the code was shown the notice first (D19, LM22).
+      ATTENDANCE[String(n)]!.map((a) => {
+        const s = SESSIONS["c7"]!.find((x) => x.n === n)!;
+        return { session_id: ref(`session:c7:${String(n)}`), class_id: ref("class:c7"), person_id: personRef(a.name), mark: a.mark, by: a.mark === "absent" ? "staff" : "code", recorded_notice_at: a.mark === "absent" ? null : wall(s.date, a.mark === "late" ? addMinutes(s.from, 9) : addMinutes(s.from, -2)) };
+      }),
     ),
     // The teen classes' week before (P2 F "Leo's week"): everyone present.
     ...(["c8", "c9"] as const).flatMap((c) =>

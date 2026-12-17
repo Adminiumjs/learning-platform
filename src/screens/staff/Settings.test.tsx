@@ -26,6 +26,8 @@ describe("O9 saving", () => {
     const r = await row();
     expect(patchOf(r, { ...form, keep_signed_in_days: "31" }, t).problem).toBe("Days kept signed in: a whole number from 1 to 30.");
     expect(patchOf(r, { ...form, idle_days: "8" }, t).problem).toBe("Days without a visit: a whole number from 1 to 7.");
+    expect(patchOf(r, { ...form, recordings_keep_days: "400" }, t).problem).toBe("Days a recording is kept: a whole number from 1 to 365.");
+    expect(patchOf(r, { ...form, recordings_keep_days: "30" }, t).patch).toEqual({ recordings_keep_days: 30 });
     expect(patchOf(r, { ...form, school_pass: "21" }, t).problem).toBe("School pass mark: a whole number from 0 to 20.");
     expect(patchOf(r, { ...form, minimum_age: "19" }, t).problem).toBe("The minimum age can’t be over the age of majority.");
     expect(patchOf(r, { ...form, school_name: "  " }, t).problem).toBe("Give your school a name.");

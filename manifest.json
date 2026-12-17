@@ -343,6 +343,14 @@
             "default": 7
           },
           {
+            "ref": "recordings_keep_days",
+            "type": "int",
+            "label": {
+              "en-US": "Recordings kept for (days)"
+            },
+            "default": 90
+          },
+          {
             "ref": "release_day",
             "type": "enum",
             "enum": [

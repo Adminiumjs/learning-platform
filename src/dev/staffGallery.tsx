@@ -24,6 +24,7 @@ import Settings from "../screens/staff/Settings.tsx";
 import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
+import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
 import { Frame, Page, Picker } from "../staff/Frame.tsx";
@@ -145,6 +146,10 @@ const courseId = (title: string) => String(sampleRows()["courses"]!.find((c) => 
 const daniel = sampleStaff("daniel");
 const peer = await loadPeer(daniel);
 const unit3 = peer.assignments.find((a) => a["title"] === "Unit 3 opinion paragraph")!;
+// T18 recordings: B1 Evenings' session 9, once it has ended.
+const rec = await loadRecordings(daniel);
+const b1Class = rec.classes.find((c) => String(c["name"]).startsWith("B1 Evenings"))!;
+const session9 = rec.sessions.find((x) => x["class_id"] === b1Class["id"] && x["n"] === 9)!;
 
 const BOARDS: Record<string, () => ReactNode> = {
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
@@ -160,6 +165,9 @@ const BOARDS: Record<string, () => ReactNode> = {
   // T18: the peer review panels T15 mounts (E4's lesson kind, E8's context, who reviewed whom), shown here on their own.
   "e4-peer": () => owned("gradebook", <Page title="Lesson editor" sub="Unit 3 · Peer review · paragraph"><PeerSettings port={daniel} d={peer} assignment={unit3} onSaved={nop} /></Page>, "daniel"),
   "e8-peer": () => owned("gradebook", <Page title="Grading"><PeerRoster port={daniel} d={peer} assignmentId={unit3["id"]} now="2026-10-13T08:20:00.000Z" onChanged={nop} /><Card><PeerContext d={peer} personId={peer.people.find((p) => p["name"] === "Elif Kaya")!["id"]} /></Card></Page>, "daniel"),
+  // T18: E7's After (the comp's 440 px panel) and a class's recordings, for T15's live class.
+  "e7-after": () => owned("gradebook", <Page title="Live class"><div className="card pad" style={{ maxWidth: 440 }}><RecordingAdd port={daniel} d={rec} sessionId={session9["id"]} now="2026-10-13T20:00:00.000Z" onAdded={nop} /></div></Page>, "daniel"),
+  "e7-recordings": () => owned("gradebook", <Page title="Classes"><ClassRecordings port={daniel} d={rec} classId={b1Class["id"]} onChanged={nop} /></Page>, "daniel"),
   o3: () => owned("admissions", <Admissions port={sampleStaff("rui")} />, "rui"),
   "o3-confirm": () => owned("admissions", <Admissions port={sampleStaff("rui")} sheet={{ confirm: "3" }} />, "rui"),
   "o3-active": () =>
