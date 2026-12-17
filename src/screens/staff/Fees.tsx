@@ -1,0 +1,226 @@
+/**
+ * O5 Fees (the school; finance and the head; comp P5 O5, `designs/plan-92/build/p5.mjs:72–80`). A class's term
+ * invoices, an outside payment recorded against one, the pause-access switch (D38), a credit note on a refund
+ * (CR-INV-1) and a B2B invoice with reverse charge (CR-INV-2). Invoices are the Invoices add-on's: on the sample they
+ * are the comps' (`extra.invoices`); on live the screen waits, and says so. The payment itself is a `payments` row,
+ * the office's and finance's own. Map: `workplan/92-t16/12-o5.md`.
+ */
+import { useId, useState } from "react";
+
+import type { ScreenProps } from "../../app/staffScreens.ts";
+import { Check } from "../../components/ui.tsx";
+import { useI18n, type T } from "../../i18n/index.tsx";
+import { Page, Picker } from "../../staff/Frame.tsx";
+import { fmtDay, fmtMoney } from "../../staff/format.ts";
+import { Btn, Card, Chip, Dialog, Field, Note, NotYet, Table } from "../../staff/parts.tsx";
+import type { SampleExtra, StaffPort } from "../../staff/port.ts";
+import { say } from "../../staff/state.ts";
+
+type Invoice = SampleExtra["invoices"][number];
+export type Way = "bank" | "cash" | "other";
+const WAY_KEY = { bank: "o5.way.bank", cash: "o5.way.cash", other: "o5.way.other" } as const;
+
+/** Term fees by what they charge ("Teen B1 · Term 1 fee"); a company's seats are B2B, shown on their own. */
+export function feeGroups(invoices: Invoice[]): { what: string; invoices: Invoice[] }[] {
+  const out = new Map<string, Invoice[]>();
+  for (const i of invoices.filter((x) => x.seats === null)) out.set(i.what, [...(out.get(i.what) ?? []), i]);
+  return [...out].map(([what, list]) => ({ what, invoices: list }));
+}
+export const totals = (list: Invoice[]) => ({ n: list.length, amount: Math.round(list.reduce((a, i) => a + i.amount, 0) * 100) / 100, paid: list.filter((i) => i.state === "paid").length, due: list.filter((i) => i.state === "due").length });
+
+/**
+ * An outside payment against an invoice: a `payments` row (bank transfer, cash or other, on a day up to today), then
+ * the invoice marked paid. The second half is the Invoices add-on's; on the sample it changes the drawn invoice.
+ */
+export async function recordPayment(port: StaffPort, inv: Invoice, way: Way, on: string, t: T): Promise<void> {
+  if (inv.state === "paid") throw new Error(t("o5.alreadyPaid", { no: inv.no }));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > port.today()) throw new Error(t("o6.payDay"));
+  const invoices = port.extra?.invoices;
+  if (invoices === undefined) throw new Error(t("o5.addOn"));
+  await port.create("payments", { amount: inv.amount, currency: port.currency(), method: way, paid_at: `${on}T12:00:00.000Z` });
+  Object.assign(inv, { state: "paid", paid: on, way: t("o5.recordedWay", { way: t(WAY_KEY[way]).toLowerCase() }), recordedBy: port.me().id });
+}
+
+export default function Fees({ port, record: startRecord = null }: ScreenProps & { record?: string | null }) {
+  const { t } = useI18n();
+  const id = useId();
+  const [, setTick] = useState(0);
+  const [recording, setRecording] = useState<string | null>(startRecord);
+  const [more, setMore] = useState(false);
+  const extra = port.extra;
+  const title = t("staffnav.fees");
+  if (extra === null)
+    return (
+      <Page title={title}>
+        <Card>
+          <NotYet what={t("o5.addOn")} />
+        </Card>
+      </Page>
+    );
+
+  const zone = port.zone();
+  const money = (n: number) => <span className="m">{fmtMoney(n, port.currency())}</span>;
+  const me = port.me();
+  const canRecord = me.can("payments", "create");
+  const groups = feeGroups(extra.invoices);
+  const term = groups[0]?.what.split(" · ")[1]?.replace(/ fee$/, "") ?? "";
+  const picker = <Picker label={t("o8.term")} value="t" options={[{ key: "t", label: `2026/27 · ${term}` }]} onPick={() => undefined} />;
+
+  const lists = groups.map((g) => {
+    const s = totals(g.invoices);
+    const shown = more ? g.invoices : g.invoices.slice(0, 6);
+    return (
+      <Card key={g.what} title={t("o5.groupTitle", { what: g.what.replace(/ · /, " ").replace(/ fee$/, ""), n: s.n, amount: fmtMoney(s.amount, port.currency()), paid: s.paid, due: s.due })}>
+        <Table
+          label={t("o5.invoices")}
+          cols={[t("o5.invoice"), t("o7.student"), t("o6.amount"), t("o5.state"), ""]}
+          rowKey={(i) => shown[i]!.no}
+          rows={shown.map((i) => [
+            <span className="m">{i.no}</span>,
+            i.student ?? i.to,
+            money(i.amount),
+            i.state === "paid" ? <Chip tone="t-pos">{t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.dueOn", { day: i.due === null ? "—" : fmtDay(i.due, zone) })}</Chip>,
+            i.state === "due" && canRecord ? (
+              <Btn small onClick={() => setRecording(i.no)}>
+                {t("o5.record")}
+              </Btn>
+            ) : (
+              ""
+            ),
+          ])}
+        />
+        {g.invoices.length > 6 && !more ? (
+          <p className="tiny">
+            <button type="button" className="linklike" style={{ font: "inherit" }} onClick={() => setMore(true)}>
+              {t("o5.andMore", { n: g.invoices.length - 6 })}
+            </button>
+          </p>
+        ) : null}
+        <Check
+          id={`${id}-pause`}
+          checked={extra.pauseOverdue}
+          onChange={(on) => {
+            extra.pauseOverdue = on;
+            setTick((n) => n + 1);
+            say(on ? t("o5.pauseOn") : t("o5.pauseOff"));
+          }}
+          label={t("o5.pause")}
+          sub={t("o5.pauseHint")}
+        />
+      </Card>
+    );
+  });
+
+  const cn = extra.creditNotes[0];
+  const cnInvoice = cn === undefined ? undefined : extra.invoices.find((i) => i.no === cn.invoice);
+  const b2b = extra.invoices.find((i) => i.reverseCharge);
+  const staffName = (sid: string | null) => (sid === null ? "" : sid === me.id ? me.name.split(" ")[0]! : sid.charAt(0).toUpperCase() + sid.slice(1));
+  const side = (
+    <div className="col" style={{ gap: 16 }}>
+      {cn !== undefined ? (
+        <Card title={t("o5.creditNote")} right={<span className="m">{cn.no}</span>}>
+          <p>
+            {t("o5.for")} <span className="m">{cn.invoice}</span> · {cnInvoice?.student ?? cnInvoice?.to ?? ""} · <b className="m">{fmtMoney(cn.amount, port.currency())}</b>
+          </p>
+          <p className="tiny">{cn.why}</p>
+          <Note icon="file-text">{t("o5.stayPaid")}</Note>
+        </Card>
+      ) : null}
+      {b2b !== undefined ? (
+        <Card title={t("o5.b2b")} right={<span className="m">{b2b.no}</span>}>
+          <p>
+            <b>{b2b.to}</b>
+            {b2b.place !== null ? ` · ${b2b.place}` : ""}
+            {b2b.vatNo !== null ? (
+              <>
+                {" "}
+                · {t("o5.vat")} <span className="m">{b2b.vatNo}</span>
+              </>
+            ) : null}
+          </p>
+          <p>
+            <span className="m">{b2b.seats}</span> {t("o5.seatsTimes")} <span className="m">{fmtMoney(b2b.perSeat ?? 0, port.currency())}</span> {t("o5.netEquals")} <b className="m">{fmtMoney(b2b.amount, port.currency())}</b>
+          </p>
+          <p className="tiny">{t("o5.reverseCharge")}</p>
+          {b2b.state === "paid" ? <Chip tone="t-pos">{b2b.recordedBy !== null ? t("o5.paidBy", { name: staffName(b2b.recordedBy) }) : t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.due")}</Chip>}
+        </Card>
+      ) : null}
+    </div>
+  );
+
+  const inv = recording === null ? undefined : extra.invoices.find((i) => i.no === recording);
+  return (
+    <Page title={title} picker={picker}>
+      <div className="s-cols r15">
+        <div className="col" style={{ gap: 16 }}>
+          {lists.length === 0 ? <Note>{t("o5.none")}</Note> : lists}
+        </div>
+        {side}
+      </div>
+      {inv !== undefined ? <RecordDialog port={port} inv={inv} onClose={() => setRecording(null)} onDone={() => setTick((n) => n + 1)} /> : null}
+    </Page>
+  );
+}
+
+function RecordDialog({ port, inv, onClose, onDone }: { port: StaffPort; inv: Invoice; onClose: () => void; onDone: () => void }) {
+  const { t } = useI18n();
+  const id = useId();
+  const [way, setWay] = useState<Way>("bank");
+  const [on, setOn] = useState(port.today());
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  return (
+    <Dialog
+      title={t("o5.recordFor", { no: inv.no })}
+      width={460}
+      onClose={onClose}
+      foot={
+        <>
+          <Btn kind="quiet" onClick={onClose}>
+            {t("o3.cancel")}
+          </Btn>
+          <Btn
+            kind="primary"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              setProblem(null);
+              recordPayment(port, inv, way, on, t)
+                .then(() => {
+                  say(t("o5.recorded", { no: inv.no }));
+                  onDone();
+                  onClose();
+                })
+                .catch((e: unknown) => setProblem(e instanceof Error ? e.message : String(e)))
+                .finally(() => setBusy(false));
+            }}
+          >
+            {t("o5.record")}
+          </Btn>
+        </>
+      }
+    >
+      <p className="sub">
+        {inv.student ?? inv.to} · <b className="m">{fmtMoney(inv.amount, port.currency())}</b>
+      </p>
+      <Field id={`${id}-w`} label={t("o6.paidWith")}>
+        <select id={`${id}-w`} className="in" value={way} onChange={(e) => setWay(e.target.value as Way)}>
+          {(["bank", "cash", "other"] as const).map((w) => (
+            <option key={w} value={w}>
+              {t(WAY_KEY[w])}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field id={`${id}-d`} label={t("o6.on")}>
+        <input id={`${id}-d`} className="in m" type="date" value={on} max={port.today()} onChange={(e) => setOn(e.target.value)} />
+      </Field>
+      <p className="tiny">{t("o5.outside")}</p>
+      {problem !== null ? (
+        <Note tone="t-danger" icon="circle-alert">
+          {problem}
+        </Note>
+      ) : null}
+    </Dialog>
+  );
+}

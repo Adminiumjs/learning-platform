@@ -48,7 +48,7 @@ function sampleEarnings(): SampleExtra["earnings"] {
 }
 
 export function sampleExtra(): SampleExtra {
-  type Inv = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; way?: string; reverseCharge?: boolean; seats?: number; perSeat?: number };
+  type Inv = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; way?: string; reverseCharge?: boolean; seats?: number; perSeat?: number; recordedBy?: string };
   return {
     factor: Object.fromEntries((D.STAFF as { id: string; factor: boolean }[]).map((s) => [s.id, s.factor])),
     members: sampleMembers(),
@@ -69,7 +69,13 @@ export function sampleExtra(): SampleExtra {
       reverseCharge: i.reverseCharge === true,
       seats: i.seats ?? null,
       perSeat: i.perSeat === undefined ? null : i.perSeat / 100,
+      recordedBy: i.recordedBy ?? null,
+      // The comps' B2B customer: where it is and its VAT number (P5-O5).
+      place: i.reverseCharge === true ? "Vigo, Spain" : null,
+      vatNo: i.reverseCharge === true ? "ES-B00000000" : null,
     })),
+    creditNotes: (D.CREDIT_NOTES as { no: string; invoice: string; amount: number; date: string; why: string }[]).map((c) => ({ ...c, amount: c.amount / 100 })),
+    pauseOverdue: false,
   };
 }
 

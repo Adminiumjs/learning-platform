@@ -17,6 +17,7 @@ import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes from "../screens/staff/Programmes.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
 import Earnings from "../screens/staff/Earnings.tsx";
+import Fees from "../screens/staff/Fees.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
@@ -168,6 +169,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o6-kofi": () => owned("earnings", <Earnings port={sampleStaff("kofi")} />, "kofi"),
   "o6-payout1": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} payout={1} />, "beatriz"),
   "o6-payout2": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} payout={2} />, "beatriz"),
+  o5: () => owned("fees", <Fees port={sampleStaff("beatriz")} />, "beatriz"),
+  "o5-record": () => owned("fees", <Fees port={sampleStaff("beatriz")} record="TSR-2026-0143" />, "beatriz"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),
