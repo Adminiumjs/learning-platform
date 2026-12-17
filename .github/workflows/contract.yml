@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Learning Platform's own checks — beside `ci.yml`, which is the fleet's synced
+# workflow (build, the suite, the manifest) and is never hand-edited.
+#
+#   the contract   `src/contract/contract.test.ts`: this repo's manifest and
+#                  sample installed on a BUILT Adminium on SQLite, Postgres and
+#                  MySQL — the plan, the install from nothing, the sample added,
+#                  strangers refused, an update with nothing changed, the
+#                  sample removed. It skips without the checkout; here
+#                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure.
+#
+# Adminium is taken at `ADMINIUM_REF`, the release this version of the app asks
+# for (manifest.json's floor). No add-on is packed yet: the ones it suggests are
+# offered and none is needed. The product checkout is moved out of the
+# workspace before the suite runs: vitest collects every `*.test.ts` under the
+# repo root, and the product's own suites are not this repo's to run.
+
+name: contract
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  ADMINIUM_REF: v0.4.0-rc.14
+
+jobs:
+  contract:
+    name: three-engine contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The pin is the floor: a change that raises one and not the other fails here.
+      - name: The Adminium pin is the manifest's floor
+        run: |
+          floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
+          test "v$floor" = "$ADMINIUM_REF" || { echo "manifest.json floors on $floor, the contract pins $ADMINIUM_REF" >&2; exit 1; }
+
+      - name: Check out Adminium
+        uses: actions/checkout@v4
+        with:
+          repository: MoSofi/Adminium
+          ref: ${{ env.ADMINIUM_REF }}
+          path: .adminium-product
+
+      - name: Build Adminium (the server, the dashboard, the e2e boot)
+        run: |
+          cd .adminium-product
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter="@adminium/e2e..."
+
+      - name: Move the checkout out of the workspace
+        run: mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
+
+      - name: Types
+        run: npx tsc -b
+
+      - name: The suite, with the contract on three engines
+        env:
+          ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
+          ADMINIUM_REQUIRE_CONTRACT: "1"
+          TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+          TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
+        run: npx vitest run

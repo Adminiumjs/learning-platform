@@ -219,7 +219,8 @@ export function buildSample(): SampleBundle {
       address: S.address,
       country: "PT",
       email: "office@example.com",
-      phone: S.phone,
+      // The comps' number, without its SAMPLE mark: a phone column takes digits.
+      phone: S.phone.replace(/ \(SAMPLE\)$/, ""),
       zone: S.zone,
       currency: S.currency,
       language: "en",

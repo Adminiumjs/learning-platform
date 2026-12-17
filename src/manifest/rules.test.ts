@@ -1,0 +1,68 @@
+/**
+ * The plan's four promises about who may open what (plan 92 §12), held where the app can hold them: in the manifest
+ * and the sample. Each promise the engine keeps once an ask is built is written here as a `todo` naming that ask, so
+ * the list of what is still owed is the test run's own.
+ *
+ *   D43  a gate's source column is one no public entry writes: paid and programme sources are written by the payments
+ *        engine or staff with an enrol right; a credit unlock only against the person's own current membership.
+ *   D44  the answer key: never in a definition, door, export or sample; a quiz's score is the engine's.
+ *   D45  guardian links: active only with both proofs; paying, approving or an import never activates one.
+ *   D52  a guardian's or a token's session never holds a course.
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import { buildManifest } from "./build.ts";
+
+interface Entry { table: string; methods: string[]; writable?: string[]; defaults?: Record<string, unknown>; identity?: unknown }
+const manifest = buildManifest() as { publicAccess: Entry[]; requiredSchema: { tables: { ref: string; columns: { ref: string }[] }[] } };
+const writers = manifest.publicAccess.filter((e) => e.methods.some((m) => m !== "GET"));
+/** Every column a public entry of the app writes, or sets by default, as `table.column`. */
+const written = new Set(writers.flatMap((e) => [...(e.writable ?? []), ...Object.keys(e.defaults ?? {})].map((c) => `${e.table}.${c}`)));
+const columnsOf = (table: string) => manifest.requiredSchema.tables.find((t) => t.ref === table)!.columns.map((c) => c.ref);
+
+/** The tables a gate reads a holding from (plan §4.2): every column is a source. */
+const SOURCE_TABLES = ["enrolments", "course_unlocks", "class_members", "seat_holders", "seats", "memberships", "membership_periods", "purchases", "payments", "approvals"];
+
+describe("D43: no public entry writes a gate's source", () => {
+  it("no entry writes any column of a source table", () => {
+    for (const table of SOURCE_TABLES) for (const column of columnsOf(table)) expect(written.has(`${table}.${column}`), `${table}.${column}`).toBe(false);
+  });
+
+  it("no entry writes a lesson's completion, which counts for a certificate and for money (D46)", () => {
+    for (const column of columnsOf("progress")) expect(written.has(`progress.${column}`), `progress.${column}`).toBe(false);
+  });
+
+  it.todo("the install refuses a `holds` source column a public entry of the key writes (LA1's install check)");
+  it.todo("a credit unlock opens its course only while the person's own membership is current (LA1, M9)");
+});
+
+describe("D44: the answer key", () => {
+  it("no entry writes a quiz attempt or its score: the score is the engine's (LA5)", () => {
+    for (const column of columnsOf("attempts")) expect(written.has(`attempts.${column}`), `attempts.${column}`).toBe(false);
+  });
+
+  it("no key is in the manifest or the sample", () => {
+    const root = fileURLToPath(new URL("../..", import.meta.url));
+    for (const file of ["manifest.json", "seeds/learning-platform.sample.json"]) expect(readFileSync(`${root}${file}`, "utf8"), file).not.toMatch(/QUIZ_KEYS|"key":\s*\{\s*"(single|multiple|short)"/);
+  });
+
+  it.todo("the forms door, catalogue and answer route refuse a form of kind quiz (LA4, CR-FORMS-1)");
+  it.todo("a quiz's questions leave the server only through the quiz door, after it opens (LA4)");
+});
+
+describe("D45: guardian links", () => {
+  it("no entry writes a guardian link, its proofs or its state: the office and the proofs do", () => {
+    for (const column of columnsOf("guardian_links")) expect(written.has(`guardian_links.${column}`), `guardian_links.${column}`).toBe(false);
+  });
+
+  it.todo("a link is active only with the guardian's proved mailbox and the student's accept or the office's check (LA10)");
+  it.todo("an invited link reaches nothing of the student (LA10)");
+});
+
+describe("D52: a guardian's or a token's session holds no course", () => {
+  it.todo("a guardian session reads the linked student's tabs and never a lesson (LA10, LA1)");
+  it.todo("a session from a link token never counts as holding a course (LA1)");
+});
