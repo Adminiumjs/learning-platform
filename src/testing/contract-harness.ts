@@ -163,6 +163,12 @@ export class Caller {
     this.csrf = ok(await this.get<{ data: { csrfToken: string } }>("/api/v1/bootstrap")).data.csrfToken;
   }
 
+  /** Sign in as a member of staff whose roles open only the app's own screens: their CSRF token comes with the staff surface's config, not the dashboard's bootstrap. */
+  async signInToScreens(email: string, password: string, app = "learning-platform"): Promise<void> {
+    ok(await this.post("/api/v1/auth/login", { email, password }));
+    this.csrf = ok(await this.get<{ csrfToken: string }>(`/apps/${app}/staff/surface-config.json`)).csrfToken;
+  }
+
   get = <T = unknown>(path: string) => this.send<T>("GET", path);
   post = <T = unknown>(path: string, body?: unknown) => this.send<T>("POST", path, body ?? {});
   patch = <T = unknown>(path: string, body: unknown) => this.send<T>("PATCH", path, body);
