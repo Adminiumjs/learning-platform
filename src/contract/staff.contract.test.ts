@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { translator } from "../i18n/index.tsx";
 import { figuresFromRows } from "../reports/o8.ts";
 import { closePlan, closeYear, loadProgrammes, newProgramme } from "../screens/staff/Programmes.tsx";
+import { cardOf, draftFromGradebook, linesOf, loadCards, publish, saveComments } from "../screens/staff/ReportCards.tsx";
 import { addChange, addHolidays, loadTimetable } from "../screens/staff/Timetable.tsx";
 import { loadMemberships, movePrice, savePlan } from "../screens/staff/Memberships.tsx";
 import { handOver, handOverPlan, inviteStaff, loadInstructors, review, rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
@@ -292,6 +293,41 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           // Refused by the engine, not by the screen's own checks.
           await expect(tried).rejects.toThrow();
           await expect(tried).rejects.not.toThrow(/meet|outside|Pick|Name the room/);
+        });
+      });
+
+      describe("O7 report cards, as the office", () => {
+        // First, while Teen B1 still has cards to draft.
+        it("finance may not draft them", async () => {
+          const finance = await at.port("finance");
+          const d = await loadCards(finance);
+          await expect(draftFromGradebook(finance, d, d.classes.find((c) => c["name"] === "Teen B1")!, t)).rejects.toThrow();
+        });
+        it("drafts Teen B1 from the gradebook, keeps a comment, publishes once TEEN B1 is typed", async () => {
+          const office = await at.port("office");
+          let d = await loadCards(office);
+          const cls = d.classes.find((c) => c["name"] === "Teen B1")!;
+          const leo = d.people.find((p) => p["name"] === "Leo Santos")!;
+          const first = await draftFromGradebook(office, d, cls, t);
+          expect(first.made + first.updated).toBeGreaterThan(1);
+          d = await loadCards(office);
+          const card = cardOf(d, cls, leo["id"])!;
+          expect(linesOf(d, card).map((l) => [l["area"], Number(l["mark"])])).toEqual([
+            ["Speaking 1", 15],
+            ["Writing 1", 14],
+            ["Test 1 (paper)", 16],
+          ]);
+          await saveComments(office, d, card, { comment: "A good start.", outcome: "", lines: { [String(linesOf(d, card)[0]!["id"])]: "Clear and confident." } });
+          d = await loadCards(office);
+          await expect(publish(office, d, cls, "TEEN B2", t)).rejects.toThrow("TEEN B1");
+          const n = await publish(office, d, cls, "teen b1", t);
+          expect(n).toBeGreaterThan(1);
+          d = await loadCards(office);
+          const after = cardOf(d, cls, leo["id"])!;
+          expect(after["state"]).toBe("published");
+          expect(after["published_at"]).toBeTruthy();
+          expect(after["comment"]).toBe("A good start.");
+          expect(linesOf(d, after)[0]!["comment"]).toBe("Clear and confident.");
         });
       });
     });

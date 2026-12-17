@@ -15,6 +15,7 @@ import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
 import Instructors, { loadInstructors, type InstructorsData } from "../screens/staff/Instructors.tsx";
 import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes from "../screens/staff/Programmes.tsx";
+import ReportCards from "../screens/staff/ReportCards.tsx";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
@@ -158,6 +159,10 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o1-refused": () => owned("programmes", <Programmes port={sampleStaff("rui")} close="2" />, "rui"),
   o2: () => owned("timetable", <Timetable port={sampleStaff("rui")} />, "rui"),
   "o2-change": () => owned("timetable", <Timetable port={sampleStaff("rui")} sheet />, "rui"),
+  o7: () => owned("reportcards", <ReportCards port={sampleStaff("rui")} />, "rui"),
+  "o7-publish": () => owned("reportcards", <ReportCards port={sampleStaff("rui")} dialog="publish" />, "rui"),
+  "o7-publish2": () => owned("reportcards", <ReportCards port={sampleStaff("rui")} dialog="publish2" />, "rui"),
+  "o7-transcript": () => owned("reportcards", <ReportCards port={sampleStaff("rui")} dialog="transcript" />, "rui"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),
   o9: () => owned("settings", <Settings port={sampleStaff("ines")} preload={sampleRows()["settings"]![0]!} />),

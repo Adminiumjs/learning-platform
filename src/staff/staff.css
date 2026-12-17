@@ -74,3 +74,24 @@
 /* A name in a table that opens its record: the text, underlined on hover, a real button for the keyboard. */
 .lp .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
 .lp .linklike:hover b, .lp .linklike:focus-visible b { text-decoration: underline; }
+
+/* O7: printing a report card prints the card alone, on A4. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  .lp.staff * {
+    visibility: hidden;
+  }
+  .lp.staff .rc-print,
+  .lp.staff .rc-print * {
+    visibility: visible;
+  }
+  .lp.staff .rc-print {
+    position: absolute;
+    inset: 0;
+    border: none;
+    box-shadow: none;
+  }
+}

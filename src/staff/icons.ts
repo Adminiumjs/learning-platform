@@ -5,7 +5,7 @@
 import {
   Award, BookOpen, Building2, CalendarCheck, CalendarDays, ChartColumn, Check, ChevronDown, CircleAlert, CircleCheck, ClipboardCheck,
   Database, DoorOpen, FileText, Fingerprint, HandCoins, House, IdCard, Info, KeyRound, Layers, LayoutGrid, ListChecks, LoaderCircle, Lock, Mail, MailX, Menu,
-  MessageSquare, MessagesSquare, Mic, Plus, Receipt, RefreshCw, Repeat, Scale, School, Settings, Table2, Undo2, UserPlus, UserRound, UsersRound, X,
+  MessageSquare, MessagesSquare, Mic, Plus, Printer, Send, Receipt, RefreshCw, Repeat, Scale, School, Settings, Table2, Undo2, UserPlus, UserRound, UsersRound, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -15,7 +15,7 @@ export const STAFF_ICONS = {
   "clipboard-check": ClipboardCheck, database: Database, "door-open": DoorOpen, "file-text": FileText, fingerprint: Fingerprint,
   "hand-coins": HandCoins, house: House, "id-card": IdCard, info: Info, "key-round": KeyRound, layers: Layers, "layout-grid": LayoutGrid, "list-checks": ListChecks, "loader-circle": LoaderCircle,
   lock: Lock, mail: Mail, "mail-x": MailX, menu: Menu, "message-square": MessageSquare, "messages-square": MessagesSquare, mic: Mic,
-  plus: Plus, receipt: Receipt, "refresh-cw": RefreshCw, repeat: Repeat, scale: Scale, school: School, settings: Settings, "table-2": Table2, "undo-2": Undo2,
+  plus: Plus, printer: Printer, send: Send, receipt: Receipt, "refresh-cw": RefreshCw, repeat: Repeat, scale: Scale, school: School, settings: Settings, "table-2": Table2, "undo-2": Undo2,
   "user-plus": UserPlus, "user-round": UserRound, "users-round": UsersRound, x: X,
 } satisfies Record<string, LucideIcon>;
 
