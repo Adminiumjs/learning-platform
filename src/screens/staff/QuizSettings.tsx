@@ -91,6 +91,8 @@ export default function QuizSettings({ port, preload, assignmentId, now: at, dia
   const [form, setForm] = useState<QuizForm | null>(() => (preload === undefined ? null : formOf(preload.assignment)));
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(startDialog);
+  // A quiz key Forms handed back in the address (CR-FORMS-3): offered, linked only on the teacher's click (T19b A10).
+  const [offered, setOffered] = useState<string | null>(null);
   const me = port.me();
   const now = at ?? nowOf(port);
   function formOf(a: Row): QuizForm {
@@ -116,13 +118,14 @@ export default function QuizSettings({ port, preload, assignmentId, now: at, dia
     if (preload === undefined) load();
     else setForm(formOf(preload.assignment));
   }, [port, which]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Back from Forms with a new quiz's key (CR-FORMS-3): link it, then take the key out of the address.
+  // Back from Forms with a new quiz's key (CR-FORMS-3): take the key out of the address and offer it. Anyone can send a
+  // teacher a link that carries one, so nothing is linked until the teacher says so (T19b A10, LA37).
   useEffect(() => {
     if (d === null || typeof location === "undefined") return;
     const key = new URLSearchParams(location.search).get("form");
-    if (key === null || same(key, d.assignment["form_id"])) return;
+    if (key === null) return;
     history.replaceState(null, "", `${location.pathname}${location.hash}`);
-    act(() => linkForm(port, d.assignment, key, t), t("e5.linked"));
+    if (!same(key, d.assignment["form_id"]) && isFormKey(key)) setOffered(key);
   }, [d === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const title = t("e5.title");
@@ -262,6 +265,30 @@ export default function QuizSettings({ port, preload, assignmentId, now: at, dia
         ) : undefined
       }
     >
+      {offered !== null && can ? (
+        <Card>
+          <Note tone="t-info" icon="link">
+            {t("e5.offered", { key: offered.slice(0, 8) })}
+          </Note>
+          <div className="row">
+            <Btn
+              kind="primary"
+              small
+              disabled={busy}
+              onClick={() => {
+                const key = offered;
+                setOffered(null);
+                act(() => linkForm(port, a, key, t), t("e5.linked"));
+              }}
+            >
+              {t("e5.link")}
+            </Btn>
+            <Btn kind="quiet" small onClick={() => setOffered(null)}>
+              {t("staff.cancel")}
+            </Btn>
+          </div>
+        </Card>
+      ) : null}
       <div className="s-cols r15">
         {settings}
         {lockCard}
