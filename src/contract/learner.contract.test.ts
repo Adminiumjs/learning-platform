@@ -89,9 +89,12 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         it("a learner reads the lessons of a course they hold, and none of one they don't", async () => {
           const aylin = await as("Aylin Demir");
           const held = new Set((await aylin.client.list<Row>("lessons", { limit: 200 })).data.map((l) => str(l["course_id"])));
-          // Paid once (c1), a credit (c2), free (c6), and B1 Evenings through her class's releases (c7).
-          for (const title of ["Portuguese for Newcomers (A1)", "Business English Emails", "Spanish Starter", "B1 Evenings — Term 1"]) expect(held.has(str(course(title)["id"])), title).toBe(true);
+          // Paid once (c1), free (c6), and B1 Evenings through her class's releases (c7).
+          for (const title of ["Portuguese for Newcomers (A1)", "Spanish Starter", "B1 Evenings — Term 1"]) expect(held.has(str(course(title)["id"])), title).toBe(true);
           expect(held.has(str(course("Meetings in English")["id"]))).toBe(false);
+          // Her credit (c2) is spent on the sample's membership, a test one (LA28): it opens nothing for her session, and
+          // the enrolment the credit left opens nothing either (T19a F8), so the membership decides alone.
+          expect(held.has(str(course("Business English Emails")["id"])), "Business English Emails").toBe(false);
           const foreign = lessonsOf("Meetings in English")[0]!;
           expect(await refusal(aylin.port.lesson(str(foreign["id"])))).toBe(404);
         }, 180_000);
