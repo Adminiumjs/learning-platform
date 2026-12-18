@@ -28,7 +28,10 @@ export type StaffView =
   // T18: the extras' own screens (E14, E15), built ahead of T15's other teacher screens.
   | "gradebook" | "certificates"
   // T15a: the teachers' content screens (E1–E5, E7). E3–E5 and E7 are reached with an id (`SURFACE_PARAMS`).
-  | "courses" | "outline" | "lessonedit" | "quizedit" | "liveclass";
+  | "courses" | "outline" | "lessonedit" | "quizedit" | "liveclass"
+  // T15b: classes and people (E6 with E11 and E12 inside, E8, E9, E13, E16 with E10 inside).
+  // (Messages is `inbox`: the customer side owns the view `messages`.)
+  | "classes" | "grading" | "discussion" | "attendance" | "inbox";
 export type View = CustomerView | StaffView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: MessageKey };
@@ -99,6 +102,18 @@ export const SURFACE_NAV = [
    * instructor, the head and the owner (lessons are theirs to write).
    */
   { id: "courses", path: "courses", view: "courses", side: "staff", icon: "book-open", labelKey: "nav.courses", requires: "table:@lessons:update" },
+  /*
+   * T15b's teacher screens, in the comps' Teach order. Each `requires` a right only the roles whose menu has it hold:
+   * Classes (teacher, office, head) a place's update; Grading (teacher, assistant, instructor, head) a mark; Discussion
+   * (the same four) a post's update; Messages (teacher, instructor, office, head) a message. Attendance has none: the
+   * teacher, the assistant, the office and the head share no right only they hold, so the screen itself says who may
+   * open it (as Earnings, DT16-6).
+   */
+  { id: "classes", path: "classes", view: "classes", side: "staff", icon: "users-round", labelKey: "staffnav.classes", requires: "table:@class_members:update" },
+  { id: "grading", path: "grading", view: "grading", side: "staff", icon: "clipboard-check", labelKey: "staffnav.grading", requires: "table:@grades:create" },
+  { id: "discussion", path: "discussion", view: "discussion", side: "staff", icon: "messages-square", labelKey: "staffnav.discussion", requires: "table:@posts:update" },
+  { id: "attendance", path: "attendance", view: "attendance", side: "staff", icon: "list-checks", labelKey: "staffnav.attendance" },
+  { id: "inbox", path: "messages", view: "inbox", side: "staff", icon: "message-square", labelKey: "nav.messages", requires: "table:@conversation_messages:create" },
   { id: "setup", path: "set-up", view: "setup", side: "staff", icon: "school", labelKey: "setup.title", requires: "table:@settings:update" },
 ] as const satisfies readonly Entry[];
 

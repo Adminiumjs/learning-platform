@@ -45,6 +45,13 @@ export const COURSE_ROWS = [
 /** The tables whose rows hang off a class. */
 export const CLASS_ROWS = ["class_members", "class_releases", "timetable_slots", "timetable_changes", "sessions", "recordings", "attendance"];
 
+/**
+ * T15b: the rows a teacher writes from E6, E10 and E16 that hang off a course or a class through a link: an extension
+ * through its assignment, an announcement through its course or its class (one to everyone, or to a year, is the
+ * office's), a conversation through its course (one with none is the office's), a message through its conversation.
+ */
+export const TALK_ROWS = ["extensions", "announcements", "conversations", "conversation_messages"];
+
 export const BELONGS: Record<string, unknown[]> = {
   courses: courseWays,
   classes: classWays,
@@ -54,4 +61,8 @@ export const BELONGS: Record<string, unknown[]> = {
   reports: [{ via: "post_id" }],
   // A course's certificate is its course's (E14); a school year's (a report card's) is the office's alone.
   certificates: viaCourse,
+  extensions: [{ via: "assignment_id" }],
+  announcements: [{ via: "course_id" }, { via: "class_id" }],
+  conversations: viaCourse,
+  conversation_messages: [{ via: "conversation_id" }],
 };

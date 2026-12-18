@@ -107,7 +107,7 @@ async function setUp(server: Server, engine: Engine, options: { addOns?: readonl
   await ownerPort.update("staff", daniel["id"], { user_id: teacherId });
   const teenB1 = (await ownerPort.rows("courses")).find((c) => c["title"] === "Teen B1 — 2026/27")!;
   await ownerPort.create("course_staff", { course_id: teenB1["id"], staff_id: daniel["id"], role: "teacher", grades: true });
-  // T15a: the assistant signs in as Leonor Dias, B1 Evenings' assistant (E1r).
+  // T15a, T15b: the assistant signs in as Leonor Dias, B1 Evenings' assistant (E1r).
   const leonor = staffRows.find((s) => s["name"] === "Leonor Dias")!;
   await ownerPort.update("staff", leonor["id"], { user_id: (await port("assistant")).me().id });
   return { server, owner, connectionId, callers, port };

@@ -31,6 +31,11 @@ import LessonEditor from "../screens/staff/LessonEditor.tsx";
 import QuizSettings from "../screens/staff/QuizSettings.tsx";
 import LiveClass, { loadLive, type LiveData } from "../screens/staff/LiveClass.tsx";
 import Courses, { loadCourses, type CoursesData } from "../screens/staff/Courses.tsx";
+import Classes, { loadAll as loadClassesAll } from "../screens/staff/Classes.tsx";
+import Attendance, { loadAttendance } from "../screens/staff/Attendance.tsx";
+import Grading, { loadGrading } from "../screens/staff/Grading.tsx";
+import Discussion, { loadDiscussion } from "../screens/staff/Discussion.tsx";
+import Messages, { loadTalk } from "../screens/staff/Messages.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -213,6 +218,28 @@ const affiliates = await loadAffiliates(sampleStaff("beatriz"));
 const headProgrammes = await loadProgrammes(sampleStaff("head"));
 const workEnglish = headProgrammes.offers.find((o) => o["title"] === "Work English" && o["seats"] !== true)!;
 
+// T15b: E6 Classes (Daniel's B1 Evenings; the office's German A2 waiting list; the move sheet once the office opened a
+// Saturday group), E11 Students and E12 records (Aylin for Daniel, Leo for Marta).
+const t15Daniel = sampleStaff("daniel");
+const t15DanielAll = await loadClassesAll(t15Daniel);
+const t15Rui = sampleStaff("rui");
+const t15B1 = t15DanielAll.classes.classes.find((c) => c["name"] === "B1 Evenings")!;
+await t15Rui.create("classes", { name: "B1 Evenings — Saturday group", course_id: t15B1["course_id"], term_id: t15B1["term_id"], state: "planned" });
+const t15RuiAll = await loadClassesAll(t15Rui);
+const t15Person = (name: string) => String(t15DanielAll.people.people.find((p) => p["name"] === name)!["id"]);
+const t15Class = (name: string) => String(t15DanielAll.classes.classes.find((c) => c["name"] === name)!["id"]);
+const t15Marta = sampleStaff("marta");
+const t15MartaAll = await loadClassesAll(t15Marta);
+
+const t15Grading = { d: await loadGrading(t15Daniel), peer: await loadPeer(t15Daniel) };
+// E9 as the comp draws it: Omar's post reported and not yet decided (the sample keeps the moment after Daniel hid it).
+const t15Talk = await loadDiscussion(t15Daniel);
+const t15TalkOpen = { ...t15Talk, reports: t15Talk.reports.map((r) => ({ ...r, state: "open" })), decisions: [], posts: t15Talk.posts.map((p) => (p["id"] === 5 ? { ...p, hidden: false } : p)) };
+const t15Kofi = sampleStaff("kofi");
+const t15KofiTalk = await loadDiscussion(t15Kofi);
+const t15MartaTalk = await loadTalk(t15Marta);
+const t15Att = { daniel: await loadAttendance(t15Daniel), marta: await loadAttendance(t15Marta) };
+
 const BOARDS: Record<string, () => ReactNode> = {
   // T15a: E1 Today as Daniel (P3 E1, +1024, +Arabic with `dir=rtl`), and E1r's Leonor and Kofi.
   e1: () => owned("today", <Today port={sampleStaff("daniel")} />, "daniel"),
@@ -241,6 +268,22 @@ const BOARDS: Record<string, () => ReactNode> = {
   "e7-done": () => <E7 at="2026-10-13T19:40:00.000Z" />,
   "e7-quiz": () => <E7 at="2026-10-13T18:05:00.000Z" open="quiz" />,
   "e3-spanish": () => owned("courses", <Outline port={sampleStaff("head")} courseId={courseId("Spanish Starter")} />, "head"),
+  // T15b
+  e8: () => owned("grading", <Grading port={t15Daniel} preload={t15Grading.d} peer={t15Grading.peer} />, "daniel"),
+  "e8-essay": () => owned("grading", <Grading port={t15Daniel} preload={t15Grading.d} peer={t15Grading.peer} open="a1" />, "daniel"),
+  e9: () => owned("discussion", <Discussion port={t15Daniel} preload={t15TalkOpen} />, "daniel"),
+  "e9-decided": () => owned("discussion", <Discussion port={t15Daniel} preload={t15Talk} />, "daniel"),
+  e9k: () => owned("discussion", <Discussion port={t15Kofi} preload={t15KofiTalk} />, "kofi"),
+  e16: () => owned("inbox", <Messages port={t15Marta} preload={t15MartaTalk} />, "marta"),
+  e10: () => owned("inbox", <Messages port={t15Marta} preload={t15MartaTalk} tab="announcements" />, "marta"),
+  e13: () => owned("attendance", <Attendance port={t15Daniel} preload={t15Att.daniel} />, "daniel"),
+  e13m: () => owned("attendance", <Attendance port={t15Marta} preload={t15Att.marta} />, "marta"),
+  e6: () => owned("classes", <Classes port={t15Daniel} preload={t15DanielAll} />, "daniel"),
+  "e6-office": () => owned("classes", <Classes port={t15Rui} preload={t15RuiAll} classId={t15Class("German A2 Intensive")} />, "rui"),
+  e6s: () => owned("classes", <Classes port={t15Rui} preload={t15RuiAll} classId={t15Class("B1 Evenings")} move={t15Person("Lucas Ferreira")} />, "rui"),
+  e11: () => owned("classes", <Classes port={t15Daniel} preload={t15DanielAll} tab="students" />, "daniel"),
+  e12: () => owned("classes", <Classes port={t15Daniel} preload={t15DanielAll} tab="students" record={t15Person("Aylin Demir")} />, "daniel"),
+  e12m: () => owned("classes", <Classes port={t15Marta} preload={t15MartaAll} tab="students" record={t15Person("Leo Santos")} />, "marta"),
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
   e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),
   "e15-marta": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} />, "marta"),

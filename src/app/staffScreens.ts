@@ -34,4 +34,10 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   lessonedit: lazy(() => import("../screens/staff/LessonEditor.tsx")),
   quizedit: lazy(() => import("../screens/staff/QuizSettings.tsx")),
   liveclass: lazy(() => import("../screens/staff/LiveClass.tsx")),
+  // T15b: classes and people (E6 with E11 and E12 inside).
+  classes: lazy(() => import("../screens/staff/Classes.tsx")),
+  attendance: lazy(() => import("../screens/staff/Attendance.tsx")),
+  grading: lazy(() => import("../screens/staff/Grading.tsx")),
+  discussion: lazy(() => import("../screens/staff/Discussion.tsx")),
+  inbox: lazy(() => import("../screens/staff/Messages.tsx")),
 };

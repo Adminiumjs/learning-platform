@@ -3,6 +3,8 @@
  * `lucide-react`). Apart from the customer side's map (`components/icons.ts`) so neither bundle carries the other's.
  */
 import {
+  // T15b: ArrowRight, ChevronLeft, ChevronRight, CircleDot, ExternalLink, Flag, Reply, Shield, TriangleAlert.
+  ArrowRight, ChevronLeft, ChevronRight, CircleDot, ExternalLink, Flag, Reply, Shield, TriangleAlert,
   Award, BookOpen, Building2, CalendarCheck, CalendarDays, ChartColumn, Check, ChevronDown, CircleAlert, CircleCheck, ClipboardCheck,
   Database, DoorOpen, Download, FileText, Fingerprint, HandCoins, House, IdCard, Info, KeyRound, Layers, LayoutGrid, ListChecks, LoaderCircle, Lock, Mail, MailX, Menu,
   MessageSquare, MessagesSquare, Mic, Plus, Printer, Send, Receipt, RefreshCw, Repeat, Scale, School, Settings, Table2, Trash2, Undo2, Upload, UserPlus, UserRound, UsersRound, X,
@@ -10,7 +12,7 @@ import {
 } from "lucide-react";
 // T15a: the content screens' icons (E1–E5, E7).
 import {
-  ArrowDown, ArrowUp, CalendarClock, CalendarPlus, Captions, CircleDot, CircleHelp, CirclePlay, Copy, Ellipsis, ExternalLink, Eye, Flag, GripVertical,
+  ArrowDown, ArrowUp, CalendarClock, CalendarPlus, Captions, CircleHelp, CirclePlay, Copy, Ellipsis, Eye, GripVertical,
   History, Languages, Link, LockOpen, MapPin, MessageCircle, Presentation, NotebookPen, Paperclip, Pencil, Play, Timer, Users, Video,
 } from "lucide-react";
 
@@ -26,6 +28,8 @@ export const STAFF_ICONS = {
   "circle-help": CircleHelp, "circle-play": CirclePlay, copy: Copy, ellipsis: Ellipsis, "external-link": ExternalLink, eye: Eye, flag: Flag,
   "grip-vertical": GripVertical, history: History, link: Link, "lock-open": LockOpen, "map-pin": MapPin, languages: Languages, "message-circle": MessageCircle, presentation: Presentation, "notebook-pen": NotebookPen, paperclip: Paperclip, pencil: Pencil,
   play: Play, timer: Timer, users: Users, video: Video,
+  // T15b
+  "arrow-right": ArrowRight, "chevron-left": ChevronLeft, "chevron-right": ChevronRight, reply: Reply, shield: Shield, "triangle-alert": TriangleAlert,
 } satisfies Record<string, LucideIcon>;
 
 export type StaffIconName = keyof typeof STAFF_ICONS;

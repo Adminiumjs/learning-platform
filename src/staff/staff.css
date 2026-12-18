@@ -101,3 +101,9 @@
     box-shadow: none;
   }
 }
+/* T15b: a table cell that is a control (E13's marks); E16's list beside its thread; E8's queue, work and scored part. */
+.lp .cell-btn { background: none; border: 0; padding: 4px 6px; border-radius: 8px; cursor: pointer; min-height: 32px; min-width: 32px; color: inherit; font: inherit; }
+.lp .cell-btn:hover { background: var(--surface-2); }
+@media (min-width: 1200px) { .lp .s-cols.l16 { grid-template-columns: 1fr 1.6fr; } .lp .s-cols.grade { grid-template-columns: 260px 1.3fr 1fr; } }
+/* T15b: arrows that point along the reading direction turn round in right-to-left. */
+.lp[dir="rtl"] .lucide-arrow-right, .lp[dir="rtl"] .lucide-chevron-right, .lp[dir="rtl"] .lucide-chevron-left { transform: scaleX(-1); }

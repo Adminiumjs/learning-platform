@@ -4648,7 +4648,12 @@
             "granted": [],
             "refused": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "assignment_id"
+          }
+        ]
       },
       {
         "ref": "timetable_slots",
@@ -7978,7 +7983,15 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "belongs": [
+          {
+            "via": "course_id"
+          },
+          {
+            "via": "class_id"
+          }
+        ]
       },
       {
         "ref": "conversations",
@@ -8077,7 +8090,12 @@
               "open"
             ]
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "course_id"
+          }
+        ]
       },
       {
         "ref": "conversation_messages",
@@ -8159,6 +8177,11 @@
               "en-US": "Read"
             },
             "nullable": true
+          }
+        ],
+        "belongs": [
+          {
+            "via": "conversation_id"
           }
         ]
       },
@@ -12191,6 +12214,9 @@
         "table:@offers:read",
         "table:@offer_courses:read",
         "table:@certificates:read",
+        "table:@waiting_list:read",
+        "table:@guardian_links:read",
+        "table:@year_moves:read",
         "table:@modules:read",
         "table:@modules:create",
         "table:@modules:update",
@@ -12279,6 +12305,14 @@
         "table:@attempts:update",
         "table:@reports:update",
         "table:@certificates:update",
+        "table:@class_members:update",
+        "table:@absence_notes:update",
+        "table:@conversations:read",
+        "table:@conversations:create",
+        "table:@conversations:update",
+        "table:@conversation_messages:read",
+        "table:@conversation_messages:create",
+        "table:@conversation_messages:update",
         "table:@report_decisions:read",
         "table:@report_decisions:create",
         "table:@courses:update",
@@ -12297,6 +12331,25 @@
         "page:@forms:view"
       ],
       "limits": {
+        "class_members": {
+          "writable": [
+            "extra_time"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "absence_notes": {
+          "writable": [
+            "seen_by",
+            "seen_at"
+          ]
+        },
         "submissions": {
           "writable": [
             "state"
@@ -12385,19 +12438,6 @@
             "revoked_at",
             "revoked_reason",
             "revoked_by"
-          ],
-          "rows": {
-            "read": {
-              "reach": "own"
-            },
-            "update": {
-              "reach": "own"
-            }
-          }
-        },
-        "class_members": {
-          "writable": [
-            "extra_time"
           ],
           "rows": {
             "read": {
@@ -12592,6 +12632,13 @@
             }
           }
         },
+        "waiting_list": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
         "class_releases": {
           "rows": {
             "read": {
@@ -12658,6 +12705,52 @@
             }
           }
         },
+        "extensions": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "announcements": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "conversations": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "conversation_messages": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
         "classes": {
           "rows": {
             "read": {
@@ -12710,6 +12803,20 @@
         "table:@posts:create",
         "table:@posts:update",
         "table:@posts:delete",
+        "table:@conversations:read",
+        "table:@conversations:create",
+        "table:@conversations:update",
+        "table:@conversation_messages:read",
+        "table:@conversation_messages:create",
+        "table:@conversation_messages:update",
+        "table:@grades:read",
+        "table:@grades:create",
+        "table:@grades:update",
+        "table:@attempts:read",
+        "table:@submissions:read",
+        "table:@grade_items:read",
+        "table:@peer_reviews:read",
+        "table:@submissions:update",
         "table:@courses:update",
         "page:@lp-courses:view",
         "page:@lp-lessons:view",
@@ -12734,6 +12841,25 @@
             "state": [
               "draft",
               "review"
+            ]
+          },
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "submissions": {
+          "writable": [
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "returned",
+              "graded"
             ]
           },
           "rows": {
@@ -12851,6 +12977,57 @@
           }
         },
         "share_rules": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "conversations": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "conversation_messages": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "attempts": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "grade_items": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "grades": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "peer_reviews": {
           "rows": {
             "read": {
               "reach": "own"
