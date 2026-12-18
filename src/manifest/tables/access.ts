@@ -76,7 +76,7 @@ export const ENROLMENTS: Table = table(
     }, opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
     // How far the learner is (D46): counted by the school today; a rollup of `progress` waits on a progress row that
-    // names its enrolment, which a learner's own save cannot be trusted to write (new ask LA34).
+    // names its enrolment, which a learner's own save cannot be trusted to write (new ask, proposed LA38).
     int("lessons_done", "Lessons completed", { default: 0 }),
     int("lessons_of", "Lessons", { default: 0 }),
     // Complete once every lesson of a course that has lessons is done: worked out by Adminium in the write that moves

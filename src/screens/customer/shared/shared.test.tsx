@@ -58,12 +58,12 @@ describe("D the privacy lines", () => {
     expect(text(html(<PrivacyLine>We keep it.</PrivacyLine>))).toBe("We keep it. Privacy");
     expect(text(html(<LegalLinks.Provider value={{ kinds: ["terms"], open: nop }}><PrivacyLine>We keep it.</PrivacyLine></LegalLinks.Provider>))).toBe("We keep it.");
   });
-  it("the referral visitor's consent: the cookie only with a yes (LA16 on a connected build)", async () => {
+  it("the referral visitor's consent: the cookie only with a yes (the click kept on the server: `referral-click`)", async () => {
     expect(text(html(<ReferralConsent school="Tessera Languages" name="Ella" onAllow={nop} onRefuse={nop} />))).toContain("Tessera Languages knows you came from Ella's page. We set a cookie only if you allow it.AllowNo cookie");
     expect(await sampleSource().referrer("AF-00000001")).toBe("Ella");
     expect(await sampleSource().referrer("nobody")).toBeNull();
     const e = await publicSource({} as never).referrer("ella-f").catch((x: unknown) => x);
-    expect(e instanceof WaitingDoor ? e.waits : e).toEqual(["LA16"]);
+    expect(e instanceof WaitingDoor ? e.waits : e).toEqual(["referral-click"]);
     expect(partOffered("home", "consent", "public")).toBe(false);
   });
 });

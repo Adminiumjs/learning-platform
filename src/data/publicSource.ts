@@ -78,9 +78,9 @@ const decOf = (v: unknown): number | null => (typeof v === "number" ? v : typeof
 const numOf = (v: unknown): number => decOf(v) ?? 0;
 const scaleOf = (v: unknown): GradeScale => (v === "twenty" || v === "letters" ? v : "percent");
 
-/** A door that waits on LA10 (guardians). */
-const wait10 = async (): Promise<never> => {
-  throw new WaitingDoor(["LA10"]);
+/** A guardian's invitation is an e-mail (T17); the links themselves are served (`publicLive.ts`, LA10). */
+const waitMail = async (): Promise<never> => {
+  throw new WaitingDoor(["T17"]);
 };
 
 /** The 14 days to withdraw from a purchase not started (D55). */
@@ -293,7 +293,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       throw new WaitingDoor(["invoices"]);
     },
     referrer: async () => {
-      throw new WaitingDoor(["LA16"]);
+      throw new WaitingDoor(["referral-click"]);
     },
     legal: async () => {
       const l = await client.legal();
@@ -327,9 +327,9 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
     guardian: async () => null,
-    invitation: wait10,
-    proveInviteEmail: wait10,
-    checkInviteCode: wait10,
+    invitation: waitMail,
+    proveInviteEmail: waitMail,
+    checkInviteCode: waitMail,
     // Results (slice 6): the learner's released marks with their items and categories, and their report cards, are served.
     grades: async (): Promise<CourseGrades[]> => {
       const [grades, items, cats, courses] = await Promise.all([listAll(client, "grades"), listAll(client, "grade_items"), listAll(client, "grade_categories"), listAll(client, "courses")]);
@@ -450,7 +450,8 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     saveAnswer: wait4,
     handInAttempt: wait4,
     enrol: async (req): Promise<EnrolDone> => {
-      throw new WaitingDoor(req.way === "buy" ? ["LA16"] : req.way === "guardian" ? ["LA10"] : ["LA1"]);
+      // Buying and a guardian's approve-and-pay wait on the app's purchase door; free and credit on LA36 (`doors.ts`).
+      throw new WaitingDoor(req.way === "buy" || req.way === "guardian" ? ["checkout"] : ["LA36"]);
     },
     ...liveDoors(client, raw, Date.now),
   };
