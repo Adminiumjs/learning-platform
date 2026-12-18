@@ -15,6 +15,8 @@ export interface StaffToast {
 export interface StaffState {
   port: StaffPort | null;
   view: StaffView;
+  /** The screen's parameter (a course's id on `outline`, a session's on `liveclass`), or null. */
+  rest: string | null;
   school: string;
   /** Adminium frames the page: its sidebar holds the menu, so the aside is not drawn. */
   embedded: boolean;
@@ -23,12 +25,12 @@ export interface StaffState {
   menuOpen: boolean;
 }
 
-export const staff = createStore<StaffState>({ port: null, view: "today", school: "", embedded: false, theme: "light", toast: null, menuOpen: false });
+export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, school: "", embedded: false, theme: "light", toast: null, menuOpen: false });
 
 export const useStaff = <T,>(pick: (s: StaffState) => T): T => useStore(staff, pick);
 
-export const goStaff = (view: StaffView): void => {
-  staff.set({ view, menuOpen: false });
+export const goStaff = (view: StaffView, rest: string | null = null): void => {
+  staff.set({ view, rest, menuOpen: false });
   if (typeof window !== "undefined") window.scrollTo?.(0, 0);
 };
 

@@ -11,7 +11,7 @@ import "./staff.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import type { StaffView } from "../surface-nav.ts";
-import { GROUP_LABEL, menuFor } from "./nav.ts";
+import { GROUP_LABEL, menuFor, menuViewOf } from "./nav.ts";
 import { Avatar, Icon, IconBtn } from "./parts.tsx";
 import type { StaffMe } from "./port.ts";
 import { staff, useStaff } from "./state.ts";
@@ -57,7 +57,7 @@ export function Frame({ school, me, view, go, built, embedded, theme, children }
                     href={`#${i.key}`}
                     className="s-item"
                     title={label}
-                    aria-current={i.key === (view === "setup" ? "settings" : view) ? "page" : undefined}
+                    aria-current={i.key === menuViewOf(view) ? "page" : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       go(i.key as StaffView);

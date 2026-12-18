@@ -26,7 +26,9 @@ export type StaffView =
   // T16: the office, finance, the head, memberships and set-up (O1–O11).
   | "programmes" | "timetable" | "admissions" | "instructors" | "reportcards" | "fees" | "earnings" | "memberships" | "reports" | "settings" | "setup"
   // T18: the extras' own screens (E14, E15), built ahead of T15's other teacher screens.
-  | "gradebook" | "certificates";
+  | "gradebook" | "certificates"
+  // T15a: the teachers' content screens (E1–E5, E7). E3–E5 and E7 are reached with an id (`SURFACE_PARAMS`).
+  | "courses" | "outline" | "lessonedit" | "quizedit" | "liveclass";
 export type View = CustomerView | StaffView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: MessageKey };
@@ -92,6 +94,11 @@ export const SURFACE_NAV = [
    */
   { id: "gradebook", path: "gradebook", view: "gradebook", side: "staff", icon: "table-2", labelKey: "staffnav.gradebook", requires: "table:@grade_categories:update" },
   { id: "certificates", path: "certificates", view: "certificates", side: "staff", icon: "award", labelKey: "staffnav.certificates", requires: "table:@grade_categories:update" },
+  /*
+   * T15a: Content › Courses (E2). Its `requires` is a right only the roles whose menu has Courses hold: the teacher, the
+   * instructor, the head and the owner (lessons are theirs to write).
+   */
+  { id: "courses", path: "courses", view: "courses", side: "staff", icon: "book-open", labelKey: "nav.courses", requires: "table:@lessons:update" },
   { id: "setup", path: "set-up", view: "setup", side: "staff", icon: "school", labelKey: "setup.title", requires: "table:@settings:update" },
 ] as const satisfies readonly Entry[];
 
@@ -120,6 +127,16 @@ export const SURFACE_PARAMS = [
   { id: "week", path: "students/week", view: "week", side: "customer", rest: ID },
   { id: "invite", path: "guardian", view: "invite", side: "customer", rest: ID },
   { id: "legal", path: "legal", view: "legal", side: "customer", rest: ID },
+  /*
+   * T15a's staff screens with an id: a course's tabs (E2) `courses/<course>`, its outline (E3) `outline/<course>`, a
+   * lesson (E4) `lesson-editor/<lesson>`, a quiz's settings (E5) `quiz-settings/<assignment>`, the live panel (E7)
+   * `live-class/<session>`.
+   */
+  { id: "course-tabs", path: "courses", view: "courses", side: "staff", rest: ID },
+  { id: "outline", path: "outline", view: "outline", side: "staff", rest: ID },
+  { id: "lesson-editor", path: "lesson-editor", view: "lessonedit", side: "staff", rest: ID },
+  { id: "quiz-settings", path: "quiz-settings", view: "quizedit", side: "staff", rest: ID },
+  { id: "live-class", path: "live-class", view: "liveclass", side: "staff", rest: ID },
   // An affiliate's link (S23): the courses, with the referral's consent line (D).
   { id: "ref", path: "r", view: "home", side: "customer", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

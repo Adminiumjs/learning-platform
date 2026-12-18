@@ -10,18 +10,19 @@ import { I18nProvider } from "../i18n/index.tsx";
 import { STAFF_SCREENS, type StaffScreen } from "../manifest/doors.ts";
 import { ROLES } from "../manifest/roles.ts";
 import { SURFACE_NAV } from "../surface-nav.ts";
-import { landingFor, menuFor, roleOf, VIEW_OF_SCREEN, type StaffRole } from "./nav.ts";
+import { landingFor, menuFor, menuViewOf, PARAM_PARENT, roleOf, VIEW_OF_SCREEN, type StaffRole } from "./nav.ts";
 import { sampleStaff, type Persona } from "./sampleStaff.ts";
 import { staff } from "./state.ts";
 
 const all = () => true;
+const STAFF_NAV_KEYS = SURFACE_NAV.filter((e) => e.side === "staff").map((e) => e.view as string);
 const ROLE_KEYS: StaffRole[] = ["teacher", "assistant", "instructor", "office", "finance", "head", "owner"];
 const sees = (role: StaffRole, view: string) => menuFor(role, all).some((g) => g.items.some((i) => i.key === view));
 
 describe("the staff menus", () => {
   it("each O screen is in the menu of exactly the roles the plan gives it (set-up: the owner, from Settings)", () => {
     for (const [screen, view] of Object.entries(VIEW_OF_SCREEN)) {
-      const plan = [...STAFF_SCREENS[screen as StaffScreen].roles].sort();
+      const plan = [...STAFF_SCREENS[screen as StaffScreen]!.roles].sort();
       const menu = ROLE_KEYS.filter((r) => (view === "setup" ? r === "owner" : sees(r, view))).sort();
       expect(menu, `${screen} ${view}`).toEqual(plan);
     }
@@ -39,6 +40,13 @@ describe("the staff menus", () => {
   it("leaves out an item with no screen, and lands on the first that has one", () => {
     expect(menuFor("office", (k) => k === "reports")).toEqual([{ group: "reports", items: [expect.objectContaining({ key: "reports" })] }]);
     expect(landingFor("finance")).toBe("fees");
+  });
+  it("opens a screen reached with an id under its menu item (T15)", () => {
+    expect(menuViewOf("outline")).toBe("courses");
+    expect(menuViewOf("liveclass")).toBe("today");
+    expect(menuViewOf("setup")).toBe("settings");
+    expect(menuViewOf("fees")).toBe("fees");
+    for (const [view, parent] of Object.entries(PARAM_PARENT)) expect(STAFF_NAV_KEYS, view).toContain(parent);
   });
   it("reads the role from Adminium's slugs; the owner holds none", () => {
     expect(roleOf(["learning-platform-office"], "learning-platform", false)).toBe("office");

@@ -115,6 +115,7 @@ async function bootStaff(): Promise<void> {
     import("./surface-nav.ts"),
     import("./data/schoolRow.ts"),
   ]);
+  const { SURFACE_PARAMS } = await import("./surface-nav.ts");
   const port = liveStaff(staffConfig, async () => (await loadStaffConfig())?.csrfToken ?? null);
   const theme = staffConfig.theme === "dark" || staffConfig.theme === "light" ? staffConfig.theme : systemTheme();
   staff.set({ port, theme, school: staffConfig.appName ?? "" });
@@ -125,8 +126,10 @@ async function bootStaff(): Promise<void> {
     nav: SURFACE_NAV.filter((e) => e.side === "staff") as unknown as readonly import("@adminiumjs/app-kit/url").SurfaceNavEntry<V>[],
     side: "staff",
     bakedBase: import.meta.env.BASE_URL,
-    go: (view) => goStaff(view),
+    go: (view, rest) => goStaff(view, rest ?? null),
     current: () => staff.get().view,
+    params: SURFACE_PARAMS.filter((e) => e.side === "staff") as unknown as readonly import("@adminiumjs/app-kit/url").SurfaceParamEntry<V>[],
+    currentRest: () => staff.get().rest,
     onPath: (path) => bridge?.navigated(path),
   });
   bridge = await connectToHost(APP_KEY, "staff", sync.path(), {

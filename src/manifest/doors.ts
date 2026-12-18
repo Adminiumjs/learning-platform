@@ -137,15 +137,16 @@ export const WAIT_REASONS = ["LA26", "LA35", "LA36", "CR-FORMS", "T17", "checkou
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 
 /** Who reads a staff screen. `owner` is the install's admin: no role, every grant. */
-export type StaffRole = "office" | "finance" | "head" | "instructor" | "owner";
-export type StaffScreen = "O1" | "O2" | "O3" | "O4" | "O5" | "O6" | "O7" | "O8" | "O9" | "O10" | "O11";
+export type StaffRole = "office" | "finance" | "head" | "instructor" | "teacher" | "assistant" | "owner";
+/** T16's O1–O11, and the teachers' screens as T15 builds them (T15a: E1–E5, E7; T15b: E6, E8–E13, E16). */
+export type StaffScreen = "O1" | "O2" | "O3" | "O4" | "O5" | "O6" | "O7" | "O8" | "O9" | "O10" | "O11" | "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7" | "E8" | "E9" | "E10" | "E11" | "E12" | "E13" | "E16";
 
 /**
  * The eleven screens and who has each in their menu: the comps' `ROLE_NAV` (`designs/plan-92/build/lib.mjs:224`). The
  * office has Office and Reports; finance Money and Reports; the head everything but Settings; an open-teaching
  * instructor only their own earnings (O6); the owner everything, and alone the school's settings and set-up.
  */
-export const STAFF_SCREENS: Record<StaffScreen, { title: string; roles: StaffRole[] }> = {
+export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: StaffRole[] }>> = {
   O1: { title: "Programmes", roles: ["office", "head", "owner"] },
   O2: { title: "Terms and timetable", roles: ["office", "head", "owner"] },
   O3: { title: "Admissions", roles: ["office", "head", "owner"] },

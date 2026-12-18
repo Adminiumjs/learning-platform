@@ -7,7 +7,7 @@ import { Suspense, useEffect } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
 import { Frame, Page } from "../staff/Frame.tsx";
-import { menuFor } from "../staff/nav.ts";
+import { menuFor, PARAM_PARENT } from "../staff/nav.ts";
 import { Loading, Note, Toast } from "../staff/parts.tsx";
 import { goStaff, staff, useStaff } from "../staff/state.ts";
 import type { StaffView } from "../surface-nav.ts";
@@ -24,7 +24,8 @@ export function StaffApp({ built = isBuilt }: { built?: (key: string) => boolean
   // The owner also opens set-up, reached from School settings.
   const open = me?.role === "owner" ? [...menu, "setup" as StaffView] : menu;
   const landing = menu[0] ?? null;
-  const allowed = open.includes(view) && built(view);
+  const parent = PARAM_PARENT[view];
+  const allowed = (open.includes(view) || (parent !== undefined && open.includes(parent))) && built(view);
   useEffect(() => {
     if (!allowed && landing !== null && landing !== view) goStaff(landing);
   }, [allowed, landing, view]);

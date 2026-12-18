@@ -69,6 +69,20 @@ export const ROLE_NAV: Record<StaffRole, Partial<Record<NavGroup, typeof ALL | s
   owner: { teach: ALL, content: ALL, office: ALL, money: ALL, reports: ALL, settings: ALL },
 };
 
+/**
+ * A screen reached with an id opens under its menu item (T15): a person may open it when that item is in their menu,
+ * and the menu marks that item as the current one.
+ */
+export const PARAM_PARENT: Partial<Record<StaffView, StaffView>> = {
+  outline: "courses",
+  lessonedit: "courses",
+  quizedit: "courses",
+  liveclass: "today",
+};
+
+/** The menu item a screen sits under: itself, or its parent; set-up sits under Settings. */
+export const menuViewOf = (view: StaffView): StaffView => (view === "setup" ? "settings" : (PARAM_PARENT[view] ?? view));
+
 const STAFF_VIEWS = new Set<string>(SURFACE_NAV.filter((e) => e.side === "staff").map((e) => e.view));
 
 /** A role's menu: its groups in order, each with the items it may open that are built. */
