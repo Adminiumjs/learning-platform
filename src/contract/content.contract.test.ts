@@ -17,6 +17,8 @@ import { addModule, addPrerequisite, loadOutline, reorder, setDrip, setRelease }
 import { addVideoLink, loadLesson, saveLesson, saveWork, setKind, uploadMedia } from "../screens/staff/LessonEditor.tsx";
 import { loadQuiz, openNow, saveQuiz, setExtraTime } from "../screens/staff/QuizSettings.tsx";
 import { extraTimeOf, isLocked } from "../lib/quiz.ts";
+import { attendanceOf, codeOf } from "../lib/live.ts";
+import { loadLive, mark, newCode, openQuizNow, shareNow } from "../screens/staff/LiveClass.tsx";
 import { copyCourse, coursesFor, loadCourses, moveCourse, newCourse, saveDetails, saveWays } from "../screens/staff/Courses.tsx";
 import { loadToday } from "../screens/staff/Today.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
@@ -196,6 +198,52 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           const spanish = (await owner.rows("courses")).find((c) => c["title"] === "Spanish Starter")!;
           const made = await owner.create("assignments", { course_id: spanish["id"], kind: "quiz", title: `Not Daniel's ${engine}`, attempts: 1, reveal: "after_close", locked: false, late_allowed: false });
           await expect((await at.port("teacher")).update("assignments", made["id"], { attempts: 5 })).rejects.toThrow();
+        });
+      });
+
+      describe("E7 live class", () => {
+        const sessionOf = async (who: "teacher" | "assistant", n: number) => {
+          const port = await at.port(who);
+          const b1 = (await port.rows("classes")).find((c) => c["name"] === "B1 Evenings")!;
+          return { port, session: (await port.rows("sessions")).find((s) => s["class_id"] === b1["id"] && s["n"] === n)! };
+        };
+        it("the teacher shows a code Adminium makes, marks two students, opens a quiz and shares a lesson now", async () => {
+          const { port, session } = await sessionOf("teacher", 10);
+          const before = String(session["code"] ?? "");
+          const now = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
+          await newCode(port, session, now);
+          let d = await loadLive(port, session["id"]);
+          expect(String(d.session["code"])).toMatch(/^[A-Z0-9]{6}$/);
+          expect(String(d.session["code"])).not.toBe(before);
+          expect(codeOf(d.session, new Date(Date.parse(now) + 60_000).toISOString())).toMatchObject({ code: d.session["code"] });
+          expect(d.session["state"]).toBe("live");
+          const day = String(d.session["starts_at"]).slice(0, 10);
+          const [a, b] = attendanceOf(d, d.session, day);
+          await mark(port, d.session, a!, "present");
+          await mark(port, d.session, b!, "late");
+          d = await loadLive(port, session["id"]);
+          let here = attendanceOf(d, d.session, day);
+          expect(here.filter((h) => h.mark !== "none").map((h) => h.mark).sort()).toEqual(["late", "present"]);
+          await mark(port, d.session, here.find((h) => h.mark === "late")!, "present");
+          here = attendanceOf(await loadLive(port, session["id"]), d.session, day);
+          expect(here.filter((h) => h.mark === "present").length).toBe(2);
+          const quiz = d.assignments.find((x) => x["title"] === "Unit 4 check")!;
+          await openQuizNow(port, quiz, now);
+          expect(new Date(String((await port.rows("assignments")).find((x) => x["id"] === quiz["id"])!["opened_live_at"])).toISOString()).toBe(now);
+          const lesson = d.lessons.find((l) => l["title"] === "Lesson 14")!;
+          await shareNow(port, d, lesson, now);
+          expect(new Date(String((await port.rows("class_releases")).find((r) => r["lesson_id"] === lesson["id"] && r["class_id"] === d.session["class_id"])!["opens_at"])).toISOString()).toBe(now);
+        });
+        it("the assistant marks; the code, a quiz and a release are refused", async () => {
+          const { port, session } = await sessionOf("assistant", 11);
+          const d = await loadLive(port, session["id"]);
+          const day = String(d.session["starts_at"]).slice(0, 10);
+          await mark(port, d.session, attendanceOf(d, d.session, day)[0]!, "absent");
+          expect(attendanceOf(await loadLive(port, session["id"]), d.session, day)[0]!.mark).toBe("absent");
+          const now = new Date().toISOString();
+          await expect(newCode(port, d.session, now)).rejects.toThrow();
+          await expect(openQuizNow(port, d.assignments[0]!, now)).rejects.toThrow();
+          await expect(shareNow(port, d, d.lessons[0]!, now)).rejects.toThrow();
         });
       });
 

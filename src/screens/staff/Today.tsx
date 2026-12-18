@@ -6,6 +6,8 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 
+import { surfaceBase } from "@adminiumjs/app-kit/url";
+
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { STAFF_SCREENS_BUILT } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
@@ -25,6 +27,16 @@ export async function loadToday(port: StaffPort): Promise<TodayData> {
   const rows = await Promise.all(TODAY_REFS.map((ref) => (me.can(ref, "read") ? port.rows(ref) : Promise.resolve([]))));
   const [staff, courseStaff, classStaff, courses, classes, classMembers, terms, modules, lessons, classReleases, sessions, assignments, submissions, attempts, posts, reports, extensions, people] = rows;
   return { staff: staff!, courseStaff: courseStaff!, classStaff: classStaff!, courses: courses!, classes: classes!, classMembers: classMembers!, terms: terms!, modules: modules!, lessons: lessons!, classReleases: classReleases!, sessions: sessions!, assignments: assignments!, submissions: submissions!, attempts: attempts!, posts: posts!, reports: reports!, extensions: extensions!, people: people! };
+}
+
+/**
+ * E7 opens as a narrow window beside the call (420–480 px, plan §5); where a window can't be opened (blocked, or no
+ * window at all), the panel takes this one.
+ */
+export function openLivePanel(sessionId: string): void {
+  const base = typeof location === "undefined" ? "" : surfaceBase(location.pathname, import.meta.env.BASE_URL);
+  const opened = typeof window === "undefined" || base === "" ? null : window.open(`${base.endsWith("/") ? base : `${base}/`}live-class/${encodeURIComponent(sessionId)}`, `lp-live-${sessionId}`, "popup,width=460,height=900");
+  if (opened === null) goStaff("liveclass", sessionId);
 }
 
 const ICON: Record<NeedKind, StaffIconName> = { grade: "clipboard-check", questions: "circle-help", reports: "flag", extensions: "calendar-plus" };
@@ -136,7 +148,7 @@ export default function Today({ port, scope: initial, now: at, preload }: Screen
                 <span className="tiny">{w.recorded ? t("e1.recorded", { n: w.students }) : t("e1.notRecorded", { n: w.students })}</span>
               </>,
               w.today ? (
-                <Btn kind="primary" small icon="video" onClick={() => goStaff("liveclass", String(w.session["id"]))}>
+                <Btn kind="primary" small icon="video" onClick={() => openLivePanel(String(w.session["id"]))}>
                   {t("e1.live")}
                 </Btn>
               ) : (

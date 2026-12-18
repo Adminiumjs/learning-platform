@@ -28,6 +28,7 @@ import { nowOf } from "../../staff/clock.ts";
 import { fmtDay, fmtTime, instantOfWall, wallIn } from "../../staff/format.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { Btn, Card, Chip, Confirm, Dialog, Failed, Field, Icon, IconBtn, Loading, Mono, Note } from "../../staff/parts.tsx";
+import { RowMenu } from "../../staff/menu.tsx";
 import { Radio } from "../../staff/picks.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { goStaff, say, useStaff } from "../../staff/state.ts";
@@ -375,50 +376,6 @@ export default function Outline({ port, preload, courseId, classId: startClass, 
         </Confirm>
       ) : null}
     </Page>
-  );
-}
-
-/** A row's "…" menu: a button that opens a short list of actions (the comps' `ibtn('ellipsis')`). */
-function RowMenu({ label, items }: { label: string; items: { label: string; run: () => void; danger?: boolean }[] }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent | MouseEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", close);
-    document.addEventListener("mousedown", close);
-    return () => {
-      document.removeEventListener("keydown", close);
-      document.removeEventListener("mousedown", close);
-    };
-  }, [open]);
-  if (items.length === 0) return null;
-  return (
-    <div ref={ref} style={{ position: "relative" }}>
-      <IconBtn icon="ellipsis" kind="quiet" label={label} aria-haspopup="menu" aria-expanded={open} className="btn btn-q btn-sm" onClick={() => setOpen(!open)} />
-      {open ? (
-        <ul role="menu" aria-label={label} className="card" style={{ position: "absolute", insetInlineEnd: 0, top: "calc(100% + 4px)", zIndex: 30, minWidth: 200, padding: 6, listStyle: "none", margin: 0 }}>
-          {items.map((i) => (
-            <li key={i.label} role="none">
-              <button
-                type="button"
-                role="menuitem"
-                className="s-item linklike"
-                style={{ width: "100%", ...(i.danger === true ? { color: "var(--danger)" } : {}) }}
-                onClick={() => {
-                  setOpen(false);
-                  i.run();
-                }}
-              >
-                {i.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
   );
 }
 

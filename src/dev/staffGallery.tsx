@@ -29,10 +29,12 @@ import Today from "../screens/staff/Today.tsx";
 import Outline from "../screens/staff/Outline.tsx";
 import LessonEditor from "../screens/staff/LessonEditor.tsx";
 import QuizSettings from "../screens/staff/QuizSettings.tsx";
+import LiveClass, { loadLive, type LiveData } from "../screens/staff/LiveClass.tsx";
 import Courses, { loadCourses, type CoursesData } from "../screens/staff/Courses.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
+import { ATTENDANCE } from "../data/school-data.js";
 import { I18nProvider } from "../i18n/index.tsx";
 import { Frame, Page, Picker } from "../staff/Frame.tsx";
 import { landingFor } from "../staff/nav.ts";
@@ -126,6 +128,27 @@ function O4({ persona = "head", dialog = null }: { persona?: Persona; dialog?: "
   return d === null ? null : <Instructors port={port} preload={d} dialog={dialog} />;
 }
 
+/** E7 as Daniel on B1 Evenings' session 9, its code shown at 19:05 as the comp's (`D.SESSION_CODE`). */
+function E7({ at, open = null }: { at: string; open?: "quiz" | "file" | null }) {
+  const port = sampleStaff("daniel");
+  staff.set({ port, view: "liveclass", school: SCHOOL, theme });
+  const [d, setD] = useState<LiveData | null>(null);
+  useEffect(() => {
+    void port.rows("sessions").then(async (rows) => {
+      const s9 = rows.find((s) => s["class_id"] === 1 && s["n"] === 9)!;
+      const x = await loadLive(port, s9["id"]);
+      // The comp's marks for session 9 (`D.ATTENDANCE[9]`): the sample stops at session 8.
+      const marks = (ATTENDANCE as Record<number, { name: string; mark: string; note: string | null }[]>)[9]!;
+      const idOf = (name: string) => x.people.find((p) => p["name"] === name)?.["id"];
+      const attendance = marks.filter((m) => m.mark !== "not yet").map((m, i) => ({ id: 9000 + i, session_id: s9["id"], class_id: s9["class_id"], person_id: idOf(m.name), mark: m.mark, by: "code" }));
+      const notes = marks.filter((m) => m.note !== null).map((m, i) => ({ id: 9100 + i, person_id: idOf(m.name), from_on: "2026-10-13", to_on: "2026-10-13", reason: "other", note: m.note }));
+      setD({ ...x, attendance, notes: [...x.notes, ...notes], session: { ...x.session, code: "7QK4MZ", code_opened_at: "2026-10-13T18:05:00.000Z", state: "live" } });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return d === null ? null : <LiveClass port={port} preload={d} sessionId={String(d.session["id"])} now={at} open={open} />;
+}
+
 /** E2s: Kofi's course back in review after an edit (the sample's is on sale). */
 function E2Kofi() {
   const port = sampleStaff("kofi");
@@ -212,6 +235,10 @@ const BOARDS: Record<string, () => ReactNode> = {
   // T15a: E5 B1 Evenings' Unit 4 check (locked: students have started), and the extra-time dialog.
   e5: () => owned("courses", <QuizSettings port={sampleStaff("daniel")} assignmentId={assignmentId("Unit 4 check")} />, "daniel"),
   "e5-extra": () => owned("courses", <QuizSettings port={sampleStaff("daniel")} assignmentId={assignmentId("Unit 4 check")} dialog />, "daniel"),
+  // T15a: E7 the live panel at 440 (P3 E7 During, 19:05, the comp's code shown at 19:05; After, 20:00), and its quiz pick.
+  e7: () => <E7 at="2026-10-13T18:05:00.000Z" />,
+  "e7-done": () => <E7 at="2026-10-13T19:40:00.000Z" />,
+  "e7-quiz": () => <E7 at="2026-10-13T18:05:00.000Z" open="quiz" />,
   "e3-spanish": () => owned("courses", <Outline port={sampleStaff("head")} courseId={courseId("Spanish Starter")} />, "head"),
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
   e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),

@@ -164,6 +164,8 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   E3: { title: "Course outline", roles: ["teacher", "instructor", "head", "owner"] },
   E4: { title: "Lesson editor", roles: ["teacher", "instructor", "head", "owner"] },
   E5: { title: "Quiz", roles: ["teacher", "instructor", "head", "owner"] },
+  // E7 opens from Today, so every role with Today reaches it; an instructor reads no sessions (recorded courses, no class).
+  E7: { title: "Live class", roles: ["teacher", "assistant", "instructor", "head", "owner"] },
 };
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -192,6 +194,7 @@ const E2 = s("E2", ["teacher", "instructor", "head"]);
 const E3 = s("E3", ["teacher", "instructor", "head"]);
 const E4 = s("E4", ["teacher", "instructor", "head"]);
 const E5 = s("E5", ["teacher", "instructor", "head"]);
+const E7 = s("E7", ["teacher", "assistant", "head"]);
 
 export const STAFF_DOORS: StaffDoor[] = [
   O1.t("Programmes", "programmes"),
@@ -364,6 +367,18 @@ export const STAFF_DOORS: StaffDoor[] = [
   E5.t("Extra time", "class_members", "update", ["teacher", "head"]),
   E5.engine("The questions and key in Forms (CR-FORMS-3)", "Forms add-on page", "page:@forms:view"),
   E5.waits("Link a teacher's new quiz (form=)", "LA34", "dashboard-search"),
+
+  // T15a E7: the live panel beside the call; marks by the class's staff, the code and what opens now by its teachers.
+  E7.t("The session", "sessions"),
+  E7.t("Show a new code (LA20, `rules.code` renews it)", "sessions", "update", ["teacher", "head"]),
+  E7.t("Who is here", "attendance"),
+  E7.t("Mark a student (staff)", "attendance", "create"),
+  E7.t("Move a mark", "attendance", "update"),
+  E7.t("Absence notes for the day (D21)", "absence_notes", "read", ["teacher", "head"]),
+  E7.t("Questions waiting", "posts"),
+  E7.t("Open a quiz now (LA2)", "assignments", "update", ["teacher", "head"]),
+  E7.t("Share a file now (LA2, a release for the class)", "class_releases", "create", ["teacher", "head"]),
+  E7.t("After: add the recording (T18's panel)", "recordings", "create", ["teacher", "head"]),
 ];
 
 /**

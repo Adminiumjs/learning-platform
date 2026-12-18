@@ -31,6 +31,13 @@ export function StaffApp({ built = isBuilt }: { built?: (key: string) => boolean
   }, [allowed, landing, view]);
   if (port === null || me === null) return null;
   const Screen = allowed ? STAFF_SCREENS_BUILT[view] : undefined;
+  // E7, the live panel, is a narrow window of its own beside the call: drawn without the frame (T15a).
+  if (view === "liveclass" && Screen !== undefined)
+    return (
+      <Suspense fallback={<Loading />}>
+        <Screen port={port} />
+      </Suspense>
+    );
   return (
     <Frame school={school} me={me} view={view} go={goStaff} built={built} embedded={embedded} theme={theme}>
       {Screen !== undefined ? (
