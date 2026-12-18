@@ -38,7 +38,8 @@ try {
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${port}/${process.env.GALLERY ?? "gallery.html"}?b=${board}${dark ? "&theme=dark" : ""}${rtl ? "&dir=rtl" : ""}${ar ? "&lang=ar-EG" : ""}${flags.find((f) => f.startsWith("skin="))?.replace(/^/, "&") ?? ""}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
-    const name = `${board}-${width}${dark ? "-dark" : ""}${rtl ? "-rtl" : ""}.png`;
+    const skin = flags.find((f) => f.startsWith("skin="))?.slice(5);
+    const name = `${board}-${width}${dark ? "-dark" : ""}${rtl ? "-rtl" : ""}${skin ? `-${skin}` : ""}.png`;
     if (process.env.AXE_CORE) {
       await page.addScriptTag({ path: join(process.env.AXE_CORE, "axe.min.js") });
       const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.map((v) => `${v.id} (${v.nodes.length})`));

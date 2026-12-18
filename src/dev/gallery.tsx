@@ -9,6 +9,7 @@ import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "../styles/classroom.css";
+import "../styles/looks.css";
 
 import { offered } from "../app/screens.ts";
 import type { MenuShape } from "../app/menus.ts";

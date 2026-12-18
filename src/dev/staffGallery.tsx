@@ -8,6 +8,7 @@ import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "../styles/classroom.css";
+import "../styles/looks.css";
 
 import { StaffApp } from "../app/StaffApp.tsx";
 import SetUp from "../screens/staff/SetUp.tsx";
