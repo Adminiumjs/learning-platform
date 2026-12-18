@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } fr
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
+import { awaitsReopen } from "../../lib/courses.ts";
 import {
   heldBack,
   lessonIcon,
@@ -157,8 +158,11 @@ export default function Outline({ port, preload, courseId, classId: startClass, 
   const cls = classes.find((c) => same(c["id"], classKey)) ?? classes[0] ?? null;
   const classId = cls === null ? null : str(cls["id"]);
   const label = cls === null ? null : classLabel(d.course, cls);
-  const canLessons = me.can("lessons", "update");
-  const canModules = me.can("modules", "create");
+  // An instructor's published course is the school's to reopen first (D50, T19b A6).
+  const held = awaitsReopen(me.role, d.course);
+  const may = (table: string, action: "create" | "update" | "delete") => !held && me.can(table, action);
+  const canLessons = may("lessons", "update");
+  const canModules = may("modules", "create");
   const canRelease = cls === null ? canLessons : me.can("class_releases", "create");
   const canDrip = me.role === "head" || me.role === "owner" || me.role === "teacher";
   const mode = releaseMode(d, now);
@@ -261,8 +265,8 @@ export default function Outline({ port, preload, courseId, classId: startClass, 
                             { label: t("e3.moveDown"), run: () => act(() => move(port, "lessons", lessons, l["id"], 1), t("e3.moved")) },
                           ]
                         : []),
-                      ...(me.can("lesson_prerequisites", "create") ? [{ label: t("e3.needs"), run: () => setOpen({ kind: "needs", lesson: l }) }] : []),
-                      ...(me.can("lessons", "delete") ? [{ label: t("e3.delete"), run: () => setOpen({ kind: "delete", lesson: l }), danger: true }] : []),
+                      ...(may("lesson_prerequisites", "create") ? [{ label: t("e3.needs"), run: () => setOpen({ kind: "needs", lesson: l }) }] : []),
+                      ...(may("lessons", "delete") ? [{ label: t("e3.delete"), run: () => setOpen({ kind: "delete", lesson: l }), danger: true }] : []),
                     ]}
                   />
                 </div>
@@ -296,7 +300,7 @@ export default function Outline({ port, preload, courseId, classId: startClass, 
       {lines.map((p) => (
         <div key={str(p.row["id"])} className="row">
           <p className="tiny grow">{t("e3.needsLine", { lesson: p.lesson, needs: p.needs })}</p>
-          {me.can("lesson_prerequisites", "delete") ? <IconBtn icon="x" kind="quiet" label={t("e3.removeNeeds", { lesson: p.lesson, needs: p.needs })} onClick={() => act(() => port.remove("lesson_prerequisites", p.row["id"]), t("e3.needsRemoved"))} /> : null}
+          {may("lesson_prerequisites", "delete") ? <IconBtn icon="x" kind="quiet" label={t("e3.removeNeeds", { lesson: p.lesson, needs: p.needs })} onClick={() => act(() => port.remove("lesson_prerequisites", p.row["id"]), t("e3.needsRemoved"))} /> : null}
         </div>
       ))}
       <h2 className="h3">{t("e3.live")}</h2>

@@ -154,8 +154,16 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           const mine = await instructor.rows("lessons");
           expect(mine.length).toBeGreaterThan(0);
           expect(mine.some((l) => l["course_id"] === polite["course_id"])).toBe(false);
+          // Their course is published: its lessons are the school's until the head reopens it (D50, T19b A6).
           const first = await loadLesson(instructor, mine[0]!["id"]);
-          expect((await saveLesson(instructor, first, String(first.lesson["title"]), "Say each sound twice.")).row).toMatchObject({ body: "Say each sound twice." });
+          await expect(saveLesson(instructor, first, String(first.lesson["title"]), "Say each sound twice.")).rejects.toThrow();
+          const head = await at.port("head");
+          const lab = (await head.rows("courses")).find((c) => c["id"] === first.lesson["course_id"])!;
+          await moveCourse(head, lab, "review");
+          const reopened = await loadLesson(instructor, mine[0]!["id"]);
+          expect((await saveLesson(instructor, reopened, String(reopened.lesson["title"]), "Say each sound twice.")).row).toMatchObject({ body: "Say each sound twice." });
+          await moveCourse(head, lab, "published");
+          await expect(instructor.update("lessons", mine[0]!["id"], { body: "After approval" })).rejects.toThrow();
           await expect(instructor.update("lessons", polite["id"], { body: "Not mine" })).rejects.toThrow();
         });
       });
@@ -289,7 +297,7 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           await expect(saveWays(teacher, d, emails, { ...waysFormOf(emails, d.offers!.find((o) => o["course_id"] === emails["id"]) ?? null, d.planCourses), price: "1" }, t)).rejects.toThrow();
           await expect(teacher.update("courses", emails["id"], { self_study: true })).rejects.toThrow();
         });
-        it("the instructor's edit of an approved course sends it back to review; the head's FernUSG switch", async () => {
+        it("an approved course is the school's: the head reopens it, the instructor edits it in review; the head's FernUSG switch", async () => {
           const owner = await at.port("owner");
           const instructor = await at.port("instructor");
           const kofi = (await owner.rows("staff")).find((s) => s["name"] === "Kofi Mensah")!;
@@ -297,10 +305,15 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           const lab = (await loadCourses(await at.port("instructor"))).courses.find((c) => c["title"] === "Pronunciation Lab: English sounds")!;
           expect(lab["state"]).toBe("published");
           const port = await at.port("instructor");
-          expect(await saveDetails(port, lab, { subtitle: `Sounds ${engine}` })).toMatchObject({ state: "review", subtitle: `Sounds ${engine}` });
+          // Published: the instructor's edit is refused, by the screen and by Adminium (D50, T19b A6).
+          expect(await saveDetails(port, lab, { subtitle: `Sounds ${engine}` })).toBeNull();
+          await expect(port.update("courses", lab["id"], { subtitle: `Sounds ${engine}`, state: "review" })).rejects.toThrow();
+          const head = await at.port("head");
+          await moveCourse(head, lab, "review");
+          const reopened = (await port.rows("courses")).find((c) => c["id"] === lab["id"])!;
+          expect(await saveDetails(port, reopened, { subtitle: `Sounds ${engine}` })).toMatchObject({ state: "review", subtitle: `Sounds ${engine}` });
           await expect(port.update("courses", lab["id"], { state: "published" })).rejects.toThrow();
           await expect(port.update("courses", lab["id"], { places: 9 })).rejects.toThrow();
-          const head = await at.port("head");
           await moveCourse(head, lab, "published");
           await head.update("courses", lab["id"], { self_study: true });
           expect((await head.rows("courses")).find((c) => c["id"] === lab["id"])).toMatchObject({ state: "published", self_study: true });

@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROLES } from "../manifest/roles.ts";
-import { detailsPatch, DETAIL_FIELDS, priceOf, priceValue, stateMoves, waysFormOf, waysWrites, WRITES } from "./courses.ts";
+import { awaitsReopen, detailsPatch, DETAIL_FIELDS, priceOf, priceValue, stateMoves, waysFormOf, waysWrites, WRITES } from "./courses.ts";
 
 const limits = (role: string) => (ROLES.find((r) => r.key === role)!.limits as Record<string, { writable?: string[] }>)["courses"]?.writable ?? null;
 
@@ -22,10 +22,12 @@ describe("who writes a course's Details", () => {
   it("a teacher's patch drops what the role may not write", () => {
     expect(detailsPatch("teacher", { title: "A", subtitle: "" }, { title: "B", subtitle: "New" })).toEqual({ subtitle: "New" });
   });
-  it("an instructor's edit of an approved course sends it back to review (D50); a draft stays a draft", () => {
-    expect(detailsPatch("instructor", { title: "A", state: "published" }, { title: "B" })).toEqual({ title: "B", state: "review" });
+  it("an instructor changes a course in draft or in review; a published one waits for the head to reopen it (D50, T19b A6)", () => {
+    expect(detailsPatch("instructor", { title: "A", state: "published" }, { title: "B" })).toEqual({});
+    expect(awaitsReopen("instructor", { state: "published" })).toBe(true);
+    expect(detailsPatch("instructor", { title: "A", state: "review" }, { title: "B" })).toEqual({ title: "B" });
     expect(detailsPatch("instructor", { title: "A", state: "draft" }, { title: "B" })).toEqual({ title: "B" });
-    expect(detailsPatch("instructor", { title: "A", state: "published" }, { title: "A" })).toEqual({});
+    expect(awaitsReopen("teacher", { state: "published" })).toBe(false);
   });
 });
 
@@ -36,6 +38,9 @@ describe("the list's moves", () => {
     expect(stateMoves("teacher", { state: "draft" })).toEqual(["review"]);
     expect(stateMoves("teacher", { state: "review" })).toEqual([]);
     expect(stateMoves("instructor", { state: "published" })).toEqual([]);
+    // The head reopens an instructor's published course for their next change (T19b A6).
+    expect(stateMoves("head", { state: "published", owner: "instructor" })).toEqual(["review"]);
+    expect(stateMoves("head", { state: "published", owner: "school" })).toEqual([]);
     // The teacher's state is limited to draft and review in roles.ts.
     const teacher = ROLES.find((r) => r.key === "teacher")!.limits as Record<string, { writableValues?: Record<string, string[]> }>;
     expect(teacher["courses"]!.writableValues).toEqual({ state: ["draft", "review"] });

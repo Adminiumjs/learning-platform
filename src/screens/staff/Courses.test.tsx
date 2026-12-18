@@ -52,13 +52,15 @@ describe("E2's writes, on the sample", () => {
     await expect(saveWays(port, d, emails, { ...waysFormOf(emails, null, []), price: "70" }, t)).rejects.toThrow();
     await expect(newCourse(port, "Mine", "recorded")).rejects.toThrow();
   });
-  it("Daniel's Details write only his columns; Kofi's edit sends his course back to review", async () => {
+  it("Daniel's Details write only his columns; Kofi's published course waits for the head, then his edit saves in review", async () => {
     const daniel = sampleStaff("daniel");
     const emails = (await loadCourses(daniel)).courses.find((c) => c["title"] === "Business English Emails")!;
     expect(await saveDetails(daniel, emails, { title: "Renamed", subtitle: "Write clearly at work" })).toMatchObject({ title: "Business English Emails", subtitle: "Write clearly at work" });
     const kofi = sampleStaff("kofi");
     const lab = (await loadCourses(kofi)).courses[0]!;
-    expect(await saveDetails(kofi, lab, { subtitle: "Sounds, stress and rhythm" })).toMatchObject({ state: "review" });
+    expect(lab["state"]).toBe("published");
+    expect(await saveDetails(kofi, lab, { subtitle: "Sounds, stress and rhythm" })).toBeNull();
+    expect(await saveDetails(kofi, { ...lab, state: "review" }, { subtitle: "Sounds, stress and rhythm" })).toMatchObject({ subtitle: "Sounds, stress and rhythm" });
   });
 });
 

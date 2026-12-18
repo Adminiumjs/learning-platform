@@ -179,6 +179,16 @@ export const OFFER_COURSES: Table = table(
   { unique: [["offer_id", "course_id"]] },
 );
 
+/**
+ * The course's status on each row of its content (T19b A6, D50): a copy that follows the course, so an open-teaching
+ * instructor's limit can hold their changes to a course the school has not yet approved (`roles.ts`).
+ */
+const courseState = (): Column =>
+  choice("course_state", "Course status", { draft: "Draft", review: "In review", published: "Published", retiring: "Retiring", retired: "Retired" }, {
+    ...opt,
+    rules: { copy: { via: "course_id", from: "state", mode: "always", follow: true } },
+  });
+
 export const MODULES: Table = table(
   "modules",
   "Module",
@@ -186,6 +196,7 @@ export const MODULES: Table = table(
   [
     id,
     fk("course_id", "courses", "Course"),
+    courseState(),
     text("title", 140, "Title"),
     int("position", "Order", { default: 1 }),
     markdown("summary", "Summary", 2000),
@@ -201,6 +212,7 @@ export const LESSONS: Table = table(
     id,
     createdAt,
     fk("course_id", "courses", "Course"),
+    courseState(),
     fk("module_id", "modules", "Module", true),
     text("title", 140, "Title"),
     int("position", "Order", { default: 1 }),
@@ -232,6 +244,7 @@ export const LESSON_MEDIA: Table = table(
     id,
     fk("lesson_id", "lessons", "Lesson"),
     fk("course_id", "courses", "Course"),
+    courseState(),
     choice("kind", "Kind", { video: "Video", video_link: "Video link", audio: "Audio", captions: "Captions", file: "File" }),
     text("file", 500, "File", { ...opt, rules: { file: { accept: ["mp4", "webm", "mp3", "wav", "ogg", "m4a", "vtt", "pdf", "office", "zip", "text"], maxBytes: 100 * 1024 * 1024 } } }),
     text("link", 500, "Link", { ...opt, rules: { validation: { format: "url" } } }),
@@ -246,7 +259,7 @@ export const LESSON_PREREQUISITES: Table = table(
   "lesson_prerequisites",
   "Lesson prerequisite",
   "Lesson prerequisites",
-  [id, fk("course_id", "courses", "Course"), fk("lesson_id", "lessons", "Lesson"), fk("needs_lesson_id", "lessons", "Needs")],
+  [id, fk("course_id", "courses", "Course"), courseState(), fk("lesson_id", "lessons", "Lesson"), fk("needs_lesson_id", "lessons", "Needs")],
   { unique: [["lesson_id", "needs_lesson_id"]] },
 );
 
@@ -257,6 +270,7 @@ export const RUBRICS: Table = table(
   [
     id,
     fk("course_id", "courses", "Course"),
+    courseState(),
     text("title", 140, "Title"),
     // Criteria and levels, as `[{ name, levels: [{ label, points }] }]`.
     { ref: "criteria", type: "json", label: l("Criteria") },
@@ -277,6 +291,7 @@ export const ASSIGNMENTS: Table = table(
     id,
     createdAt,
     fk("course_id", "courses", "Course"),
+    courseState(),
     fk("lesson_id", "lessons", "Lesson", true),
     choice("kind", "Kind", { quiz: "Quiz", work: "Work to hand in", peer: "Peer review" }, { default: "work" }),
     text("title", 140, "Title"),

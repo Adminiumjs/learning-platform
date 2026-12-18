@@ -11,6 +11,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { planImport } from "../../lib/course-io/format.ts";
 import {
+  awaitsReopen,
   DETAIL_FIELDS,
   detailsPatch,
   isGerman,
@@ -205,7 +206,7 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
           {t("e2.publish")}
         </Btn>
       ) : moves.includes("review") ? (
-        <Btn kind="primary" small icon="send" disabled={busy} onClick={() => act(() => moveCourse(port, c, "review"), t("e2.sent", { course: str(c["title"]) }))}>
+        <Btn kind={status === "published" ? "quiet" : "primary"} small icon="send" disabled={busy} onClick={() => act(() => moveCourse(port, c, "review"), t("e2.sent", { course: str(c["title"]) }))}>
           {t("e2.sendReview")}
         </Btn>
       ) : (
@@ -363,7 +364,8 @@ function Details({ port, d, course, onSaved }: { port: StaffPort; d: CoursesData
   const { t } = useI18n();
   const id = useId();
   const me = port.me();
-  const may = new Set(me.role === null ? [] : WRITES[me.role]);
+  const reopen = awaitsReopen(me.role, course);
+  const may = new Set(me.role === null || reopen ? [] : WRITES[me.role]);
   const [v, setV] = useState<Record<DetailField, unknown>>(() => Object.fromEntries(DETAIL_FIELDS.map((f) => [f, course[f] ?? (f === "self_study" || f === "waiting_list_on" || f === "reviews_on" || f === "records_sessions" ? false : "")])) as Record<DetailField, unknown>);
   const [busy, setBusy] = useState(false);
   const text = (f: DetailField, max: number) => (
@@ -377,7 +379,7 @@ function Details({ port, d, course, onSaved }: { port: StaffPort; d: CoursesData
     setBusy(true);
     saveDetails(port, course, form)
       .then((row) => {
-        say(row === null ? t("e2.nothingChanged") : row["state"] === "review" && course["state"] === "published" ? t("e2.savedReview") : t("e2.saved"));
+        say(row === null ? t("e2.nothingChanged") : t("e2.saved"));
         onSaved();
       })
       .catch((e: unknown) => say(e instanceof Error ? e.message : String(e)))
@@ -385,6 +387,11 @@ function Details({ port, d, course, onSaved }: { port: StaffPort; d: CoursesData
   };
   return (
     <>
+      {reopen ? (
+        <Note tone="t-info" icon="lock">
+          {t("e2.awaitsReopen")}
+        </Note>
+      ) : null}
       {text("title", 140)}
       <div className="s-grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         {text("subtitle", 200)}
@@ -418,7 +425,7 @@ function Details({ port, d, course, onSaved }: { port: StaffPort; d: CoursesData
           <Btn kind="primary" small disabled={busy} onClick={save}>
             {t("e2.save")}
           </Btn>
-          {me.role === "instructor" && (course["state"] === "published" || course["state"] === "review") ? <span className="tiny">{t("e2.instructorSaves")}</span> : null}
+          {me.role === "instructor" && course["state"] === "review" ? <span className="tiny">{t("e2.instructorSaves")}</span> : null}
         </div>
       ) : null}
     </>

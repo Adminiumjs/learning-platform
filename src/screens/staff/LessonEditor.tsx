@@ -12,6 +12,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { MdBlocks, mdSections } from "../../components/Md.tsx";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { sanitiseMarkdown } from "../../lib/course-io/sanitise.ts";
+import { awaitsReopen } from "../../lib/courses.ts";
 import { ACCEPT, assignmentOf, isVtt, kindLocked, kindOf, lessonKindColumn, newAssignment, placeOf, videoLink, type LessonKind } from "../../lib/lesson.ts";
 import { instantOfWall, wallIn } from "../../staff/format.ts";
 import { Page } from "../../staff/Frame.tsx";
@@ -182,9 +183,11 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
   if (error !== null) return <Page title={heading}><Failed message={error} onRetry={() => load(true)} /></Page>;
   if (d === null) return <Page title={heading}><Loading /></Page>;
 
-  const can = me.can("lessons", "update");
-  const canMedia = me.can("lesson_media", "create");
-  const canKind = me.can("assignments", "create") && me.can("assignments", "delete");
+  // An instructor's published course is the school's to reopen first (D50, T19b A6).
+  const held = awaitsReopen(me.role, d.course);
+  const can = !held && me.can("lessons", "update");
+  const canMedia = !held && me.can("lesson_media", "create");
+  const canKind = !held && me.can("assignments", "create") && me.can("assignments", "delete");
   const locked = kindLocked(d.assignment, d.submissions, d.attempts);
   const place = placeOf(d.lesson, d.module, d.siblings);
   const act = (work: () => Promise<unknown>, done: string | ((r: unknown) => string)) => {
@@ -305,7 +308,7 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
           </div>
         ) : null}
       </Card>
-      {kind === "work" && d.assignment !== null ? <WorkCard port={port} assignment={d.assignment} onSaved={() => load()} /> : null}
+      {kind === "work" && d.assignment !== null ? <WorkCard port={port} held={held} assignment={d.assignment} onSaved={() => load()} /> : null}
       {kind === "peer" && d.assignment !== null ? (
         <Card title={t("e4.peerTitle")}>{peer === null ? (me.can("people", "read") ? <Loading /> : <p className="tiny">{t("e4.peerNoNames")}</p>) : <PeerSettings port={port} d={peer} assignment={d.assignment} onSaved={() => load()} />}</Card>
       ) : null}
@@ -375,7 +378,7 @@ function LinkDialog({ busy, onClose, onSave }: { busy: boolean; onClose: () => v
   );
 }
 
-function WorkCard({ port, assignment, onSaved }: { port: StaffPort; assignment: Row; onSaved: () => void }) {
+function WorkCard({ port, assignment, held = false, onSaved }: { port: StaffPort; assignment: Row; held?: boolean; onSaved: () => void }) {
   const { t } = useI18n();
   const id = useId();
   const zone = port.zone();
@@ -386,7 +389,7 @@ function WorkCard({ port, assignment, onSaved }: { port: StaffPort; assignment: 
     late: assignment["late_allowed"] === true,
   });
   const [busy, setBusy] = useState(false);
-  const can = port.me().can("assignments", "update");
+  const can = !held && port.me().can("assignments", "update");
   return (
     <Card title={t("e4.workTitle")}>
       <Field id={`${id}-i`} label={t("e4.brief")} hint={t("e2.mdHint")}>

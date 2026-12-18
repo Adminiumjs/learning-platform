@@ -6,7 +6,8 @@
  * Who changes what (`manifest/roles.ts`, held to it by `courses.test.ts`):
  *   - the head and the owner: everything, publish, new, copy, the ways in;
  *   - a teacher: the course's own settings; a draft goes to review (the head publishes);
- *   - an open-teaching instructor: the words of their course; any edit after approval sends it back to review (D50).
+ *   - an open-teaching instructor: the words of their course, in draft or in review. Once the school has published it,
+ *     the head sends it back to review before the instructor changes it again (D50, T19b A6).
  */
 import type { StaffRole } from "../staff/nav.ts";
 
@@ -38,20 +39,27 @@ export const STATUS_TONE: Record<Status, "t-pos" | "t-warn" | "t-n"> = { publish
 /** What a person may do to a course's state from the list. */
 export function stateMoves(role: StaffRole | null, course: Row): ("publish" | "review")[] {
   const s = str(course["state"]);
-  if (role === "head" || role === "owner") return s === "draft" || s === "review" ? ["publish"] : [];
+  if (role === "head" || role === "owner") {
+    if (s === "draft" || s === "review") return ["publish"];
+    // An instructor's published course goes back to review for their next change (D50, T19b A6).
+    return s === "published" && course["owner"] === "instructor" ? ["review"] : [];
+  }
   if ((role === "teacher" || role === "instructor") && s === "draft") return ["review"];
   return [];
 }
 
 /**
- * The patch a Details save writes: only the fields the role writes that changed; an instructor's edit of a course
- * already approved sends it back to review (D50).
+ * Whether the course is the school's to reopen before this role changes it: an open-teaching instructor changes a
+ * course, its lessons and its work in draft or in review only (`roles.ts`, D50, T19b A6).
  */
+export const awaitsReopen = (role: StaffRole | null, course: Row | null): boolean => role === "instructor" && course !== null && str(course["state"]) !== "draft" && str(course["state"]) !== "review";
+
+/** The patch a Details save writes: only the fields the role writes that changed, on a course it may change now. */
 export function detailsPatch(role: StaffRole | null, course: Row, form: Partial<Record<DetailField, unknown>>): Row {
+  if (awaitsReopen(role, course)) return {};
   const may = new Set(role === null ? [] : WRITES[role]);
   const out: Row = {};
   for (const [k, v] of Object.entries(form) as [DetailField, unknown][]) if (may.has(k) && str(v) !== str(course[k])) out[k] = v;
-  if (role === "instructor" && Object.keys(out).length > 0 && (course["state"] === "published" || course["state"] === "review")) out["state"] = "review";
   return out;
 }
 
