@@ -53,7 +53,7 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
       });
 
       it.todo("LA34: the teacher links a quiz they just made in Forms (a forms row no host links yet)");
-      it.todo("dashboard-search (F3, LA35 for rc.18): Forms' way back (`form=<key>`) reaches the app's frame inside the dashboard");
+      it.todo("LA37: Forms' way back (`form=<key>`) reaches the app's frame inside the dashboard");
     });
   });
 });

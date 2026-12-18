@@ -366,7 +366,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   E5.t("Students in its classes", "class_members", "read", ["teacher", "head"]),
   E5.t("Extra time", "class_members", "update", ["teacher", "head"]),
   E5.engine("The questions and key in Forms (CR-FORMS-3)", "Forms add-on page", "page:@forms:view"),
-  E5.waits("Link a teacher's new quiz (form=)", "LA34", "dashboard-search"),
+  E5.waits("Link a teacher's new quiz (form=)", "LA34", "LA37"),
 
   // T15a E7: the live panel beside the call; marks by the class's staff, the code and what opens now by its teachers.
   E7.t("The session", "sessions"),
@@ -382,7 +382,7 @@ export const STAFF_DOORS: StaffDoor[] = [
 ];
 
 /**
- * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `dashboard-search` (F3, logged as LA35 for rc.18, its number to be settled: this file's LA35 above is another ask) the dashboard carries
+ * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `LA37` (F3, rc.18) the dashboard carries
  * the address's search into an app's frame (Forms comes back with `form=<key>`; `AppSurfacePage` passes the path only).
  */
-export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings", "LA34", "dashboard-search"];
+export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings", "LA34", "LA37"];
