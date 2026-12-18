@@ -382,7 +382,7 @@ export const STAFF_DOORS: StaffDoor[] = [
 ];
 
 /**
- * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `dashboard-search` the dashboard carries
+ * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `dashboard-search` (F3, logged as LA35 for rc.18, its number to be settled: this file's LA35 above is another ask) the dashboard carries
  * the address's search into an app's frame (Forms comes back with `form=<key>`; `AppSurfacePage` passes the path only).
  */
 export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings", "LA34", "dashboard-search"];
