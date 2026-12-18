@@ -58,6 +58,13 @@ describe("T19b: finance reads money", () => {
   });
 });
 
+describe("T19b: a learner's own notes (tables/access.ts: \"Theirs alone: no staff role reads or writes it\")", () => {
+  it("no staff role reads or writes a learner's lesson notes", () => {
+    const holders = (ROLES as unknown as Role[]).filter((r) => tablesOf(r, ["read", "create", "update", "delete"]).includes("notes")).map((r) => r.key);
+    expect(holders).toEqual([]);
+  });
+});
+
 describe("T19b: the lesson gate (T19a F8, manifest-dependent)", () => {
   it("the enrolment way in leaves a credit's enrolments out: the credit row (course_unlocks) opens those", () => {
     const enrolments = courseSources("course_id").find((s) => s.table === "enrolments")!;
