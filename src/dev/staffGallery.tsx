@@ -28,6 +28,7 @@ import Gradebook from "../screens/staff/Gradebook.tsx";
 import Classes, { loadAll as loadClassesAll } from "../screens/staff/Classes.tsx";
 import Attendance, { loadAttendance } from "../screens/staff/Attendance.tsx";
 import Grading, { loadGrading } from "../screens/staff/Grading.tsx";
+import Discussion, { loadDiscussion } from "../screens/staff/Discussion.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -175,12 +176,20 @@ const t15Marta = sampleStaff("marta");
 const t15MartaAll = await loadClassesAll(t15Marta);
 
 const t15Grading = { d: await loadGrading(t15Daniel), peer: await loadPeer(t15Daniel) };
+// E9 as the comp draws it: Omar's post reported and not yet decided (the sample keeps the moment after Daniel hid it).
+const t15Talk = await loadDiscussion(t15Daniel);
+const t15TalkOpen = { ...t15Talk, reports: t15Talk.reports.map((r) => ({ ...r, state: "open" })), decisions: [], posts: t15Talk.posts.map((p) => (p["id"] === 5 ? { ...p, hidden: false } : p)) };
+const t15Kofi = sampleStaff("kofi");
+const t15KofiTalk = await loadDiscussion(t15Kofi);
 const t15Att = { daniel: await loadAttendance(t15Daniel), marta: await loadAttendance(t15Marta) };
 
 const BOARDS: Record<string, () => ReactNode> = {
   // T15b
   e8: () => owned("grading", <Grading port={t15Daniel} preload={t15Grading.d} peer={t15Grading.peer} />, "daniel"),
   "e8-essay": () => owned("grading", <Grading port={t15Daniel} preload={t15Grading.d} peer={t15Grading.peer} open="a1" />, "daniel"),
+  e9: () => owned("discussion", <Discussion port={t15Daniel} preload={t15TalkOpen} />, "daniel"),
+  "e9-decided": () => owned("discussion", <Discussion port={t15Daniel} preload={t15Talk} />, "daniel"),
+  e9k: () => owned("discussion", <Discussion port={t15Kofi} preload={t15KofiTalk} />, "kofi"),
   e13: () => owned("attendance", <Attendance port={t15Daniel} preload={t15Att.daniel} />, "daniel"),
   e13m: () => owned("attendance", <Attendance port={t15Marta} preload={t15Att.marta} />, "marta"),
   e6: () => owned("classes", <Classes port={t15Daniel} preload={t15DanielAll} />, "daniel"),
