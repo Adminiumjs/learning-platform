@@ -6,25 +6,30 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { CLASS_ROWS, COURSE_ROWS } from "./belongs.ts";
-import { ROLES } from "./roles.ts";
+import { ROLES, WAITS_LA47 } from "./roles.ts";
 
 type Role = { key: string; permissions: string[]; limits?: Record<string, { rows?: Record<string, unknown> }> };
 const role = (key: string) => ROLES.find((r) => r.key === key) as unknown as Role;
-const OWN_TABLES = [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes"];
+/** The school's shape a teaching role reads whole; `people` and `staff` are read with column limits. */
+const SCHOOL_WIDE = new Set(["settings", "staff", "people", "terms", "term_breaks", "year_levels", "programmes", "programme_courses", "offers", "offer_courses", "course_staff", "class_staff"]);
 
 describe("teaching roles reach their own rows only", () => {
+  // T19b A1: every table the role holds, not a list of the course and class tables, so a table added to its writes
+  // cannot slip past.
   for (const key of ["teacher", "assistant", "instructor"]) {
-    it(`${key}: every course or class table it reads, updates or deletes is limited to its own rows`, () => {
+    it(`${key}: every table it reads, updates or deletes beyond the school's shape is limited to its own rows`, () => {
       const r = role(key);
-      for (const t of OWN_TABLES) {
+      const held = [...new Set(r.permissions.map((p) => /^table:@([a-z_]+):(read|update|delete)$/.exec(p)?.[1]).filter((t) => t !== undefined))];
+      for (const t of held.filter((x) => !SCHOOL_WIDE.has(x) && !WAITS_LA47.has(x))) {
         for (const action of ["read", "update", "delete"]) {
           if (!r.permissions.includes(`table:@${t}:${action}`)) continue;
-          expect(r.limits?.[t]?.rows?.[action], `${key} ${action} ${t}`).toEqual({ reach: "own" });
+          const rows = r.limits?.[t]?.rows?.[action] as { reach?: string } | undefined;
+          expect(rows?.reach, `${key} ${action} ${t}`).toBe("own");
         }
       }
     });
   }
+  it.todo("teacher: absence notes, guardian links and year moves of their own students only (LA47, T19b A4)");
 });
 
 describe("what no role may do", () => {

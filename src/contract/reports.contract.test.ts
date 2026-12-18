@@ -123,8 +123,12 @@ describe.skipIf(why !== null)(`O8 reports on a built Adminium${why === null ? ` 
         return { scope, all, recorded };
       };
 
-      const ask = async (who: Caller, scope: ReportScope): Promise<Record<string, Answer>> => {
-        const queries = reportQueries(scope);
+      /** Finance reads no attendance and no grades (T19b A8): the screen asks finance for neither. */
+      const SCHOOLWORK = new Set(["attendance", "grades"]);
+      const reads = (who: string) => (ref: string) => who !== "finance" || !SCHOOLWORK.has(ref);
+
+      const ask = async (who: Caller, scope: ReportScope, may: (ref: string) => boolean = () => true): Promise<Record<string, Answer>> => {
+        const queries = reportQueries(scope, may);
         const reply = ok(await who.post<{ results: Record<string, Answer> }>("/api/v1/widget-data/batch", { requests: Object.entries(queries).map(([instanceId, descriptor]) => ({ instanceId, descriptor })) }));
         return reply.results;
       };
@@ -141,12 +145,21 @@ describe.skipIf(why !== null)(`O8 reports on a built Adminium${why === null ? ` 
       for (const who of ["owner", "office", "finance", "head"]) {
         it(`answers every card for ${who === "owner" ? "the owner" : `a member of staff in "${who}"`}, with the figures the rows give`, async () => {
           const { scope, all, recorded } = await scopeOf();
-          const answers = await ask(who === "owner" ? owner : staff[who]!, scope);
+          const answers = await ask(who === "owner" ? owner : staff[who]!, scope, reads(who));
           for (const [id, answer] of Object.entries(answers)) expect(answer.ok, `${id}: ${JSON.stringify(answer).slice(0, 400)}`).toBe(true);
           const results = Object.fromEntries(Object.entries(answers).map(([id, a]) => [id, (a as { result: unknown }).result]));
-          expect(foldAnswers(scope, results, recorded)).toEqual(figuresFromRows(scope, all, dayOf));
+          const figures = figuresFromRows(scope, all, dayOf);
+          expect(foldAnswers(scope, results, recorded)).toEqual(who === "finance" ? { ...figures, attendance: {}, results: {} } : figures);
         }, 120_000);
       }
+
+      it("refuses finance the attendance and results cards, asked anyway (T19b A8)", async () => {
+        const { scope } = await scopeOf();
+        const answers = await ask(staff["finance"]!, scope);
+        const schoolwork = Object.entries(answers).filter(([id]) => id === "attendance" || id.startsWith("results:"));
+        expect(schoolwork.length).toBe(1 + scope.results.length);
+        for (const [id, answer] of schoolwork) expect(JSON.stringify(answer), id).toContain("TABLE_FORBIDDEN");
+      }, 120_000);
     });
   });
 });

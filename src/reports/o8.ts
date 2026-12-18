@@ -66,8 +66,11 @@ const from = (column: string, day: string) => ({ column, op: "gte", day });
 const until = (column: string, day: string) => ({ column, op: "lte", day });
 const eq = (column: string, value: unknown) => ({ column, op: "eq", value });
 
-/** Every card's descriptor, by the id the screen and the folds use. */
-export function reportQueries(scope: ReportScope): Record<string, Descriptor> {
+/**
+ * Every card's descriptor, by the id the screen and the folds use: those of the tables the signed-in role reads
+ * (`reads`). Finance reads no attendance and no grades (T19b A8), so its O8 has neither card.
+ */
+export function reportQueries(scope: ReportScope, reads: (ref: string) => boolean = () => true): Record<string, Descriptor> {
   const money = (column: string) => [from(column, scope.money.from), until(column, scope.money.to)];
   const out: Record<string, Descriptor> = {
     // Sales: what was paid in the span, VAT included (the payments as the payment provider or the office recorded them).
@@ -102,8 +105,9 @@ export function reportQueries(scope: ReportScope): Record<string, Descriptor> {
       filters: [eq("class_id", scope.attendanceClass)],
     }),
   };
+  if (!reads("attendance")) delete out["attendance"];
   // Results: each student's average mark in the class's course; the fold counts who is at or over the pass mark.
-  for (const r of scope.results) {
+  for (const r of reads("grades") ? scope.results : []) {
     out[`results:${String(r.classId)}`] = on(scope, "grades", {
       shape: "categorical",
       aggregations: [{ fn: "avg", column: "mark", alias: "average" }],
@@ -148,7 +152,7 @@ export function foldAnswers(scope: ReportScope, answers: Record<string, unknown>
   const refundItems = cat("refunds").items;
   const byWay = new Map(cat("ways").items.map((i) => [i.key, i.value]));
   const ways = waysOf((way) => byWay.get(way) ?? 0);
-  const m = answers["attendance"] as Matrix;
+  const m = (answers["attendance"] as Matrix | undefined) ?? { rowKeys: [], colKeys: [], cells: [] };
   const attendance: Record<string, number> = {};
   m.rowKeys.forEach((session, r) => {
     const marks = Object.fromEntries(m.colKeys.map((mark, c) => [mark, m.cells[r]?.[c] ?? 0]));
@@ -156,6 +160,7 @@ export function foldAnswers(scope: ReportScope, answers: Record<string, unknown>
   });
   const results: Figures["results"] = {};
   for (const r of scope.results) {
+    if (answers[`results:${String(r.classId)}`] === undefined) continue;
     const averages = cat(`results:${String(r.classId)}`).items.map((i) => i.value);
     results[String(r.classId)] = { passing: averages.filter((a) => a >= r.passMark).length, marked: averages.length };
   }

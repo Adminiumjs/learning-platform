@@ -52,6 +52,14 @@ export const CLASS_ROWS = ["class_members", "class_releases", "timetable_slots",
  */
 export const TALK_ROWS = ["extensions", "announcements", "conversations", "conversation_messages"];
 
+/**
+ * T19b A1, A9: the rows of a class's school year a teacher writes (E15) and reads (S10's rooms): a report card through
+ * its class (a year's card with no class stays the office's), its lines through the card's class and a report's
+ * decision through the report's post (both copied: a row is two links from its teacher at most), a study room's
+ * members through the room.
+ */
+export const REPORT_ROWS = ["report_cards", "report_card_lines", "report_decisions", "room_members"];
+
 export const BELONGS: Record<string, unknown[]> = {
   courses: courseWays,
   classes: classWays,
@@ -65,4 +73,8 @@ export const BELONGS: Record<string, unknown[]> = {
   announcements: [{ via: "course_id" }, { via: "class_id" }],
   conversations: viaCourse,
   conversation_messages: [{ via: "conversation_id" }],
+  report_cards: viaClass,
+  report_card_lines: viaClass,
+  report_decisions: [{ via: "post_id" }],
+  room_members: [{ via: "room_id" }],
 };

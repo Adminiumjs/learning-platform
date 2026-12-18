@@ -177,9 +177,10 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await decide(port, app!, "accepted");
           expect((await port.rows("applications")).find((a) => a["id"] === app!["id"])).toMatchObject({ state: "accepted" });
         });
-        it("finance may not confirm a link", async () => {
+        it("finance may not confirm a link, nor read one (T19b A8)", async () => {
           const port = await at.port("finance");
-          const [link] = await port.rows("guardian_links");
+          const [link] = await (await at.port("owner")).rows("guardian_links");
+          await expect(port.rows("guardian_links")).rejects.toThrow();
           await expect(port.update("guardian_links", link!["id"], { state: "ended" })).rejects.toThrow();
         });
       });
@@ -316,10 +317,11 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
 
       describe("O7 report cards, as the office", () => {
         // First, while Teen B1 still has cards to draft.
-        it("finance may not draft them", async () => {
+        it("finance reads no report card, so drafts none (T19b A8)", async () => {
           const finance = await at.port("finance");
-          const d = await loadCards(finance);
-          await expect(draftFromGradebook(finance, d, d.classes.find((c) => c["name"] === "Teen B1")!, t)).rejects.toThrow();
+          await expect(loadCards(finance)).rejects.toThrow(/access/);
+          const [teen] = (await finance.rows("classes")).filter((c) => c["name"] === "Teen B1");
+          await expect(finance.create("report_cards", { class_id: teen!["id"], term_id: teen!["term_id"], title: "Teen B1", state: "draft" })).rejects.toThrow(/access|permission|allowed/i);
         });
         it("drafts Teen B1 from the gradebook, keeps a comment, publishes once TEEN B1 is typed", async () => {
           const office = await at.port("office");

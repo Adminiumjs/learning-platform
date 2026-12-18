@@ -89,7 +89,7 @@ export const SURFACE_NAV = [
   { id: "fees", path: "fees", view: "fees", side: "staff", icon: "receipt", labelKey: "staffnav.fees", requires: "table:@payments:update" },
   { id: "earnings", path: "earnings", view: "earnings", side: "staff", icon: "hand-coins", labelKey: "staffnav.earnings" },
   { id: "memberships", path: "memberships", view: "memberships", side: "staff", icon: "repeat", labelKey: "staffnav.memberships", requires: "table:@payments:update" },
-  { id: "reports", path: "reports", view: "reports", side: "staff", icon: "chart-column", labelKey: "staffnav.reports", requires: "table:@applications:read" },
+  { id: "reports", path: "reports", view: "reports", side: "staff", icon: "chart-column", labelKey: "staffnav.reports", requires: "table:@purchases:read" },
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "staffnav.schoolSettings", requires: "table:@settings:update" },
   /*
    * T18's teacher screens: Teach › Gradebook (E15) and Content › Certificates (E14). Each `requires` a right only the

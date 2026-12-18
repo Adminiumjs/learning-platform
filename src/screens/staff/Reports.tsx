@@ -170,6 +170,9 @@ function ReportsBody({ port, data, term, scope, figures, picker, title, onClass 
     </Card>
   );
 
+  // Finance reads no attendance and no grades (T19b A8): its O8 is the money and the ways in.
+  const me = port.me();
+  const schoolwork = { attendance: me.can("attendance", "read"), grades: me.can("grades", "read") };
   const results = (
     <Card title={t("o8.results")}>
       <Table
@@ -202,9 +205,9 @@ function ReportsBody({ port, data, term, scope, figures, picker, title, onClass 
       <div className="s-cols r14">
         <div className="col" style={{ gap: 16 }}>
           {byWay}
-          {att}
+          {schoolwork.attendance ? att : null}
         </div>
-        {results}
+        {schoolwork.grades ? results : null}
       </div>
     </Page>
   );

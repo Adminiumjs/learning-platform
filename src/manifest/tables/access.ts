@@ -339,6 +339,8 @@ export const REPORT_DECISIONS: Table = table(
     id,
     createdAt,
     fk("report_id", "reports", "Report", false, { unique: true }),
+    // T19b A1: the report's post, so a teacher's own decisions are two links from them, not three.
+    fk("post_id", "posts", "Post", true, { rules: { copy: { via: "report_id", from: "post_id", mode: "always" } } }),
     choice("decision", "Decision", { kept: "Kept", hidden: "Hidden", removed: "Removed" }),
     text("reason", 300, "Reason given to the author", opt),
     staffColumn("decided_by", "Decided by"),

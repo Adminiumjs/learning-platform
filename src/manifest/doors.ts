@@ -270,8 +270,9 @@ export const STAFF_DOORS: StaffDoor[] = [
   O8.t("Sales and refunds", "payments"),
   O8.t("Enrolments by way in, completion", "enrolments"),
   O8.t("Which courses are recorded", "courses"),
-  O8.t("Attendance per session", "attendance"),
-  O8.t("Results by class", "grades"),
+  // Finance reads no attendance and no grades (T19b A8): its O8 has neither card.
+  O8.t("Attendance per session", "attendance", "read", ["office", "head"]),
+  O8.t("Results by class", "grades", "read", ["office", "head"]),
   O8.waits("Fees outstanding", "invoices"),
 
   O9.owner("School settings", "settings", "update"),

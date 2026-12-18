@@ -113,7 +113,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     reports: async (scope) => {
       const connectionId = await transport.connection();
       const full: ReportScope = { ...scope, connectionId, table: (ref) => config.tables[ref] ?? ref };
-      const queries = reportQueries(full);
+      const queries = reportQueries(full, (ref) => can(ref, "read"));
       const reply = await send<{ results: Record<string, { result?: unknown }> }>("/api/v1/widget-data/batch", "POST", {
         requests: Object.entries(queries).map(([instanceId, descriptor]) => ({ instanceId, descriptor })),
       });

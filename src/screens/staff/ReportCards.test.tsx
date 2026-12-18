@@ -63,10 +63,8 @@ describe("O7's writes, as the office", () => {
     expect(cardOf(d, cls, leo["id"])!["state"]).toBe("published");
     expect((await draftFromGradebook(port, d, cls, t)).made).toBe(0);
   });
-  it("finance may not draft", async () => {
-    const port = sampleStaff("beatriz");
-    const d = await loadCards(port);
-    await expect(draftFromGradebook(port, d, teenB1(d), t)).rejects.toThrow();
+  it("finance reads no report card, so drafts none (T19b A8)", async () => {
+    await expect(loadCards(sampleStaff("beatriz"))).rejects.toThrow();
   });
 });
 
