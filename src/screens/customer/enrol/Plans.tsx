@@ -10,7 +10,7 @@ import type { MyMembership, School } from "../../../data/port.ts";
 import { dayOf } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import type { MessageKey } from "../../../i18n/messages.ts";
-import { soldBy, useMoney } from "../catalogue/parts.tsx";
+import { EVERY, soldBy, useMoney } from "../catalogue/parts.tsx";
 
 export interface PlansProps {
   cat: Catalogue;
@@ -61,7 +61,7 @@ export default function Plans({ cat, school, memberships, online, sending, onJoi
                 <p>
                   <bdi>
                     <b className="m plan-price">{m(p.price)}</b>{" "}
-                    <span className="tiny">{p.periodCount === 1 ? t(PERIOD[p.period]) : t("plans.every", { n: p.periodCount, period: t(PERIOD[p.period]) })}</span>
+                    <span className="tiny">{p.periodCount === 1 ? t(PERIOD[p.period]) : t(EVERY[p.period], { n: p.periodCount })}</span>
                   </bdi>
                 </p>
                 {p.description !== null ? <p className="sub">{p.description}</p> : null}

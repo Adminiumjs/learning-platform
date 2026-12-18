@@ -254,7 +254,7 @@ export function ReportSheet({ sending, onSend, onCancel }: { sending: boolean; o
       }}
     >
       <h2 className="h2" id="report-title">
-        {t("report.title")}
+        {t("report.post")}
       </h2>
       <p className="sub">{t("report.sub")}</p>
       <fieldset className="col" style={{ border: "none", padding: 0, margin: 0, gap: 6 }}>

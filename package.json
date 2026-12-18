@@ -17,7 +17,8 @@
     "test": "vitest run",
     "manifest": "vite-node scripts/write-manifest.ts",
     "manifest:draft": "vite-node scripts/write-manifest.ts --draft",
-    "sample": "vite-node db/write-sample.ts"
+    "sample": "vite-node db/write-sample.ts",
+    "words": "vite-node scripts/write-words.ts"
   },
   "dependencies": {
     "@adminiumjs/legal-kit": "0.4.0-rc.17",

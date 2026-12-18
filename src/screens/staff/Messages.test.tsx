@@ -6,7 +6,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { PRODUCERS } from "../../manifest/mail.ts";
+import { ALL_PRODUCERS } from "../../manifest/mail.ts";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff, type Persona } from "../../staff/sampleStaff.ts";
@@ -113,8 +113,8 @@ describe("E10 Announcements", () => {
     expect(out).toContain("Teen B1 — 2026/27");
     expect(out).toContain("Mon 12 Oct, 17:50");
   });
-  it("the announcement's e-mail goes to each member of its class, course or year (`each`, LA19; T17)", () => {
-    const hops = PRODUCERS.filter((x) => x.kind === "announcement").map((x) => ("each" in x ? x.each.through.map((h) => h.table).join(">") : ""));
+  it("the announcement's e-mail goes to each member of its class, course or year (`each`, LA19; T17; ships with LA44)", () => {
+    const hops = ALL_PRODUCERS.filter((x) => x.kind === "announcement").map((x) => ("each" in x ? x.each.through.map((h) => h.table).join(">") : ""));
     expect(hops).toEqual(["class_members", "enrolments", "classes>class_members"]);
   });
   it.todo("the guardians of the students an announcement reaches get a copy (a 33rd producer: LA40)");

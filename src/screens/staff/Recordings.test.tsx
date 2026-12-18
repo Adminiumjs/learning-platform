@@ -5,7 +5,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { PRODUCERS } from "../../manifest/mail.ts";
+import { ALL_PRODUCERS } from "../../manifest/mail.ts";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
@@ -95,8 +95,8 @@ describe("recordings wait", () => {
     const entry = (buildManifest() as { publicAccess: Record<string, unknown>[] }).publicAccess.find((e) => e["table"] === "recordings")!;
     expect(entry).toMatchObject({ methods: ["GET"], level: "verified", holds: { via: { column: "session_id", table: "sessions" } }, media: ["file"] });
   });
-  it("the class is told \"Recording is up\" (the outbox's recording_up, each member of the class: T17)", () => {
-    const p = PRODUCERS.find((x) => x.kind === "recording_up");
+  it("the class is told \"Recording is up\" (the outbox's recording_up, each member of the class: T17; ships with LA44)", () => {
+    const p = ALL_PRODUCERS.find((x) => x.kind === "recording_up");
     expect(p && "each" in p ? [p.each.from, p.each.through[0]?.table] : null).toEqual(["class_id", "class_members"]);
   });
   it("attendance by the session code stamps the recorded notice as the student joins (LA20)", async () => {

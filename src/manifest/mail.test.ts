@@ -6,7 +6,8 @@
 import { describe, expect, it } from "vitest";
 
 import { emailTemplates, fillMarks } from "./emails.ts";
-import { KINDS, MAIL_WAITS, PRODUCERS, outbox, templateKey } from "./mail.ts";
+import manifest from "../../manifest.json" with { type: "json" };
+import { ALL_PRODUCERS, DELETABLE, KINDS, MAIL_WAITS, PRODUCERS, outbox, sourceOf, templateKey } from "./mail.ts";
 import { MAIL_WORDS } from "./mail-words/index.ts";
 import { EN_US } from "./mail-words/en-US.ts";
 
@@ -19,8 +20,19 @@ describe("the outbox (P6)", () => {
     expect(Object.keys(outbox().kinds).sort()).toEqual([...KINDS].sort());
   });
   it("queues every kind, within the engine's 32 producers", () => {
-    expect(PRODUCERS.length).toBeLessThanOrEqual(32);
-    expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(KINDS));
+    expect(ALL_PRODUCERS.length).toBeLessThanOrEqual(32);
+    expect(new Set(ALL_PRODUCERS.map((p) => p.kind))).toEqual(new Set(KINDS));
+  });
+  it("ships only the producers whose rows no role deletes, until LA44 lets a mail's link go of a removed row", () => {
+    const deleted = new Set<string>();
+    for (const role of (manifest as { roles: { permissions?: string[] }[] }).roles) for (const p of JSON.stringify(role).matchAll(/table:@([a-z_]+):delete/g)) deleted.add(p[1]!);
+    // A course with a change notice has learners whose places keep it: it is never removed while a mail names it.
+    deleted.delete("courses");
+    const heard = new Set(ALL_PRODUCERS.map(sourceOf));
+    expect([...DELETABLE].sort()).toEqual([...heard].filter((t) => deleted.has(t)).sort());
+    expect(PRODUCERS.every((p) => !DELETABLE.has(sourceOf(p)))).toBe(true);
+    expect(MAIL_WAITS.LA44).toContain("class_changed");
+    expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(["withdrawal_received", "withdrawal_outcome", "course_changes", "member_welcome", "member_failed", "member_ending", "member_ended", "member_lapsed", "member_trial_soon", "member_price", "certificate", "certificate_revoked"]));
   });
   it("is service mail: a class change reaches a student on the do-not-email list", () => {
     expect(new Set(Object.values(outbox().classes))).toEqual(new Set(["service"]));
@@ -44,8 +56,8 @@ describe("the outbox (P6)", () => {
 });
 
 describe("who each mail reaches", () => {
-  const of = (kind: string) => PRODUCERS.filter((p) => p.kind === kind);
-  const path = (p: (typeof PRODUCERS)[number]) => ("each" in p ? `${p.each.from}>${p.each.through.map((h) => `${h.table}.${h.to}`).join(">")}` : "row");
+  const of = (kind: string) => ALL_PRODUCERS.filter((p) => p.kind === kind);
+  const path = (p: (typeof ALL_PRODUCERS)[number]) => ("each" in p ? `${p.each.from}>${p.each.through.map((h) => `${h.table}.${h.to}`).join(">")}` : "row");
   it("a class change: each member, and each member's guardians (L3)", () => {
     expect(of("class_changed").map(path)).toEqual(["class_id>class_members.person_id", "class_id>class_members.person_id>guardian_links.guardian_id"]);
   });
@@ -70,6 +82,6 @@ describe("who each mail reaches", () => {
     expect(of("seat_invite")).toMatchObject([{ recipient: { column: "email" }, dailyCap: 200 }]);
   });
   it("names the mails that wait on the engine, each by its ask", () => {
-    expect(Object.keys(MAIL_WAITS)).toEqual(["LA40", "LA41", "LA42"]);
+    expect(Object.keys(MAIL_WAITS)).toEqual(["LA44", "LA40", "LA41", "LA42"]);
   });
 });

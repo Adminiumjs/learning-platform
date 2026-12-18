@@ -128,7 +128,8 @@ const MEMBER_PRODUCERS = [
   { kind: "member_price", link: col("membership"), onChange: { table: "memberships", columns: ["price_moves_at"], changed: true, where: { column: "price_moves_at", isNull: false } }, repeat: true },
 ] as const;
 
-export const PRODUCERS = [
+/** Every producer the school's mails need (LA44 switches the ones on deletable tables on; `PRODUCERS` is what ships). */
+export const ALL_PRODUCERS = [
   // Buying.
   { kind: "enrolled", link: col("enrolment"), ...onCreate("enrolments", { column: "way", in: ["free", "paid", "parts", "bundle", "membership", "credit", "seat"] }) },
   { kind: "withdrawal_received", link: col("withdrawal"), ...onCreate("withdrawals") },
@@ -173,8 +174,40 @@ export const PRODUCERS = [
   { kind: "post_hidden", link: col("post"), ...onMove("posts", "hidden", true, { column: "person_id", isNull: false }) },
 ] as const;
 
+type Producer = (typeof ALL_PRODUCERS)[number];
+/** The table a producer hears. */
+export const sourceOf = (p: Producer): string => ("onCreate" in p ? p.onCreate.table : "onChange" in p ? p.onChange.table : p.before.table);
+
+/**
+ * The tables some role of this app deletes rows of (`roles.ts`: a teacher's undo, the office removing a change). An
+ * outbox row's link to such a row has no delete action, and Adminium 0.4.0-rc.17 lets go of it only for a table with
+ * an `onDelete` producer, so a mail about the row would make its removal fail. Until LA44 (every link lets go of a row
+ * removed through Adminium), these tables queue no mail; `mail.test.ts` holds this list to the roles.
+ */
+export const DELETABLE = new Set([
+  "enrolments",
+  "class_releases",
+  "timetable_changes",
+  "recordings",
+  "grades",
+  "posts",
+  "announcements",
+  "report_cards",
+  "attendance",
+  "guardian_links",
+  "approvals",
+  "seat_holders",
+  "waiting_list",
+  "applications",
+]);
+
+/** The producers this release ships: those on tables no role deletes. */
+export const PRODUCERS = ALL_PRODUCERS.filter((p) => !DELETABLE.has(sourceOf(p)));
+
 /** Mails that wait on the engine, by the ask that brings them (filed with plan 92's orchestrator in T17). */
 export const MAIL_WAITS = {
+  /** An outbox link that lets go of a row removed through Adminium (LA44): every mail about a row staff may delete. */
+  LA44: [...new Set(ALL_PRODUCERS.filter((p) => DELETABLE.has(sourceOf(p))).map((p) => p.kind))],
   /** `outbox.producers` past 32 (LA40): the 33rd producer on. */
   LA40: ["peer_feedback (L8)", "saved_class_opens (L5)", "announcement guardians' copies (L10)"],
   /** `each` on a producer by the clock (LA41): one message to each member before a time. */

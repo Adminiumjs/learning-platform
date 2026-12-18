@@ -32,11 +32,11 @@ try {
   for (const spec of specs) {
     const [board, w = "1440", ...flags] = spec.split(":");
     const width = Number(w);
-    const dark = flags.includes("dark"), rtl = flags.includes("rtl");
+    const dark = flags.includes("dark"), ar = flags.includes("ar"), rtl = ar || flags.includes("rtl");
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(`http://127.0.0.1:${port}/${process.env.GALLERY ?? "gallery.html"}?b=${board}${dark ? "&theme=dark" : ""}${rtl ? "&dir=rtl" : ""}`, { waitUntil: "networkidle" });
+    await page.goto(`http://127.0.0.1:${port}/${process.env.GALLERY ?? "gallery.html"}?b=${board}${dark ? "&theme=dark" : ""}${rtl ? "&dir=rtl" : ""}${ar ? "&lang=ar-EG" : ""}${flags.find((f) => f.startsWith("skin="))?.replace(/^/, "&") ?? ""}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     const name = `${board}-${width}${dark ? "-dark" : ""}${rtl ? "-rtl" : ""}.png`;
     if (process.env.AXE_CORE) {

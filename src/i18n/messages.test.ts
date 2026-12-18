@@ -20,6 +20,6 @@ describe("the words", () => {
     expect(fill("{a} {b}", { a: 1 })).toBe("1 {b}");
   });
   it("a language with no words reads English, never a key", () => {
-    expect(translator("ar-EG")("signin.title")).toBe("Sign in");
+    expect(translator("pt-PT")("signin.title")).toBe("Sign in");
   });
 });

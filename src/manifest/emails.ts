@@ -202,6 +202,6 @@ export function emailTemplates() {
   return KINDS.map((kind) => ({
     key: templateKey(kind),
     name: kind,
-    locales: Object.fromEntries(LOCALES.filter((tag: Tag) => MAIL_WORDS[tag] !== undefined).map((tag) => [tag, content(kind, MAIL_WORDS[tag]!)])),
+    locales: Object.fromEntries(LOCALES.map((tag: Tag) => [tag, content(kind, MAIL_WORDS[tag])])),
   }));
 }

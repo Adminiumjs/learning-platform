@@ -52,6 +52,8 @@ const q = new URLSearchParams(location.search);
 const board = q.get("b") ?? "index";
 const theme = q.get("theme") === "dark" ? "dark" : "light";
 const dir = q.get("dir") === "rtl" ? "rtl" : "ltr";
+/** The language the boards speak (`?lang=ar-EG`; T17's eight). */
+const lang = q.get("lang") ?? "en-US";
 const SCHOOL = "Tessera Languages";
 const nop = () => undefined;
 const all = () => true;
@@ -390,6 +392,6 @@ const index = (
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <I18nProvider dir={dir}>{BOARDS[board]?.() ?? walk(board) ?? index}</I18nProvider>
+    <I18nProvider locale={lang} dir={dir}>{BOARDS[board]?.() ?? walk(board) ?? index}</I18nProvider>
   </StrictMode>,
 );

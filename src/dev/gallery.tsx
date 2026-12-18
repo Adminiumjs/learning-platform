@@ -60,6 +60,10 @@ const q = new URLSearchParams(location.search);
 const board = q.get("b") ?? "index";
 const theme = q.get("theme") === "dark" ? "dark" : "light";
 const dir = q.get("dir") === "rtl" ? "rtl" : "ltr";
+/** The language the boards speak (`?lang=ar-EG`; T17's eight). */
+const lang = q.get("lang") ?? "en-US";
+/** A look the boards wear (`?skin=soft|editorial`, P8 E). */
+const skin = q.get("skin") ?? undefined;
 const school = schoolOf(sampleRows()["settings"]?.[0] ?? {});
 const t = translator("en-US");
 const nop = () => undefined;
@@ -123,7 +127,7 @@ const LIVE_AT: Record<LiveStep, string> = { before: nowIso, during: "2026-10-13T
 const liveBoard = (step: LiveStep) => {
   const l = step === "after" ? { ...live9, present: true, recording: { url: "https://meet.example.com/recordings/tessera-b1-9", removeOn: null } } : live9;
   return (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" data-signed-in>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} data-signed-in>
       <Live school={school} live={l} now={LIVE_AT[step]} step={step} sending={false} wrongCode={false} onJoin={nop} onCode={nop} onAsk={nop} onQuiz={nop} onBack={nop} />
     </div>
   );
@@ -305,9 +309,9 @@ const quizState = (name: string, node: ReactNode) => (
   </figure>
 );
 
-const frame = (shape: MenuShape, who: string | null, active: string | null, body: ReactNode, menuOpen = false) => (
-  <div className="lp" data-theme={theme} dir={dir} lang="en" data-signed-in={who !== null}>
-    <Shell school={school} shape={shape} active={active} who={who} email={who === null ? null : "aylin.demir@example.com"} isOffered={(v) => offered(v, "sample")} go={nop} onSignIn={nop} onSignOutEverywhere={nop} allItems menuOpen={menuOpen}>
+const frame = (shape: MenuShape, who: string | null, active: string | null, body: ReactNode, menuOpen = false, withAnn = false) => (
+  <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} data-signed-in={who !== null}>
+    <Shell school={withAnn ? { ...school, announcement: "Term 2 enrolment is open until Mon 21 Dec." } : school} shape={shape} active={active} who={who} email={who === null ? null : "aylin.demir@example.com"} isOffered={(v) => offered(v, "sample")} go={nop} onSignIn={nop} onSignOutEverywhere={nop} allItems menuOpen={menuOpen}>
       {body}
     </Shell>
   </div>
@@ -352,7 +356,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   "c-acc-empty": () => frame("visitor", null, null, <LegalEmpty kind="accessibility" studio="#" />),
   "b-privacy-only": () => <LegalLinks.Provider value={{ kinds: ["privacy"], open: nop }}>{frame("visitor", null, "courses", <div style={{ height: 120 }} />)}</LegalLinks.Provider>,
   d: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 24 }}>
         {privacyCard("Sign-up (S6): e-mail", <>{privacyField("d-1", t("signin.email"), "aylin.demir@example.com", <PrivacyLine>{t("legal.signUpLine")}</PrivacyLine>)}<button type="button" className="btn btn-p wide">{t("signin.send")}</button></>)}
         {privacyCard("Buy (S5): before paying", <><button type="button" className="btn btn-p wide">{t("enrol.pay")}</button><PrivacyLine>{t("legal.buyLine", { school: school.name })}</PrivacyLine></>)}
@@ -372,6 +376,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   "shell-school": () => frame("school", "Leo Santos", "today", shellNote("school")),
   "shell-guardian": () => frame("guardian", "Carla Santos", "students", shellNote("guardian")),
   "shell-menu": () => frame("academy", "Aylin Demir", "today", <div style={{ height: 420 }} />, true),
+  // T17: P8 A, the school's announcement under the header (the slots a look fills).
+  "p8-a": () => frame("academy", "Aylin Demir", "today", shellNote("academy"), false, true),
   "s6-email": () => signIn("email"),
   "s6-code": () => signIn("code"),
   "s6-age": () => signIn("age"),
@@ -413,7 +419,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   s15: () => frame("academy", "Aylin Demir", "schedule", schedule("week")),
   "s15-list": () => frame("academy", "Aylin Demir", "schedule", schedule("list")),
   s15f: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="dlg" style={{ width: 440, padding: 22 }}>
         <Feed link="https://tessera.example/feed/u/9f2c…e41" sending={false} onCopy={nop} onReset={nop} />
       </div>
@@ -442,7 +448,7 @@ const BOARDS: Record<string, () => ReactNode> = {
       <Discussion school={school} courses={[{ id: evId, title: "B1 Evenings — Term 1" }]} courseId={evId} tab="class" filter="mine" posts={omarHidden} lessons={[]} sending={null} onCourse={nop} onTab={nop} onFilter={nop} onAsk={nop} onReply={nop} onReport={nop} />,
     ),
   s9s: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="dlg" style={{ width: 440, padding: 22 }}>
         <ReportSheet sending={false} onSend={nop} onCancel={nop} />
       </div>
@@ -466,7 +472,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   "s12-files": () => frame("academy", "Aylin Demir", "learn", <PeerReview school={school} peer={{ ...aylinPeer, items: aylinPeer.items.map((i, k) => (k === 1 ? { ...i, files: ["File 1.docx"] } : i)) }} sending={false} onSend={nop} onDone={nop} />),
   s13: () => frame("academy", "Aylin Demir", "learn", unit4Take === null ? <p>refused</p> : <QuizTake school={school} quiz={unit4} start={unit4Take} first={2} saving={false} onAnswer={nop} onHandIn={nop} />),
   s13s: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {quizState("Rules", <QuizRules school={school} quiz={unit4} now={nowIso} refused={null} starting={false} onStart={nop} onSignIn={nop} />)}
         {quizState("Extra time", <QuizRules school={school} quiz={vocab3} now={nowIso} refused={null} starting={false} onStart={nop} onSignIn={nop} />)}
@@ -486,7 +492,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   "g2s-attendance": () => studentTab("attendance"),
   "g2s-messages": () => studentTab("messages"),
   e: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {quizState("Form: the day, a reason, no health details", sheet(<AbsenceNote name="Leo Santos" days={["2026-10-14"]} zone={school.zone} sending={false} sent={null} onSend={nop} />))}
         {quizState("Sent", sheet(<AbsenceNote name="Leo Santos" days={[]} zone={school.zone} sending={false} sent={{ sentAt: "2026-10-11T17:40:00Z", to: "Marta Ferreira" }} onSend={nop} />))}
@@ -500,10 +506,12 @@ const BOARDS: Record<string, () => ReactNode> = {
   "a-office": () => inviteFrame(<Invite invite={{ ...ritaInvite!, proved: { on: "2026-10-09T17:30:00Z", waitingFor: "office" } }} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
   "a-student": () => inviteFrame(<Invite invite={{ ...joanaInvite!, proved: { on: "2026-10-10T17:30:00Z", waitingFor: "student" } }} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
   "a-ended": () => inviteFrame(<Invite invite={endedInvite} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
+  // T17: the invitation opened from its e-mail on a live install, before the address is proved (names no student).
+  "a-anon": () => inviteFrame(<Invite invite={{ student: "", school: school.name, ended: false, proved: null }} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
   "a-none": () => inviteFrame(<Invite invite={null} zone={school.zone} step={{ kind: "email" }} sending={false} onEmail={nop} onCode={nop} />),
   s20: () => accountBoard(),
   s20s: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {quizState("Leo: a minor's guardian link", sheet(<Account zone={school.zone} me={leoMe} applications={[]} links={leoLinks} devices={null} canDownload={false} saving={false} onSave={nop} onAnswer={nop} onEnd={nop} onMoney={nop} onSignOutEverywhere={nop} onDownload={nop} onErase={nop} />, 1180))}
         {quizState("End: an adult ends a link at once", sheet(<EndLink link={{ ...joanaLinks[0]!, state: "active" }} sending={false} onKeep={nop} onEnd={nop} />))}
@@ -512,7 +520,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   ),
   s20m: () => moneyBoard(),
   "s20s-money": () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {quizState("Cancel 1", sheet(<CancelSheet zone={school.zone} member={aylinMember} sending={false} onKeep={nop} onCancel={nop} />))}
         {quizState("Cancel 2", sheet(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={{ ...aylinMember, membership: { ...aylinMember.membership, ending: true, endsAt: aylinMember.membership.paidThrough, renewsAt: null, can: { cancel: false, undo: true, change: false, manage: true } } }} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />, 520))}
@@ -527,7 +535,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   s14r: () => frame("school", "Leo Santos", "grades", <ReportCard school={school} card={leoCards[0]!} student="Leo Santos" onPrint={nop} onBack={nop} />),
   s22: () => frame("visitor", null, null, <Check school={school} code={aylinCerts[0]!.code!} state={{ kind: "found", check: aylinCheck }} onScan={nop} onCode={nop} onCheck={nop} />),
   s22s: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {quizState("Minor", <CheckResult school={school} check={leoCheck} />)}
         {quizState("Revoked", <CheckResult school={school} check={{ ...aylinCheck, revokedAt: "2026-10-02T09:00:00.000Z" }} />)}
@@ -538,7 +546,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   ),
   s5: () => frame("creator", "Hugo Martins", "courses", enrol(emails, { kind: "offer", offerId: offerOf(emails) })),
   s5s: () => (
-    <div className="lp" data-theme={theme} dir={dir} lang="en" style={{ padding: 24 }}>
+    <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {ENROL_STATES.map(([name, node]) => (
           <figure key={name} className="col" style={{ gap: 8, margin: 0 }}>
@@ -563,6 +571,6 @@ const index = (
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <I18nProvider dir={dir}>{BOARDS[board]?.() ?? index}</I18nProvider>
+    <I18nProvider locale={lang} dir={dir}>{BOARDS[board]?.() ?? index}</I18nProvider>
   </StrictMode>,
 );

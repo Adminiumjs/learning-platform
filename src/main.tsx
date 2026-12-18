@@ -13,7 +13,7 @@ import "./styles/looks.css";
 import { LanguageRoot } from "./i18n/index.tsx";
 import { browserLanguages, keptLanguage, matchLanguage, pickLanguage, setLanguage } from "./i18n/locale.ts";
 import type { MessageKey } from "./i18n/messages.ts";
-import { CONNECTED, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
+import { CONNECTED, DEMO, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
 import { showStartupFailure } from "./startupFailure.ts";
 import type { LearnerPort } from "./data/port.ts";
 
@@ -41,7 +41,7 @@ const systemTheme = (): "light" | "dark" => (typeof matchMedia === "function" &&
 async function bootCustomer(): Promise<void> {
   let port: LearnerPort;
   // The demo build (under /demo/, for the website's card, T17) opens the demo's world; a plain sample build the sample.
-  const demo = SAMPLE && import.meta.env.BASE_URL.startsWith("/demo/");
+  const demo = DEMO;
   if (demo) {
     const { startPort } = await import("./demo/bridge.ts");
     port = startPort();

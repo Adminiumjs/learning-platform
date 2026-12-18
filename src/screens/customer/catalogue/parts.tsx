@@ -121,10 +121,13 @@ export function CourseCard({ cat, course, school, held, onOpen }: { cat: Catalog
   );
 }
 
+/** "Every 2 months", whole in each language (a plural is never built from a unit word). */
+export const EVERY: Record<Plan["period"], MessageKey> = { day: "period.everyDays", week: "period.everyWeeks", month: "period.everyMonths", year: "period.everyYears" };
+
 /** "/month", or "every 2 months". */
 export function per(t: T, plan: Plan): string {
   const key: Record<Plan["period"], MessageKey> = { day: "price.perDay", week: "price.perWeek", month: "price.perMonth", year: "price.perYear" };
-  return plan.periodCount === 1 ? t(key[plan.period]) : t("price.every", { n: plan.periodCount, period: t(key[plan.period]).replace("/", "") });
+  return plan.periodCount === 1 ? t(key[plan.period]) : ` ${t(EVERY[plan.period], { n: plan.periodCount })}`;
 }
 
 const list = (t: T, courses: Course[]) => courses.map((c) => c.title).join(t("course.and"));

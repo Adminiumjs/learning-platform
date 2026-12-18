@@ -29,3 +29,9 @@ export const CONNECTED = !!(import.meta.env.VITE_ADMINIUM_API_BASE_URL && import
 
 /** The sample school ships in exactly one build: the one with no side and no API. */
 export const SAMPLE = !HOSTED && !CONNECTED;
+
+/**
+ * The demo build (T17): the sample, built under the website's demo path for its card. A comparison of two literals,
+ * so Rollup folds it and no other build carries the demo's world or bridge.
+ */
+export const DEMO = SAMPLE && import.meta.env.BASE_URL === "/demo/learning-platform/app/";
