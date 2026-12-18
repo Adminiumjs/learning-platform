@@ -163,6 +163,7 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   E2: { title: "Courses", roles: ["teacher", "instructor", "head", "owner"] },
   E3: { title: "Course outline", roles: ["teacher", "instructor", "head", "owner"] },
   E4: { title: "Lesson editor", roles: ["teacher", "instructor", "head", "owner"] },
+  E5: { title: "Quiz", roles: ["teacher", "instructor", "head", "owner"] },
 };
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -190,6 +191,7 @@ const E1 = s("E1", ["teacher", "assistant", "head"]);
 const E2 = s("E2", ["teacher", "instructor", "head"]);
 const E3 = s("E3", ["teacher", "instructor", "head"]);
 const E4 = s("E4", ["teacher", "instructor", "head"]);
+const E5 = s("E5", ["teacher", "instructor", "head"]);
 
 export const STAFF_DOORS: StaffDoor[] = [
   O1.t("Programmes", "programmes"),
@@ -352,6 +354,20 @@ export const STAFF_DOORS: StaffDoor[] = [
   E4.t("Plain again", "assignments", "delete"),
   E4.t("Locked once work is in", "submissions", "read", ["teacher", "head"]),
   E4.t("Peer review (T18's panel)", "rubrics", "read"),
+
+  // T15a E5: the quiz's rules on its host row; questions and key in Forms (CR-FORMS-3); extra time on the class place.
+  E5.t("The quiz's settings", "assignments"),
+  E5.t("Attempts, time limit, window, reveal", "assignments", "update"),
+  E5.t("Open now, for the live class (LA2)", "assignments", "update", ["teacher", "head"]),
+  E5.t("Locked once students start (LA4)", "attempts", "read", ["teacher", "head"]),
+  E5.t("Students in its classes", "class_members", "read", ["teacher", "head"]),
+  E5.t("Extra time", "class_members", "update", ["teacher", "head"]),
+  E5.engine("The questions and key in Forms (CR-FORMS-3)", "Forms add-on page", "page:@forms:view"),
+  E5.waits("Link a teacher's new quiz (form=)", "LA34", "dashboard-search"),
 ];
 
-export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];
+/**
+ * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `dashboard-search` the dashboard carries
+ * the address's search into an app's frame (Forms comes back with `form=<key>`; `AppSurfacePage` passes the path only).
+ */
+export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings", "LA34", "dashboard-search"];

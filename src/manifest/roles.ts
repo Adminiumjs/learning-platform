@@ -31,6 +31,8 @@ const read = (table: string) => `table:@${table}:read`;
 const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
 const view = (page: string) => `page:@${page}:view`;
 const pii = (table: string) => `table:@${table}:read_pii`;
+/** The Forms add-on's page (`roles.addOnPages`): given while Forms is here for the app. */
+const FORMS_PAGE = "page:@forms:view";
 const pages = (...refs: string[]) => refs.map((ref) => view(`lp-${ref}`));
 
 const EVERY_TABLE = TABLES.map((t) => t.ref);
@@ -145,7 +147,11 @@ const TEACHER_PERMISSIONS = [
   ...grant("certificates", "update"),
   ...grant("report_decisions", "read", "create"),
   ...grant("courses", "update"),
+  // E5 (T15a): a teacher sets a student's extra time in their own classes (the quiz door reads it).
+  ...grant("class_members", "update"),
   ...pages("courses", "classes", "sessions", "assignments", "submissions", "grades", "attendance", "posts", "reports", "lessons", "modules"),
+  // E5 (T15a): the quiz's questions and key are written in the Forms add-on's page (CR-FORMS-3), shown while Forms is here.
+  FORMS_PAGE,
 ];
 
 const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "share_rules", "courses"];
@@ -155,6 +161,7 @@ const INSTRUCTOR_PERMISSIONS = [
   ...["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
   ...grant("courses", "update"),
   ...pages("courses", "lessons", "modules", "assignments", "posts"),
+  FORMS_PAGE,
 ];
 
 const ASSISTANT_PERMISSIONS = [
@@ -188,6 +195,8 @@ export const ROLES = [
       },
       // Revoking is all a teacher writes on a certificate (E14s).
       certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
+      // A student's extra time is all a teacher writes on a class place (E5, T15a); the place itself is the office's.
+      class_members: { writable: ["extra_time"] },
     }),
   },
   {
@@ -261,6 +270,7 @@ export const ROLES = [
       ...CONTACT_PII.map(pii),
       "payments:@:refund",
       ...PAGE_REFS.map(view),
+      FORMS_PAGE,
     ],
     limits: MEMBER_LIMITS,
   },

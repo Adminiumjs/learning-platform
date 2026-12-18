@@ -15,6 +15,8 @@ import { moduleRelease, outlineOf } from "../lib/outline.ts";
 import { scopesFor, todayFor } from "../lib/today.ts";
 import { addModule, addPrerequisite, loadOutline, reorder, setDrip, setRelease } from "../screens/staff/Outline.tsx";
 import { addVideoLink, loadLesson, saveLesson, saveWork, setKind, uploadMedia } from "../screens/staff/LessonEditor.tsx";
+import { loadQuiz, openNow, saveQuiz, setExtraTime } from "../screens/staff/QuizSettings.tsx";
+import { extraTimeOf, isLocked } from "../lib/quiz.ts";
 import { copyCourse, coursesFor, loadCourses, moveCourse, newCourse, saveDetails, saveWays } from "../screens/staff/Courses.tsx";
 import { loadToday } from "../screens/staff/Today.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
@@ -153,6 +155,47 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           const first = await loadLesson(instructor, mine[0]!["id"]);
           expect((await saveLesson(instructor, first, String(first.lesson["title"]), "Say each sound twice.")).row).toMatchObject({ body: "Say each sound twice." });
           await expect(instructor.update("lessons", polite["id"], { body: "Not mine" })).rejects.toThrow();
+        });
+      });
+
+      describe("E5 quiz", () => {
+        it("the teacher saves Unit 4 check's settings, opens it now, gives a student extra time and takes it away", async () => {
+          const teacher = await at.port("teacher");
+          const quiz = (await teacher.rows("assignments")).find((a) => a["title"] === "Unit 4 check")!;
+          let d = await loadQuiz(teacher, quiz["id"]);
+          expect(isLocked(d.assignment, d.attempts)).toBe(true);
+          expect(await saveQuiz(teacher, d.assignment, { attempts: "3", minutes: "25", opens: "2030-01-08T20:30", closes: "2030-01-18T23:59", reveal: "after_hand_in" }, t)).toMatchObject({ attempts: 3, minutes: 25, reveal: "after_hand_in" });
+          // Whole seconds: MySQL keeps no milliseconds.
+          const now = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
+          await openNow(teacher, d.assignment, now);
+          d = await loadQuiz(teacher, quiz["id"]);
+          expect(new Date(String(d.assignment["opened_live_at"])).toISOString()).toBe(now);
+          const member = d.members[0]!;
+          await setExtraTime(teacher, member, 25);
+          d = await loadQuiz(teacher, quiz["id"]);
+          expect(extraTimeOf(d.members, d.classes, d.people).map((x) => x.percent)).toEqual([25]);
+          await setExtraTime(teacher, member, 0);
+          // Extra time is all a teacher writes on a class place: leaving the class is the office's.
+          await expect(teacher.update("class_members", member["id"], { left_on: "2030-01-01" })).rejects.toThrow();
+        });
+        it("the assistant may change none of it; the teacher no quiz of another's course", async () => {
+          const assistant = await at.port("assistant");
+          const quiz = (await assistant.rows("assignments")).find((a) => a["title"] === "Unit 4 check")!;
+          const d = await loadQuiz(assistant, quiz["id"]);
+          await expect(saveQuiz(assistant, d.assignment, { attempts: "9", minutes: "", opens: "", closes: "", reveal: "never" }, t)).rejects.toThrow();
+          await expect(openNow(assistant, d.assignment, new Date().toISOString())).rejects.toThrow();
+          await expect(setExtraTime(assistant, d.members[0]!, 50)).rejects.toThrow();
+          const owner = await at.port("owner");
+          const vocab = (await owner.rows("assignments")).find((a) => a["title"] === "Vocabulary 3");
+          if (vocab !== undefined) {
+            const teacher = await at.port("teacher");
+            const theirs = (await teacher.rows("assignments")).some((a) => a["id"] === vocab["id"]);
+            // Teen B1 is Daniel's in this install too (`staffInstall.ts`); a quiz of a course not his is refused.
+            if (!theirs) await expect(teacher.update("assignments", vocab["id"], { attempts: 5 })).rejects.toThrow();
+          }
+          const spanish = (await owner.rows("courses")).find((c) => c["title"] === "Spanish Starter")!;
+          const made = await owner.create("assignments", { course_id: spanish["id"], kind: "quiz", title: `Not Daniel's ${engine}`, attempts: 1, reveal: "after_close", locked: false, late_allowed: false });
+          await expect((await at.port("teacher")).update("assignments", made["id"], { attempts: 5 })).rejects.toThrow();
         });
       });
 

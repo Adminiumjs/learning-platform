@@ -21,7 +21,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   lesson_media: {id:"n",lesson_id:"n",course_id:"n",seconds:"n",position:"n"},
   lesson_prerequisites: {id:"n",course_id:"n",lesson_id:"n",needs_lesson_id:"n"},
   rubrics: {id:"n",course_id:"n",criteria:"j"},
-  assignments: {id:"n",created_at:"t",course_id:"n",lesson_id:"n",opens_at:"t",due_at:"t",opened_live_at:"t",points:"n",rubric_id:"n",attempts:"n",minutes:"n",pool_draw:"n",form_id:"n",locked:"b",peer_count:"n",peer_ends_at:"t",late_allowed:"b"},
+  assignments: {id:"n",created_at:"t",course_id:"n",lesson_id:"n",opens_at:"t",due_at:"t",opened_live_at:"t",points:"n",rubric_id:"n",attempts:"n",minutes:"n",pool_draw:"n",locked:"b",peer_count:"n",peer_ends_at:"t",late_allowed:"b"},
   attempts: {id:"n",created_at:"t",assignment_id:"n",course_id:"n",person_id:"n",n:"n",started_at:"t",ends_at:"t",extra_time:"n",handed_in_at:"t",score:"n",score_of:"n",essay_waiting:"b"},
   submissions: {id:"n",created_at:"t",assignment_id:"n",course_id:"n",person_id:"n",files:"j",saved_at:"t",handed_in_at:"t",late:"b"},
   peer_assignments: {id:"n",assignment_id:"n",course_id:"n",submission_id:"n",reviewer_id:"n",due_at:"t"},

@@ -2975,7 +2975,8 @@
           },
           {
             "ref": "form_id",
-            "type": "int",
+            "type": "text",
+            "maxLength": 36,
             "nullable": true,
             "label": {
               "en-US": "Questions"
@@ -12281,6 +12282,7 @@
         "table:@report_decisions:read",
         "table:@report_decisions:create",
         "table:@courses:update",
+        "table:@class_members:update",
         "page:@lp-courses:view",
         "page:@lp-classes:view",
         "page:@lp-sessions:view",
@@ -12291,7 +12293,8 @@
         "page:@lp-posts:view",
         "page:@lp-reports:view",
         "page:@lp-lessons:view",
-        "page:@lp-modules:view"
+        "page:@lp-modules:view",
+        "page:@forms:view"
       ],
       "limits": {
         "submissions": {
@@ -12382,6 +12385,19 @@
             "revoked_at",
             "revoked_reason",
             "revoked_by"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "class_members": {
+          "writable": [
+            "extra_time"
           ],
           "rows": {
             "read": {
@@ -12576,13 +12592,6 @@
             }
           }
         },
-        "class_members": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            }
-          }
-        },
         "class_releases": {
           "rows": {
             "read": {
@@ -12706,7 +12715,8 @@
         "page:@lp-lessons:view",
         "page:@lp-modules:view",
         "page:@lp-assignments:view",
-        "page:@lp-posts:view"
+        "page:@lp-posts:view",
+        "page:@forms:view"
       ],
       "limits": {
         "courses": {
@@ -13660,7 +13670,8 @@
         "page:@lp-memberships:view",
         "page:@lp-outbox:view",
         "page:@lp-staff:view",
-        "page:@lp-settings:view"
+        "page:@lp-settings:view",
+        "page:@forms:view"
       ],
       "limits": {
         "memberships": {

@@ -327,7 +327,7 @@ CREATE TABLE learning_platform_assignments (
   "minutes" INTEGER,
   "pool_draw" INTEGER,
   "reveal" TEXT NOT NULL DEFAULT 'after_close' CHECK ("reveal" IN ('after_close', 'after_hand_in', 'never')),
-  "form_id" INTEGER,
+  "form_id" VARCHAR(36),
   "locked" BOOLEAN NOT NULL DEFAULT FALSE,
   "peer_count" INTEGER,
   "peer_ends_at" TIMESTAMPTZ,

@@ -32,4 +32,5 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   courses: lazy(() => import("../screens/staff/Courses.tsx")),
   outline: lazy(() => import("../screens/staff/Outline.tsx")),
   lessonedit: lazy(() => import("../screens/staff/LessonEditor.tsx")),
+  quizedit: lazy(() => import("../screens/staff/QuizSettings.tsx")),
 };

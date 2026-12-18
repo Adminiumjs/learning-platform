@@ -292,8 +292,8 @@ export const ASSIGNMENTS: Table = table(
     int("minutes", "Time limit (minutes)", opt),
     int("pool_draw", "Questions drawn from the pool", opt),
     choice("reveal", "Show answers", { after_close: "After the window closes", after_hand_in: "After handing in", never: "Never" }, { default: "after_close" }),
-    // The Forms form that holds the questions; linked to Forms in slice 5.
-    { ref: "form_id", type: "int", nullable: true, label: l("Questions"), rules: { addOnLink: { addOn: "forms", table: "forms" } } },
+    // The Forms form that holds the questions: Forms keys its rows by a uuid (`randomKey()`), so the link is text (T15a, F1).
+    { ref: "form_id", type: "text", maxLength: 36, nullable: true, label: l("Questions"), rules: { addOnLink: { addOn: "forms", table: "forms" } } },
     // Questions and key can't change once an attempt exists (LA4): "Publish changes" is refused.
     bool("locked", "Locked by attempts", false),
     // Peer review (Q13, D7): how many each student reviews, and when the window ends.
