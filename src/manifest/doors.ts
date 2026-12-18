@@ -160,6 +160,7 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   O11: { title: "Set up your school", roles: ["owner"] },
   // T15a: the teachers' content screens (the comps' Teach › Today and Content › Courses).
   E1: { title: "Today", roles: ["teacher", "assistant", "instructor", "head", "owner"] },
+  E2: { title: "Courses", roles: ["teacher", "instructor", "head", "owner"] },
 };
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -184,6 +185,7 @@ const O1 = s("O1", ["office", "head"]), O2 = s("O2", ["office", "head"]), O3 = s
 const O5 = s("O5", ["finance", "head"]), O6 = s("O6", ["finance", "head"]), O7 = s("O7", ["office", "head"]), O8 = s("O8", ["office", "finance", "head"]);
 const O9 = s("O9", ["owner"]), O10 = s("O10", ["finance", "head"]), O11 = s("O11", ["owner"]);
 const E1 = s("E1", ["teacher", "assistant", "head"]);
+const E2 = s("E2", ["teacher", "instructor", "head"]);
 
 export const STAFF_DOORS: StaffDoor[] = [
   O1.t("Programmes", "programmes"),
@@ -297,6 +299,23 @@ export const STAFF_DOORS: StaffDoor[] = [
   E1.t("Students in a class", "class_members"),
   E1.t("When the next lessons open", "class_releases", "read", ["teacher", "head"]),
   E1.t("The term's week", "terms"),
+
+  // T15a E2: a teacher's and an instructor's own courses; publishing, new, copy and the ways in are the head's.
+  E2.t("Courses", "courses"),
+  E2.t("Details (each role its own columns)", "courses", "update"),
+  E2.t("Send a draft for review", "courses", "update", ["teacher", "instructor"]),
+  E2.t("Publish", "courses", "update", ["head"]),
+  E2.t("New course, a draft", "courses", "create", ["head"]),
+  E2.t("Copy a course: its outline and lessons", "lessons", "create", ["head"]),
+  E2.t("Prices", "offers", "read", ["teacher", "head"]),
+  E2.t("Ways in: price, parts, refund rule", "offers", "update", ["head"]),
+  E2.t("Ways in: a course's first offer", "offers", "create", ["head"]),
+  E2.t("Membership plans and credits", "membership_plans", "read", ["head"]),
+  E2.t("In a collection", "plan_courses", "create", ["head"]),
+  E2.t("Out of a collection", "plan_courses", "delete", ["head"]),
+  E2.t("Certificates (T18's panel)", "courses", "update", ["teacher", "head"]),
+  E2.engine("Export and import (T18's panel; files through LA33)", "files"),
+  E2.t("The FernUSG switch (§4.7)", "courses", "update", ["head"]),
 ];
 
 export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];

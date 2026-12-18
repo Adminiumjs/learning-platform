@@ -9,7 +9,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { translator } from "../i18n/index.tsx";
+import { waysFormOf } from "../lib/courses.ts";
 import { scopesFor, todayFor } from "../lib/today.ts";
+import { copyCourse, coursesFor, loadCourses, moveCourse, newCourse, saveDetails, saveWays } from "../screens/staff/Courses.tsx";
 import { loadToday } from "../screens/staff/Today.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -19,6 +22,7 @@ if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new 
 const PORT_BASE = Number(process.env["CONTENT_PORT_BASE"] ?? 5051);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ALL = { kind: "all" } as const;
+const t = translator("en-US");
 
 describe.skipIf(why !== null)(`the content screens on a built Adminium${why === null ? ` (${serverVersion()})` : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available]) => {
@@ -58,6 +62,66 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           await expect(port.rows("people")).rejects.toThrow();
           const d = await loadToday(port);
           expect(d.people).toEqual([]);
+        });
+      });
+
+      describe("E2 courses", () => {
+        it("the head makes a draft, gives it ways in (a price in parts, a collection, 30 days), copies it, publishes it", async () => {
+          const head = await at.port("head");
+          const made = await newCourse(head, `Advanced Email Writing ${engine}`, "recorded");
+          expect(made).toMatchObject({ state: "draft", owner: "school" });
+          let d = await loadCourses(head);
+          const course = d.courses.find((c) => c["id"] === made["id"])!;
+          const work = d.plans.find((p) => p["name"] === "Work collection")!;
+          await saveWays(head, d, course, { ...waysFormOf(course, null, d.planCourses), price: "90", parts: true, plans: [String(work["id"])], refund: "d30", credit: true }, t);
+          d = await loadCourses(head);
+          expect(d.offers!.find((o) => o["course_id"] === made["id"])).toMatchObject({ price: 90, parts: 3, part_price: 30, refund_rule: "d30", state: "draft" });
+          expect(d.planCourses.filter((p) => p["course_id"] === made["id"]).map((p) => String(p["plan_id"]))).toEqual([String(work["id"])]);
+          expect(d.courses.find((c) => c["id"] === made["id"])).toMatchObject({ credit_able: true });
+          await saveWays(head, d, d.courses.find((c) => c["id"] === made["id"])!, { ...waysFormOf(d.courses.find((c) => c["id"] === made["id"])!, d.offers!.find((o) => o["course_id"] === made["id"])!, d.planCourses), plans: [] }, t);
+          expect((await head.rows("plan_courses")).some((p) => p["course_id"] === made["id"])).toBe(false);
+          const emails = d.courses.find((c) => c["title"] === "Business English Emails")!;
+          const copy = await copyCourse(head, emails["id"], new Date().toISOString(), t);
+          expect(copy).toMatchObject({ title: "Business English Emails (copy)", state: "draft" });
+          const lessons = await head.rows("lessons");
+          expect(lessons.filter((l) => l["course_id"] === copy["id"]).length).toBe(lessons.filter((l) => l["course_id"] === emails["id"]).length);
+          await moveCourse(head, made, "published");
+          expect((await head.rows("courses")).find((c) => c["id"] === made["id"])).toMatchObject({ state: "published" });
+        });
+        it("the teacher writes their course's own columns, sends a draft for review, and is refused the rest", async () => {
+          const owner = await at.port("owner");
+          const teacher = await at.port("teacher");
+          const draft = await owner.create("courses", { title: `Daniel's draft ${engine}`, kind: "recorded", state: "draft", owner: "school" });
+          const daniel = (await owner.rows("staff")).find((s) => s["name"] === "Daniel Okafor")!;
+          await owner.create("course_staff", { course_id: draft["id"], staff_id: daniel["id"], role: "teacher", grades: true });
+          const d = await loadCourses(teacher);
+          expect(coursesFor(d, teacher.me()).map((c) => c["title"])).toContain(`Daniel's draft ${engine}`);
+          const mine = d.courses.find((c) => c["id"] === draft["id"])!;
+          expect(await saveDetails(teacher, mine, { subtitle: "Write it once", title: "Not mine to rename" })).toMatchObject({ subtitle: "Write it once", title: `Daniel's draft ${engine}` });
+          await expect(teacher.update("courses", draft["id"], { title: "Renamed" })).rejects.toThrow();
+          await expect(moveCourse(teacher, mine, "published")).rejects.toThrow();
+          await moveCourse(teacher, mine, "review");
+          expect((await owner.rows("courses")).find((c) => c["id"] === draft["id"])).toMatchObject({ state: "review" });
+          await expect(newCourse(teacher, "Mine", "recorded")).rejects.toThrow();
+          const emails = d.courses.find((c) => c["title"] === "Business English Emails")!;
+          await expect(saveWays(teacher, d, emails, { ...waysFormOf(emails, d.offers!.find((o) => o["course_id"] === emails["id"]) ?? null, d.planCourses), price: "1" }, t)).rejects.toThrow();
+          await expect(teacher.update("courses", emails["id"], { self_study: true })).rejects.toThrow();
+        });
+        it("the instructor's edit of an approved course sends it back to review; the head's FernUSG switch", async () => {
+          const owner = await at.port("owner");
+          const instructor = await at.port("instructor");
+          const kofi = (await owner.rows("staff")).find((s) => s["name"] === "Kofi Mensah")!;
+          await owner.update("staff", kofi["id"], { user_id: instructor.me().id });
+          const lab = (await loadCourses(await at.port("instructor"))).courses.find((c) => c["title"] === "Pronunciation Lab: English sounds")!;
+          expect(lab["state"]).toBe("published");
+          const port = await at.port("instructor");
+          expect(await saveDetails(port, lab, { subtitle: `Sounds ${engine}` })).toMatchObject({ state: "review", subtitle: `Sounds ${engine}` });
+          await expect(port.update("courses", lab["id"], { state: "published" })).rejects.toThrow();
+          await expect(port.update("courses", lab["id"], { places: 9 })).rejects.toThrow();
+          const head = await at.port("head");
+          await moveCourse(head, lab, "published");
+          await head.update("courses", lab["id"], { self_study: true });
+          expect((await head.rows("courses")).find((c) => c["id"] === lab["id"])).toMatchObject({ state: "published", self_study: true });
         });
       });
     });

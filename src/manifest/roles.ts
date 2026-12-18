@@ -181,8 +181,11 @@ export const ROLES = [
       attempts: { writable: ["state"], writableValues: { state: ["void"] } },
       // A teacher decides a report about a post in their course (D18).
       reports: { writable: ["state"] },
-      // A course's own settings; whether it is published is the head's.
-      courses: { writable: ["subtitle", "description", "cover", "level", "subject", "icon", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "places", "waiting_list_on", "reviews_on", "records_sessions"] },
+      // A course's own settings; whether it is published is the head's: a teacher sends a draft for review (E2, T15a).
+      courses: {
+        writable: ["subtitle", "description", "cover", "level", "subject", "icon", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "places", "waiting_list_on", "reviews_on", "records_sessions", "state"],
+        writableValues: { state: ["draft", "review"] },
+      },
       // Revoking is all a teacher writes on a certificate (E14s).
       certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
     }),

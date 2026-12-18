@@ -110,6 +110,8 @@ export const COURSES: Table = table(
     bool("reviews_on", "Reviews", true),
     // Recorded live sessions (D19): shown before each session starts.
     bool("records_sessions", "Live sessions are recorded", false),
+    // FernUSG (Q19 A, §4.7; E2): one switch turns off every way to ask or be marked on this course, so it stays self-study.
+    bool("self_study", "Self-study only: no questions, no marking", false),
   ],
   { keyField: "title" },
 );
@@ -162,6 +164,8 @@ export const OFFERS: Table = table(
     }),
     // Company seats (LA6, D60): B2B, no withdrawal right.
     bool("seats", "Sold as company seats", false),
+    // The refund rule a sale freezes (D57, E2's Ways in): never below the law, never presented as the law.
+    choice("refund_rule", "Refund rule", { law: "14 days, never below the law", d30: "30 days" }, { default: "law" }),
   ],
   { keyField: "title" },
 );

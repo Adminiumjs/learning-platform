@@ -220,7 +220,8 @@ CREATE TABLE learning_platform_courses (
   "places" INTEGER,
   "waiting_list_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "reviews_on" BOOLEAN NOT NULL DEFAULT TRUE,
-  "records_sessions" BOOLEAN NOT NULL DEFAULT FALSE
+  "records_sessions" BOOLEAN NOT NULL DEFAULT FALSE,
+  "self_study" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE learning_platform_course_staff (
@@ -248,7 +249,8 @@ CREATE TABLE learning_platform_offers (
   "on_sale_from" TIMESTAMPTZ,
   "on_sale_until" TIMESTAMPTZ,
   "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'on_sale', 'paused', 'ended')),
-  "seats" BOOLEAN NOT NULL DEFAULT FALSE
+  "seats" BOOLEAN NOT NULL DEFAULT FALSE,
+  "refund_rule" TEXT NOT NULL DEFAULT 'law' CHECK ("refund_rule" IN ('law', 'd30'))
 );
 
 CREATE TABLE learning_platform_offer_courses (

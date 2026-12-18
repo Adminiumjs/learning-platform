@@ -12,7 +12,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   affiliates: {id:"n",created_at:"t",person_id:"n",rate:"n",tax_data_at:"t"},
   consents: {id:"n",created_at:"t",person_id:"n",given_at:"t",withdrawn_at:"t"},
   staff: {id:"n",created_at:"t",active:"b",tax_data_at:"t"},
-  courses: {id:"n",created_at:"t",open:"b",free_signup:"b",credit_able:"b",instructor_id:"n",published_at:"t",change_notice_at:"t",retires_on:"t",drip_days:"n",certificate_needs_check:"b",certificate_on:"b",certificate_months:"n",pass_mark:"n",places:"n",waiting_list_on:"b",reviews_on:"b",records_sessions:"b"},
+  courses: {id:"n",created_at:"t",open:"b",free_signup:"b",credit_able:"b",instructor_id:"n",published_at:"t",change_notice_at:"t",retires_on:"t",drip_days:"n",certificate_needs_check:"b",certificate_on:"b",certificate_months:"n",pass_mark:"n",places:"n",waiting_list_on:"b",reviews_on:"b",records_sessions:"b",self_study:"b"},
   course_staff: {id:"n",course_id:"n",staff_id:"n",grades:"b"},
   offers: {id:"n",created_at:"t",course_id:"n",bundle:"b",price:"n",parts:"n",part_price:"n",materials:"n",lowest_30d:"n",price_since:"t",on_sale_from:"t",on_sale_until:"t",seats:"b"},
   offer_courses: {id:"n",offer_id:"n",course_id:"n"},

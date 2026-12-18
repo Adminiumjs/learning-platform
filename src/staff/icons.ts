@@ -11,7 +11,7 @@ import {
 // T15a: the content screens' icons (E1–E5, E7).
 import {
   ArrowDown, ArrowUp, CalendarClock, CalendarPlus, Captions, CircleDot, CircleHelp, CirclePlay, Copy, Ellipsis, ExternalLink, Eye, Flag, GripVertical,
-  History, Link, LockOpen, NotebookPen, Paperclip, Pencil, Play, Timer, Users, Video,
+  History, Languages, Link, LockOpen, MapPin, MessageCircle, Presentation, NotebookPen, Paperclip, Pencil, Play, Timer, Users, Video,
 } from "lucide-react";
 
 export const STAFF_ICONS = {
@@ -24,7 +24,7 @@ export const STAFF_ICONS = {
   "user-plus": UserPlus, "user-round": UserRound, "users-round": UsersRound, x: X,
   "arrow-down": ArrowDown, "arrow-up": ArrowUp, "calendar-clock": CalendarClock, "calendar-plus": CalendarPlus, captions: Captions, "circle-dot": CircleDot,
   "circle-help": CircleHelp, "circle-play": CirclePlay, copy: Copy, ellipsis: Ellipsis, "external-link": ExternalLink, eye: Eye, flag: Flag,
-  "grip-vertical": GripVertical, history: History, link: Link, "lock-open": LockOpen, "notebook-pen": NotebookPen, paperclip: Paperclip, pencil: Pencil,
+  "grip-vertical": GripVertical, history: History, link: Link, "lock-open": LockOpen, "map-pin": MapPin, languages: Languages, "message-circle": MessageCircle, presentation: Presentation, "notebook-pen": NotebookPen, paperclip: Paperclip, pencil: Pencil,
   play: Play, timer: Timer, users: Users, video: Video,
 } satisfies Record<string, LucideIcon>;
 

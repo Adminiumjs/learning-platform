@@ -26,6 +26,7 @@ import Settings from "../screens/staff/Settings.tsx";
 import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
 import Today from "../screens/staff/Today.tsx";
+import Courses, { loadCourses, type CoursesData } from "../screens/staff/Courses.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -122,6 +123,28 @@ function O4({ persona = "head", dialog = null }: { persona?: Persona; dialog?: "
   return d === null ? null : <Instructors port={port} preload={d} dialog={dialog} />;
 }
 
+/** E2s: Kofi's course back in review after an edit (the sample's is on sale). */
+function E2Kofi() {
+  const port = sampleStaff("kofi");
+  const [d, setD] = useState<CoursesData | null>(null);
+  useEffect(() => {
+    void loadCourses(port).then((x) => setD({ ...x, courses: x.courses.map((c) => ({ ...c, state: "review" })) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return d === null ? null : <Courses port={port} preload={d} tab="details" />;
+}
+
+/** E2s's FernUSG variant: a German school ("Brücke Sprachen"). */
+function E2Fern() {
+  const port = sampleStaff("head");
+  const [d, setD] = useState<CoursesData | null>(null);
+  useEffect(() => {
+    void loadCourses(port).then((x) => setD({ ...x, settings: { ...x.settings!, country: "DE", school_name: "Brücke Sprachen" } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return d === null ? null : <Courses port={port} preload={d} tab="details" />;
+}
+
 function owned(view: StaffView, body: ReactNode, persona: Persona = "ines") {
   const port = sampleStaff(persona);
   staff.set({ port, view, school: SCHOOL, theme });
@@ -164,6 +187,15 @@ const BOARDS: Record<string, () => ReactNode> = {
   e1: () => owned("today", <Today port={sampleStaff("daniel")} />, "daniel"),
   "e1-leonor": () => owned("today", <Today port={sampleStaff("leonor")} />, "leonor"),
   "e1-kofi": () => owned("today", <Today port={sampleStaff("kofi")} />, "kofi"),
+  // T15a: E2 Courses as Daniel (P3 E2, its Ways in on Business English Emails, read-only for a teacher) and as the head;
+  // E2s: Kofi's course sent back to review, the Certificates and Export tabs, the FernUSG switch on a German school.
+  e2: () => owned("courses", <Courses port={sampleStaff("daniel")} />, "daniel"),
+  "e2-head": () => owned("courses", <Courses port={sampleStaff("head")} />, "head"),
+  "e2-new": () => owned("courses", <Courses port={sampleStaff("head")} dialog="new" />, "head"),
+  "e2-kofi": () => owned("courses", <E2Kofi />, "kofi"),
+  "e2-certificates": () => owned("courses", <Courses port={sampleStaff("daniel")} tab="certificates" />, "daniel"),
+  "e2-io": () => owned("courses", <Courses port={sampleStaff("head")} tab="io" />, "head"),
+  "e2-fern": () => owned("courses", <E2Fern />, "head"),
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
   e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),
   "e15-marta": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} />, "marta"),

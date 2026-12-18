@@ -1964,6 +1964,14 @@
             "label": {
               "en-US": "Live sessions are recorded"
             }
+          },
+          {
+            "ref": "self_study",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Self-study only: no questions, no marking"
+            }
           }
         ],
         "keyField": "title",
@@ -2266,6 +2274,30 @@
             "default": false,
             "label": {
               "en-US": "Sold as company seats"
+            }
+          },
+          {
+            "ref": "refund_rule",
+            "type": "enum",
+            "enum": [
+              "law",
+              "d30"
+            ],
+            "label": {
+              "en-US": "Refund rule"
+            },
+            "default": "law",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "law": {
+                    "en-US": "14 days, never below the law"
+                  },
+                  "d30": {
+                    "en-US": "30 days"
+                  }
+                }
+              }
             }
           }
         ],
@@ -12325,8 +12357,15 @@
             "places",
             "waiting_list_on",
             "reviews_on",
-            "records_sessions"
+            "records_sessions",
+            "state"
           ],
+          "writableValues": {
+            "state": [
+              "draft",
+              "review"
+            ]
+          },
           "rows": {
             "read": {
               "reach": "own"
