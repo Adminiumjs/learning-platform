@@ -26,6 +26,7 @@ import Settings from "../screens/staff/Settings.tsx";
 import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
 import Classes, { loadAll as loadClassesAll } from "../screens/staff/Classes.tsx";
+import Attendance, { loadAttendance } from "../screens/staff/Attendance.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -172,8 +173,12 @@ const t15Class = (name: string) => String(t15DanielAll.classes.classes.find((c) 
 const t15Marta = sampleStaff("marta");
 const t15MartaAll = await loadClassesAll(t15Marta);
 
+const t15Att = { daniel: await loadAttendance(t15Daniel), marta: await loadAttendance(t15Marta) };
+
 const BOARDS: Record<string, () => ReactNode> = {
   // T15b
+  e13: () => owned("attendance", <Attendance port={t15Daniel} preload={t15Att.daniel} />, "daniel"),
+  e13m: () => owned("attendance", <Attendance port={t15Marta} preload={t15Att.marta} />, "marta"),
   e6: () => owned("classes", <Classes port={t15Daniel} preload={t15DanielAll} />, "daniel"),
   "e6-office": () => owned("classes", <Classes port={t15Rui} preload={t15RuiAll} classId={t15Class("German A2 Intensive")} />, "rui"),
   e6s: () => owned("classes", <Classes port={t15Rui} preload={t15RuiAll} classId={t15Class("B1 Evenings")} move={t15Person("Lucas Ferreira")} />, "rui"),
