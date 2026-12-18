@@ -264,6 +264,7 @@ CREATE TABLE learning_platform_offer_courses (
 CREATE TABLE learning_platform_modules (
   id SERIAL PRIMARY KEY,
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "title" VARCHAR(140) NOT NULL,
   "position" INTEGER NOT NULL DEFAULT 1,
   "summary" TEXT
@@ -273,6 +274,7 @@ CREATE TABLE learning_platform_lessons (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "module_id" INTEGER REFERENCES learning_platform_modules (id),
   "title" VARCHAR(140) NOT NULL,
   "position" INTEGER NOT NULL DEFAULT 1,
@@ -288,6 +290,7 @@ CREATE TABLE learning_platform_lesson_media (
   id SERIAL PRIMARY KEY,
   "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "kind" TEXT NOT NULL CHECK ("kind" IN ('video', 'video_link', 'audio', 'captions', 'file')),
   "file" VARCHAR(500),
   "link" VARCHAR(500),
@@ -299,6 +302,7 @@ CREATE TABLE learning_platform_lesson_media (
 CREATE TABLE learning_platform_lesson_prerequisites (
   id SERIAL PRIMARY KEY,
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
   "needs_lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
   UNIQUE ("lesson_id", "needs_lesson_id")
@@ -307,6 +311,7 @@ CREATE TABLE learning_platform_lesson_prerequisites (
 CREATE TABLE learning_platform_rubrics (
   id SERIAL PRIMARY KEY,
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "title" VARCHAR(140) NOT NULL,
   "criteria" JSONB NOT NULL
 );
@@ -315,6 +320,7 @@ CREATE TABLE learning_platform_assignments (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "lesson_id" INTEGER REFERENCES learning_platform_lessons (id),
   "kind" TEXT NOT NULL DEFAULT 'work' CHECK ("kind" IN ('quiz', 'work', 'peer')),
   "title" VARCHAR(140) NOT NULL,
@@ -631,6 +637,7 @@ CREATE TABLE learning_platform_report_cards (
 CREATE TABLE learning_platform_report_card_lines (
   id SERIAL PRIMARY KEY,
   "report_card_id" INTEGER NOT NULL REFERENCES learning_platform_report_cards (id),
+  "class_id" INTEGER REFERENCES learning_platform_classes (id),
   "area" VARCHAR(80) NOT NULL,
   "mark" NUMERIC(18, 2),
   "comment" VARCHAR(500),
@@ -897,6 +904,7 @@ CREATE TABLE learning_platform_report_decisions (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "report_id" INTEGER NOT NULL REFERENCES learning_platform_reports (id) UNIQUE,
+  "post_id" INTEGER REFERENCES learning_platform_posts (id),
   "decision" TEXT NOT NULL CHECK ("decision" IN ('kept', 'hidden', 'removed')),
   "reason" VARCHAR(300),
   "decided_by" VARCHAR(64)
@@ -1151,6 +1159,7 @@ CREATE INDEX idx_report_cards_person_id ON learning_platform_report_cards ("pers
 CREATE INDEX idx_report_cards_class_id ON learning_platform_report_cards ("class_id");
 CREATE INDEX idx_report_cards_term_id ON learning_platform_report_cards ("term_id");
 CREATE INDEX idx_report_card_lines_report_card_id ON learning_platform_report_card_lines ("report_card_id");
+CREATE INDEX idx_report_card_lines_class_id ON learning_platform_report_card_lines ("class_id");
 CREATE INDEX idx_approvals_student_id ON learning_platform_approvals ("student_id");
 CREATE INDEX idx_approvals_guardian_id ON learning_platform_approvals ("guardian_id");
 CREATE INDEX idx_approvals_offer_id ON learning_platform_approvals ("offer_id");
@@ -1205,6 +1214,7 @@ CREATE INDEX idx_posts_person_id ON learning_platform_posts ("person_id");
 CREATE INDEX idx_reports_post_id ON learning_platform_reports ("post_id");
 CREATE INDEX idx_reports_reporter_id ON learning_platform_reports ("reporter_id");
 CREATE INDEX idx_report_decisions_report_id ON learning_platform_report_decisions ("report_id");
+CREATE INDEX idx_report_decisions_post_id ON learning_platform_report_decisions ("post_id");
 CREATE INDEX idx_announcements_course_id ON learning_platform_announcements ("course_id");
 CREATE INDEX idx_announcements_class_id ON learning_platform_announcements ("class_id");
 CREATE INDEX idx_announcements_year_level_id ON learning_platform_announcements ("year_level_id");

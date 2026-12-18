@@ -4074,6 +4074,90 @@
             }
           },
           {
+            "ref": "course_state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Course status",
+              "de-DE": "Kursstatus",
+              "fr-FR": "Statut du cours",
+              "da-DK": "Kursets status",
+              "cs-CZ": "Stav kurzu",
+              "ar-EG": "حالة الدورة",
+              "zh-CN": "课程状态",
+              "zh-TW": "課程狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft",
+                    "de-DE": "Entwurf",
+                    "fr-FR": "Brouillon",
+                    "da-DK": "Kladde",
+                    "cs-CZ": "Koncept",
+                    "ar-EG": "مسودة",
+                    "zh-CN": "草稿",
+                    "zh-TW": "草稿"
+                  },
+                  "review": {
+                    "en-US": "In review",
+                    "de-DE": "In Prüfung",
+                    "fr-FR": "En relecture",
+                    "da-DK": "Til gennemsyn",
+                    "cs-CZ": "Ve schvalování",
+                    "ar-EG": "قيد المراجعة",
+                    "zh-CN": "审核中",
+                    "zh-TW": "審核中"
+                  },
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publié",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "منشور",
+                    "zh-CN": "已发布",
+                    "zh-TW": "已發布"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring",
+                    "de-DE": "Läuft aus",
+                    "fr-FR": "En cours de retrait",
+                    "da-DK": "Udfases",
+                    "cs-CZ": "Ukončuje se",
+                    "ar-EG": "قيد الإيقاف",
+                    "zh-CN": "即将下架",
+                    "zh-TW": "即將停用"
+                  },
+                  "retired": {
+                    "en-US": "Retired",
+                    "de-DE": "Eingestellt",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Udfaset",
+                    "cs-CZ": "Ukončeno",
+                    "ar-EG": "متوقفة",
+                    "zh-CN": "已下架",
+                    "zh-TW": "已停用"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "title",
             "type": "text",
             "maxLength": 140,
@@ -4183,6 +4267,90 @@
               "ar-EG": "الدورة",
               "zh-CN": "课程",
               "zh-TW": "課程"
+            }
+          },
+          {
+            "ref": "course_state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Course status",
+              "de-DE": "Kursstatus",
+              "fr-FR": "Statut du cours",
+              "da-DK": "Kursets status",
+              "cs-CZ": "Stav kurzu",
+              "ar-EG": "حالة الدورة",
+              "zh-CN": "课程状态",
+              "zh-TW": "課程狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft",
+                    "de-DE": "Entwurf",
+                    "fr-FR": "Brouillon",
+                    "da-DK": "Kladde",
+                    "cs-CZ": "Koncept",
+                    "ar-EG": "مسودة",
+                    "zh-CN": "草稿",
+                    "zh-TW": "草稿"
+                  },
+                  "review": {
+                    "en-US": "In review",
+                    "de-DE": "In Prüfung",
+                    "fr-FR": "En relecture",
+                    "da-DK": "Til gennemsyn",
+                    "cs-CZ": "Ve schvalování",
+                    "ar-EG": "قيد المراجعة",
+                    "zh-CN": "审核中",
+                    "zh-TW": "審核中"
+                  },
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publié",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "منشور",
+                    "zh-CN": "已发布",
+                    "zh-TW": "已發布"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring",
+                    "de-DE": "Läuft aus",
+                    "fr-FR": "En cours de retrait",
+                    "da-DK": "Udfases",
+                    "cs-CZ": "Ukončuje se",
+                    "ar-EG": "قيد الإيقاف",
+                    "zh-CN": "即将下架",
+                    "zh-TW": "即將停用"
+                  },
+                  "retired": {
+                    "en-US": "Retired",
+                    "de-DE": "Eingestellt",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Udfaset",
+                    "cs-CZ": "Ukončeno",
+                    "ar-EG": "متوقفة",
+                    "zh-CN": "已下架",
+                    "zh-TW": "已停用"
+                  }
+                }
+              }
             }
           },
           {
@@ -4473,6 +4641,90 @@
             }
           },
           {
+            "ref": "course_state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Course status",
+              "de-DE": "Kursstatus",
+              "fr-FR": "Statut du cours",
+              "da-DK": "Kursets status",
+              "cs-CZ": "Stav kurzu",
+              "ar-EG": "حالة الدورة",
+              "zh-CN": "课程状态",
+              "zh-TW": "課程狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft",
+                    "de-DE": "Entwurf",
+                    "fr-FR": "Brouillon",
+                    "da-DK": "Kladde",
+                    "cs-CZ": "Koncept",
+                    "ar-EG": "مسودة",
+                    "zh-CN": "草稿",
+                    "zh-TW": "草稿"
+                  },
+                  "review": {
+                    "en-US": "In review",
+                    "de-DE": "In Prüfung",
+                    "fr-FR": "En relecture",
+                    "da-DK": "Til gennemsyn",
+                    "cs-CZ": "Ve schvalování",
+                    "ar-EG": "قيد المراجعة",
+                    "zh-CN": "审核中",
+                    "zh-TW": "審核中"
+                  },
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publié",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "منشور",
+                    "zh-CN": "已发布",
+                    "zh-TW": "已發布"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring",
+                    "de-DE": "Läuft aus",
+                    "fr-FR": "En cours de retrait",
+                    "da-DK": "Udfases",
+                    "cs-CZ": "Ukončuje se",
+                    "ar-EG": "قيد الإيقاف",
+                    "zh-CN": "即将下架",
+                    "zh-TW": "即將停用"
+                  },
+                  "retired": {
+                    "en-US": "Retired",
+                    "de-DE": "Eingestellt",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Udfaset",
+                    "cs-CZ": "Ukončeno",
+                    "ar-EG": "متوقفة",
+                    "zh-CN": "已下架",
+                    "zh-TW": "已停用"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "kind",
             "type": "enum",
             "enum": [
@@ -4701,6 +4953,90 @@
             }
           },
           {
+            "ref": "course_state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Course status",
+              "de-DE": "Kursstatus",
+              "fr-FR": "Statut du cours",
+              "da-DK": "Kursets status",
+              "cs-CZ": "Stav kurzu",
+              "ar-EG": "حالة الدورة",
+              "zh-CN": "课程状态",
+              "zh-TW": "課程狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft",
+                    "de-DE": "Entwurf",
+                    "fr-FR": "Brouillon",
+                    "da-DK": "Kladde",
+                    "cs-CZ": "Koncept",
+                    "ar-EG": "مسودة",
+                    "zh-CN": "草稿",
+                    "zh-TW": "草稿"
+                  },
+                  "review": {
+                    "en-US": "In review",
+                    "de-DE": "In Prüfung",
+                    "fr-FR": "En relecture",
+                    "da-DK": "Til gennemsyn",
+                    "cs-CZ": "Ve schvalování",
+                    "ar-EG": "قيد المراجعة",
+                    "zh-CN": "审核中",
+                    "zh-TW": "審核中"
+                  },
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publié",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "منشور",
+                    "zh-CN": "已发布",
+                    "zh-TW": "已發布"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring",
+                    "de-DE": "Läuft aus",
+                    "fr-FR": "En cours de retrait",
+                    "da-DK": "Udfases",
+                    "cs-CZ": "Ukončuje se",
+                    "ar-EG": "قيد الإيقاف",
+                    "zh-CN": "即将下架",
+                    "zh-TW": "即將停用"
+                  },
+                  "retired": {
+                    "en-US": "Retired",
+                    "de-DE": "Eingestellt",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Udfaset",
+                    "cs-CZ": "Ukončeno",
+                    "ar-EG": "متوقفة",
+                    "zh-CN": "已下架",
+                    "zh-TW": "已停用"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "lesson_id",
             "type": "fk",
             "references": "lessons",
@@ -4784,6 +5120,90 @@
               "ar-EG": "الدورة",
               "zh-CN": "课程",
               "zh-TW": "課程"
+            }
+          },
+          {
+            "ref": "course_state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Course status",
+              "de-DE": "Kursstatus",
+              "fr-FR": "Statut du cours",
+              "da-DK": "Kursets status",
+              "cs-CZ": "Stav kurzu",
+              "ar-EG": "حالة الدورة",
+              "zh-CN": "课程状态",
+              "zh-TW": "課程狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft",
+                    "de-DE": "Entwurf",
+                    "fr-FR": "Brouillon",
+                    "da-DK": "Kladde",
+                    "cs-CZ": "Koncept",
+                    "ar-EG": "مسودة",
+                    "zh-CN": "草稿",
+                    "zh-TW": "草稿"
+                  },
+                  "review": {
+                    "en-US": "In review",
+                    "de-DE": "In Prüfung",
+                    "fr-FR": "En relecture",
+                    "da-DK": "Til gennemsyn",
+                    "cs-CZ": "Ve schvalování",
+                    "ar-EG": "قيد المراجعة",
+                    "zh-CN": "审核中",
+                    "zh-TW": "審核中"
+                  },
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publié",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "منشور",
+                    "zh-CN": "已发布",
+                    "zh-TW": "已發布"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring",
+                    "de-DE": "Läuft aus",
+                    "fr-FR": "En cours de retrait",
+                    "da-DK": "Udfases",
+                    "cs-CZ": "Ukončuje se",
+                    "ar-EG": "قيد الإيقاف",
+                    "zh-CN": "即将下架",
+                    "zh-TW": "即將停用"
+                  },
+                  "retired": {
+                    "en-US": "Retired",
+                    "de-DE": "Eingestellt",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Udfaset",
+                    "cs-CZ": "Ukončeno",
+                    "ar-EG": "متوقفة",
+                    "zh-CN": "已下架",
+                    "zh-TW": "已停用"
+                  }
+                }
+              }
             }
           },
           {
@@ -4880,6 +5300,90 @@
               "ar-EG": "الدورة",
               "zh-CN": "课程",
               "zh-TW": "課程"
+            }
+          },
+          {
+            "ref": "course_state",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "review",
+              "published",
+              "retiring",
+              "retired"
+            ],
+            "label": {
+              "en-US": "Course status",
+              "de-DE": "Kursstatus",
+              "fr-FR": "Statut du cours",
+              "da-DK": "Kursets status",
+              "cs-CZ": "Stav kurzu",
+              "ar-EG": "حالة الدورة",
+              "zh-CN": "课程状态",
+              "zh-TW": "課程狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "state",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "draft": {
+                    "en-US": "Draft",
+                    "de-DE": "Entwurf",
+                    "fr-FR": "Brouillon",
+                    "da-DK": "Kladde",
+                    "cs-CZ": "Koncept",
+                    "ar-EG": "مسودة",
+                    "zh-CN": "草稿",
+                    "zh-TW": "草稿"
+                  },
+                  "review": {
+                    "en-US": "In review",
+                    "de-DE": "In Prüfung",
+                    "fr-FR": "En relecture",
+                    "da-DK": "Til gennemsyn",
+                    "cs-CZ": "Ve schvalování",
+                    "ar-EG": "قيد المراجعة",
+                    "zh-CN": "审核中",
+                    "zh-TW": "審核中"
+                  },
+                  "published": {
+                    "en-US": "Published",
+                    "de-DE": "Veröffentlicht",
+                    "fr-FR": "Publié",
+                    "da-DK": "Offentliggjort",
+                    "cs-CZ": "Zveřejněno",
+                    "ar-EG": "منشور",
+                    "zh-CN": "已发布",
+                    "zh-TW": "已發布"
+                  },
+                  "retiring": {
+                    "en-US": "Retiring",
+                    "de-DE": "Läuft aus",
+                    "fr-FR": "En cours de retrait",
+                    "da-DK": "Udfases",
+                    "cs-CZ": "Ukončuje se",
+                    "ar-EG": "قيد الإيقاف",
+                    "zh-CN": "即将下架",
+                    "zh-TW": "即將停用"
+                  },
+                  "retired": {
+                    "en-US": "Retired",
+                    "de-DE": "Eingestellt",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Udfaset",
+                    "cs-CZ": "Ukončeno",
+                    "ar-EG": "متوقفة",
+                    "zh-CN": "已下架",
+                    "zh-TW": "已停用"
+                  }
+                }
+              }
             }
           },
           {
@@ -10126,7 +10630,12 @@
             ],
             "except": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "class_id"
+          }
+        ]
       },
       {
         "ref": "report_card_lines",
@@ -10169,6 +10678,29 @@
               "ar-EG": "كشف الدرجات",
               "zh-CN": "成绩单",
               "zh-TW": "成績單"
+            }
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class",
+              "de-DE": "Klasse",
+              "fr-FR": "Classe",
+              "da-DK": "Hold",
+              "cs-CZ": "Třída",
+              "ar-EG": "الصف",
+              "zh-CN": "班级",
+              "zh-TW": "班級"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "report_card_id",
+                "from": "class_id",
+                "mode": "always"
+              }
             }
           },
           {
@@ -10234,7 +10766,12 @@
             "default": 1
           }
         ],
-        "module": "school"
+        "module": "school",
+        "belongs": [
+          {
+            "via": "class_id"
+          }
+        ]
       },
       {
         "ref": "certificates",
@@ -13061,6 +13598,11 @@
             "room_id",
             "person_id"
           ]
+        ],
+        "belongs": [
+          {
+            "via": "room_id"
+          }
         ]
       },
       {
@@ -13551,6 +14093,29 @@
             "unique": true
           },
           {
+            "ref": "post_id",
+            "type": "fk",
+            "references": "posts",
+            "label": {
+              "en-US": "Post",
+              "de-DE": "Beitrag",
+              "fr-FR": "Message",
+              "da-DK": "Opslag",
+              "cs-CZ": "Příspěvek",
+              "ar-EG": "المنشور",
+              "zh-CN": "帖子",
+              "zh-TW": "貼文"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "report_id",
+                "from": "post_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
             "ref": "decision",
             "type": "enum",
             "enum": [
@@ -13639,6 +14204,11 @@
             "rules": {
               "staff": true
             }
+          }
+        ],
+        "belongs": [
+          {
+            "via": "post_id"
           }
         ]
       },
@@ -20787,6 +21357,17 @@
         "page:@forms:view"
       ],
       "limits": {
+        "staff": {
+          "readable": [
+            "id",
+            "name",
+            "kind",
+            "active",
+            "bio",
+            "photo",
+            "user_id"
+          ]
+        },
         "class_members": {
           "writable": [
             "extra_time"
@@ -21207,6 +21788,52 @@
             }
           }
         },
+        "report_cards": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "report_card_lines": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
+        "report_decisions": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "room_members": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
         "classes": {
           "rows": {
             "read": {
@@ -21299,6 +21926,12 @@
               "review"
             ]
           },
+          "writableFrom": {
+            "state": [
+              "draft",
+              "review"
+            ]
+          },
           "rows": {
             "read": {
               "reach": "own"
@@ -21333,10 +21966,24 @@
               "reach": "own"
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             },
             "delete": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             }
           }
         },
@@ -21346,10 +21993,24 @@
               "reach": "own"
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             },
             "delete": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             }
           }
         },
@@ -21359,10 +22020,24 @@
               "reach": "own"
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             },
             "delete": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             }
           }
         },
@@ -21372,10 +22047,24 @@
               "reach": "own"
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             },
             "delete": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             }
           }
         },
@@ -21385,10 +22074,24 @@
               "reach": "own"
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             },
             "delete": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             }
           }
         },
@@ -21398,10 +22101,24 @@
               "reach": "own"
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             },
             "delete": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "course_state",
+                "in": [
+                  "draft",
+                  "review"
+                ]
+              }
             }
           }
         },
@@ -21542,6 +22259,17 @@
         "page:@lp-posts:view"
       ],
       "limits": {
+        "staff": {
+          "readable": [
+            "id",
+            "name",
+            "kind",
+            "active",
+            "bio",
+            "photo",
+            "user_id"
+          ]
+        },
         "submissions": {
           "writable": [
             "state"
@@ -21730,7 +22458,6 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
-        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -21873,7 +22600,6 @@
         "app:@:staff",
         "table:@settings:read",
         "table:@people:read",
-        "table:@guardian_links:read",
         "table:@affiliates:read",
         "table:@consents:read",
         "table:@staff:read",
@@ -21887,13 +22613,6 @@
         "table:@lesson_prerequisites:read",
         "table:@rubrics:read",
         "table:@assignments:read",
-        "table:@attempts:read",
-        "table:@submissions:read",
-        "table:@peer_assignments:read",
-        "table:@peer_reviews:read",
-        "table:@grade_categories:read",
-        "table:@grade_items:read",
-        "table:@grades:read",
         "table:@programmes:read",
         "table:@year_levels:read",
         "table:@programme_courses:read",
@@ -21903,16 +22622,10 @@
         "table:@class_members:read",
         "table:@class_staff:read",
         "table:@class_releases:read",
-        "table:@extensions:read",
         "table:@timetable_slots:read",
         "table:@timetable_changes:read",
         "table:@sessions:read",
         "table:@recordings:read",
-        "table:@attendance:read",
-        "table:@absence_notes:read",
-        "table:@applications:read",
-        "table:@report_cards:read",
-        "table:@report_card_lines:read",
         "table:@certificates:read",
         "table:@enrolments:read",
         "table:@course_unlocks:read",
@@ -21920,19 +22633,8 @@
         "table:@seat_holders:read",
         "table:@waiting_list:read",
         "table:@saved_courses:read",
-        "table:@progress:read",
-        "table:@notes:read",
         "table:@approvals:read",
-        "table:@year_moves:read",
-        "table:@rooms:read",
-        "table:@room_members:read",
-        "table:@posts:read",
-        "table:@reports:read",
-        "table:@report_decisions:read",
         "table:@announcements:read",
-        "table:@conversations:read",
-        "table:@conversation_messages:read",
-        "table:@reviews_seen:read",
         "table:@purchases:read",
         "table:@payments:read",
         "table:@money_events:read",
@@ -21966,6 +22668,7 @@
         "table:@people:read_pii",
         "table:@seat_holders:read_pii",
         "table:@outbox:read_pii",
+        "table:@staff:read_pii",
         "payments:@:refund",
         "memberships:@:manage",
         "table:@memberships:update",
@@ -22044,7 +22747,6 @@
         "table:@waiting_list:read",
         "table:@saved_courses:read",
         "table:@progress:read",
-        "table:@notes:read",
         "table:@approvals:read",
         "table:@year_moves:read",
         "table:@rooms:read",
@@ -22210,9 +22912,6 @@
         "table:@progress:create",
         "table:@progress:update",
         "table:@progress:delete",
-        "table:@notes:create",
-        "table:@notes:update",
-        "table:@notes:delete",
         "table:@approvals:create",
         "table:@approvals:update",
         "table:@approvals:delete",
@@ -22270,6 +22969,7 @@
         "table:@people:read_pii",
         "table:@seat_holders:read_pii",
         "table:@outbox:read_pii",
+        "table:@staff:read_pii",
         "payments:@:refund",
         "page:@lp-courses:view",
         "page:@lp-classes:view",
@@ -22627,6 +23327,18 @@
                 "column": "state",
                 "in": [
                   "active"
+                ]
+              },
+              {
+                "column": "way",
+                "in": [
+                  "free",
+                  "paid",
+                  "parts",
+                  "membership",
+                  "programme",
+                  "office",
+                  "import"
                 ]
               },
               {
