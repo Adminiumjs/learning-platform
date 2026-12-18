@@ -5,6 +5,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { PRODUCERS } from "../../manifest/mail.ts";
+
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
@@ -113,5 +115,8 @@ describe("E14 waits", () => {
       }),
     ]);
   });
-  it.todo("the student is e-mailed the reason when a certificate is revoked (T17: the template and its producer)");
+  it("the student is e-mailed the reason when a certificate is revoked (the outbox's certificate_revoked, T17)", () => {
+    const p = PRODUCERS.find((x) => x.kind === "certificate_revoked");
+    expect(p && "onChange" in p ? p.onChange : null).toMatchObject({ table: "certificates", columns: ["revoked_at"], changed: true });
+  });
 });

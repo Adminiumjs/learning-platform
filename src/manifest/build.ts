@@ -19,6 +19,8 @@ import { MODULES } from "./modules.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { PEOPLE } from "./people.ts";
 import { ISSUES } from "./issues.ts";
+import { emailTemplates } from "./emails.ts";
+import { outbox } from "./mail.ts";
 import { CHECK_ACCESS, PUBLIC_ACCESS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
@@ -58,6 +60,7 @@ export function buildManifest(): Record<string, unknown> {
       minAdminiumVersion: MIN_ADMINIUM,
       engines: ["sqlite", "postgres", "mysql"],
     },
+    capabilities: ["email-delivery"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" } },
       { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { catalogue: "/" } },
@@ -74,6 +77,8 @@ export function buildManifest(): Record<string, unknown> {
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     issues: ISSUES,
+    outbox: outbox(),
+    emailTemplates: emailTemplates(),
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
     // Its members are recorded as Adminium's own test memberships, so O10's actions work on them (LA28).
     sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },

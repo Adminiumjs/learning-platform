@@ -1036,10 +1036,10 @@ INSERT INTO learning_platform_conversation_messages ("id", "created_at", "conver
 INSERT INTO learning_platform_announcements ("id", "created_at", "audience", "course_id", "class_id", "year_level_id", "title", "body", "sent_at", "sent_by") VALUES
   (1, '2026-10-12T16:50:00.000Z'::timestamptz, 'class', 8, 2, NULL, 'Room 4 on Wednesday', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T16:50:00.000Z'::timestamptz, 'marta');
 
-INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "joining_fee", "max_periods", "minimum_periods", "active", "sort") VALUES
-  (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, NULL, NULL, NULL, TRUE, 1),
-  (2, '2026-07-01T09:00:00.000Z'::timestamptz, 'Work collection', 'Business English Emails and Meetings in English', 14, 'month', 1, 'collection', NULL, 'recorded', NULL, NULL, NULL, NULL, TRUE, 2),
-  (3, '2026-07-01T09:00:00.000Z'::timestamptz, 'Pick 3', '3 credits a month for any credit-able course', 12, 'month', 1, 'credits', 3, 'recorded', NULL, NULL, NULL, NULL, TRUE, 3);
+INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "trial_notice_hours", "joining_fee", "max_periods", "minimum_periods", "active", "sort") VALUES
+  (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 1),
+  (2, '2026-07-01T09:00:00.000Z'::timestamptz, 'Work collection', 'Business English Emails and Meetings in English', 14, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 2),
+  (3, '2026-07-01T09:00:00.000Z'::timestamptz, 'Pick 3', '3 credits a month for any credit-able course', 12, 'month', 1, 'credits', 3, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 3);
 
 INSERT INTO learning_platform_plan_courses ("id", "plan_id", "course_id") VALUES
   (1, 1, 1),

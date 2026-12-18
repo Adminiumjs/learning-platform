@@ -83,11 +83,11 @@ describe("screens and their doors", () => {
   it.todo("S12 is offered on a connected build once the work's rubric and feedback are held through the course (LA35)");
   it.todo("S13 is offered on a connected build once Forms serves quiz forms (CR-FORMS, T12; the quiz door LA4 is in)");
   it("S20's devices, download and guardian links, S21's seats and the guardian's G1/G2 are served (LA13, LA25, LA10, LA6)", () => {
-    for (const v of ["account", "team", "students", "student", "week"] as const) expect(offered(v, "public"), v).toBe(true);
+    for (const v of ["account", "team", "students", "student", "week", "invite"] as const) expect(offered(v, "public"), v).toBe(true);
     for (const part of ["follow", "devices", "download"]) expect(partOffered("account", part, "public"), part).toBe(true);
     expect(partOffered("student", "absence", "public")).toBe(true);
-    // A guardian's invitation is an e-mail (T17).
-    expect(waitsOf("invite")).toEqual(["T17"]);
+    // A guardian's invitation is the outbox's mail (T17); its page proves the address with the sign-in code.
+    expect(waitsOf("invite")).toEqual([]);
   });
   it("S14, S14r and S22 are served today (S22's name row is left out until the source reads a name)", () => {
     for (const v of ["grades", "report", "check"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);

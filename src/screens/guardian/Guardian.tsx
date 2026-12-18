@@ -535,6 +535,7 @@ export function Invite({ invite, zone, step, sending, onEmail, onCode }: InviteP
       </div>
     );
   const name = first(invite.student);
+  const anon = invite.student === "";
   if (invite.ended)
     return (
       <div className="col g-narrow" style={{ gap: 12 }}>
@@ -598,15 +599,16 @@ export function Invite({ invite, zone, step, sending, onEmail, onCode }: InviteP
         onEmail(email);
       }}
     >
-      <h1 className="h1">{t("g.follow", { name })}</h1>
-      <p className="sub">{t("g.invited", { school: invite.school, student: invite.student })}</p>
-      <Field id="gi-email" label={t("g.yourEmail")} hint={<PrivacyLine>{t("legal.proveLine", { name })}</PrivacyLine>}>
+      {/* Signed out, the page reads nothing of the link: it names no student to whoever holds the address (T17). */}
+      <h1 className="h1">{anon ? t("g.followAnon") : t("g.follow", { name })}</h1>
+      <p className="sub">{anon ? t("g.invitedAnon", { school: invite.school }) : t("g.invited", { school: invite.school, student: invite.student })}</p>
+      <Field id="gi-email" label={t("g.yourEmail")} hint={<PrivacyLine>{anon ? t("legal.proveLineAnon") : t("legal.proveLine", { name })}</PrivacyLine>}>
         <input id="gi-email" aria-describedby="gi-email-h" className="in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </Field>
       <Btn type="submit" kind="primary" className="wide" disabled={sending || email.trim() === ""}>
         {t("g.sendCode")}
       </Btn>
-      <p className="tiny">{t("g.followMeans", { name })}</p>
+      <p className="tiny">{anon ? t("g.followMeansAnon") : t("g.followMeans", { name })}</p>
     </form>
   );
 }

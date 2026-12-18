@@ -21,8 +21,9 @@
  *   - D49: attribution only by a click on the school's own host, kept on the
  *     server; no commission on one's own address or card.
  */
-import { at, bool, choice, clientKey, createdAt, decimal, fk, id, int, money, opt, stampNow, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, clientKey, createdAt, decimal, fk, id, int, money, opt, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
+import { MAIL_KINDS, MAIL_LINKS } from "../mail.ts";
 
 function longText(ref: string, label: string): Column {
   return { ref, type: "text", label: l(label), nullable: true };
@@ -201,51 +202,27 @@ export const REFERRALS: Table = table(
   ],
 );
 
-/** The school's e-mails (P6), each a row the office can read, send early or send again. */
+/** The school's e-mails (P6), each a row the office can read, send early or send again (`mail.ts`). */
 export const OUTBOX: Table = table(
   "outbox",
   "Message",
   "Messages",
   [
     id,
-    choice("kind", "Kind", {
-      enrolled: "Enrolled",
-      receipt: "Receipt",
-      withdrawal_received: "Withdrawal received",
-      withdrawal_outcome: "Withdrawal outcome",
-      course_changes: "A course changes",
-      lessons_opened: "Lessons opened",
-      class_tomorrow: "Class tomorrow",
-      class_changed: "Class changed",
-      recording_up: "Recording is up",
-      assignment_due: "Work due",
-      graded: "Graded",
-      peer_feedback: "Peer feedback",
-      answered: "Question answered",
-      announcement: "Announcement",
-      certificate: "Certificate earned",
-      report_card: "Report card published",
-      absence: "Absence recorded",
-      guardian_invite: "Guardian invitation",
-      guardian_summary: "Guardian weekly summary",
-      approval_asked: "Approval asked",
-      seat_invite: "Seat invitation",
-      waiting_place: "Waiting-list place",
-      application: "Application",
-      staff_digest: "Staff digest",
-    }),
+    choice("kind", "Kind", MAIL_KINDS),
     fk("person_id", "people", "To", true),
-    fk("course_id", "courses", "Course", true),
-    fk("purchase_id", "purchases", "Purchase", true),
+    ...Object.values(MAIL_LINKS).map(([column, references, label]) => fk(column, references, label, true)),
     text("to_address", 254, "Sent to", opt),
     text("language", 16, "Language", opt),
-    choice("status", "Status", { queued: "Waiting to go", sent: "Sent", failed: "Couldn't send", skipped: "Not sent" }, {
+    choice("status", "Status", { queued: "Waiting to go", held: "Held", sent: "Sent", failed: "Couldn't send", skipped: "Not sent" }, {
       default: "queued",
-      tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral" },
+      tones: { queued: "info", held: "warn", sent: "pos", failed: "danger", skipped: "neutral" },
     }),
     text("error", 300, "Why", opt),
     at("due_at", "Due at", opt),
-    at("sent_at", "Sent at", { ...opt, rules: stampNow("status", ["sent"]) }),
+    at("sent_at", "Sent at", opt),
+    // Adminium's digest of a producer's `repeat` value: one message per change heard of.
+    text("repeat_key", 64, "Repeat key", opt),
     text("created_by", 120, "Queued by", { ...opt, rules: stampWho }),
     clientKey,
     createdAt,

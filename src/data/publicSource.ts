@@ -78,11 +78,6 @@ const decOf = (v: unknown): number | null => (typeof v === "number" ? v : typeof
 const numOf = (v: unknown): number => decOf(v) ?? 0;
 const scaleOf = (v: unknown): GradeScale => (v === "twenty" || v === "letters" ? v : "percent");
 
-/** A guardian's invitation is an e-mail (T17); the links themselves are served (`publicLive.ts`, LA10). */
-const waitMail = async (): Promise<never> => {
-  throw new WaitingDoor(["T17"]);
-};
-
 /** The 14 days to withdraw from a purchase not started (D55). */
 const WITHDRAW_DAYS = 14;
 
@@ -327,9 +322,6 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
     guardian: async () => null,
-    invitation: waitMail,
-    proveInviteEmail: waitMail,
-    checkInviteCode: waitMail,
     // Results (slice 6): the learner's released marks with their items and categories, and their report cards, are served.
     grades: async (): Promise<CourseGrades[]> => {
       const [grades, items, cats, courses] = await Promise.all([listAll(client, "grades"), listAll(client, "grade_items"), listAll(client, "grade_categories"), listAll(client, "courses")]);

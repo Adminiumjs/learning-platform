@@ -26,6 +26,9 @@
       "mysql"
     ]
   },
+  "capabilities": [
+    "email-delivery"
+  ],
   "frontends": [
     {
       "side": "staff",
@@ -9349,29 +9352,33 @@
             "type": "enum",
             "enum": [
               "enrolled",
-              "receipt",
               "withdrawal_received",
               "withdrawal_outcome",
               "course_changes",
+              "member_welcome",
+              "member_failed",
+              "member_ending",
+              "member_ended",
+              "member_lapsed",
+              "member_trial_soon",
+              "member_price",
               "lessons_opened",
-              "class_tomorrow",
               "class_changed",
               "recording_up",
-              "assignment_due",
               "graded",
-              "peer_feedback",
               "answered",
               "announcement",
               "certificate",
+              "certificate_revoked",
               "report_card",
               "absence",
               "guardian_invite",
-              "guardian_summary",
               "approval_asked",
               "seat_invite",
               "waiting_place",
-              "application",
-              "staff_digest"
+              "application_received",
+              "application_decided",
+              "post_hidden"
             ],
             "label": {
               "en-US": "Kind"
@@ -9382,9 +9389,6 @@
                   "enrolled": {
                     "en-US": "Enrolled"
                   },
-                  "receipt": {
-                    "en-US": "Receipt"
-                  },
                   "withdrawal_received": {
                     "en-US": "Withdrawal received"
                   },
@@ -9394,11 +9398,29 @@
                   "course_changes": {
                     "en-US": "A course changes"
                   },
+                  "member_welcome": {
+                    "en-US": "Membership welcome"
+                  },
+                  "member_failed": {
+                    "en-US": "Membership payment failed"
+                  },
+                  "member_ending": {
+                    "en-US": "Membership ending"
+                  },
+                  "member_ended": {
+                    "en-US": "Membership ended"
+                  },
+                  "member_lapsed": {
+                    "en-US": "Membership lapsed"
+                  },
+                  "member_trial_soon": {
+                    "en-US": "Trial ending"
+                  },
+                  "member_price": {
+                    "en-US": "Membership price move"
+                  },
                   "lessons_opened": {
                     "en-US": "Lessons opened"
-                  },
-                  "class_tomorrow": {
-                    "en-US": "Class tomorrow"
                   },
                   "class_changed": {
                     "en-US": "Class changed"
@@ -9406,14 +9428,8 @@
                   "recording_up": {
                     "en-US": "Recording is up"
                   },
-                  "assignment_due": {
-                    "en-US": "Work due"
-                  },
                   "graded": {
                     "en-US": "Graded"
-                  },
-                  "peer_feedback": {
-                    "en-US": "Peer feedback"
                   },
                   "answered": {
                     "en-US": "Question answered"
@@ -9424,6 +9440,9 @@
                   "certificate": {
                     "en-US": "Certificate earned"
                   },
+                  "certificate_revoked": {
+                    "en-US": "Certificate revoked"
+                  },
                   "report_card": {
                     "en-US": "Report card published"
                   },
@@ -9432,9 +9451,6 @@
                   },
                   "guardian_invite": {
                     "en-US": "Guardian invitation"
-                  },
-                  "guardian_summary": {
-                    "en-US": "Guardian weekly summary"
                   },
                   "approval_asked": {
                     "en-US": "Approval asked"
@@ -9445,11 +9461,14 @@
                   "waiting_place": {
                     "en-US": "Waiting-list place"
                   },
-                  "application": {
-                    "en-US": "Application"
+                  "application_received": {
+                    "en-US": "Application received"
                   },
-                  "staff_digest": {
-                    "en-US": "Staff digest"
+                  "application_decided": {
+                    "en-US": "Application decided"
+                  },
+                  "post_hidden": {
+                    "en-US": "Post hidden"
                   }
                 }
               }
@@ -9483,6 +9502,159 @@
             "nullable": true
           },
           {
+            "ref": "enrolment_id",
+            "type": "fk",
+            "references": "enrolments",
+            "label": {
+              "en-US": "Enrolment"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "withdrawal_id",
+            "type": "fk",
+            "references": "withdrawals",
+            "label": {
+              "en-US": "Withdrawal"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "membership_id",
+            "type": "fk",
+            "references": "memberships",
+            "label": {
+              "en-US": "Membership"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "release_id",
+            "type": "fk",
+            "references": "class_releases",
+            "label": {
+              "en-US": "Lesson release"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "change_id",
+            "type": "fk",
+            "references": "timetable_changes",
+            "label": {
+              "en-US": "Timetable change"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "recording_id",
+            "type": "fk",
+            "references": "recordings",
+            "label": {
+              "en-US": "Recording"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "grade_id",
+            "type": "fk",
+            "references": "grades",
+            "label": {
+              "en-US": "Grade"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "post_id",
+            "type": "fk",
+            "references": "posts",
+            "label": {
+              "en-US": "Post"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_id",
+            "type": "fk",
+            "references": "announcements",
+            "label": {
+              "en-US": "Announcement"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "certificate_id",
+            "type": "fk",
+            "references": "certificates",
+            "label": {
+              "en-US": "Certificate"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "report_card_id",
+            "type": "fk",
+            "references": "report_cards",
+            "label": {
+              "en-US": "Report card"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "attendance_id",
+            "type": "fk",
+            "references": "attendance",
+            "label": {
+              "en-US": "Attendance"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "guardian_link_id",
+            "type": "fk",
+            "references": "guardian_links",
+            "label": {
+              "en-US": "Guardian link"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "approval_id",
+            "type": "fk",
+            "references": "approvals",
+            "label": {
+              "en-US": "Approval"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "seat_holder_id",
+            "type": "fk",
+            "references": "seat_holders",
+            "label": {
+              "en-US": "Seat"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "waiting_id",
+            "type": "fk",
+            "references": "waiting_list",
+            "label": {
+              "en-US": "Waiting-list place"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "application_id",
+            "type": "fk",
+            "references": "applications",
+            "label": {
+              "en-US": "Application"
+            },
+            "nullable": true
+          },
+          {
             "ref": "to_address",
             "type": "text",
             "maxLength": 254,
@@ -9505,6 +9677,7 @@
             "type": "enum",
             "enum": [
               "queued",
+              "held",
               "sent",
               "failed",
               "skipped"
@@ -9519,6 +9692,9 @@
                   "queued": {
                     "en-US": "Waiting to go"
                   },
+                  "held": {
+                    "en-US": "Held"
+                  },
                   "sent": {
                     "en-US": "Sent"
                   },
@@ -9531,6 +9707,7 @@
                 },
                 "tones": {
                   "queued": "info",
+                  "held": "warn",
                   "sent": "pos",
                   "failed": "danger",
                   "skipped": "neutral"
@@ -9561,18 +9738,16 @@
             "label": {
               "en-US": "Sent at"
             },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": "now",
-                "on": {
-                  "column": "status",
-                  "values": [
-                    "sent"
-                  ]
-                }
-              }
-            }
+            "nullable": true
+          },
+          {
+            "ref": "repeat_key",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Repeat key"
+            },
+            "nullable": true
           },
           {
             "ref": "created_by",
@@ -9802,6 +9977,20 @@
               "validation": {
                 "min": 1,
                 "max": 90
+              }
+            }
+          },
+          {
+            "ref": "trial_notice_hours",
+            "type": "int",
+            "label": {
+              "en-US": "Trial ending notice (hours)"
+            },
+            "default": 72,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 72
               }
             }
           },
@@ -15872,6 +16061,1901 @@
         "expires_on": {
           "today": true,
           "months": "course_id.certificate_months"
+        }
+      }
+    }
+  ],
+  "outbox": {
+    "table": "outbox",
+    "columns": {
+      "kind": "kind",
+      "status": "status",
+      "to": "to_address",
+      "language": "language",
+      "due": "due_at",
+      "sentAt": "sent_at",
+      "error": "error",
+      "repeatKey": "repeat_key"
+    },
+    "links": {
+      "course": "course_id",
+      "purchase": "purchase_id",
+      "enrolment": "enrolment_id",
+      "withdrawal": "withdrawal_id",
+      "membership": "membership_id",
+      "release": "release_id",
+      "change": "change_id",
+      "recording": "recording_id",
+      "grade": "grade_id",
+      "post": "post_id",
+      "announcement": "announcement_id",
+      "certificate": "certificate_id",
+      "report_card": "report_card_id",
+      "attendance": "attendance_id",
+      "guardian_link": "guardian_link_id",
+      "approval": "approval_id",
+      "seat_holder": "seat_holder_id",
+      "waiting": "waiting_id",
+      "application": "application_id"
+    },
+    "recipient": {
+      "via": "person_id",
+      "table": "people",
+      "email": "email",
+      "name": "name",
+      "language": "language",
+      "bounced": "bounced_at"
+    },
+    "settings": {
+      "table": "settings",
+      "name": "school_name",
+      "phone": "phone",
+      "replyTo": "email"
+    },
+    "pages": {
+      "booking": "/",
+      "manage": "/account"
+    },
+    "kinds": {
+      "enrolled": "learning-platform-enrolled",
+      "withdrawal_received": "learning-platform-withdrawal-received",
+      "withdrawal_outcome": "learning-platform-withdrawal-outcome",
+      "course_changes": "learning-platform-course-changes",
+      "member_welcome": "learning-platform-member-welcome",
+      "member_failed": "learning-platform-member-failed",
+      "member_ending": "learning-platform-member-ending",
+      "member_ended": "learning-platform-member-ended",
+      "member_lapsed": "learning-platform-member-lapsed",
+      "member_trial_soon": "learning-platform-member-trial-soon",
+      "member_price": "learning-platform-member-price",
+      "lessons_opened": "learning-platform-lessons-opened",
+      "class_changed": "learning-platform-class-changed",
+      "recording_up": "learning-platform-recording-up",
+      "graded": "learning-platform-graded",
+      "answered": "learning-platform-answered",
+      "announcement": "learning-platform-announcement",
+      "certificate": "learning-platform-certificate",
+      "certificate_revoked": "learning-platform-certificate-revoked",
+      "report_card": "learning-platform-report-card",
+      "absence": "learning-platform-absence",
+      "guardian_invite": "learning-platform-guardian-invite",
+      "approval_asked": "learning-platform-approval-asked",
+      "seat_invite": "learning-platform-seat-invite",
+      "waiting_place": "learning-platform-waiting-place",
+      "application_received": "learning-platform-application-received",
+      "application_decided": "learning-platform-application-decided",
+      "post_hidden": "learning-platform-post-hidden"
+    },
+    "classes": {
+      "enrolled": "service",
+      "withdrawal_received": "service",
+      "withdrawal_outcome": "service",
+      "course_changes": "service",
+      "member_welcome": "service",
+      "member_failed": "service",
+      "member_ending": "service",
+      "member_ended": "service",
+      "member_lapsed": "service",
+      "member_trial_soon": "service",
+      "member_price": "service",
+      "lessons_opened": "service",
+      "class_changed": "service",
+      "recording_up": "service",
+      "graded": "service",
+      "answered": "service",
+      "announcement": "service",
+      "certificate": "service",
+      "certificate_revoked": "service",
+      "report_card": "service",
+      "absence": "service",
+      "guardian_invite": "service",
+      "approval_asked": "service",
+      "seat_invite": "service",
+      "waiting_place": "service",
+      "application_received": "service",
+      "application_decided": "service",
+      "post_hidden": "service"
+    },
+    "producers": [
+      {
+        "kind": "enrolled",
+        "link": "enrolment_id",
+        "onCreate": {
+          "table": "enrolments",
+          "where": {
+            "column": "way",
+            "in": [
+              "free",
+              "paid",
+              "parts",
+              "bundle",
+              "membership",
+              "credit",
+              "seat"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "withdrawal_received",
+        "link": "withdrawal_id",
+        "onCreate": {
+          "table": "withdrawals"
+        }
+      },
+      {
+        "kind": "withdrawal_outcome",
+        "link": "withdrawal_id",
+        "onChange": {
+          "table": "withdrawals",
+          "column": "state",
+          "to": [
+            "refunded",
+            "refused"
+          ]
+        }
+      },
+      {
+        "kind": "course_changes",
+        "link": "course_id",
+        "onChange": {
+          "table": "courses",
+          "columns": [
+            "change_notice_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "change_notice_at",
+            "isNull": false
+          }
+        },
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "enrolments",
+              "from": "course_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "member_welcome",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "column": "status",
+          "to": [
+            "trial",
+            "active"
+          ],
+          "where": {
+            "column": "way",
+            "in": [
+              "provider",
+              "link"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "member_failed",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "column": "status",
+          "to": "past_due",
+          "where": {
+            "column": "way",
+            "eq": "provider"
+          }
+        },
+        "repeat": true
+      },
+      {
+        "kind": "member_ending",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "column": "status",
+          "to": "ending"
+        },
+        "repeat": true
+      },
+      {
+        "kind": "member_ended",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "column": "status",
+          "to": "ended"
+        }
+      },
+      {
+        "kind": "member_lapsed",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "column": "status",
+          "to": "lapsed"
+        },
+        "repeat": true
+      },
+      {
+        "kind": "member_trial_soon",
+        "link": "membership_id",
+        "before": {
+          "table": "memberships",
+          "at": "trial_ends_at",
+          "lead": {
+            "via": "plan_id",
+            "table": "membership_plans",
+            "column": "trial_notice_hours",
+            "max": 72,
+            "at": "09:00"
+          },
+          "where": {
+            "column": "status",
+            "eq": "trial"
+          }
+        }
+      },
+      {
+        "kind": "member_price",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "columns": [
+            "price_moves_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "price_moves_at",
+            "isNull": false
+          }
+        },
+        "repeat": true
+      },
+      {
+        "kind": "lessons_opened",
+        "link": "release_id",
+        "onCreate": {
+          "table": "class_releases"
+        },
+        "due": {
+          "date": "opens_at",
+          "days": 0,
+          "at": "08:00"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "class_changed",
+        "link": "change_id",
+        "onCreate": {
+          "table": "timetable_changes"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "class_changed",
+        "link": "change_id",
+        "onCreate": {
+          "table": "timetable_changes"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            },
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "recording_up",
+        "link": "recording_id",
+        "onCreate": {
+          "table": "recordings"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "graded",
+        "link": "grade_id",
+        "onChange": {
+          "table": "grades",
+          "column": "released",
+          "to": true
+        }
+      },
+      {
+        "kind": "answered",
+        "link": "post_id",
+        "onChange": {
+          "table": "posts",
+          "columns": [
+            "answered_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "answered_at",
+            "isNull": false
+          }
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "class"
+          }
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "course"
+          }
+        },
+        "each": {
+          "from": "course_id",
+          "through": [
+            {
+              "table": "enrolments",
+              "from": "course_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "year"
+          }
+        },
+        "each": {
+          "from": "year_level_id",
+          "through": [
+            {
+              "table": "classes",
+              "from": "year_level_id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "planned",
+                    "running"
+                  ]
+                }
+              ]
+            },
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "certificate",
+        "link": "certificate_id",
+        "onCreate": {
+          "table": "certificates",
+          "where": {
+            "column": "revoked_at",
+            "isNull": true
+          }
+        }
+      },
+      {
+        "kind": "certificate_revoked",
+        "link": "certificate_id",
+        "onChange": {
+          "table": "certificates",
+          "columns": [
+            "revoked_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "revoked_at",
+            "isNull": false
+          }
+        }
+      },
+      {
+        "kind": "report_card",
+        "link": "report_card_id",
+        "onChange": {
+          "table": "report_cards",
+          "column": "state",
+          "to": "published"
+        }
+      },
+      {
+        "kind": "report_card",
+        "link": "report_card_id",
+        "onChange": {
+          "table": "report_cards",
+          "column": "state",
+          "to": "published"
+        },
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "absence",
+        "link": "attendance_id",
+        "onCreate": {
+          "table": "attendance",
+          "where": {
+            "column": "mark",
+            "eq": "absent"
+          }
+        },
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "guardian_invite",
+        "link": "guardian_link_id",
+        "onCreate": {
+          "table": "guardian_links",
+          "where": [
+            {
+              "column": "state",
+              "eq": "invited"
+            },
+            {
+              "column": "started_by",
+              "in": [
+                "office",
+                "student"
+              ]
+            }
+          ]
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "id",
+              "to": "guardian_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "approval_asked",
+        "link": "approval_id",
+        "onCreate": {
+          "table": "approvals",
+          "where": {
+            "column": "state",
+            "eq": "waiting"
+          }
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "approvals",
+              "from": "id",
+              "to": "guardian_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "seat_invite",
+        "link": "seat_holder_id",
+        "onCreate": {
+          "table": "seat_holders"
+        },
+        "recipient": {
+          "column": "email"
+        },
+        "dailyCap": 200
+      },
+      {
+        "kind": "waiting_place",
+        "link": "waiting_id",
+        "onChange": {
+          "table": "waiting_list",
+          "column": "state",
+          "to": "offered"
+        },
+        "repeat": true
+      },
+      {
+        "kind": "application_received",
+        "link": "application_id",
+        "onCreate": {
+          "table": "applications",
+          "where": {
+            "column": "state",
+            "eq": "sent"
+          }
+        }
+      },
+      {
+        "kind": "application_decided",
+        "link": "application_id",
+        "onChange": {
+          "table": "applications",
+          "column": "state",
+          "to": [
+            "accepted",
+            "refused"
+          ]
+        }
+      },
+      {
+        "kind": "post_hidden",
+        "link": "post_id",
+        "onChange": {
+          "table": "posts",
+          "column": "hidden",
+          "to": true,
+          "where": {
+            "column": "person_id",
+            "isNull": false
+          }
+        }
+      }
+    ]
+  },
+  "emailTemplates": [
+    {
+      "key": "learning-platform-enrolled",
+      "name": "enrolled",
+      "locales": {
+        "en-US": {
+          "subject": "You’re in: {{course.title}}",
+          "preheader": "Your place in {{course.title}} has begun.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You’re in, {{recipient.first_name}}"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "course",
+              "data": {
+                "kicker": "{{course.title}}",
+                "lines": [
+                  {
+                    "label": "Yours",
+                    "amount": "While {{practice.school_name}} offers it, for at least {{practice.keep_years}} years"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "paid",
+              "data": {
+                "kicker": "Paid",
+                "lines": [
+                  {
+                    "label": "Paid",
+                    "amount": "{{purchase.price.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "purchase.price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "start-now",
+              "data": {
+                "paras": [
+                  "Start now: Asked on {{purchase.start_now_at.date}}, {{purchase.start_now_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "purchase.id"
+              },
+              "otherwise": "Start now: Not asked · you can withdraw within 14 days"
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Start the course",
+                "url": "{{booking_url}}courses/{{course.id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-withdrawal-received",
+      "name": "withdrawal_received",
+      "locales": {
+        "en-US": {
+          "subject": "We received your withdrawal",
+          "preheader": "{{purchase.offer.title}}. The money comes back within 14 days.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We received your withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Received {{withdrawal.received_at.date}}, {{withdrawal.received_at.time}} for {{purchase.offer.title}}. We refund what is due by {{withdrawal.refund_by}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-withdrawal-outcome",
+      "name": "withdrawal_outcome",
+      "locales": {
+        "en-US": {
+          "subject": "Your withdrawal from {{purchase.offer.title}}",
+          "preheader": "What happens to your money.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your withdrawal from {{purchase.offer.title}}"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{purchase.offer.title}}",
+                "lines": [
+                  {
+                    "label": "Paid",
+                    "amount": "{{purchase.price.money}}"
+                  },
+                  {
+                    "label": "Refund",
+                    "amount": "{{withdrawal.refund.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "kept",
+              "data": {
+                "kicker": "Kept for {{withdrawal.sessions_had}} of {{withdrawal.sessions_of}} sessions held",
+                "lines": [
+                  {
+                    "label": "Kept for {{withdrawal.sessions_had}} of {{withdrawal.sessions_of}} sessions held",
+                    "amount": "{{withdrawal.kept.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "withdrawal.kept"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "outcome",
+              "data": {
+                "paras": [
+                  "We refunded {{withdrawal.refund.money}} on {{withdrawal.refunded_at.date}}."
+                ]
+              },
+              "showWhen": {
+                "var": "withdrawal.refunded_at"
+              },
+              "otherwise": "We could not take your withdrawal back as a refund. Reply to this e-mail if you think this is wrong."
+            },
+            {
+              "block": "email.text",
+              "id": "started",
+              "data": {
+                "paras": [
+                  "You asked to start early, so you pay for the sessions held."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "withdrawal.kept"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-course-changes",
+      "name": "course_changes",
+      "locales": {
+        "en-US": {
+          "subject": "{{course.title}} is changing",
+          "preheader": "You can end it within 30 days and get money back.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} is changing"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "On {{course.change_notice_at.date}}, {{practice.school_name}} gave notice that this course is changing. If this matters to you, you can end it within 30 days of that day for a refund of the part you haven’t used."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "See the course",
+                "url": "{{booking_url}}courses/{{course.id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-welcome",
+      "name": "member_welcome",
+      "locales": {
+        "en-US": {
+          "subject": "Welcome to {{membership.plan.name}}, {{recipient.first_name}}",
+          "preheader": "Your membership is running.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You’re a member, {{recipient.first_name}}"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "plan",
+              "data": {
+                "kicker": "{{membership.plan.name}}",
+                "lines": [
+                  {
+                    "label": "Plan",
+                    "amount": "{{membership.plan.price.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "renews",
+              "data": {
+                "kicker": "Next renewal",
+                "lines": [
+                  {
+                    "label": "Next renewal",
+                    "amount": "{{membership.renews_at.date}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "membership.renews_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open your courses",
+                "url": "{{booking_url}}learning"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "A course you open with your membership stays open while it is current. Cancel online at any time from Your membership."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-failed",
+      "name": "member_failed",
+      "locales": {
+        "en-US": {
+          "subject": "Your payment for {{membership.plan.name}} didn’t go through",
+          "preheader": "Update your card to keep your courses.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your payment didn’t go through, {{recipient.first_name}}"
+              }
+            },
+            {
+              "block": "email.box",
+              "id": "status",
+              "data": {
+                "label": "Your renewal of {{membership.plan.name}} didn’t go through."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Update your card to keep your courses open."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Update your card",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-ending",
+      "name": "member_ending",
+      "locales": {
+        "en-US": {
+          "subject": "Your {{membership.plan.name}} ends {{membership.paid_through}}",
+          "preheader": "Your courses stay open until then.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your membership ends {{membership.paid_through}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "You cancelled {{membership.plan.name}}. Your courses stay open until {{membership.paid_through}}; your progress is kept after that."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Keep my membership",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-ended",
+      "name": "member_ended",
+      "locales": {
+        "en-US": {
+          "subject": "Your {{membership.plan.name}} has ended",
+          "preheader": "Your progress is kept. Join again any time.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your membership has ended"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Thanks for being a member. The courses you opened with your membership are closed; your progress is kept."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Join again",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-lapsed",
+      "name": "member_lapsed",
+      "locales": {
+        "en-US": {
+          "subject": "Your {{membership.plan.name}} has lapsed",
+          "preheader": "Your courses are closed. Your progress is kept.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your membership has lapsed"
+              }
+            },
+            {
+              "block": "email.box",
+              "id": "status",
+              "data": {
+                "label": "The courses your membership opened are closed. Your progress is kept."
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Pay and come back",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-trial-soon",
+      "name": "member_trial_soon",
+      "locales": {
+        "en-US": {
+          "subject": "Your {{membership.plan.name}} trial ends {{membership.trial_ends_at.date}}",
+          "preheader": "Keep it for {{membership.plan.price.money}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your trial ends {{membership.trial_ends_at.date}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Keep {{membership.plan.name}} for {{membership.plan.price.money}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Keep my membership",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-member-price",
+      "name": "member_price",
+      "locales": {
+        "en-US": {
+          "subject": "A new price for {{membership.plan.name}} from {{membership.price_moves_at.date}}",
+          "preheader": "Your price changes at your first renewal at least 30 days from today.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A new price for {{membership.plan.name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "From {{membership.price_moves_at.date}}, {{membership.plan.name}} is {{membership.next_plan.price.money}}."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Renewals before then stay at the price you pay now."
+                ],
+                "tone": "muted"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Manage your membership",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-lessons-opened",
+      "name": "lessons_opened",
+      "locales": {
+        "en-US": {
+          "subject": "{{release.lesson.title}} opens today",
+          "preheader": "{{release.class.name}}: new lessons at {{release.opens_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{release.lesson.title}} opens today"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "For {{release.class.name}}, at {{release.opens_at.time}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open the lesson",
+                "url": "{{booking_url}}lesson/{{release.lesson_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-class-changed",
+      "name": "class_changed",
+      "locales": {
+        "en-US": {
+          "subject": "A change for {{change.class.name}} on {{change.on_date}}",
+          "preheader": "{{change.class.name}}, {{change.on_date}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A change for {{change.on_date}}"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "change",
+              "data": {
+                "kicker": "{{change.class.name}}",
+                "lines": [
+                  {
+                    "label": "Room",
+                    "amount": "{{change.room|—}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Note: {{change.note}}"
+                ]
+              },
+              "showWhen": {
+                "var": "change.note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "copy",
+              "data": {
+                "paras": [
+                  "Guardians who follow a student get a copy."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-recording-up",
+      "name": "recording_up",
+      "locales": {
+        "en-US": {
+          "subject": "The recording of {{recording.class.name}} is up",
+          "preheader": "For this class only, until {{recording.remove_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The recording is up"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{recording.class.name}}. For this class only, until {{recording.remove_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Watch",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-graded",
+      "name": "graded",
+      "locales": {
+        "en-US": {
+          "subject": "Graded: {{grade.grade_item.title}}",
+          "preheader": "Your work in {{course.title}} has a grade.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your {{grade.grade_item.title}} is graded"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Your teacher marked your work in {{course.title}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "See your grade",
+                "url": "{{booking_url}}grades"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-answered",
+      "name": "answered",
+      "locales": {
+        "en-US": {
+          "subject": "Your question has an answer",
+          "preheader": "{{course.title}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your question has an answer"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "A teacher answered your question in {{course.title}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Read the answer",
+                "url": "{{booking_url}}courses/{{course.id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-announcement",
+      "name": "announcement",
+      "locales": {
+        "en-US": {
+          "subject": "From {{practice.school_name}}: {{announcement.title}}",
+          "preheader": "{{announcement.title}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{announcement.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{announcement.body}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-certificate",
+      "name": "certificate",
+      "locales": {
+        "en-US": {
+          "subject": "Your certificate: {{course.title}}",
+          "preheader": "Code {{certificate.code}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You finished it, {{recipient.first_name}}"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "certificate",
+              "data": {
+                "kicker": "Certificate of completion",
+                "lines": [
+                  {
+                    "label": "Course",
+                    "amount": "{{course.title}}"
+                  },
+                  {
+                    "label": "Code",
+                    "amount": "{{certificate.code}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "See your certificate",
+                "url": "{{booking_url}}check/{{certificate.code}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-certificate-revoked",
+      "name": "certificate_revoked",
+      "locales": {
+        "en-US": {
+          "subject": "Your certificate for {{course.title}} was withdrawn",
+          "preheader": "Code {{certificate.code}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your certificate was withdrawn"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} withdrew your certificate for {{course.title}} (code {{certificate.code}}). Anyone who checks the code now sees that it is no longer valid."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reason",
+              "data": {
+                "paras": [
+                  "Reason: {{certificate.revoked_reason}}"
+                ]
+              },
+              "showWhen": {
+                "var": "certificate.revoked_reason"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Reply to this e-mail if you think this is wrong."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-report-card",
+      "name": "report_card",
+      "locales": {
+        "en-US": {
+          "subject": "{{report_card.person.name}}’s report card is ready",
+          "preheader": "{{report_card.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{report_card.person.name}}’s report card is ready"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{report_card.title}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open the report card",
+                "url": "{{booking_url}}report/{{report_card.id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-absence",
+      "name": "absence",
+      "locales": {
+        "en-US": {
+          "subject": "{{attendance.person.name}} was absent",
+          "preheader": "{{attendance.class.name}}, {{attendance.session_at.date}}, {{attendance.session_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{attendance.person.name}} was absent"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{attendance.class.name}}, {{attendance.session_at.date}}, {{attendance.session_at.time}}. Send an absence note from My students if you haven’t yet."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open My students",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you follow {{attendance.person.name}} at {{practice.school_name}} as their guardian."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-guardian-invite",
+      "name": "guardian_invite",
+      "locales": {
+        "en-US": {
+          "subject": "Follow {{guardian_link.student.name}}’s learning at {{practice.school_name}}",
+          "preheader": "First, prove this is your e-mail.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Follow {{guardian_link.student.name}}’s learning"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} invited you as {{guardian_link.student.name}}’s guardian. Prove this is your e-mail with the button; then the school checks with you outside the app before you see anything."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Prove my e-mail",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "If you don’t know this student, ignore this e-mail: nothing is shared."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: {{practice.school_name}} invited you as a guardian."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-approval-asked",
+      "name": "approval_asked",
+      "locales": {
+        "en-US": {
+          "subject": "{{approval.student.name}} asked to buy {{course.title}}",
+          "preheader": "Nothing is charged until you approve.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{approval.student.name}} asked to buy {{course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Nothing is charged until you approve."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Approve or decline",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you follow {{approval.student.name}} at {{practice.school_name}} as their guardian."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-seat-invite",
+      "name": "seat_invite",
+      "locales": {
+        "en-US": {
+          "subject": "You have a seat at {{practice.school_name}}",
+          "preheader": "{{seat_holder.seat.company}} pays for it.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You have a seat at {{practice.school_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{seat_holder.seat.company}} gave you a seat. They see whether you’ve started; never your marks."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Start",
+                "url": "{{booking_url}}learning"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: your company gave you a seat."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-waiting-place",
+      "name": "waiting_place",
+      "locales": {
+        "en-US": {
+          "subject": "A place opened: {{course.title}}",
+          "preheader": "It’s held for you until {{waiting.offer_ends_at.date}}, {{waiting.offer_ends_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A place opened for you"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. We hold it for you until {{waiting.offer_ends_at.date}}, {{waiting.offer_ends_at.time}}."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Take the place",
+                "url": "{{booking_url}}courses/{{course.id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-application-received",
+      "name": "application_received",
+      "locales": {
+        "en-US": {
+          "subject": "We received your application",
+          "preheader": "{{application.programme.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We received your application"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{application.programme.title}}. The office replies soon."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-application-decided",
+      "name": "application_decided",
+      "locales": {
+        "en-US": {
+          "subject": "Your application to {{application.programme.title}}",
+          "preheader": "The office has decided.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your application to {{application.programme.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "The office has decided. Open your account to see the answer and what comes next."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open your account",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        }
+      }
+    },
+    {
+      "key": "learning-platform-post-hidden",
+      "name": "post_hidden",
+      "locales": {
+        "en-US": {
+          "subject": "Your post was hidden",
+          "preheader": "In {{course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your post was hidden"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "The class’s teachers hid your post in {{course.title}}. You can edit it and ask again."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
         }
       }
     }

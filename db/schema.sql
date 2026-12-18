@@ -753,6 +753,7 @@ CREATE TABLE learning_platform_membership_plans (
   "credits" INTEGER,
   "content_kind" TEXT NOT NULL DEFAULT 'recorded' CHECK ("content_kind" IN ('recorded', 'live', 'mixed')),
   "trial_days" INTEGER,
+  "trial_notice_hours" INTEGER NOT NULL DEFAULT 72,
   "joining_fee" NUMERIC(12, 2),
   "max_periods" INTEGER,
   "minimum_periods" INTEGER,
@@ -1029,16 +1030,34 @@ CREATE TABLE learning_platform_referrals (
 
 CREATE TABLE learning_platform_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'receipt', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'lessons_opened', 'class_tomorrow', 'class_changed', 'recording_up', 'assignment_due', 'graded', 'peer_feedback', 'answered', 'announcement', 'certificate', 'report_card', 'absence', 'guardian_invite', 'guardian_summary', 'approval_asked', 'seat_invite', 'waiting_place', 'application', 'staff_digest')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden')),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
+  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
+  "withdrawal_id" INTEGER REFERENCES learning_platform_withdrawals (id),
+  "membership_id" INTEGER REFERENCES learning_platform_memberships (id),
+  "release_id" INTEGER REFERENCES learning_platform_class_releases (id),
+  "change_id" INTEGER REFERENCES learning_platform_timetable_changes (id),
+  "recording_id" INTEGER REFERENCES learning_platform_recordings (id),
+  "grade_id" INTEGER REFERENCES learning_platform_grades (id),
+  "post_id" INTEGER REFERENCES learning_platform_posts (id),
+  "announcement_id" INTEGER REFERENCES learning_platform_announcements (id),
+  "certificate_id" INTEGER REFERENCES learning_platform_certificates (id),
+  "report_card_id" INTEGER REFERENCES learning_platform_report_cards (id),
+  "attendance_id" INTEGER REFERENCES learning_platform_attendance (id),
+  "guardian_link_id" INTEGER REFERENCES learning_platform_guardian_links (id),
+  "approval_id" INTEGER REFERENCES learning_platform_approvals (id),
+  "seat_holder_id" INTEGER REFERENCES learning_platform_seat_holders (id),
+  "waiting_id" INTEGER REFERENCES learning_platform_waiting_list (id),
+  "application_id" INTEGER REFERENCES learning_platform_applications (id),
   "to_address" VARCHAR(254),
   "language" VARCHAR(16),
-  "status" TEXT NOT NULL DEFAULT 'queued' CHECK ("status" IN ('queued', 'sent', 'failed', 'skipped')),
+  "status" TEXT NOT NULL DEFAULT 'queued' CHECK ("status" IN ('queued', 'held', 'sent', 'failed', 'skipped')),
   "error" VARCHAR(300),
   "due_at" TIMESTAMPTZ,
   "sent_at" TIMESTAMPTZ,
+  "repeat_key" VARCHAR(64),
   "created_by" VARCHAR(120),
   "client_key" VARCHAR(36) UNIQUE,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -1207,5 +1226,22 @@ CREATE INDEX idx_referrals_purchase_id ON learning_platform_referrals ("purchase
 CREATE INDEX idx_outbox_person_id ON learning_platform_outbox ("person_id");
 CREATE INDEX idx_outbox_course_id ON learning_platform_outbox ("course_id");
 CREATE INDEX idx_outbox_purchase_id ON learning_platform_outbox ("purchase_id");
+CREATE INDEX idx_outbox_enrolment_id ON learning_platform_outbox ("enrolment_id");
+CREATE INDEX idx_outbox_withdrawal_id ON learning_platform_outbox ("withdrawal_id");
+CREATE INDEX idx_outbox_membership_id ON learning_platform_outbox ("membership_id");
+CREATE INDEX idx_outbox_release_id ON learning_platform_outbox ("release_id");
+CREATE INDEX idx_outbox_change_id ON learning_platform_outbox ("change_id");
+CREATE INDEX idx_outbox_recording_id ON learning_platform_outbox ("recording_id");
+CREATE INDEX idx_outbox_grade_id ON learning_platform_outbox ("grade_id");
+CREATE INDEX idx_outbox_post_id ON learning_platform_outbox ("post_id");
+CREATE INDEX idx_outbox_announcement_id ON learning_platform_outbox ("announcement_id");
+CREATE INDEX idx_outbox_certificate_id ON learning_platform_outbox ("certificate_id");
+CREATE INDEX idx_outbox_report_card_id ON learning_platform_outbox ("report_card_id");
+CREATE INDEX idx_outbox_attendance_id ON learning_platform_outbox ("attendance_id");
+CREATE INDEX idx_outbox_guardian_link_id ON learning_platform_outbox ("guardian_link_id");
+CREATE INDEX idx_outbox_approval_id ON learning_platform_outbox ("approval_id");
+CREATE INDEX idx_outbox_seat_holder_id ON learning_platform_outbox ("seat_holder_id");
+CREATE INDEX idx_outbox_waiting_id ON learning_platform_outbox ("waiting_id");
+CREATE INDEX idx_outbox_application_id ON learning_platform_outbox ("application_id");
 CREATE INDEX idx_plan_courses_plan_id ON learning_platform_plan_courses ("plan_id");
 CREATE INDEX idx_plan_courses_course_id ON learning_platform_plan_courses ("course_id");

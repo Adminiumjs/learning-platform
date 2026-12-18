@@ -101,10 +101,17 @@ describe("P2 A: becoming a guardian", () => {
 });
 
 describe("guardian doors", () => {
-  it("G1, G2 and the week are served on a connected build (LA10); the invitation is an e-mail (T17)", () => {
-    for (const v of ["students", "student", "week"] as const) expect([v, offered(v, "public"), offered(v, "sample")]).toEqual([v, true, true]);
-    expect([offered("invite", "public"), offered("invite", "sample")]).toEqual([false, true]);
+  it("G1, G2, the week and the invitation's page are served on a connected build (LA10; the invitation's mail, T17)", () => {
+    for (const v of ["students", "student", "week", "invite"] as const) expect([v, offered(v, "public"), offered(v, "sample")]).toEqual([v, true, true]);
     expect(partOffered("student", "absence", "public")).toBe(true);
+  });
+  it("the invitation's page names no student until the guardian has proved the address", async () => {
+    const { liveDoors } = await import("../../data/publicLive.ts");
+    const client = { list: async () => ({ data: [{ school_name: "Tessera Languages" }] }), signedInAs: async () => null } as never;
+    expect(await liveDoors(client, null).invitation("3")).toEqual({ student: "", school: "Tessera Languages", ended: false, proved: null });
+    const page = html(<Invite invite={{ student: "", school: "Tessera Languages", ended: false, proved: null }} zone="Europe/Lisbon" step={{ kind: "email" }} sending={false} onEmail={() => {}} onCode={() => {}} />);
+    expect(page).toContain("Follow your student");
+    expect(page).not.toContain("{name}");
   });
   it("the public source without its raw doors says LA10", async () => {
     const { publicSource } = await import("../../data/publicSource.ts");

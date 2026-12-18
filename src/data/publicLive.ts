@@ -11,7 +11,7 @@ import type { PublicClient } from "@adminiumjs/public-client";
 
 import type { Row } from "./catalogue.ts";
 import { DoorError, type RawDoors } from "./doors.ts";
-import type { Agenda, AgendaItem, DeviceView, GuardianLinkView, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
+import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
 import { WaitingDoor } from "./port.ts";
 import { lastWeek, weekOf } from "../lib/week.ts";
 
@@ -88,12 +88,39 @@ export type LiveDoors = Pick<
   | "agenda"
   | "liveSession"
   | "sendSessionCode"
+  | "invitation"
+  | "proveInviteEmail"
+  | "checkInviteCode"
 >;
 
 export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () => number = Date.now): LiveDoors {
   const progressOf = async (lessonId: string): Promise<Row | undefined> => (await rows(client, "progress")).find((p) => id(p["lesson_id"]) === lessonId);
+  // P2 A: the invitation's page, opened from its e-mail (`guardian/<link>`). The guardian proves the mailbox by the
+  // school's ordinary sign-in code; Adminium stamps the proof on the link for that verified session (LA10). Before it,
+  // nothing of the link is read: the page names no student to a stranger holding the address.
+  let invitedAs = "";
+  const invitation = async (linkId: string): Promise<GuardianInvite | null> => {
+    const school = str((await client.list<Row>("settings", { limit: 1 })).data[0]?.["school_name"]) ?? "";
+    if ((await client.signedInAs()) === null) return { student: "", school, ended: false, proved: null };
+    const link = (await links(need(raw, ["LA10"]))).following.find((l) => l.id === linkId);
+    if (link === undefined) return null;
+    const student = link.person.name ?? "";
+    if (link.state === "ended") return { student, school, ended: true, proved: null };
+    // Proved now, by this session; the school's outside check comes next (an adult student's own yes is on their account).
+    return { student, school, ended: false, proved: link.guardianProved ? { on: new Date(now()).toISOString(), waitingFor: link.studentAccepted ? "office" : link.officeConfirmed ? "student" : "office" } : null };
+  };
 
   return {
+    invitation,
+    proveInviteEmail: async (_linkId, email) => {
+      invitedAs = email.trim();
+      await client.requestLink({ email: invitedAs, lang: typeof document === "undefined" ? "en-US" : document.documentElement.lang || "en-US" });
+    },
+    checkInviteCode: async (linkId, code): Promise<GuardianInvite | CodeResult> => {
+      const result = await client.verifyLinkCode({ email: invitedAs, code: code.replace(/\s/g, "") });
+      if (!result.ok) return { ok: false, triesLeft: result.triesLeft };
+      return (await invitation(linkId)) ?? { ok: true };
+    },
     devices: async (): Promise<DeviceView[]> =>
       (await client.devices()).map((d) => ({
         id: d.id,

@@ -56,6 +56,8 @@ export const MEMBERSHIP_PLANS: Table = table(
     // What it sells, for the withdrawal text (D12, M11): recorded, live or both.
     choice("content_kind", "Sells", { recorded: "Recorded courses", live: "Live teaching", mixed: "Recorded and live" }, { default: "recorded" }),
     int("trial_days", "Free trial (days)", { ...opt, rules: { validation: { min: 1, max: 90 } } }),
+    // How long before a trial without a card ends the member is told (P6 M6): three days.
+    int("trial_notice_hours", "Trial ending notice (hours)", { default: 72, rules: { validation: { min: 1, max: 72 } } }),
     money("joining_fee", "Joining fee", { ...opt, rules: { validation: { min: 0.01 } } }),
     int("max_periods", "Ends after (periods)", { ...opt, rules: { validation: { min: 1, max: 120 } } }),
     int("minimum_periods", "Minimum term (periods)", { ...opt, rules: { validation: { min: 1, max: 60 } } }),
