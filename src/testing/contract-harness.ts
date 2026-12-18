@@ -72,10 +72,11 @@ export interface Server {
 }
 
 /** Boot the built Adminium on one engine; resolves once it serves. It takes four ports from `port`. */
-export async function boot(engine: Engine, port: number, database: string): Promise<Server> {
+export async function boot(engine: Engine, port: number, database: string, extraEnv: Record<string, string> = {}): Promise<Server> {
   fetchablePorts(port, 4, `the ${engine} server`);
   const env: NodeJS.ProcessEnv = {
     ...process.env,
+    ...extraEnv,
     NODE_ENV: process.env.NODE_ENV ?? "test",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),

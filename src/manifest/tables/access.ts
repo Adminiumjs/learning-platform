@@ -402,7 +402,7 @@ export const REVIEWS_SEEN: Table = table(
   "reviews_seen",
   "Review read",
   "Reviews read",
-  [id, fk("course_id", "courses", "Course"), { ref: "response_id", type: "int", nullable: true, label: l("Review"), rules: { addOnLink: { addOn: "forms", table: "reviews" } } }, staffColumn("seen_by", "Read by"), createdAt],
+  [id, fk("course_id", "courses", "Course"), { ref: "response_id", type: "text", maxLength: 36, nullable: true, label: l("Review"), rules: { addOnLink: { addOn: "forms", table: "reviews" } } }, staffColumn("seen_by", "Read by"), createdAt],
 );
 
 export const ACCESS_TABLES: Table[] = [
