@@ -34,6 +34,8 @@ export interface Reach {
 export function myCourses(d: Reach, me: StaffMe): Row[] {
   if (!teaches(me)) return d.courses;
   const ids = staffIdsOf(d.staff, me);
+  // An instructor reads no staff rows: Adminium already gives them only their own courses.
+  if (d.staff.length === 0) return d.courses;
   return d.courses.filter((c) => ids.has(str(c["instructor_id"])) || d.courseStaff.some((x) => same(x["course_id"], c["id"]) && ids.has(str(x["staff_id"]))));
 }
 
