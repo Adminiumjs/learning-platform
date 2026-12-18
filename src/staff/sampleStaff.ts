@@ -32,6 +32,39 @@ const ZONE = "Europe/Lisbon";
 const TODAY = D.CLOCK.date as string;
 
 const granted = new Map(ROLES.map((r) => [r.key, new Set<string>(r.permissions)]));
+
+/** The tables a role reads only its own rows of (`limits.<table>.rows.read`, `roles.ts`). */
+const ownReads = new Map(
+  ROLES.map((r) => [r.key, new Set(Object.entries((r.limits ?? {}) as Record<string, { rows?: { read?: unknown } }>).filter(([, l]) => l.rows?.read !== undefined).map(([t]) => t))]),
+);
+
+/**
+ * A teacher's, an assistant's or an instructor's own rows, as Adminium cuts them on a live install (`belongs.ts`): the
+ * courses they are listed on or teach as instructor, the classes they teach and their courses' classes, and what hangs
+ * off those. T15a: the sample cuts them the same way, so a screen drawn from it is the person's own.
+ */
+function reachOf(rowsOf: (ref: string) => Row[], userId: string): (ref: string, row: Row) => boolean {
+  const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+  const mine = new Set(rowsOf("staff").filter((x) => s(x["user_id"]) === userId).map((x) => s(x["id"])));
+  const courses = new Set(
+    rowsOf("courses")
+      .filter((c) => mine.has(s(c["instructor_id"])) || rowsOf("course_staff").some((x) => s(x["course_id"]) === s(c["id"]) && mine.has(s(x["staff_id"]))))
+      .map((c) => s(c["id"])),
+  );
+  const classes = new Set(
+    rowsOf("classes")
+      .filter((c) => courses.has(s(c["course_id"])) || rowsOf("class_staff").some((x) => s(x["class_id"]) === s(c["id"]) && mine.has(s(x["staff_id"]))))
+      .map((c) => s(c["id"])),
+  );
+  return (ref, row) => {
+    if (ref === "courses") return courses.has(s(row["id"]));
+    if (ref === "classes") return classes.has(s(row["id"]));
+    if (ref === "reports") return rowsOf("posts").some((p) => s(p["id"]) === s(row["post_id"]) && courses.has(s(p["course_id"])));
+    if ("class_id" in row && !("course_id" in row)) return classes.has(s(row["class_id"]));
+    if ("course_id" in row) return courses.has(s(row["course_id"]));
+    return true;
+  };
+}
 export const canAs = (role: StaffRole) => (table: string, action: TableAction): boolean =>
   role === "owner" || (granted.get(role)?.has(`table:@${table}:${action}`) ?? false);
 
@@ -120,7 +153,10 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     modules: () => ({ ...modules }),
     rows: async (ref) => {
       refuse(ref, "read");
-      return rowsOf(ref).map((r) => ({ ...r }));
+      const own = ownReads.get(role)?.has(ref) === true ? reachOf(rowsOf, id) : null;
+      return rowsOf(ref)
+        .filter((r) => own === null || own(ref, r))
+        .map((r) => ({ ...r }));
     },
     create: async (ref, values) => {
       refuse(ref, "create");

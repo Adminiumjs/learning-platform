@@ -25,6 +25,7 @@ import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
 import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
+import Today from "../screens/staff/Today.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -159,6 +160,10 @@ const headProgrammes = await loadProgrammes(sampleStaff("head"));
 const workEnglish = headProgrammes.offers.find((o) => o["title"] === "Work English" && o["seats"] !== true)!;
 
 const BOARDS: Record<string, () => ReactNode> = {
+  // T15a: E1 Today as Daniel (P3 E1, +1024, +Arabic with `dir=rtl`), and E1r's Leonor and Kofi.
+  e1: () => owned("today", <Today port={sampleStaff("daniel")} />, "daniel"),
+  "e1-leonor": () => owned("today", <Today port={sampleStaff("leonor")} />, "leonor"),
+  "e1-kofi": () => owned("today", <Today port={sampleStaff("kofi")} />, "kofi"),
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
   e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),
   "e15-marta": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} />, "marta"),

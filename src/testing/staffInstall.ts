@@ -17,7 +17,7 @@ export const ZONE = "Europe/Lisbon";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 
 /** The roles a member of staff is invited in, by the name Adminium gives them. */
-export const STAFF_ROLE_NAMES = { office: "School office", finance: "Finance", head: "Head of school", instructor: "Open-teaching instructor", teacher: "Teacher" } as const;
+export const STAFF_ROLE_NAMES = { office: "School office", finance: "Finance", head: "Head of school", instructor: "Open-teaching instructor", teacher: "Teacher", assistant: "Assistant" } as const;
 export type StaffKey = keyof typeof STAFF_ROLE_NAMES;
 
 export interface Tessera {
@@ -84,5 +84,8 @@ export async function installTessera(engine: Engine, portBase: number, database:
   await ownerPort.update("staff", daniel["id"], { user_id: teacherId });
   const teenB1 = (await ownerPort.rows("courses")).find((c) => c["title"] === "Teen B1 — 2026/27")!;
   await ownerPort.create("course_staff", { course_id: teenB1["id"], staff_id: daniel["id"], role: "teacher", grades: true });
+  // T15a: the assistant signs in as Leonor Dias, B1 Evenings' assistant (E1r).
+  const leonor = staffRows.find((s) => s["name"] === "Leonor Dias")!;
+  await ownerPort.update("staff", leonor["id"], { user_id: (await port("assistant")).me().id });
   return { server, owner, connectionId, callers, port };
 }

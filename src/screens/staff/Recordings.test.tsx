@@ -39,9 +39,12 @@ describe("adding one", () => {
     expect(row).toMatchObject({ kind: "link", link: "https://meet.example.com/recordings/tessera-b1-9", remove_on: "2027-01-11" });
     d = await loadRecordings(port);
     await expect(addRecording(port, d, s9["id"], "https://meet.example.com/x", AFTER9, t)).rejects.toThrow("already has");
-    const teen = d.classes.find((c) => String(c["name"]).startsWith("Teen B1"))!;
-    const past = d.sessions.filter((s) => s["class_id"] === teen["id"] && String(s["ends_at"]) < AFTER9)[0]!;
-    await expect(addRecording(port, d, past["id"], "https://meet.example.com/x", AFTER9, t)).rejects.toThrow("not marked recorded");
+    // Teen B1 is Marta's: the sample cuts a teacher's rows to their own, as Adminium does (T15a).
+    const marta = sampleStaff("marta");
+    const m = await loadRecordings(marta);
+    const teen = m.classes.find((c) => String(c["name"]).startsWith("Teen B1"))!;
+    const past = m.sessions.filter((s) => s["class_id"] === teen["id"] && String(s["ends_at"]) < AFTER9)[0]!;
+    await expect(addRecording(marta, m, past["id"], "https://meet.example.com/x", AFTER9, t)).rejects.toThrow("not marked recorded");
   });
   it("kept the school's days when it changes them", async () => {
     const port = sampleStaff("daniel");

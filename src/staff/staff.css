@@ -8,6 +8,8 @@
 .lp .tbl td .m, .lp .tbl td.m { white-space: nowrap; }
 .lp .tbl-box { overflow-x: auto; }
 .lp .tbl-box.boxed { border: 1px solid var(--border); border-radius: var(--radius-card); }
+/* T15a: the comps' `table` draws no box unless asked (`box: true`); the customer side's `.tbl-box` does. */
+.lp.staff .tbl-box:not(.boxed) { border: none; border-radius: 0; }
 .lp .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }
 .lp .tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 13px; border: none; background: transparent; border-bottom: 2px solid transparent; color: var(--fg-muted); font-weight: 700; font-size: 13.5px; cursor: pointer; margin-bottom: -1px; white-space: nowrap; font-family: inherit; }
 .lp .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }

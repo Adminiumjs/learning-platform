@@ -52,7 +52,7 @@ describe("the staff side's doors (O1–O11)", () => {
   it("keeps the owner's writes the owner's: no other role of the screen holds them", () => {
     for (const d of STAFF_DOORS) {
       if (!("table" in d) || d.only !== true) continue;
-      for (const r of ["office", "finance", "head", "instructor"]) expect(holds(r, `table:@${d.table}:${d.action}`), `${d.screen} ${d.name}: ${r}`).toBe(false);
+      for (const r of ["office", "finance", "head", "instructor", "teacher", "assistant"]) expect(holds(r, `table:@${d.table}:${d.action}`), `${d.screen} ${d.name}: ${r}`).toBe(false);
     }
   });
 
@@ -67,8 +67,8 @@ describe("the staff side's doors (O1–O11)", () => {
     for (const d of STAFF_DOORS) if ("waits" in d) for (const w of d.waits) expect(STAFF_WAIT_REASONS, d.name).toContain(w);
   });
 
-  it("gives every staff role a screen, and teachers none (theirs are E1–E16)", () => {
-    const seen = new Set(Object.values(STAFF_SCREENS).flatMap((x) => x.roles));
-    expect([...seen].sort()).toEqual(["finance", "head", "instructor", "office", "owner"]);
+  it("gives every staff role a screen (the teachers' are E1–E16, T15)", () => {
+    const seen = new Set(Object.values(STAFF_SCREENS).flatMap((x) => x!.roles));
+    expect([...seen].sort()).toEqual(["assistant", "finance", "head", "instructor", "office", "owner", "teacher"]);
   });
 });

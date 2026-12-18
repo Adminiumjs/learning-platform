@@ -158,6 +158,8 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   O9: { title: "School settings", roles: ["owner"] },
   O10: { title: "Memberships", roles: ["finance", "head", "owner"] },
   O11: { title: "Set up your school", roles: ["owner"] },
+  // T15a: the teachers' content screens (the comps' Teach › Today and Content › Courses).
+  E1: { title: "Today", roles: ["teacher", "assistant", "instructor", "head", "owner"] },
 };
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -181,6 +183,7 @@ const s = (screen: StaffScreen, roles: StaffRole[]) => ({
 const O1 = s("O1", ["office", "head"]), O2 = s("O2", ["office", "head"]), O3 = s("O3", ["office", "head"]), O4 = s("O4", ["office", "head"]);
 const O5 = s("O5", ["finance", "head"]), O6 = s("O6", ["finance", "head"]), O7 = s("O7", ["office", "head"]), O8 = s("O8", ["office", "finance", "head"]);
 const O9 = s("O9", ["owner"]), O10 = s("O10", ["finance", "head"]), O11 = s("O11", ["owner"]);
+const E1 = s("E1", ["teacher", "assistant", "head"]);
 
 export const STAFF_DOORS: StaffDoor[] = [
   O1.t("Programmes", "programmes"),
@@ -281,6 +284,19 @@ export const STAFF_DOORS: StaffDoor[] = [
   O11.engine("A second factor for every role (Q24)", "roles.secondFactor (LA23)"),
   O11.engine("Payments: Studio, or none (D4)", "Studio › Payments"),
   O11.engine("Add sample data", "sample data job"),
+
+  // T15a E1: each part read under the person's own rows; a part a role may not read is left out (the instructor's
+  // names, D50; an assistant's reports and extensions, E1r).
+  E1.t("Work to grade", "submissions"),
+  E1.t("Quiz essays waiting for a mark", "attempts"),
+  E1.t("Unanswered questions", "posts", "read", ["teacher", "assistant", "instructor", "head"]),
+  E1.t("Reports on posts", "reports", "read", ["teacher", "head"]),
+  E1.t("Extension requests", "extensions", "read", ["teacher", "head"]),
+  E1.t("Students' names", "people"),
+  E1.t("This week's classes", "sessions"),
+  E1.t("Students in a class", "class_members"),
+  E1.t("When the next lessons open", "class_releases", "read", ["teacher", "head"]),
+  E1.t("The term's week", "terms"),
 ];
 
 export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];
