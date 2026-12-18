@@ -177,6 +177,13 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
           </button>
         )}
       </header>
+      {school.announcement !== null ? (
+        // P8 A: the school's one line, drawn by the page in the look's tokens (a slot a skin may fill).
+        <div data-slot="announcement" className="shell-ann" role="note">
+          <Icon name="megaphone" size={15} />
+          <span dir="auto">{school.announcement}</span>
+        </div>
+      ) : null}
       <main id="main" className="shell-main" tabIndex={-1}>
         {children}
       </main>

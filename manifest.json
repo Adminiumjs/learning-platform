@@ -598,6 +598,15 @@
             }
           },
           {
+            "ref": "announcement",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Announcement"
+            },
+            "nullable": true
+          },
+          {
             "ref": "sells_eu",
             "type": "bool",
             "nullable": true,
@@ -14711,6 +14720,7 @@
         "logo",
         "accent",
         "look",
+        "announcement",
         "sells_eu",
         "eu_on"
       ]

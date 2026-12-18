@@ -2,7 +2,7 @@
  * The school's own pages: the shell, the screen on show, the toast. Each slice
  * of T14 adds its screens to `SCREENS`.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { Shell } from "../components/Shell.tsx";
 import { CantReach, Loading, NotFound } from "../components/States.tsx";
@@ -555,7 +555,17 @@ export function CustomerApp() {
   })();
   return (
     <LegalLinks.Provider value={{ kinds: legalKinds, open: (k) => go("legal", k) }}>
-    <div className="lp" data-side="customer" data-theme={theme} data-signed-in={me !== null} dir={dir} lang={locale}>
+    <div
+      className="lp"
+      data-side="customer"
+      data-theme={theme}
+      data-skin={school !== null && school.look !== "classroom" ? school.look : undefined}
+      // The owner's accent, held to AA (`lib/accent.ts`), in the light theme only: the dark keeps the look's.
+      style={school?.accent != null && theme === "light" ? ({ "--accent": school.accent } as CSSProperties) : undefined}
+      data-signed-in={me !== null}
+      dir={dir}
+      lang={locale}
+    >
       {school !== null && view === "live" && me !== null ? (
         body
       ) : school === null ? (

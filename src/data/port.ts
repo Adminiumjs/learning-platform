@@ -34,7 +34,16 @@ export interface School {
   pricesIncludeVat: boolean;
   /** The certificate's words (D20): "Certificate of completion" unless the school is entitled to more. */
   certificateTitle: string;
+  /** P8: the look the customer side wears (Classroom, Soft, Editorial), the owner's accent (held to AA), the logo. */
+  look: Look;
+  accent: string | null;
+  logo: string | null;
+  /** P8 A: the school's one line above every customer screen, or null. */
+  announcement: string | null;
 }
+
+export const LOOKS = ["classroom", "soft", "editorial"] as const;
+export type Look = (typeof LOOKS)[number];
 
 /** The signed-in learner, from their own `people` row. */
 export interface Me {

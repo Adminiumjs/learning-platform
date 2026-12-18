@@ -113,6 +113,10 @@ input, button, select, textarea { font-family: inherit; }
 .lp .spin { animation: lp-spin 1s linear infinite; }
 
 /* ── the student's shell (A-shell) ─────────────────────────────────────────── */
+/* P8 A: the school's announcement, one line under the header, in the look's tokens. */
+.lp .shell-ann { display: flex; align-items: center; gap: 8px; padding: 9px 32px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--fg); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--border); }
+.lp .shell-ann svg { color: var(--accent); flex-shrink: 0; }
+@media (max-width: 767px) { .lp .shell-ann { padding: 8px 14px; } }
 .lp .shell-head { display: flex; align-items: center; gap: 22px; padding: 12px 32px; background: color-mix(in srgb, var(--surface) 82%, transparent); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px); }
 .lp .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 800; letter-spacing: -.02em; font-size: 16px; }
 .lp .brand > span:last-child { white-space: nowrap; }

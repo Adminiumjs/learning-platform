@@ -73,6 +73,8 @@ export const SETTINGS: Table = table(
     text("logo", 500, "Logo", { ...opt, semantic: "image" }),
     text("accent", 7, "Accent colour", opt),
     choice("look", "Look", { classroom: "Classroom", soft: "Soft", editorial: "Editorial" }, { default: "classroom" }),
+    // P8 A: one line of the school's plain words above every customer screen (empty: no bar).
+    text("announcement", 140, "Announcement", opt),
     // The EU's consumer parts of the pages and their terms (legal kit).
     ...(euSettingsColumns({ switch: "sells_eu", country: "country" }) as never[]),
   ],

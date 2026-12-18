@@ -12,13 +12,15 @@ import type { MessageKey } from "../../i18n/messages.ts";
 import { RECORD_CLASSES } from "../../manifest/record-classes.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { Btn, Card, Failed, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
+import { LOOKS, type Look } from "../../data/port.ts";
+import { accentReads } from "../../lib/accent.ts";
 import type { ModuleId, Row } from "../../staff/port.ts";
 import { goStaff, say, useStaff } from "../../staff/state.ts";
 
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /** The columns this screen edits, as the form holds them (text, so a half-typed number is kept as typed). */
-export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "fernusg_notice"] as const;
+export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "fernusg_notice", "look", "accent", "announcement"] as const;
 /** Switches, kept as booleans in the form. */
 const BOOLS: readonly Key[] = ["fernusg_notice", "affiliates_on"];
 type Key = (typeof EDITED)[number];
@@ -63,6 +65,11 @@ export function patchOf(before: Row, form: SettingsForm, t: T): { patch: Row; pr
       const n = Number(v);
       if (v === "" || !Number.isInteger(n) || n < range[0] || n > range[1]) return { patch, problem: t("o9.range", { what: t(`o9.f.${k}` as MessageKey), from: range[0], to: range[1] }) };
       if (n !== Number(before[k])) patch[k] = n;
+    } else if (k === "accent" || k === "announcement") {
+      // An empty field is no accent, no bar: the look's own (stored empty, never "").
+      const typed = String(v).trim();
+      if (k === "accent" && typed !== "" && !accentReads(typed)) return { patch, problem: t("o9.accentLow") };
+      if (typed !== String(before[k] ?? "")) patch[k] = typed === "" ? null : typed;
     } else if (v !== String(before[k] ?? "")) patch[k] = k === "school_name" ? String(v).trim() : v;
   }
   if (String(form.school_name).trim() === "") return { patch, problem: t("setup.needName") };
@@ -277,6 +284,45 @@ export default function Settings({ port, preload }: ScreenProps & { preload?: Ro
     </Card>
   );
 
+  // P8 F: the Look pane, the last section. A look changes tokens and faces only; the accent is held to AA.
+  const swatch = (look: Look) => (
+    <button key={look} type="button" className={`look-swatch${form.look === look ? " on" : ""}`} aria-pressed={form.look === look} onClick={() => set("look", look)}>
+      <span className="lp look-chips" data-skin={look === "classroom" ? undefined : look} data-theme="light" aria-hidden="true">
+        {["bg", "surface", "accent", "fg"].map((tok) => (
+          <span key={tok} style={{ background: `var(--${tok})` }} />
+        ))}
+      </span>
+      <b>{t(`o9.look.${look}` as MessageKey)}</b>
+      <span className="tiny">{t(`o9.look.${look}.sub` as MessageKey)}</span>
+    </button>
+  );
+  const typedAccent = String(form.accent).trim();
+  const look = (
+    <Card>
+      <H3>{t("o9.look")}</H3>
+      <div role="group" aria-label={t("o9.look")} className="s-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+        {LOOKS.map(swatch)}
+      </div>
+      <p className="tiny">{t("o9.lookLine")}</p>
+      <H3>{t("o9.brand")}</H3>
+      {grid(
+        <>
+          <Field id={`${id}-ac`} label={t("o9.f.accent")} hint={t("o9.accentHint")}>
+            <input id={`${id}-ac`} className="in m" placeholder="#0f766e" aria-describedby={`${id}-ac-h`} value={String(form.accent)} onChange={(e) => set("accent", e.target.value)} />
+          </Field>
+          <Field id={`${id}-an`} label={t("o9.f.announcement")} hint={t("o9.announcementHint")}>
+            <input id={`${id}-an`} className="in" maxLength={140} aria-describedby={`${id}-an-h`} value={String(form.announcement)} onChange={(e) => set("announcement", e.target.value)} />
+          </Field>
+        </>,
+      )}
+      {typedAccent !== "" && !accentReads(typedAccent) ? (
+        <Note tone="t-warn" icon="triangle-alert">
+          {t("o9.accentLow")}
+        </Note>
+      ) : null}
+    </Card>
+  );
+
   return (
     <Page
       title={t("staffnav.schoolSettings")}
@@ -296,6 +342,7 @@ export default function Settings({ port, preload }: ScreenProps & { preload?: Ro
         {a}
         {b}
       </div>
+      {look}
     </Page>
   );
 }

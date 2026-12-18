@@ -1,3 +1,4 @@
+import { heldAccent } from "../lib/accent.ts";
 import type { School } from "./port.ts";
 
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
@@ -19,5 +20,9 @@ export function schoolOf(row: Record<string, unknown>): School {
     vatRate: typeof row["vat_rate"] === "number" ? row["vat_rate"] : typeof row["vat_rate"] === "string" && row["vat_rate"] !== "" ? Number(row["vat_rate"]) : null,
     pricesIncludeVat: row["prices_include_vat"] !== false,
     certificateTitle: str(row["certificate_title"]) ?? "Certificate of completion",
+    look: row["look"] === "soft" || row["look"] === "editorial" ? row["look"] : "classroom",
+    accent: heldAccent(str(row["accent"])),
+    logo: str(row["logo"]),
+    announcement: str(row["announcement"]),
   };
 }

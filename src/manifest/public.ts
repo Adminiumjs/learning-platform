@@ -59,6 +59,7 @@ export const PUBLIC_ACCESS = [
       "logo",
       "accent",
       "look",
+      "announcement",
       "sells_eu",
       "eu_on",
     ],

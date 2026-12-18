@@ -9,7 +9,7 @@ import {
   LoaderCircle, Lock, LockOpen, LogOut, Mail, MapPin, MessageCircle, MessageSquare, Mic, NotebookPen, Presentation, Receipt,
   RefreshCw, Repeat, School, Search, Send, Smartphone, ExternalLink, Star, Ticket, UserRound, UsersRound, Video, WifiOff, X,
   CalendarPlus, CalendarX, CircleDot, Clock, Copy, DoorOpen, FileText, Paperclip, Timer, TriangleAlert, Users,
-  ArrowRight, Captions, Eye, EyeOff, Flag, Pencil, Play, Plus, Reply, Settings, Trash2, Link, Printer, QrCode, Share2, CreditCard, Download, Laptop, UserPlus, Shield, CircleHelp, type LucideIcon,
+  ArrowRight, Captions, Eye, EyeOff, Flag, Pencil, Play, Plus, Reply, Settings, Trash2, Link, Printer, QrCode, Share2, CreditCard, Download, Laptop, UserPlus, Shield, CircleHelp, Megaphone, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -37,6 +37,8 @@ export const ICONS = {
   "credit-card": CreditCard, download: Download, laptop: Laptop, "user-plus": UserPlus,
   // shared pages and privacy lines (slice 9)
   shield: Shield, "circle-help": CircleHelp,
+  // the looks (T17): the announcement bar
+  megaphone: Megaphone,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

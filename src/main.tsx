@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { linkFromFragment } from "@adminiumjs/public-client";
 
 import "./styles/classroom.css";
+import "./styles/looks.css";
 
 import { I18nProvider } from "./i18n/index.tsx";
 import type { MessageKey } from "./i18n/messages.ts";

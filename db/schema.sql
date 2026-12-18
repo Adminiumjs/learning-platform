@@ -117,6 +117,7 @@ CREATE TABLE learning_platform_settings (
   "logo" VARCHAR(500),
   "accent" VARCHAR(7),
   "look" TEXT NOT NULL DEFAULT 'classroom' CHECK ("look" IN ('classroom', 'soft', 'editorial')),
+  "announcement" VARCHAR(140),
   "sells_eu" BOOLEAN,
   "eu_on" INTEGER
 );
