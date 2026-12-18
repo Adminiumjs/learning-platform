@@ -29,6 +29,7 @@ import Classes, { loadAll as loadClassesAll } from "../screens/staff/Classes.tsx
 import Attendance, { loadAttendance } from "../screens/staff/Attendance.tsx";
 import Grading, { loadGrading } from "../screens/staff/Grading.tsx";
 import Discussion, { loadDiscussion } from "../screens/staff/Discussion.tsx";
+import Messages, { loadTalk } from "../screens/staff/Messages.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
 import { sampleRows } from "../data/sampleSource.ts";
@@ -181,6 +182,7 @@ const t15Talk = await loadDiscussion(t15Daniel);
 const t15TalkOpen = { ...t15Talk, reports: t15Talk.reports.map((r) => ({ ...r, state: "open" })), decisions: [], posts: t15Talk.posts.map((p) => (p["id"] === 5 ? { ...p, hidden: false } : p)) };
 const t15Kofi = sampleStaff("kofi");
 const t15KofiTalk = await loadDiscussion(t15Kofi);
+const t15MartaTalk = await loadTalk(t15Marta);
 const t15Att = { daniel: await loadAttendance(t15Daniel), marta: await loadAttendance(t15Marta) };
 
 const BOARDS: Record<string, () => ReactNode> = {
@@ -190,6 +192,8 @@ const BOARDS: Record<string, () => ReactNode> = {
   e9: () => owned("discussion", <Discussion port={t15Daniel} preload={t15TalkOpen} />, "daniel"),
   "e9-decided": () => owned("discussion", <Discussion port={t15Daniel} preload={t15Talk} />, "daniel"),
   e9k: () => owned("discussion", <Discussion port={t15Kofi} preload={t15KofiTalk} />, "kofi"),
+  e16: () => owned("inbox", <Messages port={t15Marta} preload={t15MartaTalk} />, "marta"),
+  e10: () => owned("inbox", <Messages port={t15Marta} preload={t15MartaTalk} tab="announcements" />, "marta"),
   e13: () => owned("attendance", <Attendance port={t15Daniel} preload={t15Att.daniel} />, "daniel"),
   e13m: () => owned("attendance", <Attendance port={t15Marta} preload={t15Att.marta} />, "marta"),
   e6: () => owned("classes", <Classes port={t15Daniel} preload={t15DanielAll} />, "daniel"),

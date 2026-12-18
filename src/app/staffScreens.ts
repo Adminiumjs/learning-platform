@@ -32,4 +32,5 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   attendance: lazy(() => import("../screens/staff/Attendance.tsx")),
   grading: lazy(() => import("../screens/staff/Grading.tsx")),
   discussion: lazy(() => import("../screens/staff/Discussion.tsx")),
+  inbox: lazy(() => import("../screens/staff/Messages.tsx")),
 };
