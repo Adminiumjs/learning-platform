@@ -23,7 +23,7 @@
  * (`auth.require2fa`), not a per-role one. Until the engine has one by role (LA23),
  * the set-up (O11) turns the install-wide one on.
  */
-import { CLASS_ROWS, COURSE_ROWS } from "./belongs.ts";
+import { CLASS_ROWS, COURSE_ROWS, TALK_ROWS } from "./belongs.ts";
 import { PAGE_REFS } from "./pages.ts";
 import { TABLES } from "./tables.ts";
 
@@ -78,7 +78,9 @@ const TEACHER_WRITES = [
   "report_cards",
 ];
 /** What a teacher reads of their students' work. */
-const TEACHER_READS = ["enrolments", "progress", "attempts", "submissions", "peer_reviews", "class_members", "reports", "reviews_seen", "timetable_slots", "timetable_changes", "absence_notes", "offers", "offer_courses", "certificates"];
+const TEACHER_READS = ["enrolments", "progress", "attempts", "submissions", "peer_reviews", "class_members", "reports", "reviews_seen", "timetable_slots", "timetable_changes", "absence_notes", "offers", "offer_courses", "certificates",
+  // T15b: E6's waiting list (read only: the office offers places), E12's guardians and year moves.
+  "waiting_list", "guardian_links", "year_moves"];
 
 const OFFICE_WRITES = [
   "people",
@@ -143,16 +145,28 @@ const TEACHER_PERMISSIONS = [
   ...grant("reports", "update"),
   // E14 (T18): a teacher revokes a certificate of their own course, with a reason.
   ...grant("certificates", "update"),
+  // T15b: E6 sets a student's extra time on their own class's place; E13 marks an absence note seen; E16 writes to a
+  // student or a guardian about their own course (the conversation and its messages).
+  ...grant("class_members", "update"),
+  ...grant("absence_notes", "update"),
+  ...["conversations", "conversation_messages"].flatMap((t) => [read(t), ...grant(t, "create", "update")]),
   ...grant("report_decisions", "read", "create"),
   ...grant("courses", "update"),
   ...pages("courses", "classes", "sessions", "assignments", "submissions", "grades", "attendance", "posts", "reports", "lessons", "modules"),
 ];
 
-const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "share_rules", "courses"];
+const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "share_rules", "courses", "conversations", "conversation_messages", "attempts", "submissions", "grade_items", "grades", "peer_reviews"];
 const INSTRUCTOR_PERMISSIONS = [
   "app:@:staff",
   ...["settings", "courses", "course_staff", "enrolments", "progress", "share_rules"].map(read),
   ...["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
+  /*
+   * T15b: E8, E9 and E16 on the instructor's own course: they mark its work, and answer its questions and messages.
+   * They read no people (D50), so each student is unnamed there until a short name they may read exists (LA37).
+   */
+  ...["conversations", "conversation_messages", "grades"].flatMap((t) => [read(t), ...grant(t, "create", "update")]),
+  ...["attempts", "submissions", "grade_items", "peer_reviews"].map(read),
+  ...grant("submissions", "update"),
   ...grant("courses", "update"),
   ...pages("courses", "lessons", "modules", "assignments", "posts"),
 ];
@@ -174,7 +188,11 @@ export const ROLES = [
     name: "Teacher",
     modules: ["creator", "academy", "school"],
     permissions: TEACHER_PERMISSIONS,
-    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes", "reports", "certificates"], {
+    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, ...TALK_ROWS, "courses", "classes", "reports", "certificates"], {
+      // E6 (T15b): a student's extra time is all a teacher writes on a class place; the place itself is the office's (D43).
+      class_members: { writable: ["extra_time"] },
+      // E13 (T15b): a teacher marks a note seen; the note is the student's or the guardian's.
+      absence_notes: { writable: ["seen_by", "seen_at"] },
       // A teacher marks handed-in work and moves it along; the student's text and files stay the student's.
       submissions: { writable: ["state"], writableValues: { state: ["returned", "graded"] } },
       // The score is the engine's (LA5): a teacher only voids an attempt.
@@ -199,6 +217,8 @@ export const ROLES = [
         writable: ["title", "subtitle", "description", "cover", "level", "subject", "icon", "state"],
         writableValues: { state: ["draft", "review"] },
       },
+      // E8 (T15b): an instructor marks handed-in work and moves it along, as a teacher does.
+      submissions: { writable: ["state"], writableValues: { state: ["returned", "graded"] } },
     }),
   },
   {

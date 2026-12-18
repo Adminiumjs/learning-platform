@@ -35,7 +35,8 @@ export const STAFF_NAV: Record<NavGroup, NavItem[]> = {
     { key: "discussion", label: "staffnav.discussion", icon: "messages-square" },
     { key: "attendance", label: "staffnav.attendance", icon: "list-checks" },
     { key: "gradebook", label: "staffnav.gradebook", icon: "table-2" },
-    { key: "messages", label: "nav.messages", icon: "message-square" },
+    // The customer side owns the view `messages`: the staff side's Messages is `inbox`.
+    { key: "inbox", label: "nav.messages", icon: "message-square" },
   ],
   content: [
     { key: "courses", label: "nav.courses", icon: "book-open" },
@@ -62,8 +63,9 @@ const ALL = "*" as const;
 export const ROLE_NAV: Record<StaffRole, Partial<Record<NavGroup, typeof ALL | string[]>>> = {
   teacher: { teach: ALL, content: ALL },
   assistant: { teach: ["today", "grading", "discussion", "attendance"] },
-  instructor: { teach: ["today", "grading", "discussion", "messages"], content: ["courses"], money: ["earnings"] },
-  office: { teach: ["attendance"], office: ALL, reports: ALL },
+  instructor: { teach: ["today", "grading", "discussion", "inbox"], content: ["courses"], money: ["earnings"] },
+  // T15b (DT15b-2): the office also opens Classes (moves students, offers places) and Messages (O3's conversations).
+  office: { teach: ["classes", "attendance", "inbox"], office: ALL, reports: ALL },
   finance: { money: ALL, reports: ALL },
   head: { teach: ALL, content: ALL, office: ALL, money: ALL, reports: ALL },
   owner: { teach: ALL, content: ALL, office: ALL, money: ALL, reports: ALL, settings: ALL },
