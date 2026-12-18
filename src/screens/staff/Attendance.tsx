@@ -191,7 +191,10 @@ export default function Attendance({ port, preload, classId: startClass = null, 
                   {shownMark}
                 </button>
               ) : (
-                <span aria-label={words}>{shownMark}</span>
+                <span>
+                  <span aria-hidden="true">{shownMark}</span>
+                  <span className="vh">{words}</span>
+                </span>
               );
             }),
           ])}
