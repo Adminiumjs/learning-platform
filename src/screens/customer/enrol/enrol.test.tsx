@@ -78,11 +78,11 @@ describe("S5 Enrol", () => {
     expect(out).not.toMatch(/type="checkbox"[^>]*checked/);
     expect(out).toContain("Total, VAT 23% included");
   });
-  it("a live course in parts: pay once or in 3 parts, and the service's start-now question", () => {
+  it("a live course in parts: pay once or in 3 parts, and the service's start-now line from the legal kit (D13)", () => {
     const out = enrol("B1 Evenings — Term 1", { kind: "offer", offerId: offerOf("B1 Evenings — Term 1") });
     expect(out).toContain("Pay once · €420.00");
     expect(out).toContain("3 parts of €140.00, one a month");
-    expect(out).toContain("If I withdraw, I pay for the sessions held.");
+    expect(out).toContain("I ask you to start before my 14-day withdrawal period ends.");
   });
   it("a minor's purchase goes to the guardian, or to the office when none is linked", () => {
     const pron = { kind: "offer", offerId: offerOf("Pronunciation Lab: English sounds") } as const;

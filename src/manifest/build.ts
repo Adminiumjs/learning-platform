@@ -36,6 +36,18 @@ export const VERSION = "0.2.0";
  */
 export const MIN_ADMINIUM = "0.4.0-rc.17";
 
+/**
+ * The school's legal texts, kept by Adminium and written by the owner in Studio (P8 C): the band links only those
+ * written (P8 B). The withdrawal information is needed only while the school sells to consumers in the EU; the
+ * accessibility statement is the EU Accessibility Act's (LA14, Adminium 0.4.0-rc.16).
+ */
+const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"],
+  whenEu: ["withdrawal_info"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "school_name", address: ["address"], email: "email", phone: "phone" },
+};
+
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
   VITE_ADMINIUM_PUBLISHABLE_KEY: { required: false, example: "adm_pub_..." },
@@ -77,6 +89,7 @@ export function buildManifest(): Record<string, unknown> {
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     issues: ISSUES,
+    legal: LEGAL,
     outbox: outbox(),
     emailTemplates: emailTemplates(),
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.

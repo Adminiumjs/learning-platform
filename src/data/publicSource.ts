@@ -293,7 +293,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     legal: async () => {
       const l = await client.legal();
       const texts: LegalShelf["texts"] = {};
-      for (const [from, to] of [["legal_notice", "notice"], ["privacy", "privacy"], ["terms", "terms"], ["withdrawal_info", "withdrawal"]] as const) {
+      for (const [from, to] of [["legal_notice", "notice"], ["privacy", "privacy"], ["terms", "terms"], ["withdrawal_info", "withdrawal"], ["accessibility", "accessibility"]] as const) {
         const x = l.texts[from];
         if (x !== undefined && written(x.body)) texts[to] = { body: x.body, language: x.language ?? null };
       }

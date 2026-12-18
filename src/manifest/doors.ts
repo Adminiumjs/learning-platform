@@ -15,7 +15,6 @@
  *   LA36          enrolling free or by a credit: an enrolment is a gate's source (D43), so a browser never writes it.
  *                 New ask: an enrol door Adminium writes the row through, checked against the offer or the credit;
  *   CR-FORMS      the quiz door (LA4, landed) needs Forms' quiz forms (T12);
- *   T17           the legal texts (the accessibility statement, LA14);
  *   checkout      a course bought online: a purchase as a payable the school's page starts (LA16 gives the sale
  *                 evidence; the purchase door is the app's next step, with the guardian's approve-and-pay);
  *   open-lessons  an open course read with no sign-in (S2 open): an open lessons entry and its media (LA3 serves
@@ -49,7 +48,7 @@ export const DOORS: Door[] = [
   V.engine("Privacy", "legal pages"),
   V.engine("Terms", "legal pages"),
   V.engine("Withdrawal", "legal pages"),
-  V.waits("Accessibility", "T17"),
+  V.engine("Accessibility", "legal pages (LA14)"),
   V.waits("Referral consent (S23)", "referral-click"),
   V.entry("Apply to a programme (S3)", "applications", "POST"),
 
@@ -132,7 +131,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "LA35", "LA36", "CR-FORMS", "T17", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
+export const WAIT_REASONS = ["LA26", "LA35", "LA36", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

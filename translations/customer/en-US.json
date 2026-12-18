@@ -212,7 +212,6 @@
   "enrol.payOnce": "Pay once · {amount}",
   "enrol.payParts": "{n} parts of {each}, one a month",
   "enrol.partsFail": "If a part fails, access pauses until it is paid.",
-  "enrol.startService": "Start before the 14 days end. If I withdraw, I pay for the sessions held.",
   "enrol.startDigital": "I want to start now. I understand that I lose my right to withdraw once I start.",
   "enrol.startDigitalSub": "Leave it unticked to keep 14 days to withdraw.",
   "enrol.total": "Total",

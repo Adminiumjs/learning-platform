@@ -48,7 +48,7 @@ describe("P8 C the legal pages", () => {
     const shelf = await publicSource(client as never).legal();
     expect(shelf).toEqual({ version: 3, publishedAt: "2026-11-02T10:00:00Z", texts: { notice: { body: "## Who\n\nUs", language: "de-DE" }, withdrawal: { body: "## Right\n\n14 days", language: null } } });
     expect(offered("legal", "public")).toBe(true);
-    expect(partOffered("legal", "accessibility", "public")).toBe(false);
+    expect(partOffered("legal", "accessibility", "public")).toBe(true);
     expect(partOffered("legal", "accessibility", "sample")).toBe(true);
   });
 });

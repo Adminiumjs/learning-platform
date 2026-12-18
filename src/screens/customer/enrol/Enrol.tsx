@@ -20,6 +20,7 @@ import { useI18n } from "../../../i18n/index.tsx";
 import { byline, Fill, kindLabel, soldBy, useMoney } from "../catalogue/parts.tsx";
 import type { EnrolWay } from "./route.ts";
 import { PrivacyLine } from "../shared/Legal.tsx";
+import { digitalStartLine, serviceStartLine } from "../../../lib/startNow.ts";
 
 export interface EnrolProps {
   cat: Catalogue;
@@ -155,9 +156,9 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
             </div>
           ) : null}
           {service ? (
-            <Check id="start-now" checked={startNow} onChange={setStartNow} label={t("enrol.startService")} />
+            <Check id="start-now" checked={startNow} onChange={setStartNow} label={serviceStartLine(locale)} />
           ) : (
-            <Check id="start-now" checked={startNow} onChange={setStartNow} label={t("enrol.startDigital")} sub={t("enrol.startDigitalSub")} />
+            <Check id="start-now" checked={startNow} onChange={setStartNow} label={digitalStartLine(locale) ?? t("enrol.startDigital")} sub={t("enrol.startDigitalSub")} />
           )}
           <div className="sep" />
           <div className="row">
