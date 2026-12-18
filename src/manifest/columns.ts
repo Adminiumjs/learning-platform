@@ -111,7 +111,7 @@ export function hhmm(ref: string, label: string, nullable = false): Column {
 export const WEEKDAYS = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 
 /** Stamped with the moment `column` becomes one of `values`. */
-export const stampNow = (column: string, values: (string | boolean)[]) => ({ stamp: { set: "now", on: { column, values } } });
+export const stampNow = (column: string, values: (string | number | boolean)[]) => ({ stamp: { set: "now", on: { column, values } } });
 /** Stamped with who is signed in, on create. */
 export const stampWho = { stamp: { set: "user-name", on: "create" } };
 

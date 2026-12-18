@@ -7,6 +7,8 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
 import { catalogueOf, type GradeScale, type Row } from "./catalogue.ts";
 import type { CertificateCheck, CourseGrades, PurchaseView, ReferralsView, ReportCardView, WithdrawalView } from "./port.ts";
+import { named, type RawDoors } from "./doors.ts";
+import { liveDoors } from "./publicLive.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
@@ -140,7 +142,14 @@ const wait4 = async (): Promise<never> => {
   throw new WaitingDoor(["LA4"]);
 };
 
-export function publicSource(client: PublicClient): LearnerPort {
+/**
+ * The learner's port on a live install. `raw` sends the doors the client has no method for (a guardian's links, a seat
+ * taken, the calendar feed, the session code: `doors.ts`); without it those doors wait as before.
+ */
+export function publicSource(bare: PublicClient, raw: RawDoors | null = null): LearnerPort {
+  const client = named(bare);
+  // S6 (LA13): "keep me signed in" is answered before the code is checked, so the server keeps the device.
+  let remember = false;
   return {
     source: "public",
     school: async () => {
@@ -173,10 +182,10 @@ export function publicSource(client: PublicClient): LearnerPort {
       await client.requestLink({ email: email.trim(), lang }).catch(rethrow);
     },
     verifyCode: async (email, code): Promise<CodeResult> => {
-      const result = await client.verifyLinkCode({ email: email.trim(), code: code.replace(/\s/g, "") }).catch(rethrow);
+      const result = await client.verifyLinkCode({ email: email.trim(), code: code.replace(/\s/g, ""), ...(remember ? { remember: true } : {}) }).catch(rethrow);
       return result.ok ? { ok: true } : { ok: false, triesLeft: result.triesLeft };
     },
-    openLink: async (token) => (await client.openLink(token).catch(rethrow)) !== false,
+    openLink: async (token) => (await client.openLink(token, remember ? { remember: true } : undefined).catch(rethrow)) !== false,
     confirmAge: async () => {
       const { data } = await client.list<Record<string, unknown>>("people", { limit: 1 });
       const id = data[0]?.["id"];
@@ -185,8 +194,8 @@ export function publicSource(client: PublicClient): LearnerPort {
     },
     signOut: () => client.signOut(),
     signOutEverywhere: () => client.signOutEverywhere(),
-    keepSignedIn: async () => {
-      throw new WaitingDoor(["LA13"]);
+    keepSignedIn: async (on) => {
+      remember = on;
     },
 
     catalogue: async () => {
@@ -194,10 +203,6 @@ export function publicSource(client: PublicClient): LearnerPort {
       const lists = await Promise.all(refs.map((ref) => listAll(client, ref)));
       const [courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels, term_breaks] = lists as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
       return catalogueOf({ courses, offers, offer_courses, membership_plans, plan_courses, programmes, programme_courses, terms, year_levels, term_breaks });
-    },
-    // A published course's outline is a list's children, which a visitor can't read yet (LA24).
-    outline: async () => {
-      throw new WaitingDoor(["LA24"]);
     },
     holdings: async (): Promise<Holding[]> => {
       if ((await client.signedInAs()) === null) return [];
@@ -265,15 +270,6 @@ export function publicSource(client: PublicClient): LearnerPort {
       if (id === undefined) throw new SignInError("other");
       await client.update("people", String(id), { name: name.trim(), language });
     },
-    guardianLinks: wait10,
-    answerGuardian: wait10,
-    endGuardian: wait10,
-    devices: async () => {
-      throw new WaitingDoor(["LA13"]);
-    },
-    myData: async () => {
-      throw new WaitingDoor(["LA25"]);
-    },
     forgetMe: async () => {
       await client.forgetMe();
     },
@@ -308,16 +304,7 @@ export function publicSource(client: PublicClient): LearnerPort {
       }
       return { version: l.version, publishedAt: l.publishedAt, texts };
     },
-    accountRoles: async () => ({ team: false, affiliate: (await listAll(client, "affiliates")).some((a) => a["state"] === "active") }),
-    team: async () => {
-      throw new WaitingDoor(["LA6"]);
-    },
-    inviteSeat: async () => {
-      throw new WaitingDoor(["LA6"]);
-    },
-    removeSeat: async () => {
-      throw new WaitingDoor(["LA6"]);
-    },
+    accountRoles: async () => ({ team: (await listAll(client, "seats").catch(() => [] as Row[])).length > 0, affiliate: (await listAll(client, "affiliates")).some((a) => a["state"] === "active") }),
     referrals: async (): Promise<ReferralsView | null> => {
       const aff = (await listAll(client, "affiliates")).find((a) => a["state"] === "active");
       if (aff === undefined) return null;
@@ -336,18 +323,10 @@ export function publicSource(client: PublicClient): LearnerPort {
       const started = await client.memberships.start({ plan: planId, way: "provider", locale: lang });
       return started.next === "page" ? started.url : null;
     },
-    // Whether a class is full is a course's child (its class and enrolments), which a visitor can't read yet (LA24).
-    places: async () => null,
     joinWaitingList: async (courseId, classId) => {
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
     guardian: async () => null,
-    // Guardians (slice 8): every door waits on LA10.
-    wards: wait10,
-    ward: wait10,
-    wardWeek: wait10,
-    answerApproval: wait10,
-    sendAbsence: wait10,
     invitation: wait10,
     proveInviteEmail: wait10,
     checkInviteCode: wait10,
@@ -418,35 +397,9 @@ export function publicSource(client: PublicClient): LearnerPort {
         revokedReason: strOf(c["revoked_reason"]),
       }));
     },
-    // A class's sessions, a course's work and a class's notices are rows a learner reads because they hold a place (LA1).
-    agenda: async () => {
-      throw new WaitingDoor(["LA1"]);
-    },
-    liveSession: async () => {
-      throw new WaitingDoor(["LA1", "LA3"]);
-    },
-    sendSessionCode: async () => {
-      throw new WaitingDoor(["LA1"]);
-    },
     askLive: async () => {
       throw new WaitingDoor(["LA1"]);
     },
-    calendarFeed: async () => {
-      throw new WaitingDoor(["LA7"]);
-    },
-    resetCalendarFeed: async () => {
-      throw new WaitingDoor(["LA7"]);
-    },
-    // A lesson, its progress and notes, a course's posts and rooms are rows a learner reads because they hold the course (LA1; the media LA3).
-    lesson: async () => {
-      throw new WaitingDoor(["LA1", "LA3"]);
-    },
-    savePosition: wait1,
-    markDone: wait1,
-    notes: wait1,
-    addNote: wait1,
-    editNote: wait1,
-    deleteNote: wait1,
     posts: wait1,
     ask: wait1,
     reply: wait1,
@@ -499,5 +452,6 @@ export function publicSource(client: PublicClient): LearnerPort {
     enrol: async (req): Promise<EnrolDone> => {
       throw new WaitingDoor(req.way === "buy" ? ["LA16"] : req.way === "guardian" ? ["LA10"] : ["LA1"]);
     },
+    ...liveDoors(client, raw, Date.now),
   };
 }

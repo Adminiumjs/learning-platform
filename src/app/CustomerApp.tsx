@@ -491,12 +491,16 @@ export function CustomerApp() {
                 )
                 .finally(() => setSending(null));
             }}
-            onAsk={(text) => {
-              port.askLive(l.id, text).then(
-                () => app.set({ toast: "live.asked" }),
-                () => app.set({ toast: "live.notAsked" }),
-              );
-            }}
+            onAsk={
+              partOffered("live", "ask", src)
+                ? (text) => {
+                    port.askLive(l.id, text).then(
+                      () => app.set({ toast: "live.asked" }),
+                      () => app.set({ toast: "live.notAsked" }),
+                    );
+                  }
+                : undefined
+            }
           />
         );
       }

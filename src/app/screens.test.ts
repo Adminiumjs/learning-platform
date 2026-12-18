@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { buildManifest } from "../manifest/build.ts";
 import { DOORS } from "../manifest/doors.ts";
 import { SURFACE_NAV, SURFACE_PARAMS, type CustomerView } from "../surface-nav.ts";
 import { MENUS, menuItems } from "./menus.ts";
@@ -31,9 +32,9 @@ describe("screens and their doors", () => {
   it("the catalogue is served today: S1, S2, S3, S17 and S18 are offered on a connected build", () => {
     for (const view of ["home", "course", "compare", "programmes", "saved"] as const) expect(offered(view, "public"), view).toBe(true);
   });
-  it("S2's outline and an open course's start wait on their doors (LA24, LA3); the sample draws them", () => {
+  it("S2 draws its outline on a connected build (LA24); an open course's start waits on its open lessons entry", () => {
     for (const name of Object.values(SCREEN_PARTS).flatMap((p) => Object.values(p ?? {}))) expect(DOORS.some((d) => d.name === name), name).toBe(true);
-    expect(partOffered("course", "outline", "public")).toBe(false);
+    expect(partOffered("course", "outline", "public")).toBe(true);
     expect(partOffered("course", "openStart", "public")).toBe(false);
     expect(partOffered("course", "outline", "sample")).toBe(true);
   });
@@ -42,49 +43,52 @@ describe("screens and their doors", () => {
     expect(course.rest.test("42")).toBe(true);
     expect(course.rest.test("a/b")).toBe(false);
   });
-  it.todo("S6's 'keep me signed in' is offered on a connected build once LA13 lands (the school's limits, unticked)");
-  it.todo("S2 draws its outline on a connected build once LA24 lands; an open course starts with no sign-in once LA24 and LA3 land");
-  it("S4 is served today (Adminium's memberships); of S5's ways only the waiting list is, and it needs a class's places (LA24)", () => {
+  it("S6's 'keep me signed in' is offered on a connected build (LA13), with the school's limits", () => {
+    expect(waitsOf("signin")).toEqual([]);
+    const identity = (buildManifest() as { publicAccess: { table: string; claim?: { remember?: { days: number; idleDays: number; setting?: unknown } } }[] }).publicAccess.find((e) => e.table === "people" && e.claim !== undefined)!;
+    expect(identity.claim!.remember).toMatchObject({ days: 30, idleDays: 7, setting: { days: { table: "settings", column: "keep_signed_in_days" }, idleDays: { table: "settings", column: "idle_days" } } });
+  });
+  it("S4 is served (Adminium's memberships); S5's waiting list is, with a class's places (LA24); buying, free and credit ways wait", () => {
     expect(offered("membership", "public")).toBe(true);
     expect(partOffered("enrol", "waiting", "public")).toBe(true);
     for (const part of ["checkout", "free", "credit", "guardian"]) expect(partOffered("enrol", part, "public"), part).toBe(false);
     for (const part of ["checkout", "free", "credit", "guardian", "waiting"]) expect(partOffered("enrol", part, "sample"), part).toBe(true);
+    expect(waitsOf("enrol")).toEqual([]);
   });
-  it.todo("S5 buys, in parts or a bundle, on a connected build once LA16 lands (sale evidence: the checkout)");
-  it.todo("S5 enrols free and uses a credit on a connected build once LA1 lands (gate conditions)");
-  it.todo("S5 asks a minor's guardian to approve and pay once LA10 lands");
-  it.todo("S2 offers the waiting list on a connected build once LA24 lands (a class's places)");
-  it("S7 is served today (enrolments); its week, S15 and S16 wait on LA1, the calendar link on LA7", () => {
-    expect(offered("day", "public")).toBe(true);
-    expect(offered("learning", "public")).toBe(true);
-    expect(partOffered("day", "week", "public")).toBe(false);
-    expect(waitsOf("schedule")).toEqual(["LA1"]);
-    expect(waitsOf("live")).toEqual(["LA1", "LA3"]);
-    for (const part of ["feed", "reset"]) expect(partOffered("schedule", part, "public"), part).toBe(false);
-    for (const v of ["day", "learning", "schedule", "live"] as const) expect(offered(v, "sample"), v).toBe(true);
+  it.todo("S5 buys, in parts or a bundle, on a connected build once the purchase door lands (`checkout`: a purchase as a payable; LA16's evidence is in)");
+  it.todo("S5 enrols free and uses a credit on a connected build once Adminium has an enrol door (LA36: an enrolment is a gate's source, D43)");
+  it.todo("S5 asks a minor's guardian to approve and pay once the purchase door lands (`checkout`; LA10's approvals entry is in)");
+  it("S7's week, S15 and S16 are offered on a connected build (LA1: a class's sessions; LA20: the code), and S15's calendar link (LA7)", () => {
+    for (const v of ["day", "learning", "schedule", "live"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
+    expect(partOffered("day", "week", "public")).toBe(true);
+    for (const part of ["feed", "reset"]) expect(partOffered("schedule", part, "public"), part).toBe(true);
+    // Asking the teacher during the class is a post in the course's talk (LA35): left out of the panel until then.
+    expect(partOffered("live", "ask", "public")).toBe(false);
   });
-  it.todo("S7b and S7c draw the week, and S15 is offered, on a connected build once LA1 lands (a class's sessions, a course's work)");
-  it.todo("S16 is offered on a connected build once LA1 and LA3 land (the session, its code, its recording)");
-  it.todo("S15's calendar link is offered once LA7 lands (the private feed and its reset)");
-  it("S19 is served today (the learner's conversations); S8 waits on LA1 and LA3, S9 and S10 on LA1", () => {
-    expect(offered("messages", "public")).toBe(true);
-    expect(waitsOf("lesson")).toEqual(["LA1", "LA3"]);
-    expect(waitsOf("class")).toEqual(["LA1"]);
-    expect(waitsOf("rooms")).toEqual(["LA1"]);
+  it("S8 and S19 are offered on a connected build (LA1–LA3: a held lesson, its media, progress and notes); S9 and S10 wait on LA35", () => {
+    for (const v of ["lesson", "messages"] as const) expect(offered(v, "public"), v).toBe(true);
+    expect(waitsOf("class")).toEqual(["LA35"]);
+    expect(waitsOf("rooms")).toEqual(["LA35"]);
     for (const v of ["lesson", "class", "rooms", "messages"] as const) expect(offered(v, "sample"), v).toBe(true);
   });
-  it.todo("S8 is offered on a connected build once LA1 and LA3 land (the lesson's rows, progress, notes; its media)");
-  it.todo("S9 and S10 are offered on a connected build once LA1 lands (posts, reports, rooms of a course the learner holds)");
-  it("S11 and the Work list wait on LA1 (S11's files on LA14), S12 on LA1, S13 on LA4; the sample draws them", () => {
-    expect(waitsOf("work")).toEqual(["LA1"]);
-    expect(waitsOf("assignment")).toEqual(["LA1", "LA14"]);
-    expect(waitsOf("peer")).toEqual(["LA1"]);
-    expect(waitsOf("quiz")).toEqual(["LA4"]);
+  it.todo("S9 and S10 are offered on a connected build once a course's own rows are held through the course (LA35)");
+  it("S11, the Work list and S12 wait on LA35, S13 on Forms' quizzes (CR-FORMS); the sample draws them", () => {
+    expect(waitsOf("work")).toEqual(["LA35"]);
+    expect(waitsOf("assignment")).toEqual(["LA35"]);
+    expect(waitsOf("peer")).toEqual(["LA35"]);
+    expect(waitsOf("quiz")).toEqual(["CR-FORMS"]);
     for (const v of ["work", "assignment", "peer", "quiz"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([false, true]);
   });
-  it.todo("S11 and the Work list are offered on a connected build once LA1 lands (the brief, the learner's draft); files once LA14 lands (the scan)");
-  it.todo("S12 is offered on a connected build once LA1 lands (the work's rubric; sending feedback)");
-  it.todo("S13 is offered on a connected build once LA4 lands (the attempt on the server's clock, its questions, its score)");
+  it.todo("S11 and the Work list are offered on a connected build once a course's work is held through the course (LA35)");
+  it.todo("S12 is offered on a connected build once the work's rubric and feedback are held through the course (LA35)");
+  it.todo("S13 is offered on a connected build once Forms serves quiz forms (CR-FORMS, T12; the quiz door LA4 is in)");
+  it("S20's devices, download and guardian links, S21's seats and the guardian's G1/G2 are served (LA13, LA25, LA10, LA6)", () => {
+    for (const v of ["account", "team", "students", "student", "week"] as const) expect(offered(v, "public"), v).toBe(true);
+    for (const part of ["follow", "devices", "download"]) expect(partOffered("account", part, "public"), part).toBe(true);
+    expect(partOffered("student", "absence", "public")).toBe(true);
+    // A guardian's invitation is an e-mail (T17).
+    expect(waitsOf("invite")).toEqual(["T17"]);
+  });
   it("S14, S14r and S22 are served today (S22's name row is left out until the source reads a name)", () => {
     for (const v of ["grades", "report", "check"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
   });

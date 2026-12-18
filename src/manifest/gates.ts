@@ -140,6 +140,15 @@ export const CLASS_ACCESS = [
     level: "verified",
     holds: IN_CLASS,
   },
+  // D19: a class's recording, watched by its members through a signed link (LA3) until its day (LA22).
+  {
+    table: "recordings",
+    methods: ["GET"],
+    select: ["id", "session_id", "class_id", "kind", "link", "file", "remove_on"],
+    level: "verified",
+    holds: { via: { column: "session_id", table: "sessions" } },
+    media: ["file"],
+  },
   // S16 "I'm here": the code the teacher shows, typed while it is open (LA20); only a member of the session's class
   // marks themself present (held through the session), once (one row per session and student).
   {

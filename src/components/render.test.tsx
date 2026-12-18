@@ -61,9 +61,9 @@ describe("S6", () => {
     expect(out).toContain("Keep me signed in on this device");
     expect(out).not.toMatch(/type="checkbox"[^>]*checked/);
   });
-  it("step 2 on a connected build draws no keep-me-signed-in box until LA13", () => {
+  it("step 2 on a connected build draws the keep-me-signed-in box, unticked (LA13)", () => {
     const out = s6("code", { ...sampleSource(), source: "public" });
-    expect(out).not.toContain("Keep me signed in");
+    expect(out).toContain("Keep me signed in");
   });
   it("the age question names the school's minimum age", () => {
     const out = s6("age");

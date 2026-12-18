@@ -14131,6 +14131,31 @@
       }
     },
     {
+      "table": "recordings",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "session_id",
+        "class_id",
+        "kind",
+        "link",
+        "file",
+        "remove_on"
+      ],
+      "level": "verified",
+      "holds": {
+        "via": {
+          "column": "session_id",
+          "table": "sessions"
+        }
+      },
+      "media": [
+        "file"
+      ]
+    },
+    {
       "table": "attendance",
       "methods": [
         "POST"

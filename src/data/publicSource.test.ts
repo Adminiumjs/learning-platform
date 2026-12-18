@@ -46,8 +46,13 @@ describe("the public source", () => {
     await port.confirmAge();
     expect(calls).toEqual([["people", "7", { age_confirmed: true }]]);
   });
-  it("keep me signed in waits on LA13", async () => {
-    await expect(publicSource(fakeClient()).keepSignedIn(true)).rejects.toEqual(new WaitingDoor(["LA13"]));
+  it("keep me signed in (LA13): asked before the code is checked, sent with it", async () => {
+    const sent: unknown[] = [];
+    const port = publicSource(fakeClient({ verifyLinkCode: (async (input: unknown) => (sent.push(input), { ok: true, level: "verified", expiresAt: 0, ended: false })) as PublicClient["verifyLinkCode"] }));
+    await port.verifyCode("a@example.com", "482917");
+    await port.keepSignedIn(true);
+    await port.verifyCode("a@example.com", "482917");
+    expect(sent).toEqual([{ email: "a@example.com", code: "482917" }, { email: "a@example.com", code: "482917", remember: true }]);
   });
   it("names each refusal in the screen's words", () => {
     const err = (code: string) => new PublicApiError(code as never, 429, code);
@@ -73,8 +78,19 @@ describe("the public source's catalogue (slice 1)", () => {
       o?.cursor === undefined ? { data: [{ id: 1 }], cursor: { next: "n" } } : { data: [{ id: 2 }], cursor: { next: null } }) as PublicClient["list"];
     expect(await listAll({ list }, "courses")).toEqual([{ id: 1 }, { id: 2 }]);
   });
-  it("can't read a course's outline until LA24", async () => {
-    await expect(publicSource(fakeClient()).outline("1")).rejects.toBeInstanceOf(WaitingDoor);
+  it("reads a published course's outline (LA24): its modules in order, each with its lesson titles", async () => {
+    const list = (async (ref: string) => ({
+      data:
+        ref === "modules"
+          ? [{ id: 2, course_id: 1, title: "Second", position: 2 }, { id: 1, course_id: 1, title: "First", position: 1 }, { id: 9, course_id: 8, title: "Other", position: 1 }]
+          : ref === "lessons"
+            ? [{ id: 11, course_id: 1, module_id: 1, title: "Hello", position: 1, preview: true }, { id: 21, course_id: 1, module_id: 2, title: "Again", position: 1, preview: false, opens_at: "2026-10-20T08:00:00Z" }]
+            : [],
+    })) as PublicClient["list"];
+    expect(await publicSource(fakeClient({ list })).outline("1")).toEqual([
+      { id: "1", title: "First", lessons: [{ id: "11", title: "Hello", preview: true, opensAt: null }] },
+      { id: "2", title: "Second", lessons: [{ id: "21", title: "Again", preview: false, opensAt: "2026-10-20T08:00:00Z" }] },
+    ]);
   });
   it("saves on the course's own row: an update when it exists, a create when it doesn't", async () => {
     const calls: string[] = [];
@@ -107,9 +123,13 @@ describe("the public source's enrolments (slice 2)", () => {
     } as unknown as PublicClient["memberships"];
     expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, can: { cancel: true, undo: false, change: true, manage: true } }]);
   });
-  it("can't say whether a class is full (LA24), and every way of S5 but the waiting list waits", async () => {
-    const port = publicSource(fakeClient());
-    expect(await port.places("1")).toBeNull();
+  it("says whether a course's class is full (LA24); every way of S5 but the waiting list waits", async () => {
+    const list = (async (ref: string) => ({
+      data: ref === "classes" ? [{ id: 4, course_id: 1, places: 2, state: "running" }] : ref === "class_members" ? [{ id: 1, class_id: 4, left_on: null }, { id: 2, class_id: 4, left_on: null }] : [],
+    })) as PublicClient["list"];
+    const port = publicSource(fakeClient({ list }));
+    expect(await port.places("1")).toEqual({ classId: "4", full: true, waiting: 0, mine: false });
+    expect(await publicSource(fakeClient()).places("1")).toBeNull();
     const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
     expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["LA16"]);
     expect(await waits({ way: "free", courseId: "1" })).toEqual(["LA1"]);
@@ -129,15 +149,17 @@ describe("the public source's week (slice 3)", () => {
     const list = (async (ref: string) => ({ data: ref === "certificates" ? [{ id: 1, code: "CRT-0000000001", course_id: 1, title: "Portuguese for Newcomers (A1)", issued_on: "2026-09-28", revoked_at: null }] : [] })) as PublicClient["list"];
     expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false, expiresOn: null, revokedAt: null, revokedReason: null }]);
   });
-  it("the week and the live class wait on LA1 (and LA3), the calendar link on LA7", async () => {
-    const port = publicSource(fakeClient());
+  it("the week reads the learner's class sessions (LA1); the calendar link and the code need the raw doors (LA7, LA20)", async () => {
+    const list = (async (ref: string) => ({
+      data: ref === "sessions" ? [{ id: 3, course_id: 7, class_id: 4, n: 5, title: "B1 Evenings", starts_at: "2026-10-13T18:00:00Z", ends_at: "2026-10-13T19:30:00Z", recorded: true, meeting_link: "https://meet.example.com/x", state: "planned" }] : [],
+    })) as PublicClient["list"];
+    const port = publicSource(fakeClient({ list }));
+    expect((await port.agenda("2026-10-12", "2026-10-18")).items).toEqual([{ kind: "session", id: "3", courseId: "7", className: "B1 Evenings", n: 5, startsAt: "2026-10-13T18:00:00Z", endsAt: "2026-10-13T19:30:00Z", recorded: true, online: true, room: null }]);
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    expect(await waits(port.agenda("2026-10-12", "2026-10-18"))).toEqual(["LA1"]);
-    expect(await waits(port.liveSession("9"))).toEqual(["LA1", "LA3"]);
-    expect(await waits(port.sendSessionCode("9", "7QK4"))).toEqual(["LA1"]);
     expect(await waits(port.askLive("9", "?"))).toEqual(["LA1"]);
     expect(await waits(port.calendarFeed())).toEqual(["LA7"]);
     expect(await waits(port.resetCalendarFeed())).toEqual(["LA7"]);
+    expect(await waits(port.sendSessionCode("9", "7QK4"))).toEqual(["LA20"]);
   });
   it("counts from the real clock", () => {
     const before = Date.now();
@@ -146,12 +168,21 @@ describe("the public source's week (slice 3)", () => {
 });
 
 describe("the public source's lesson and talk (slice 4)", () => {
-  it("the lesson waits on LA1 and LA3; its notes, posts and rooms on LA1", async () => {
-    const port = publicSource(fakeClient());
+  it("saves the place in a lesson on the learner's own progress row, and their notes (LA1)", async () => {
+    const calls: string[] = [];
+    const list = (async (ref: string) => ({ data: ref === "progress" ? [{ id: 5, lesson_id: 86, seconds: 500, position: 300 }] : ref === "notes" ? [{ id: 2, lesson_id: 86, at_second: 30, body: "b" }, { id: 1, lesson_id: 86, at_second: 10, body: "a" }, { id: 3, lesson_id: 86, at_second: 5, body: "gone", removed_at: "x" }] : [] })) as PublicClient["list"];
+    const update = (async (ref: string, id: string, v: Record<string, unknown>) => (calls.push(`update ${ref} ${id} ${Object.keys(v).join(",")}`), {})) as PublicClient["update"];
+    const create = (async (ref: string, v: Record<string, unknown>) => (calls.push(`create ${ref} ${JSON.stringify(v)}`), {})) as PublicClient["create"];
+    const port = publicSource(fakeClient({ list, update, create }));
+    await port.savePosition("86", 402);
+    await port.savePosition("87", 12);
+    expect(calls[0]).toBe("update progress 5 position,seconds,seen_at");
+    expect(calls[1]).toMatch(/^create progress \{"lesson_id":"87","position":12,"seconds":12/);
+    expect((await port.notes("86")).map((n) => n.body)).toEqual(["a", "b"]);
+    await port.deleteNote("2");
+    expect(calls[2]).toBe("update notes 2 removed_at");
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    expect(await waits(port.lesson("86"))).toEqual(["LA1", "LA3"]);
-    for (const p of [port.savePosition("86", 402), port.markDone("86", true), port.notes("86"), port.addNote("86", 1, "x"), port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")])
-      expect(await waits(p)).toEqual(["LA1"]);
+    for (const p of [port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")]) expect(await waits(p)).toEqual(["LA1"]);
   });
   it("reads the learner's conversations with their messages, the school speaking as one", async () => {
     const list = (async (ref: string) => ({

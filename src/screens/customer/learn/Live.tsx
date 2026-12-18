@@ -28,7 +28,8 @@ export interface LiveProps {
   wrongCode: boolean;
   onJoin: () => void;
   onCode: (code: string) => void;
-  onAsk: (text: string) => void;
+  /** Asking the teacher during the class; absent where the door waits (`screens.ts` parts). */
+  onAsk?: ((text: string) => void) | undefined;
   /** The quiz (S13, slice 5); absent until it is drawn. */
   onQuiz?: () => void;
   onBack: () => void;
@@ -165,6 +166,7 @@ export default function Live({ school, live, now, step, sending, wrongCode, onJo
           )}
         </section>
       ) : null}
+      {onAsk === undefined ? null : (
       <form
         className="col"
         style={{ gap: 8 }}
@@ -184,6 +186,7 @@ export default function Live({ school, live, now, step, sending, wrongCode, onJo
           </div>
         </Field>
       </form>
+      )}
     </>
   );
   const until = live.recording?.removeOn ?? (live.keepDays !== null ? addDays(zonedDay(live.startsAt, school.zone), live.keepDays) : null);

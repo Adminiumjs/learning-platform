@@ -41,7 +41,8 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
   const [age, setAge] = useState<"yes" | "no" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const keepOffered = port.source === "sample";
+  // "Keep me signed in" (LA13): offered on every build; Adminium keeps the school's own limits.
+  const keepOffered = true;
 
   const problem = (e: unknown) => {
     const p = e instanceof SignInError ? e.problem : "other";
@@ -110,12 +111,13 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
       }
       setBusy(true);
       try {
+        // Answered before the code is checked: the server keeps this device signed in only if asked then.
+        await port.keepSignedIn(keep && keepOffered);
         const result = await port.verifyCode(email, code);
         if (!result.ok) {
           setErr(result.triesLeft > 0 ? t("signin.wrong", { n: result.triesLeft }) : t("signin.locked"));
           return;
         }
-        if (keep && keepOffered) await port.keepSignedIn(true);
         await signedIn();
       } catch (e2) {
         problem(e2);

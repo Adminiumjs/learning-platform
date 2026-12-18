@@ -54,8 +54,10 @@ async function bootCustomer(): Promise<void> {
       fail("startup.noServer", "NO_BACKEND");
       return;
     }
-    const { publicSource } = await import("./data/publicSource.ts");
-    port = publicSource(client);
+    const [{ publicSource }, { rawDoors }] = await Promise.all([import("./data/publicSource.ts"), import("./data/doors.ts")]);
+    // A device kept signed in (LA13) takes a new session before the first screen asks who is here.
+    await client.resume().catch(() => false);
+    port = publicSource(client, rawDoors({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client }));
   }
 
   const [{ app, go, refresh }, { attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY }] = await Promise.all([

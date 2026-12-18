@@ -101,11 +101,12 @@ describe("P2 A: becoming a guardian", () => {
 });
 
 describe("guardian doors", () => {
-  it("every guardian view waits on LA10 on a connected build, the sample draws them", () => {
-    for (const v of ["students", "student", "week", "invite"] as const) expect([v, offered(v, "public"), offered(v, "sample")]).toEqual([v, false, true]);
-    expect(partOffered("student", "absence", "public")).toBe(false);
+  it("G1, G2 and the week are served on a connected build (LA10); the invitation is an e-mail (T17)", () => {
+    for (const v of ["students", "student", "week"] as const) expect([v, offered(v, "public"), offered(v, "sample")]).toEqual([v, true, true]);
+    expect([offered("invite", "public"), offered("invite", "sample")]).toEqual([false, true]);
+    expect(partOffered("student", "absence", "public")).toBe(true);
   });
-  it("the public source says LA10", async () => {
+  it("the public source without its raw doors says LA10", async () => {
     const { publicSource } = await import("../../data/publicSource.ts");
     const port = publicSource({} as never);
     const e = await port.wards().catch((x: unknown) => x);

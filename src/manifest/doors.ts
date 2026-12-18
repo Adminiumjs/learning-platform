@@ -7,23 +7,22 @@
  * yet, waiting on a named change (`waits`). `doors.test.ts` keeps the list
  * honest: a served door has its entry, and the entries stay under the cap.
  *
- * The waits:
- *   LA1   gate conditions: what a learner may read or write because they
- *         hold an enrolment, an unlock or a seat. Adminium 0.4.0-rc.13's
- *         `holds` (a membership, or rows of the app's naming the person) is
- *         its base, but on its own it would open every lesson of a course
- *         at once: no date window, drip, class release or prerequisite, no
- *         files, and no gate on an update or a delete. So these doors stay
- *         shut until LA1, rather than open wider than the comps;
- *   LA3   gated media; LA4 the quiz door; LA6 seats; LA7 the calendar feed;
- *   LA10  guardians; LA13 devices; LA14 the accessibility legal kind;
- *   LA16  sale evidence (checkout);
- *   invoices      the Invoices add-on's `invoice@1` tables;
- *   LA24          a public list's children (a published course's outline):
- *                 `visibleWith` needs a claimed person today (new ask);
- *   LA25          a signed-in person's own data download (new ask);
- *   LA26          the legal kit's "Cancel a contract" beside the app's own
- *                 withdrawals (D55): one table or two, decided at T15;
+ * The waits (engine 0.4.0-rc.17 landed LA1–LA25; what is left is named here):
+ *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
+ *   LA35          a course's own rows held through the course (posts, rooms, work, rubrics): `holds.via` needs the
+ *                 key's one gated entry of `courses`, and a second `courses` entry makes LA24's `visibleWith` of
+ *                 the catalogue unclear ("more than one entry reads courses"). New ask: name the parent entry;
+ *   LA36          enrolling free or by a credit: an enrolment is a gate's source (D43), so a browser never writes it.
+ *                 New ask: an enrol door Adminium writes the row through, checked against the offer or the credit;
+ *   CR-FORMS      the quiz door (LA4, landed) needs Forms' quiz forms (T12);
+ *   T17           the e-mails (a guardian's invitation) and the legal texts (the accessibility statement, LA14);
+ *   checkout      a course bought online: a purchase as a payable the school's page starts (LA16 gives the sale
+ *                 evidence; the purchase door is the app's next step, with the guardian's approve-and-pay);
+ *   open-lessons  an open course read with no sign-in (S2 open): an open lessons entry and its media (LA3 serves
+ *                 anonymous links for open entries);
+ *   referral-click  the visitor's `/r/<code>` click kept on the server with its consent (D49);
+ *   affiliate-tax   the affiliate's tax details form (D58), staff-read;
+ *   invoices      the Invoices add-on's `invoice@1` tables (T12);
  *   name-formula  the check's name (D53), a formula column on certificates.
  */
 export type Door =
@@ -40,18 +39,18 @@ const V = g("Visitor"), I = g("Sign-in"), L = g("Learning"), M = g("Money"), A =
 
 export const DOORS: Door[] = [
   V.entry("Courses (S1)", "courses"),
-  V.waits("Course page (S2)", "LA24"),
+  V.entry("Course page (S2)", "modules"),
   V.entry("Programme page (S3)", "programmes"),
   V.engine("Membership plans (S4)", "memberships.available"),
   V.entry("Compare the ways in (S18)", "offers"),
-  V.waits("Open course, no sign-in (S2 open)", "LA24", "LA3"),
+  V.waits("Open course, no sign-in (S2 open)", "open-lessons"),
   V.entry("Certificate check (S22)", "certificates"),
   V.engine("Legal notice", "legal pages"),
   V.engine("Privacy", "legal pages"),
   V.engine("Terms", "legal pages"),
   V.engine("Withdrawal", "legal pages"),
-  V.waits("Accessibility", "LA14"),
-  V.waits("Referral consent (S23)", "LA16"),
+  V.waits("Accessibility", "T17"),
+  V.waits("Referral consent (S23)", "referral-click"),
   V.entry("Apply to a programme (S3)", "applications", "POST"),
 
   I.entry("Send code (S6)", "people"),
@@ -60,45 +59,45 @@ export const DOORS: Door[] = [
   I.engine("Sign out everywhere (S20)", "account routes"),
 
   L.entry("Today (S7, one entry, three shapes)", "enrolments"),
-  L.waits("Lesson (S8)", "LA1", "LA3"),
-  L.waits("Save position", "LA1"),
-  L.waits("Mark done", "LA1"),
-  L.waits("Notes: add, edit, delete", "LA1"),
-  L.waits("Discussion (S9)", "LA1"),
-  L.waits("Ask or reply", "LA1"),
-  L.waits("Report a post", "LA1"),
-  L.waits("Study room (S10)", "LA1"),
-  L.waits("Post to a room", "LA1"),
-  L.waits("Assignment (S11)", "LA1"),
-  L.waits("Save draft", "LA1"),
-  L.waits("Hand in, with files", "LA1", "LA14"),
+  L.entry("Lesson (S8)", "lessons"),
+  L.entry("Save position", "progress", "PATCH"),
+  L.entry("Mark done", "progress", "PATCH"),
+  L.entry("Notes: add, edit, delete", "notes", "POST"),
+  L.waits("Discussion (S9)", "LA35"),
+  L.waits("Ask or reply", "LA35"),
+  L.waits("Report a post", "LA35"),
+  L.waits("Study room (S10)", "LA35"),
+  L.waits("Post to a room", "LA35"),
+  L.waits("Assignment (S11)", "LA35"),
+  L.waits("Save draft", "LA35"),
+  L.waits("Hand in, with files", "LA35"),
   L.entry("Ask for an extension", "extensions", "POST"),
   L.entry("Peer review (S12)", "peer_assignments"),
-  L.waits("Send feedback", "LA1"),
-  L.waits("Quiz rules (S13)", "LA4"),
-  L.waits("Start attempt", "LA4"),
-  L.waits("Fetch a question", "LA4"),
-  L.waits("Save an answer", "LA4"),
-  L.waits("Hand in attempt", "LA4"),
+  L.waits("Send feedback", "LA35"),
+  L.waits("Quiz rules (S13)", "CR-FORMS"),
+  L.waits("Start attempt", "CR-FORMS"),
+  L.waits("Fetch a question", "CR-FORMS"),
+  L.waits("Save an answer", "CR-FORMS"),
+  L.waits("Hand in attempt", "CR-FORMS"),
   L.entry("Quiz result", "attempts"),
   L.entry("Grades and certificates (S14)", "grades"),
   L.entry("Report card (print)", "report_cards"),
-  L.waits("Schedule (S15)", "LA1"),
-  L.waits("Calendar feed (ICS)", "LA7"),
-  L.waits("Reset the feed link", "LA7"),
-  L.waits("Live class panel (S16)", "LA1", "LA3"),
-  L.waits("Session code", "LA1"),
-  L.waits("Ask the teacher, live", "LA1"),
+  L.entry("Schedule (S15)", "sessions"),
+  L.engine("Calendar feed (ICS)", "calendar on the sign-in entry (LA7)"),
+  L.engine("Reset the feed link", "calendar-feed renew (LA7)"),
+  L.entry("Live class panel (S16)", "sessions"),
+  L.entry("Session code", "attendance", "POST"),
+  L.waits("Ask the teacher, live", "LA35"),
   L.entry("Saved (S17)", "saved_courses"),
   L.entry("Save or unsave", "saved_courses", "PATCH"),
   L.entry("Messages (S19)", "conversations"),
   L.entry("Write or reply", "conversation_messages", "POST"),
 
-  M.waits("Start checkout (S5)", "LA16"),
-  M.waits("Enrol free", "LA1"),
-  M.waits("Use a credit", "LA1"),
+  M.waits("Start checkout (S5)", "checkout"),
+  M.waits("Enrol free", "LA36"),
+  M.waits("Use a credit", "LA36"),
   M.entry("Join the waiting list", "waiting_list", "POST"),
-  M.waits("Ask a guardian to approve", "LA10"),
+  M.waits("Ask a guardian to approve", "checkout"),
   M.entry("Purchases", "purchases"),
   M.engine("Membership", "memberships.mine and join"),
   M.engine("Cancel, undo", "memberships.cancel and undo"),
@@ -110,30 +109,30 @@ export const DOORS: Door[] = [
 
   A.entry("Account (S20)", "people"),
   A.entry("Edit details", "people", "PATCH"),
-  A.waits("Accept, decline or end a guardian link", "LA10"),
+  A.engine("Accept, decline or end a guardian link", "guardian doors (LA10)"),
   A.entry("My applications", "applications"),
-  A.waits("Devices", "LA13"),
-  A.waits("Download my data", "LA25"),
+  A.engine("Devices", "kept devices (LA13)"),
+  A.engine("Download my data", "download on the sign-in entry (LA25)"),
   A.engine("Ask to erase", "forget on the sign-in entry"),
 
-  T.waits("Team seats (S21)", "LA6"),
-  T.waits("Invite to a seat", "LA6"),
-  T.waits("Remove or cancel an invite", "LA6"),
+  T.entry("Team seats (S21)", "seats"),
+  T.entry("Invite to a seat", "seat_holders", "POST"),
+  T.engine("Remove or cancel an invite", "seats remove door (LA6)"),
 
-  G.waits("Invitation", "LA10"),
-  G.waits("Prove e-mail (send code)", "LA10"),
-  G.waits("Prove e-mail (check code)", "LA10"),
-  G.waits("My students (G1)", "LA10"),
-  G.waits("Student, read-only tabs (G2)", "LA10"),
-  G.waits("Approve and pay, or decline", "LA10"),
-  G.waits("Absence note", "LA10"),
-  G.waits("Weekly summary", "LA10"),
+  G.waits("Invitation", "T17"),
+  G.waits("Prove e-mail (send code)", "T17"),
+  G.waits("Prove e-mail (check code)", "T17"),
+  G.engine("My students (G1)", "guardian doors (LA10)"),
+  G.entry("Student, read-only tabs (G2)", "grades"),
+  G.entry("Approve and pay, or decline", "approvals", "PATCH"),
+  G.entry("Absence note", "absence_notes", "POST"),
+  G.entry("Weekly summary", "attendance"),
 
   F.entry("Referrals (S23)", "referrals"),
-  F.waits("Tax details", "LA16"),
+  F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA1", "LA3", "LA4", "LA6", "LA7", "LA10", "LA13", "LA14", "LA16", "invoices", "LA24", "LA25", "LA26", "name-formula"];
+export const WAIT_REASONS = ["LA26", "LA35", "LA36", "CR-FORMS", "T17", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 
@@ -202,7 +201,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O2.t("Edit a slot", "timetable_slots", "update"),
   O2.t("A one-off change: cancel, move, substitute", "timetable_changes", "create"),
   O2.t("Meeting links per live class", "classes", "update"),
-  O2.waits("Students and guardians get an e-mail", "LA19"),
+  O2.waits("Students and guardians get an e-mail", "T17"),
 
   O3.t("Applications", "applications"),
   O3.t("Accept, decline or ask for more", "applications", "update"),
@@ -213,12 +212,12 @@ export const STAFF_DOORS: StaffDoor[] = [
   O3.t("Paid outside Adminium (D4)", "payments", "create"),
   O3.t("Guardian links by state", "guardian_links"),
   O3.t("Confirm a link with the outside check (D45)", "guardian_links", "update"),
-  O3.waits("Import students and what each owns", "LA11"),
-  O3.waits("Invitations: expiry and bounces", "LA11"),
+  O3.waits("Import students and what each owns", "import-screen"),
+  O3.waits("Invitations: expiry and bounces", "T17"),
 
   O4.t("Staff and their roles", "staff"),
   O4.owner("Invite staff (DT16-1)", "staff", "create"),
-  O4.waits("Second factor per person", "LA23"),
+  O4.engine("Second factor per person", "roles.secondFactor (LA23)"),
   O4.t("Review queue", "courses", "read"),
   O4.t("Approve or send back", "courses", "update", ["head"]),
   O4.t("Applications to teach (LA12)", "applications"),
@@ -231,14 +230,14 @@ export const STAFF_DOORS: StaffDoor[] = [
   O5.t("Record an outside payment", "payments", "create"),
   O5.waits("Credit note on a refund", "CR-INV-1"),
   O5.waits("B2B: VAT number and reverse charge", "CR-INV-2"),
-  O5.waits("Pause access while a fee is overdue (D38)", "invoices", "LA1"),
+  O5.waits("Pause access while a fee is overdue (D38)", "invoices"),
 
   O6.waits("Ledger lines, append-only", "Earnings"),
   O6.waits("The membership share per member", "Earnings"),
   O6.waits("Issue statement", "Earnings"),
   O6.waits("Record payout, in two steps", "Earnings"),
   O6.waits("Add a correction", "Earnings"),
-  O6.waits("Lines equal payments for the month", "Earnings", "LA21"),
+  O6.waits("Lines equal payments for the month", "Earnings"),
   O6.t("Share rules", "share_rules", "read", ["finance", "head", "instructor"]),
   { screen: "O6", name: "An instructor's own lines and statement", roles: ["instructor"], waits: ["Earnings"] },
 
@@ -248,7 +247,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O7.t("Edit a comment", "report_card_lines", "update"),
   O7.t("Marks from the gradebook", "grades"),
   O7.t("Attendance", "attendance"),
-  O7.waits("Students and guardians get an e-mail", "LA19"),
+  O7.waits("Students and guardians get an e-mail", "T17"),
 
   O8.engine("Each card, as a widget query", "widget-data"),
   O8.t("Sales and refunds", "payments"),
@@ -260,8 +259,8 @@ export const STAFF_DOORS: StaffDoor[] = [
 
   O9.owner("School settings", "settings", "update"),
   O9.engine("Records kept, and why", "the manifest's record classes"),
-  O9.waits("Video players the owner switched on", "LA3"),
-  O9.waits("Sign-in limits applied", "LA13"),
+  O9.engine("Video players the owner switched on", "Studio › Settings › Video players (LA3)"),
+  O9.engine("Sign-in limits applied", "claim.remember setting (LA13)"),
 
   O10.t("Plans", "membership_plans"),
   O10.t("New plan", "membership_plans", "create"),
@@ -272,15 +271,15 @@ export const STAFF_DOORS: StaffDoor[] = [
   O10.t("A member's periods", "membership_periods"),
   O10.engine("Failures, pause, cancel, refund a period", "memberships", "memberships:@:manage"),
   O10.engine("Move a price (plan 90 M1 F)", "memberships", "memberships:@:manage"),
-  O10.waits("Members in the sample", "LA28"),
+  O10.engine("Members in the sample", "sampleData.memberships (LA28)"),
 
   O11.owner("The school", "settings", "update"),
   O11.t("The first course", "courses", "create", ["owner"]),
   O11.t("How students get in", "offers", "create", ["owner"]),
   O11.engine("Which kinds of school (D2)", "modules"),
-  O11.engine("A second factor for every role (Q24, until LA23)", "auth.require2fa"),
+  O11.engine("A second factor for every role (Q24)", "roles.secondFactor (LA23)"),
   O11.engine("Payments: Studio, or none (D4)", "Studio › Payments"),
   O11.engine("Add sample data", "sample data job"),
 ];
 
-export const STAFF_WAIT_REASONS = ["LA1", "LA3", "LA11", "LA13", "LA19", "LA21", "LA23", "LA28", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];
+export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];

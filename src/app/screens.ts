@@ -25,7 +25,7 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   // My learning is S7's creator shape, also the academy's Learn: the door is the one `day` names.
   learning: [],
   schedule: ["Schedule (S15)"],
-  live: ["Live class panel (S16)", "Session code", "Ask the teacher, live"],
+  live: ["Live class panel (S16)", "Session code"],
   lesson: ["Lesson (S8)", "Save position", "Mark done", "Notes: add, edit, delete"],
   class: ["Discussion (S9)", "Ask or reply", "Report a post"],
   rooms: ["Study room (S10)", "Post to a room"],
@@ -61,6 +61,8 @@ export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>>
   // S7b and S7c read the week S15 reads (LA1); without it Today is My learning.
   day: { week: "Schedule (S15)" },
   schedule: { feed: "Calendar feed (ICS)", reset: "Reset the feed link" },
+  // S16's "ask the teacher" is a post in the course's talk (LA35): the panel is offered without it.
+  live: { ask: "Ask the teacher, live" },
   // S20's parts that wait: who follows (LA10), devices (LA13), the download (LA25); S20m's invoices and withdrawing (LA26); S23's tax details.
   account: { follow: "Accept, decline or end a guardian link", devices: "Devices", download: "Download my data" },
   money: { invoices: "Invoices", withdraw: "Withdraw (confirm)" },
