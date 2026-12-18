@@ -49,6 +49,13 @@ export interface SampleSourceOptions {
   as?: string | null;
   /** Modules on; all three by default (Tessera runs all three kinds). */
   modules?: readonly ModuleId[];
+  /** The world's clock (the demo moves it, T17); the sample's morning by default. */
+  clock?: () => number;
+  /**
+   * Scores a handed-in quiz the way the server does (the demo, T17, with its own key): the read-only sample holds no
+   * key, so without one an attempt waits to be scored, as LA4's would before its key is written.
+   */
+  scorer?: (quizTitle: string, answers: Readonly<Record<number, QuizAnswer>>) => { score: number; scoreOf: number; waiting: boolean } | null;
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" ? v : null);
@@ -133,6 +140,7 @@ const monthEnd = (now: Date): string => new Date(Date.UTC(now.getUTCFullYear(), 
 const addDays = (iso: string, n: number): string => new Date(Date.parse(iso) + n * 86_400_000).toISOString();
 
 export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { readonly signedInAs: string | null } {
+  const moment = opts.clock ?? (() => SAMPLE_MOMENT);
   // The visit writes to its own copies of the work tables (slice 5), so the week reads what the learner did.
   const given = opts.rows ?? sampleRows();
   const rows: Record<string, Record<string, unknown>[]> = { ...given };
@@ -165,7 +173,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   const positionNow = new Map<string, number>();
   const doneNow = new Map<string, boolean>();
   let nextId = 10_000;
-  const at = () => new Date(SAMPLE_MOMENT).toISOString();
+  const at = () => new Date(moment()).toISOString();
   const nameOf = (personId: unknown) => str(people.find((p) => p["id"] === personId)?.["name"]) ?? "";
   const staffNamed = (user: unknown) => str((rows["staff"] ?? []).find((x) => x["user_id"] === user)?.["name"]);
   const lessonRow = (id: string) => (rows["lessons"] ?? []).find((l) => String(l["id"]) === id);
@@ -239,7 +247,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     const title = str(courseOf(String(cls?.["course_id"]))?.["title"]);
     return { id: String(p["id"]), name: str(p["name"]) ?? "", className: str(cls?.["name"]), year: title?.split(" — ")[1] ?? null };
   };
-  const childOf = (p: Record<string, unknown>) => sampleSource({ rows: given, as: String(p["email"]), modules: [...(modules ?? [])] });
+  const childOf = (p: Record<string, unknown>) => sampleSource({ rows: given, as: String(p["email"]), modules: [...(modules ?? [])], clock: moment });
   const staffName = (id: unknown) => str((rows["staff"] ?? []).find((s) => s["id"] === id || s["user_id"] === id)?.["name"]);
   const dayOfIso = (iso: string) => iso.slice(0, 10);
   const sessionsOfClass = (cls: Record<string, unknown> | undefined) =>
@@ -273,7 +281,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
 
   const port: LearnerPort & { readonly signedInAs: string | null } = {
     source: "sample",
-    now: () => SAMPLE_MOMENT,
+    now: () => moment(),
     get signedInAs() {
       return session;
     },
@@ -400,7 +408,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const plan = (rows["membership_plans"] ?? []).find((p) => p["name"] === planName);
       if (who === undefined || plan === undefined) return [];
       const used = [...enrolmentsOf(who), ...opened.map((h) => ({ way: h.way, state: h.state }))].filter((e) => e["way"] === "credit" && e["state"] !== "ended").length;
-      const until = monthEnd(new Date(SAMPLE_MOMENT));
+      const until = monthEnd(new Date(moment()));
       const renews = addDays(until, 1);
       return [
         {
@@ -463,13 +471,13 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const l = (rows["guardian_links"] ?? []).find((x) => String(x["id"]) === linkId && x["student_id"] === signedIn());
       if (l === undefined) throw new Error("no such link");
       l["state"] = accept ? "active" : "ended";
-      if (accept) l["student_accepted_at"] = new Date(SAMPLE_MOMENT).toISOString();
-      else Object.assign(l, { ended_at: new Date(SAMPLE_MOMENT).toISOString(), ended_by: "student" });
+      if (accept) l["student_accepted_at"] = new Date(moment()).toISOString();
+      else Object.assign(l, { ended_at: new Date(moment()).toISOString(), ended_by: "student" });
     },
     endGuardian: async (linkId) => {
       const l = (rows["guardian_links"] ?? []).find((x) => String(x["id"]) === linkId && x["student_id"] === signedIn());
       if (l === undefined || l["office_confirmed_at"] != null) throw new Error("the office confirmed this link");
-      Object.assign(l, { state: "ended", ended_at: new Date(SAMPLE_MOMENT).toISOString(), ended_by: "student" });
+      Object.assign(l, { state: "ended", ended_at: new Date(moment()).toISOString(), ended_by: "student" });
     },
     devices: async () => {
       signedIn();
@@ -497,7 +505,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         .sort((a, b) => String(a["created_at"]).localeCompare(String(b["created_at"])))
         .map((p) => {
           const offer = offerOf(String(p["offer_id"]));
-          const view = purchaseOf(p, offer, certs, taken, SAMPLE_MOMENT, rows["payments"] ?? []);
+          const view = purchaseOf(p, offer, certs, taken, moment(), rows["payments"] ?? []);
           const course = view.courseId === null ? undefined : courseOf(view.courseId);
           const key = (rows["people"] ?? []).find((x) => x["id"] === who)?.["name"];
           const plans = D.ENROLMENTS as readonly { person: string; course: string; parts?: { next?: string } }[];
@@ -517,9 +525,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const who = signedIn();
       const p = (rows["purchases"] ?? []).find((x) => String(x["id"]) === purchaseId && x["buyer_id"] === who);
       if (p === undefined) throw new Error("no such purchase");
-      const at = new Date(SAMPLE_MOMENT).toISOString();
+      const at = new Date(moment()).toISOString();
       const w = withdrawalOf(
-        { id: `w${String((nextId += 1))}`, purchase_id: p["id"], received_at: at, refund_by: new Date(SAMPLE_MOMENT + 14 * 86_400_000).toISOString(), kind: "not_started", kept: 0, refund: p["price"], state: "received" },
+        { id: `w${String((nextId += 1))}`, purchase_id: p["id"], received_at: at, refund_by: new Date(moment() + 14 * 86_400_000).toISOString(), kind: "not_started", kept: 0, refund: p["price"], state: "received" },
         str(offerOf(String(p["offer_id"]))?.["title"]) ?? "",
       );
       withdrawnNow.unshift(w);
@@ -578,7 +586,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     },
     inviteSeat: async (email) => {
       signedIn();
-      invitedNow.push({ id: `i${String((nextId += 1))}`, email: email.trim().toLowerCase(), sent: new Date(SAMPLE_MOMENT).toISOString() });
+      invitedNow.push({ id: `i${String((nextId += 1))}`, email: email.trim().toLowerCase(), sent: new Date(moment()).toISOString() });
     },
     removeSeat: async (holderId) => {
       signedIn();
@@ -629,7 +637,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     ward: async (studentId: string): Promise<WardView> => {
       const p = wardRow(studentId);
       const child = childOf(p);
-      const now = SAMPLE_MOMENT;
+      const now = moment();
       const today = new Date(now).toISOString().slice(0, 10);
       const cls = yearClassOf(p["id"]);
       const sessions = sessionsOfClass(cls);
@@ -697,13 +705,13 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const a = (rows["approvals"] ?? []).find((x) => String(x["id"]) === approvalId && x["guardian_id"] === signedIn());
       if (a === undefined) throw new SignInError("other");
       a["state"] = approve ? "approved" : "declined";
-      a["decided_at"] = new Date(SAMPLE_MOMENT).toISOString();
+      a["decided_at"] = new Date(moment()).toISOString();
       // The sample has no payment service: nothing is charged, the purchase waits for the office.
       return null;
     },
     sendAbsence: async (studentId: string, on: string, reason: "absent" | "family" | "other", note: string) => {
       const p = wardRow(studentId);
-      const sentAt = new Date(SAMPLE_MOMENT).toISOString();
+      const sentAt = new Date(moment()).toISOString();
       const list = rows["absence_notes"] ?? (rows["absence_notes"] = []);
       list.push({ id: list.length + 100, created_at: sentAt, person_id: p["id"], guardian_id: mine(), from_on: on, to_on: on, reason, note: note.trim() === "" ? null : note.trim(), seen_by: null, seen_at: null });
       const cls = yearClassOf(p["id"]);
@@ -723,7 +731,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         tries -= 1;
         return { ok: false, triesLeft: Math.max(tries, 0) };
       }
-      proved.set(token, new Date(SAMPLE_MOMENT).toISOString());
+      proved.set(token, new Date(moment()).toISOString());
       invitePending = null;
       return inviteOf(token)!;
     },
@@ -1080,7 +1088,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       };
     },
     workList: async (): Promise<WorkItem[]> => {
-      const day = new Date(SAMPLE_MOMENT).toISOString().slice(0, 10);
+      const day = new Date(moment()).toISOString().slice(0, 10);
       const a = await port.agenda(addDays(day, -60).slice(0, 10), addDays(day, 120).slice(0, 10));
       return a.items.filter((i): i is WorkItem => i.kind !== "session");
     },
@@ -1206,7 +1214,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const a = assignmentRow(assignmentId)!;
       let row = open === undefined ? undefined : (rows["attempts"] ?? []).find((t) => String(t["id"]) === open.id);
       if (row === undefined) {
-        const endsAt = q.minutes === null ? null : new Date(SAMPLE_MOMENT + q.minutes * 60_000).toISOString();
+        const endsAt = q.minutes === null ? null : new Date(moment() + q.minutes * 60_000).toISOString();
         row = { id: nextId++, created_at: now, assignment_id: a["id"], course_id: a["course_id"], person_id: who, n: q.taken.length + 1, started_at: now, ends_at: endsAt, extra_time: q.extraTime, handed_in_at: null, state: "open", score: null, score_of: null, essay_waiting: false };
         rows["attempts"]!.push(row);
       }
@@ -1224,8 +1232,11 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const now = at();
       const late = typeof row["ends_at"] === "string" && now > row["ends_at"];
       const a = assignmentRow(String(row["assignment_id"]));
-      // The sample holds no answer keys (LA4 scores on the server): the attempt waits to be scored.
+      // The sample holds no answer keys (LA4 scores on the server): the attempt waits to be scored, unless the demo's
+      // world scores it by the server's rule (`opts.scorer`).
       Object.assign(row, { state: "handed_in", handed_in_at: now, essay_waiting: (questionsOf(a!) ?? []).some((q) => q.kind === "essay"), late });
+      const scored = opts.scorer?.(String(a?.["title"] ?? ""), answersNow.get(attemptId) ?? {}) ?? null;
+      if (scored !== null) Object.assign(row, { state: "scored", score: scored.score, score_of: scored.scoreOf, essay_waiting: scored.waiting });
       return summaryOf(row);
     },
     enrol: async (req): Promise<EnrolDone> => {
@@ -1246,7 +1257,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         case "buy": {
           const offer = offerOf(req.offerId);
           if (offer === undefined) throw new SignInError("other");
-          const at = new Date(SAMPLE_MOMENT).toISOString();
+          const at = new Date(moment()).toISOString();
           const parts = num(offer["parts"]) ?? 1;
           const price = num(offer["price"]) ?? 0;
           const linked = (rows["offer_courses"] ?? []).filter((l) => l["offer_id"] === offer["id"]).map((l) => String(l["course_id"]));

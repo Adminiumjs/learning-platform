@@ -7,6 +7,7 @@
  */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
+import { useLanguage } from "./locale.ts";
 import { EN, MESSAGES, type MessageKey } from "./messages.ts";
 
 export type Params = Record<string, string | number>;
@@ -39,3 +40,9 @@ export function I18nProvider({ locale = "en-US", dir, children }: { locale?: str
 }
 
 export const useI18n = (): I18n => useContext(Ctx);
+
+/** The page's words in the language the page speaks now (`locale.ts`): the root of each side. */
+export function LanguageRoot({ children }: { children: ReactNode }) {
+  const language = useLanguage();
+  return <I18nProvider locale={language}>{children}</I18nProvider>;
+}

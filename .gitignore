@@ -11,3 +11,4 @@ dist
 .env.*
 !.env.example
 dist-surface
+dist-demo

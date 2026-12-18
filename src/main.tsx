@@ -10,7 +10,8 @@ import { linkFromFragment } from "@adminiumjs/public-client";
 import "./styles/classroom.css";
 import "./styles/looks.css";
 
-import { I18nProvider } from "./i18n/index.tsx";
+import { LanguageRoot } from "./i18n/index.tsx";
+import { browserLanguages, keptLanguage, matchLanguage, pickLanguage, setLanguage } from "./i18n/locale.ts";
 import type { MessageKey } from "./i18n/messages.ts";
 import { CONNECTED, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
 import { showStartupFailure } from "./startupFailure.ts";
@@ -29,7 +30,7 @@ const codeOf = (error: unknown): string | null => {
 function render(node: ReactElement): void {
   createRoot(mount).render(
     <StrictMode>
-      <I18nProvider>{node}</I18nProvider>
+      <LanguageRoot>{node}</LanguageRoot>
     </StrictMode>,
   );
 }
@@ -39,7 +40,12 @@ const systemTheme = (): "light" | "dark" => (typeof matchMedia === "function" &&
 /** The customer side, on whichever source this build has. */
 async function bootCustomer(): Promise<void> {
   let port: LearnerPort;
-  if (SAMPLE) {
+  // The demo build (under /demo/, for the website's card, T17) opens the demo's world; a plain sample build the sample.
+  const demo = SAMPLE && import.meta.env.BASE_URL.startsWith("/demo/");
+  if (demo) {
+    const { startPort } = await import("./demo/bridge.ts");
+    port = startPort();
+  } else if (SAMPLE) {
     const { sampleSource } = await import("./data/sampleSource.ts");
     port = sampleSource();
   } else {
@@ -92,8 +98,12 @@ async function bootCustomer(): Promise<void> {
   });
   app.subscribe(sync.reflect);
   await refresh();
+  // The person's own choice in this browser, else their account's language, else the browser's, else the school's.
+  const kept = keptLanguage();
+  setLanguage(kept ?? pickLanguage(matchLanguage(app.get().me?.language), ...browserLanguages(), app.get().school?.language));
   const { CustomerApp } = await import("./app/CustomerApp.tsx");
   render(<CustomerApp />);
+  if (demo) (await import("./demo/bridge.ts")).attachDemoBridge();
 }
 
 /** The staff side: the staff config, the person's port, the address kept in step, then the screens (T16, T15). */
@@ -120,6 +130,8 @@ async function bootStaff(): Promise<void> {
   const port = liveStaff(staffConfig, async () => (await loadStaffConfig())?.csrfToken ?? null);
   const theme = staffConfig.theme === "dark" || staffConfig.theme === "light" ? staffConfig.theme : systemTheme();
   staff.set({ port, theme, school: staffConfig.appName ?? "" });
+  // The language the person chose in Adminium, else this browser's choice, else the browser's.
+  setLanguage(pickLanguage(staffConfig.locale, keptLanguage(), ...browserLanguages()));
 
   type V = import("./surface-nav.ts").StaffView;
   let bridge: { navigated: (path: string) => void; embedded: boolean } | null = null;

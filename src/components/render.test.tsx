@@ -26,7 +26,7 @@ describe("the shell (A-shell)", () => {
     const out = shell("visitor", null);
     expect(out).toContain("Tessera Languages");
     expect(out).toContain(">Sign in<");
-    expect(out).not.toContain("aria-expanded");
+    expect(out).not.toContain(`aria-controls="acct-menu"`);
   });
   it("a learner gets the avatar's Account menu, and the academy's five items", () => {
     const out = shell("academy", "Aylin Demir", true);

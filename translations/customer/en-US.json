@@ -947,5 +947,21 @@
   "check.expiredOn": "This certificate expired on",
   "check.validUntil": "Valid until",
   "peer.files": "Files (named without the author)",
-  "price.lowest30": "Lowest in the 30 days before:"
+  "price.lowest30": "Lowest in the 30 days before:",
+  "shell.languages": "Languages",
+  "demo.note": "A sample school. Nothing here is sent or charged.",
+  "demo.screen.today": "Today",
+  "demo.screen.live": "Tonight's live class",
+  "demo.screen.quiz": "The Unit 4 quiz",
+  "demo.screen.students": "My students",
+  "demo.shortcut.handIn": "Hand in the Unit 4 quiz",
+  "demo.persona.learner": "A student",
+  "demo.persona.learner.who": "Hugo, Aylin or Leo, by the kind of school",
+  "demo.persona.guardian": "Leo's guardian",
+  "demo.persona.guardian.who": "Carla Santos",
+  "demo.shape.creator": "Creator",
+  "demo.shape.academy": "Academy",
+  "demo.shape.school": "School",
+  "demo.clock.week": "Move the clock a week",
+  "demo.clock.reset": "Back to Tuesday morning"
 }

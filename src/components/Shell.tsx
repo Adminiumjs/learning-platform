@@ -7,6 +7,8 @@
  */
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { LANGUAGES, matchLanguage, NATIVE, setLanguage } from "../i18n/locale.ts";
+
 import { ACCOUNT_ITEMS, menuItems, type MenuShape } from "../app/menus.ts";
 import { maskEmail } from "../screens/customer/signInFlow.ts";
 import type { School } from "../data/port.ts";
@@ -45,6 +47,20 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
   const [open, setOpen] = useState(menuOpen);
   const legal = useContext(LegalLinks);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!langOpen) return;
+    const close = (e: KeyboardEvent | MouseEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !langRef.current?.contains(e.target as Node)) setLangOpen(false);
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("mousedown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("mousedown", close);
+    };
+  }, [langOpen]);
   useEffect(() => {
     if (!open) return;
     const close = (e: KeyboardEvent | MouseEvent) => {
@@ -103,10 +119,34 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
           <Icon name="search" size={16} />
           <input type="search" className="in" aria-label={t("shell.search")} placeholder={t("shell.search")} value={query} onChange={(e) => onSearch?.(e.target.value)} />
         </div>
-        <button type="button" className="btn btn-q btn-sm lang" aria-label={t("shell.language", { name: new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? lang })}>
-          <Icon name="globe" size={16} />
-          <span>{lang}</span>
-        </button>
+        <div ref={langRef}>
+          <button type="button" className="btn btn-q btn-sm lang" aria-expanded={langOpen} aria-controls="lang-menu" aria-label={t("shell.language", { name: NATIVE[matchLanguage(locale) ?? "en-US"] })} onClick={() => setLangOpen((o) => !o)}>
+            <Icon name="globe" size={16} />
+            <span>{lang}</span>
+          </button>
+          {langOpen ? (
+            // The eight languages, each in its own words; the choice is kept in this browser (T17).
+            <div id="lang-menu" role="group" aria-label={t("shell.languages")} className="dlg acct-menu">
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  className="acct-item"
+                  lang={l}
+                  dir={l === "ar-EG" ? "rtl" : "ltr"}
+                  aria-current={l === locale ? "true" : undefined}
+                  onClick={() => {
+                    setLanguage(l, true);
+                    setLangOpen(false);
+                  }}
+                >
+                  {l === locale ? <Icon name="check" size={16} /> : <span style={{ width: 16 }} />}
+                  {NATIVE[l]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
         {who !== null ? (
           <div ref={menuRef}>
             <button type="button" className="avatar-btn" aria-label={t("shell.account", { name: who })} aria-expanded={open} aria-controls="acct-menu" onClick={() => setOpen((o) => !o)}>
