@@ -2642,6 +2642,8 @@
                   "mp3",
                   "wav",
                   "ogg",
+                  "m4a",
+                  "vtt",
                   "pdf",
                   "office",
                   "zip",

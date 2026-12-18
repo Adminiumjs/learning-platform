@@ -27,6 +27,7 @@ import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
 import Today from "../screens/staff/Today.tsx";
 import Outline from "../screens/staff/Outline.tsx";
+import LessonEditor from "../screens/staff/LessonEditor.tsx";
 import Courses, { loadCourses, type CoursesData } from "../screens/staff/Courses.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
@@ -167,6 +168,8 @@ function walk(b: string): ReactNode | null {
   return m === null ? null : screen(m[1] as Persona, m[2] as StaffView);
 }
 
+/** A lesson's id in the sample, by its title. */
+const lessonId = (title: string) => String(sampleRows()["lessons"]!.find((l) => l["title"] === title)!["id"]);
 /** A course's id in the sample, by its title. */
 const courseId = (title: string) => String(sampleRows()["courses"]!.find((c) => c["title"] === title)!["id"]);
 // T18 peer panels: Daniel's Unit 3 opinion paragraph.
@@ -199,6 +202,10 @@ const BOARDS: Record<string, () => ReactNode> = {
   "e2-fern": () => owned("courses", <E2Fern />, "head"),
   // T15a: E3 the outline of B1 Evenings — Term 1 for its class (P3 E3), and its release dialog for Unit 5.
   e3: () => owned("courses", <Outline port={sampleStaff("daniel")} courseId={courseId("B1 Evenings — Term 1")} />, "daniel"),
+  // T15a: E4 the lesson editor on B1 Evenings' "Making polite requests" (P3 E4), with the comp's text; its link dialog.
+  e4: () => owned("courses", <LessonEditor port={sampleStaff("daniel")} lessonId={lessonId("Making polite requests")} />, "daniel"),
+  "e4-link": () => owned("courses", <LessonEditor port={sampleStaff("daniel")} lessonId={lessonId("Making polite requests")} link />, "daniel"),
+  "e4-work": () => owned("courses", <LessonEditor port={sampleStaff("daniel")} lessonId={lessonId("Complaints")} />, "daniel"),
   "e3-spanish": () => owned("courses", <Outline port={sampleStaff("head")} courseId={courseId("Spanish Starter")} />, "head"),
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
   e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),

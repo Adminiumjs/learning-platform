@@ -127,4 +127,5 @@ export const VIEW_OF_SCREEN = {
   E1: "today",
   E2: "courses",
   E3: "outline",
+  E4: "lessonedit",
 } as const satisfies Record<string, StaffView>;

@@ -233,7 +233,7 @@ export const LESSON_MEDIA: Table = table(
     fk("lesson_id", "lessons", "Lesson"),
     fk("course_id", "courses", "Course"),
     choice("kind", "Kind", { video: "Video", video_link: "Video link", audio: "Audio", captions: "Captions", file: "File" }),
-    text("file", 500, "File", { ...opt, rules: { file: { accept: ["mp4", "webm", "mp3", "wav", "ogg", "pdf", "office", "zip", "text"], maxBytes: 100 * 1024 * 1024 } } }),
+    text("file", 500, "File", { ...opt, rules: { file: { accept: ["mp4", "webm", "mp3", "wav", "ogg", "m4a", "vtt", "pdf", "office", "zip", "text"], maxBytes: 100 * 1024 * 1024 } } }),
     text("link", 500, "Link", { ...opt, rules: { validation: { format: "url" } } }),
     text("captions_language", 16, "Captions language", opt),
     int("seconds", "Length (seconds)", opt),

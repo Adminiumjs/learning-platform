@@ -14,6 +14,7 @@ import { waysFormOf } from "../lib/courses.ts";
 import { moduleRelease, outlineOf } from "../lib/outline.ts";
 import { scopesFor, todayFor } from "../lib/today.ts";
 import { addModule, addPrerequisite, loadOutline, reorder, setDrip, setRelease } from "../screens/staff/Outline.tsx";
+import { addVideoLink, loadLesson, saveLesson, saveWork, setKind, uploadMedia } from "../screens/staff/LessonEditor.tsx";
 import { copyCourse, coursesFor, loadCourses, moveCourse, newCourse, saveDetails, saveWays } from "../screens/staff/Courses.tsx";
 import { loadToday } from "../screens/staff/Today.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
@@ -105,6 +106,53 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           expect((await teacher.rows("courses")).some((c) => c["title"] === "Spanish Starter")).toBe(false);
           const spanish = (await (await at.port("owner")).rows("courses")).find((c) => c["title"] === "Spanish Starter")!;
           await expect(teacher.create("modules", { course_id: spanish["id"], title: "Not mine", position: 9 })).rejects.toThrow();
+        });
+      });
+
+      describe("E4 lesson editor", () => {
+        it("the teacher saves a lesson's text cleaned, links a film, uploads WebVTT captions, makes it an assignment, a quiz, plain", async () => {
+          const teacher = await at.port("teacher");
+          const lessonRow = (await teacher.rows("lessons")).find((l) => l["title"] === "Making polite requests")!;
+          let d = await loadLesson(teacher, lessonRow["id"]);
+          const saved = await saveLesson(teacher, d, "Making polite requests", "## Softer requests\n\n<b>Could you</b> [x](javascript:alert(1))");
+          expect(saved.removed).toBe(3);
+          expect(String(saved.row["body"])).toBe("## Softer requests\n\nCould you x");
+          await addVideoLink(teacher, d, "https://vimeo.com/76979871", t);
+          d = await loadLesson(teacher, lessonRow["id"]);
+          expect(d.media.find((m) => m["kind"] === "video_link")).toMatchObject({ link: "https://player.vimeo.com/video/76979871" });
+          const cap = await uploadMedia(teacher, d, new Blob(["WEBVTT\n\n00:00.000 --> 00:01.000\nHello"], { type: "text/vtt" }), "captions-en.vtt", "captions", t, "en");
+          expect(cap).toMatchObject({ kind: "captions", captions_language: "en" });
+          expect(String(cap["file"])).not.toBe("");
+          const other = (await teacher.rows("lessons")).find((l) => l["course_id"] === lessonRow["course_id"] && l["title"] === "Lesson 13")!;
+          d = await loadLesson(teacher, other["id"]);
+          await setKind(teacher, d, "work", t);
+          d = await loadLesson(teacher, other["id"]);
+          expect(d.assignment).toMatchObject({ kind: "work", lesson_id: other["id"] });
+          expect(d.lesson["kind"]).toBe("assignment");
+          await saveWork(teacher, d.assignment!, { instructions: "An agenda for Friday.", due: "2030-01-15T23:59", points: "20", late: false }, teacher.zone(), t);
+          await setKind(teacher, await loadLesson(teacher, other["id"]), "quiz", t);
+          expect((await loadLesson(teacher, other["id"])).assignment).toMatchObject({ kind: "quiz", points: 20 });
+          await setKind(teacher, await loadLesson(teacher, other["id"]), "plain", t);
+          expect((await loadLesson(teacher, other["id"])).assignment).toBeNull();
+        });
+        it("the assistant is refused every write; the instructor edits their own course's lesson only", async () => {
+          const assistant = await at.port("assistant");
+          const polite = (await assistant.rows("lessons")).find((l) => l["title"] === "Making polite requests")!;
+          const d = await loadLesson(assistant, polite["id"]);
+          await expect(saveLesson(assistant, d, "Mine", "")).rejects.toThrow();
+          await expect(addVideoLink(assistant, d, "https://vimeo.com/76979871", t)).rejects.toThrow();
+          await expect(setKind(assistant, d, "work", t)).rejects.toThrow();
+          // The instructor signs in as Kofi Mensah (Pronunciation Lab).
+          const owner = await at.port("owner");
+          const kofi = (await owner.rows("staff")).find((s) => s["name"] === "Kofi Mensah")!;
+          const instructor = await at.port("instructor");
+          await owner.update("staff", kofi["id"], { user_id: instructor.me().id });
+          const mine = await instructor.rows("lessons");
+          expect(mine.length).toBeGreaterThan(0);
+          expect(mine.some((l) => l["course_id"] === polite["course_id"])).toBe(false);
+          const first = await loadLesson(instructor, mine[0]!["id"]);
+          expect((await saveLesson(instructor, first, String(first.lesson["title"]), "Say each sound twice.")).row).toMatchObject({ body: "Say each sound twice." });
+          await expect(instructor.update("lessons", polite["id"], { body: "Not mine" })).rejects.toThrow();
         });
       });
 

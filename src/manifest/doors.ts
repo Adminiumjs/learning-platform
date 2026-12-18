@@ -162,6 +162,7 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   E1: { title: "Today", roles: ["teacher", "assistant", "instructor", "head", "owner"] },
   E2: { title: "Courses", roles: ["teacher", "instructor", "head", "owner"] },
   E3: { title: "Course outline", roles: ["teacher", "instructor", "head", "owner"] },
+  E4: { title: "Lesson editor", roles: ["teacher", "instructor", "head", "owner"] },
 };
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -188,6 +189,7 @@ const O9 = s("O9", ["owner"]), O10 = s("O10", ["finance", "head"]), O11 = s("O11
 const E1 = s("E1", ["teacher", "assistant", "head"]);
 const E2 = s("E2", ["teacher", "instructor", "head"]);
 const E3 = s("E3", ["teacher", "instructor", "head"]);
+const E4 = s("E4", ["teacher", "instructor", "head"]);
 
 export const STAFF_DOORS: StaffDoor[] = [
   O1.t("Programmes", "programmes"),
@@ -336,6 +338,20 @@ export const STAFF_DOORS: StaffDoor[] = [
   E3.t("Move a release", "class_releases", "update", ["teacher", "head"]),
   E3.t("Live parts", "sessions", "read", ["teacher", "head"]),
   E3.t("Drip from enrolment (LA1)", "courses", "update", ["teacher", "head"]),
+
+  // T15a E4: a lesson of one's own course; media through the staff session (LA33), links to the engine's players (LA3).
+  E4.t("The lesson", "lessons"),
+  E4.t("Title and text (Markdown, sanitised, D47)", "lessons", "update"),
+  E4.t("Its media", "lesson_media"),
+  E4.t("A film, a file, captions (LA33 upload, LA14 types)", "lesson_media", "create"),
+  E4.t("Remove a film or a file", "lesson_media", "delete"),
+  E4.engine("Upload through the staff session (LA33)", "POST /api/v1/files"),
+  E4.engine("Which players the owner switched on (LA3)", "Studio › Settings › Video players"),
+  E4.t("What it is: an assignment, a peer review, a quiz", "assignments", "create"),
+  E4.t("The assignment's brief, due, points", "assignments", "update"),
+  E4.t("Plain again", "assignments", "delete"),
+  E4.t("Locked once work is in", "submissions", "read", ["teacher", "head"]),
+  E4.t("Peer review (T18's panel)", "rubrics", "read"),
 ];
 
 export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];
