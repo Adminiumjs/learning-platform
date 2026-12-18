@@ -18,6 +18,7 @@ import type { Row, StaffMe, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
 import { scaleOf, scaleWords } from "./Gradebook.tsx";
 import { loadPeer, PeerContext, PeerRoster, type PeerData } from "./Peer.tsx";
+import { ALL, CoursePick, inCourse } from "./CoursePick.tsx";
 import { errText, myCourses, nameOf, nowOf, num, rowsIf, same, str, type Reach } from "./teach.ts";
 
 export interface GradingData extends Reach {
@@ -164,6 +165,7 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
   const [peer, setPeer] = useState<PeerData | null>(peerPreload ?? null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(startOpen);
+  const [course, setCourse] = useState<string>(ALL);
   const me = port.me();
   const load = () => {
     setError(null);
@@ -184,7 +186,8 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
   if (error !== null) return <Page title={title}>{<Failed message={error} onRetry={load} />}</Page>;
   if (d === null) return <Page title={title}>{<Loading />}</Page>;
   const zone = port.zone();
-  const queue = queueOf(d, me);
+  const queue = queueOf(d, me).filter((q) => inCourse(course, q.assignment["course_id"]));
+  const picker = <CoursePick courses={myCourses(d, me)} value={course} onPick={(k) => (setCourse(k), setOpen(null))} />;
   const piece = queue.find((q) => q.key === open) ?? queue[0];
   const who = (id: unknown) => nameOf(d.people, id, t("e8.aStudent"));
   const when = (v: string) => `${fmtDay(v, zone)}, ${fmtTime(v, zone)}`;
@@ -217,7 +220,7 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
 
   if (piece === undefined)
     return (
-      <Page title={title}>
+      <Page title={title} picker={picker}>
         {queueCard}
       </Page>
     );
@@ -229,7 +232,7 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
   };
 
   return (
-    <Page title={title}>
+    <Page title={title} picker={picker}>
       <div className="s-cols grade">
         {queueCard}
         <MarkCard key={piece.key} port={port} d={d} piece={piece} who={who(piece.personId)} onSaved={next} />

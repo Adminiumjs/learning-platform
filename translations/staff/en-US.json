@@ -1167,9 +1167,14 @@
   "e10.noAudience": "You have no class or course to announce to.",
   "e10.to": "To",
   "e10.guardiansCopy": "Guardians of students under 18 get a copy.",
-  "e10.reaches": "Reaches {students} students and {guardians} guardians.",
+  "e10.reaches": "Reaches {students} and {guardians}.",
   "e10.sentSaid": "Announcement sent",
   "e10.sent": "Sent",
   "e10.noneSent": "Nothing sent yet.",
-  "e10.counts": "{students} students, {guardians} guardians"
+  "e10.studentOne": "{n} student",
+  "e10.studentMany": "{n} students",
+  "e10.guardianOne": "{n} guardian",
+  "e10.guardianMany": "{n} guardians",
+  "e8.course": "Course",
+  "e8.allCourses": "All my courses"
 }

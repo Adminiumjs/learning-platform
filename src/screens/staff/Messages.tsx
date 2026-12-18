@@ -15,6 +15,7 @@ import { fmtDay, fmtTime } from "../../staff/format.ts";
 import { Avatar, Btn, Card, Chip, Dialog, Failed, Field, Loading, Mono, Note, Tabs } from "../../staff/parts.tsx";
 import type { Row, StaffMe, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
+import { ALL, CoursePick, inCourse } from "./CoursePick.tsx";
 import { classLabel, classStudents, errText, myClasses, myCourses, nameOf, nowOf, rowsIf, same, str, teaches, type Reach } from "./teach.ts";
 
 export interface TalkData extends Reach {
@@ -157,6 +158,9 @@ export function sentOf(d: TalkData, me: StaffMe): Row[] {
     .sort((a, b) => newest(str(a["sent_at"] ?? a["created_at"]), str(b["sent_at"] ?? b["created_at"])));
 }
 
+/** "1 student", "12 students", "1 guardian". */
+export const countWords = (n: number, what: "student" | "guardian", t: T) => t(`e10.${what}${n === 1 ? "One" : "Many"}` as never, { n });
+
 type Tab = "messages" | "announcements";
 
 export default function Messages({ port, preload, tab: startTab = "messages", open: startOpen = null, compose = false }: ScreenProps & { preload?: TalkData; tab?: Tab; open?: string | null; compose?: boolean }) {
@@ -166,6 +170,7 @@ export default function Messages({ port, preload, tab: startTab = "messages", op
   const [tab, setTab] = useState<Tab>(startTab);
   const [open, setOpen] = useState<string | null>(startOpen);
   const [writing, setWriting] = useState(compose);
+  const [course, setCourse] = useState<string>(ALL);
   const me = port.me();
   const load = () => {
     setError(null);
@@ -192,7 +197,8 @@ export default function Messages({ port, preload, tab: startTab = "messages", op
     );
 
   const today = port.today();
-  const inbox = inboxOf(d, me);
+  const inbox = inboxOf(d, me).filter((c) => inCourse(course, c["course_id"]));
+  const picker = <CoursePick courses={myCourses(d, me)} value={course} onPick={(k) => (setCourse(k), setOpen(null))} />;
   const conversation = inbox.find((c) => same(c["id"], open)) ?? inbox[0];
   const unnamed = t("e8.aStudent");
   const canStart = me.can("conversations", "create") && writableStudents(d, me, today).length > 0;
@@ -234,7 +240,7 @@ export default function Messages({ port, preload, tab: startTab = "messages", op
   );
 
   return (
-    <Page title={title} actions={tabs}>
+    <Page title={title} picker={picker} actions={tabs}>
       <div className="s-cols l16">
         {list}
         {conversation === undefined ? <Card>{<p className="sub">{t("e16.pick")}</p>}</Card> : <Thread key={str(conversation["id"])} port={port} d={d} conversation={conversation} onSent={load} />}
@@ -429,7 +435,7 @@ function Announcements({ port, d, onSent }: { port: StaffPort; d: TalkData; onSe
           <Note icon="users-round">{t("e10.guardiansCopy")}</Note>
           {r !== null ? (
             <p className="tiny">
-              {t("e10.reaches", { students: r.students.length, guardians: r.guardians.length })}
+              {t("e10.reaches", { students: countWords(r.students.length, "student", t), guardians: countWords(r.guardians.length, "guardian", t) })}
             </p>
           ) : null}
           <div className="row" style={{ justifyContent: "flex-end" }}>
@@ -479,7 +485,7 @@ function Announcements({ port, d, onSent }: { port: StaffPort; d: TalkData; onSe
               <span className="tiny">
                 {str(row["body"]).slice(0, 60)}
                 {str(row["body"]).length > 60 ? "…" : ""}
-                {rr !== null ? ` · ${t("e10.counts", { students: rr.students.length, guardians: rr.guardians.length })}` : ""}
+                {rr !== null ? ` · ${countWords(rr.students.length, "student", t)}, ${countWords(rr.guardians.length, "guardian", t)}` : ""}
               </span>
             </span>
           </div>

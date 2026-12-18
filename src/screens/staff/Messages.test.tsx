@@ -107,7 +107,7 @@ describe("E10 Announcements", () => {
     const out = await draw("marta", { tab: "announcements" });
     expect(out).toContain("New announcement");
     expect(out).toContain("Guardians of students under 18 get a copy.");
-    expect(out).toContain("Reaches 12 students and 1 guardians.");
+    expect(out).toContain("Reaches 12 students and 1 guardian.");
     expect(out).toContain("Teen B1 — 2026/27");
     expect(out).toContain("Mon 12 Oct, 17:50");
   });

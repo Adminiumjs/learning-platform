@@ -14,6 +14,7 @@ import { fmtDay, fmtTime } from "../../staff/format.ts";
 import { Avatar, Btn, Card, Chip, Failed, Field, Loading, Mono, Note } from "../../staff/parts.tsx";
 import type { Row, StaffMe, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
+import { ALL, CoursePick, inCourse } from "./CoursePick.tsx";
 import { errText, myCourses, nameOf, nowOf, rowsIf, same, str, type Reach } from "./teach.ts";
 
 export interface DiscussionData extends Reach {
@@ -94,6 +95,7 @@ export default function Discussion({ port, preload, open: startOpen = null }: Sc
   const [d, setD] = useState<DiscussionData | null>(preload ?? null);
   const [error, setError] = useState<string | null>(null);
   const [answering, setAnswering] = useState<string | null>(startOpen);
+  const [course, setCourse] = useState<string>(ALL);
   const me = port.me();
   const load = () => {
     setError(null);
@@ -111,10 +113,13 @@ export default function Discussion({ port, preload, open: startOpen = null }: Sc
   if (error !== null) return <Page title={title}>{<Failed message={error} onRetry={load} />}</Page>;
   if (d === null) return <Page title={title}>{<Loading />}</Page>;
   const zone = port.zone();
-  const questions = unanswered(d, me);
-  const reports = reportsOf(d, me);
+  const questions = unanswered(d, me).filter((p) => inCourse(course, p["course_id"]));
+  const postCourse = (r: Row) => d.posts.find((p) => same(p["id"], r["post_id"]))?.["course_id"];
+  const all = reportsOf(d, me);
+  const reports = { open: all.open.filter((r) => inCourse(course, postCourse(r))), decided: all.decided.filter((r) => inCourse(course, postCourse(r))) };
+  const picker = <CoursePick courses={myCourses(d, me)} value={course} onPick={setCourse} />;
   const lesson = (id: unknown) => str(d.lessons.find((l) => same(l["id"], id))?.["title"]);
-  const course = (id: unknown) => str(d.courses.find((c) => same(c["id"], id))?.["title"]);
+  const courseTitle = (id: unknown) => str(d.courses.find((c) => same(c["id"], id))?.["title"]);
   const unnamed = t("e8.aStudent");
   const when = (v: unknown) => `${fmtDay(str(v), zone)} ${fmtTime(str(v), zone)}`;
 
@@ -132,7 +137,7 @@ export default function Discussion({ port, preload, open: startOpen = null }: Sc
                 <Mono>{when(p["created_at"])}</Mono>
               </span>
             </div>
-            <p className="tiny">{p["lesson_id"] !== null && p["lesson_id"] !== undefined ? lesson(p["lesson_id"]) : p["room_id"] !== null && p["room_id"] !== undefined ? t("e9.room") : t("e9.classDiscussion")} · {course(p["course_id"])}</p>
+            <p className="tiny">{p["lesson_id"] !== null && p["lesson_id"] !== undefined ? lesson(p["lesson_id"]) : p["room_id"] !== null && p["room_id"] !== undefined ? t("e9.room") : t("e9.classDiscussion")} · {courseTitle(p["course_id"])}</p>
             <p>{str(p["body"])}</p>
             {answering === str(p["id"]) ? (
               <AnswerForm port={port} post={p} onClose={() => setAnswering(null)} onDone={load} />
@@ -185,7 +190,7 @@ export default function Discussion({ port, preload, open: startOpen = null }: Sc
       <Card title={t("e9.reviews")}>
         <p className="tiny">{t("e9.reviewsInForms")}</p>
         {myCourses(d, me)
-          .filter((c) => c["state"] === "published")
+          .filter((c) => c["state"] === "published" && inCourse(course, c["id"]))
           .map((c) => (
             <div key={str(c["id"])} className="row">
               <span className="grow">{str(c["title"])}</span>
@@ -197,7 +202,7 @@ export default function Discussion({ port, preload, open: startOpen = null }: Sc
   );
 
   return (
-    <Page title={title}>
+    <Page title={title} picker={picker}>
       <div className="s-cols even">
         {qCard}
         {rCard}
