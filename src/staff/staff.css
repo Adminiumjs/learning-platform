@@ -10,8 +10,8 @@
 .lp .tbl-box.boxed { border: 1px solid var(--border); border-radius: var(--radius-card); }
 /* T15a E7: the live panel, 440 px beside the call (CD197); the whole window when it is narrower. */
 .lp.staff-live { min-height: 100vh; background: var(--bg); display: flex; flex-direction: row; justify-content: center; align-items: flex-start; }
-.lp .live-panel { width: 100%; max-width: 440px; display: flex; flex-direction: column; background: var(--bg); align-self: flex-start; }
-@media (min-width: 481px) { .lp .live-panel { border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; margin: 16px 0; } }
+.lp .e7-panel { width: 100%; max-width: 440px; display: flex; flex-direction: column; background: var(--bg); align-self: flex-start; }
+@media (min-width: 481px) { .lp .e7-panel { border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; margin: 16px 0; } }
 /* T15a: the comps' `table` draws no box unless asked (`box: true`); the customer side's `.tbl-box` does. */
 .lp.staff .tbl-box:not(.boxed) { border: none; border-radius: 0; }
 .lp .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }

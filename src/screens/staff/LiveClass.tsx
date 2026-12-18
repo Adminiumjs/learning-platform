@@ -133,7 +133,7 @@ export default function LiveClass({ port, preload, sessionId, now: at, open: sta
 
   const wrap = (body: React.ReactNode, head?: React.ReactNode) => (
     <div className="lp staff-live" data-theme={theme} data-phone="true" dir={dir} lang={locale}>
-      <main className="live-panel" aria-label={t("e7.panel")}>
+      <main className="e7-panel" aria-label={t("e7.panel")}>
         {head}
         <div className="col" style={{ padding: 14, gap: 12 }}>
           {body}

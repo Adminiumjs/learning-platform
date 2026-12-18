@@ -52,8 +52,8 @@ const nop = () => undefined;
 const all = () => true;
 
 /** A screen as the person sees it, on the sample. */
-function screen(persona: Persona, view: StaffView): ReactNode {
-  staff.set({ port: sampleStaff(persona), view, school: SCHOOL, theme, embedded: q.get("embedded") === "1" });
+function screen(persona: Persona, view: StaffView, rest: string | null = null): ReactNode {
+  staff.set({ port: sampleStaff(persona), view, rest, school: SCHOOL, theme, embedded: q.get("embedded") === "1" });
   return <StaffApp />;
 }
 
@@ -188,8 +188,9 @@ const setUp = (n: number) => {
 
 /** The slice-14 walk: `walk-<persona>-<view>`, the real app as that person on that screen (never as an admin). */
 function walk(b: string): ReactNode | null {
-  const m = /^walk-([a-z]+)-([a-z]+)$/.exec(b);
-  return m === null ? null : screen(m[1] as Persona, m[2] as StaffView);
+  // T15a: a screen reached with an id takes it after the view (`walk-daniel-outline-7`).
+  const m = /^walk-([a-z]+)-([a-z]+)(?:-([A-Za-z0-9_]+))?$/.exec(b);
+  return m === null ? null : screen(m[1] as Persona, m[2] as StaffView, m[3] ?? null);
 }
 
 /** An assignment's id in the sample, by its title. */
