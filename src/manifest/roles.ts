@@ -196,7 +196,7 @@ export const ROLES = [
     modules: ["creator", "academy", "school"],
     permissions: TEACHER_PERMISSIONS,
     limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, ...TALK_ROWS, "courses", "classes", "reports", "certificates"], {
-      // E6 (T15b): a student's extra time is all a teacher writes on a class place; the place itself is the office's (D43).
+      // E5 (T15a), E6 (T15b): a student's extra time is all a teacher writes on a class place; the place is the office's (D43).
       class_members: { writable: ["extra_time"] },
       // E13 (T15b): a teacher marks a note seen; the note is the student's or the guardian's.
       absence_notes: { writable: ["seen_by", "seen_at"] },
@@ -213,8 +213,6 @@ export const ROLES = [
       },
       // Revoking is all a teacher writes on a certificate (E14s).
       certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
-      // A student's extra time is all a teacher writes on a class place (E5, T15a); the place itself is the office's.
-      class_members: { writable: ["extra_time"] },
     }),
   },
   {
