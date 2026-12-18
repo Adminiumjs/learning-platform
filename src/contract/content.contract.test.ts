@@ -11,7 +11,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
 import { waysFormOf } from "../lib/courses.ts";
+import { moduleRelease, outlineOf } from "../lib/outline.ts";
 import { scopesFor, todayFor } from "../lib/today.ts";
+import { addModule, addPrerequisite, loadOutline, reorder, setDrip, setRelease } from "../screens/staff/Outline.tsx";
 import { copyCourse, coursesFor, loadCourses, moveCourse, newCourse, saveDetails, saveWays } from "../screens/staff/Courses.tsx";
 import { loadToday } from "../screens/staff/Today.tsx";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
@@ -62,6 +64,47 @@ describe.skipIf(why !== null)(`the content screens on a built Adminium${why === 
           await expect(port.rows("people")).rejects.toThrow();
           const d = await loadToday(port);
           expect(d.people).toEqual([]);
+        });
+      });
+
+      describe("E3 outline", () => {
+        it("the teacher adds a module, reorders lessons, releases Unit 5 to the class, adds a prerequisite, sets the drip", async () => {
+          const teacher = await at.port("teacher");
+          const b1 = (await teacher.rows("courses")).find((c) => c["title"] === "B1 Evenings — Term 1")!;
+          let d = await loadOutline(teacher, b1["id"]);
+          expect(d.classes.map((c) => c["name"])).toEqual(["B1 Evenings"]);
+          const m = await addModule(teacher, d, `Unit 11 ${engine}`);
+          expect(m).toMatchObject({ course_id: b1["id"], position: 11 });
+          d = await loadOutline(teacher, b1["id"]);
+          const unit4 = outlineOf(d)[3]!.lessons;
+          await reorder(teacher, "lessons", unit4, unit4[2]!["id"], unit4[0]!["id"]);
+          d = await loadOutline(teacher, b1["id"]);
+          expect(outlineOf(d)[3]!.lessons.map((l) => l["title"])).toEqual(["Complaints", "Polite requests", "Making polite requests"]);
+          const classId = String(d.classes[0]!["id"]);
+          const unit5 = outlineOf(d)[4]!.lessons;
+          await setRelease(teacher, d, unit5, classId, "2030-01-10T18:00:00.000Z");
+          d = await loadOutline(teacher, b1["id"]);
+          expect(moduleRelease(d, outlineOf(d)[4]!.lessons, classId, new Date().toISOString())).toEqual({ kind: "opens", at: "2030-01-10T18:00:00.000Z" });
+          const opinions = d.lessons.find((l) => l["title"] === "Opinions")!;
+          expect(await addPrerequisite(teacher, d, unit5[0]!["id"], opinions["id"], t)).toMatchObject({ needs_lesson_id: opinions["id"] });
+          await setDrip(teacher, d.course, 7);
+          expect((await teacher.rows("courses")).find((c) => c["id"] === b1["id"])).toMatchObject({ drip_days: 7 });
+          await setDrip(teacher, d.course, null);
+        });
+        it("the assistant reads it and changes nothing; the instructor releases nothing to a class; nobody reaches another's course", async () => {
+          const assistant = await at.port("assistant");
+          const b1 = (await assistant.rows("courses")).find((c) => c["title"] === "B1 Evenings — Term 1")!;
+          const d = await loadOutline(assistant, b1["id"]);
+          expect(d.lessons.length).toBeGreaterThan(20);
+          await expect(addModule(assistant, d, "Mine")).rejects.toThrow();
+          await expect(assistant.create("class_releases", { class_id: d.classes[0]!["id"], lesson_id: d.lessons[0]!["id"], opens_at: "2030-01-01T00:00:00.000Z" })).rejects.toThrow();
+          const instructor = await at.port("instructor");
+          await expect(instructor.create("class_releases", { class_id: d.classes[0]!["id"], lesson_id: d.lessons[0]!["id"], opens_at: "2030-01-01T00:00:00.000Z" })).rejects.toThrow();
+          // Daniel teaches no Spanish Starter: Adminium gives him none of its rows.
+          const teacher = await at.port("teacher");
+          expect((await teacher.rows("courses")).some((c) => c["title"] === "Spanish Starter")).toBe(false);
+          const spanish = (await (await at.port("owner")).rows("courses")).find((c) => c["title"] === "Spanish Starter")!;
+          await expect(teacher.create("modules", { course_id: spanish["id"], title: "Not mine", position: 9 })).rejects.toThrow();
         });
       });
 

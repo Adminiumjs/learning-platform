@@ -30,4 +30,5 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   // T15a: the teachers' content screens.
   today: lazy(() => import("../screens/staff/Today.tsx")),
   courses: lazy(() => import("../screens/staff/Courses.tsx")),
+  outline: lazy(() => import("../screens/staff/Outline.tsx")),
 };

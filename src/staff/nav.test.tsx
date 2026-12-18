@@ -23,7 +23,7 @@ describe("the staff menus", () => {
   it("each O screen is in the menu of exactly the roles the plan gives it (set-up: the owner, from Settings)", () => {
     for (const [screen, view] of Object.entries(VIEW_OF_SCREEN)) {
       const plan = [...STAFF_SCREENS[screen as StaffScreen]!.roles].sort();
-      const menu = ROLE_KEYS.filter((r) => (view === "setup" ? r === "owner" : sees(r, view))).sort();
+      const menu = ROLE_KEYS.filter((r) => (view === "setup" ? r === "owner" : sees(r, menuViewOf(view)))).sort();
       expect(menu, `${screen} ${view}`).toEqual(plan);
     }
   });

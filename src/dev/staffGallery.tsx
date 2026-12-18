@@ -26,6 +26,7 @@ import Settings from "../screens/staff/Settings.tsx";
 import Certificates from "../screens/staff/Certificates.tsx";
 import Gradebook from "../screens/staff/Gradebook.tsx";
 import Today from "../screens/staff/Today.tsx";
+import Outline from "../screens/staff/Outline.tsx";
 import Courses, { loadCourses, type CoursesData } from "../screens/staff/Courses.tsx";
 import { loadPeer, PeerContext, PeerRoster, PeerSettings } from "../screens/staff/Peer.tsx";
 import { ClassRecordings, loadRecordings, RecordingAdd } from "../screens/staff/Recordings.tsx";
@@ -196,6 +197,9 @@ const BOARDS: Record<string, () => ReactNode> = {
   "e2-certificates": () => owned("courses", <Courses port={sampleStaff("daniel")} tab="certificates" />, "daniel"),
   "e2-io": () => owned("courses", <Courses port={sampleStaff("head")} tab="io" />, "head"),
   "e2-fern": () => owned("courses", <E2Fern />, "head"),
+  // T15a: E3 the outline of B1 Evenings — Term 1 for its class (P3 E3), and its release dialog for Unit 5.
+  e3: () => owned("courses", <Outline port={sampleStaff("daniel")} courseId={courseId("B1 Evenings — Term 1")} />, "daniel"),
+  "e3-spanish": () => owned("courses", <Outline port={sampleStaff("head")} courseId={courseId("Spanish Starter")} />, "head"),
   // T18: E15 Gradebook (Daniel's B1 Evenings; Marta's Teen B1 with paper marks), its two dialogs.
   e15: () => owned("gradebook", <Gradebook port={sampleStaff("daniel")} />, "daniel"),
   "e15-marta": () => owned("gradebook", <Gradebook port={sampleStaff("marta")} courseId={courseId("Teen B1 — 2026/27")} />, "marta"),

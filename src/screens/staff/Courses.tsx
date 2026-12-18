@@ -210,8 +210,8 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
         </Btn>
       ) : (
         <span className="row" style={{ gap: 4 }}>
-          {mayMake ? <IconBtn icon="copy" label={t("e2.copy", { course: str(c["title"]) })} kind="quiet" disabled={busy} onClick={() => act(() => copyCourse(port, c["id"], nowOf(port), t), t("e2.copied", { course: str(c["title"]) }))} /> : null}
-          <IconBtn icon="ellipsis" label={t("e2.more", { course: str(c["title"]) })} kind="quiet" onClick={() => pick(c)} />
+          {mayMake ? <IconBtn icon="copy" label={t("e2.copy", { course: str(c["title"]) })} kind="quiet" className="btn btn-q btn-sm" disabled={busy} onClick={() => act(() => copyCourse(port, c["id"], nowOf(port), t), t("e2.copied", { course: str(c["title"]) }))} /> : null}
+          <IconBtn icon="ellipsis" label={t("e2.more", { course: str(c["title"]) })} kind="quiet" className="btn btn-q btn-sm" onClick={() => pick(c)} />
         </span>
       ),
     ];

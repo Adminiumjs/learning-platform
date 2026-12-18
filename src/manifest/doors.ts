@@ -161,6 +161,7 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   // T15a: the teachers' content screens (the comps' Teach › Today and Content › Courses).
   E1: { title: "Today", roles: ["teacher", "assistant", "instructor", "head", "owner"] },
   E2: { title: "Courses", roles: ["teacher", "instructor", "head", "owner"] },
+  E3: { title: "Course outline", roles: ["teacher", "instructor", "head", "owner"] },
 };
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -186,6 +187,7 @@ const O5 = s("O5", ["finance", "head"]), O6 = s("O6", ["finance", "head"]), O7 =
 const O9 = s("O9", ["owner"]), O10 = s("O10", ["finance", "head"]), O11 = s("O11", ["owner"]);
 const E1 = s("E1", ["teacher", "assistant", "head"]);
 const E2 = s("E2", ["teacher", "instructor", "head"]);
+const E3 = s("E3", ["teacher", "instructor", "head"]);
 
 export const STAFF_DOORS: StaffDoor[] = [
   O1.t("Programmes", "programmes"),
@@ -316,6 +318,24 @@ export const STAFF_DOORS: StaffDoor[] = [
   E2.t("Certificates (T18's panel)", "courses", "update", ["teacher", "head"]),
   E2.engine("Export and import (T18's panel; files through LA33)", "files"),
   E2.t("The FernUSG switch (§4.7)", "courses", "update", ["head"]),
+
+  // T15a E3: the outline of a course of one's own; releases per class are the class's teachers' (LA1).
+  E3.t("Modules", "modules"),
+  E3.t("Add a module", "modules", "create"),
+  E3.t("Reorder modules", "modules", "update"),
+  E3.t("Lessons", "lessons"),
+  E3.t("Add a lesson", "lessons", "create"),
+  E3.t("Reorder lessons; a course's own lesson dates", "lessons", "update"),
+  E3.t("Delete a lesson", "lessons", "delete"),
+  E3.t("Prerequisites", "lesson_prerequisites"),
+  E3.t("Add a prerequisite", "lesson_prerequisites", "create"),
+  E3.t("Remove a prerequisite", "lesson_prerequisites", "delete"),
+  E3.t("The course's classes", "classes", "read", ["teacher", "head"]),
+  E3.t("Releases per class", "class_releases", "read", ["teacher", "head"]),
+  E3.t("Release a module to a class", "class_releases", "create", ["teacher", "head"]),
+  E3.t("Move a release", "class_releases", "update", ["teacher", "head"]),
+  E3.t("Live parts", "sessions", "read", ["teacher", "head"]),
+  E3.t("Drip from enrolment (LA1)", "courses", "update", ["teacher", "head"]),
 ];
 
 export const STAFF_WAIT_REASONS = ["T17", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings"];
