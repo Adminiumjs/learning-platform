@@ -68,7 +68,7 @@ describe.skipIf(why !== null)(`T15b's teaching screens on a built Adminium${why 
         it("the office offers German A2's first place and moves Lucas to a Saturday group; the teacher may not offer", async () => {
           const office = await at.port("office");
           const b1 = (await loadClasses(office)).classes.find((c) => c["name"] === "B1 Evenings")!;
-          const saturday = await office.create("classes", { name: `B1 Evenings — Saturday ${engine}`, course_id: b1["course_id"], term_id: b1["term_id"], state: "running" });
+          const saturday = await office.create("classes", { name: `B1 Evenings — Saturday ${engine}`, course_id: b1["course_id"], term_id: b1["term_id"], state: "planned" });
           const d = await loadClasses(office);
           const german = factsOf(d, d.classes.find((c) => c["name"] === "German A2 Intensive")!["id"], today)!;
           const first = waitingOf(d, german)[0]!;
@@ -109,7 +109,10 @@ describe.skipIf(why !== null)(`T15b's teaching screens on a built Adminium${why 
           expect(markOf(d, s1["id"], aylin["id"])).toBe("late");
           const assistant = await at.port("assistant");
           const ad = await loadAttendance(assistant);
-          expect(myClasses(ad, assistant.me()).map((c) => c["name"])).toEqual(["B1 Evenings"]);
+          // B1 Evenings and the office's new Saturday group (the same course); no other teacher's class.
+          const hers = myClasses(ad, assistant.me()).map((c) => String(c["name"]));
+          expect(hers).toContain("B1 Evenings");
+          expect(hers.every((n) => n.startsWith("B1 Evenings"))).toBe(true);
           await markAttendance(assistant, ad, s1["id"], aylin["id"], "present");
           expect(markOf(await loadAttendance(teacher), s1["id"], aylin["id"])).toBe("present");
           const office = await at.port("office");

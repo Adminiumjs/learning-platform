@@ -169,7 +169,7 @@ const t15Daniel = sampleStaff("daniel");
 const t15DanielAll = await loadClassesAll(t15Daniel);
 const t15Rui = sampleStaff("rui");
 const t15B1 = t15DanielAll.classes.classes.find((c) => c["name"] === "B1 Evenings")!;
-await t15Rui.create("classes", { name: "B1 Evenings — Saturday group", course_id: t15B1["course_id"], term_id: t15B1["term_id"], state: "running" });
+await t15Rui.create("classes", { name: "B1 Evenings — Saturday group", course_id: t15B1["course_id"], term_id: t15B1["term_id"], state: "planned" });
 const t15RuiAll = await loadClassesAll(t15Rui);
 const t15Person = (name: string) => String(t15DanielAll.people.people.find((p) => p["name"] === name)!["id"]);
 const t15Class = (name: string) => String(t15DanielAll.classes.classes.find((c) => c["name"] === name)!["id"]);

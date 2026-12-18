@@ -122,7 +122,7 @@ describe("E6's writes, each as the role that makes it", () => {
     const port = sampleStaff("rui");
     const b1 = (await loadClasses(port)).classes.find((c) => c["name"] === "B1 Evenings")!;
     // The office opens a second group of the course first (the sample keeps one class a course).
-    const saturday = await port.create("classes", { name: "B1 Evenings — Saturday group", course_id: b1["course_id"], term_id: b1["term_id"], state: "running" });
+    const saturday = await port.create("classes", { name: "B1 Evenings — Saturday group", course_id: b1["course_id"], term_id: b1["term_id"], state: "planned" });
     const d = await loadClasses(port);
     const f = factsOf(d, b1["id"], TODAY)!;
     expect(moveTargets(d, f).map((c) => c["name"])).toEqual(["B1 Evenings — Saturday group"]);
