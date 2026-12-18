@@ -95,7 +95,7 @@ function Confirmed({ school, title, done, onCourse }: { school: School; title: s
 }
 
 function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol, onCourse }: EnrolProps & { offer: Offer }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const m = useMoney(school);
   const [parts, setParts] = useState(offer.parts !== null);
   const [startNow, setStartNow] = useState(false);

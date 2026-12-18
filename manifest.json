@@ -16065,6 +16065,31 @@
       }
     }
   ],
+  "legal": {
+    "kinds": [
+      "legal_notice",
+      "privacy",
+      "terms",
+      "withdrawal_info",
+      "accessibility"
+    ],
+    "whenEu": [
+      "withdrawal_info"
+    ],
+    "eu": {
+      "table": "settings",
+      "column": "eu_on"
+    },
+    "identity": {
+      "table": "settings",
+      "name": "school_name",
+      "address": [
+        "address"
+      ],
+      "email": "email",
+      "phone": "phone"
+    }
+  },
   "outbox": {
     "table": "outbox",
     "columns": {
