@@ -63,7 +63,7 @@ export function classStudents(classId: unknown, members: readonly Row[], people:
   return people.filter((p) => ids.has(str(p["id"]))).sort(byName);
 }
 
-/** A name, or the instructor's "A student" (they read no people, D50: LA37). */
+/** A name, or the instructor's "A student" (they read no people, D50: LA39). */
 export function nameOf(people: readonly Row[], id: unknown, unnamed: string): string {
   return str(people.find((p) => same(p["id"], id))?.["name"]) || unnamed;
 }
