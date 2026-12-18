@@ -75,10 +75,16 @@ export const ENROLMENTS: Table = table(
       retired: "The course was retired",
     }, opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
-    // Completion is computed on the server (D46, LA9).
+    // How far the learner is (D46): counted by the school today; a rollup of `progress` waits on a progress row that
+    // names its enrolment, which a learner's own save cannot be trusted to write (new ask LA34).
     int("lessons_done", "Lessons completed", { default: 0 }),
     int("lessons_of", "Lessons", { default: 0 }),
-    at("completed_at", "Completed", opt),
+    // Complete once every lesson of a course that has lessons is done: worked out by Adminium in the write that moves
+    // `lessons_done`, so the certificate is made (LA32, `issues.ts`).
+    int("complete", "Complete", {
+      rules: { formula: { if: [{ and: [{ gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] } },
+    }),
+    at("completed_at", "Completed", { ...opt, rules: stampNow("complete", [1]) }),
   ],
   { unique: [["person_id", "course_id"]] },
 );
@@ -178,14 +184,18 @@ export const PROGRESS: Table = table(
   [
     id,
     fk("person_id", "people", "Student"),
-    fk("course_id", "courses", "Course"),
+    // The lesson's course, copied by Adminium: a learner names the lesson, never the course.
+    fk("course_id", "courses", "Course", false, { rules: { copy: { via: "lesson_id", from: "course_id" } } }),
     fk("lesson_id", "lessons", "Lesson"),
-    int("seconds", "Time on it (seconds)", { default: 0 }),
-    int("position", "Resume at (seconds)", { default: 0 }),
+    int("seconds", "Time on it (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
+    int("position", "Resume at (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
     // The student's own tick: counts for progress, never for money (D46).
     at("marked_done_at", "Marked done", opt),
-    // Counted by the server: time on it, or a passed check.
-    at("completed_at", "Completed", opt),
+    // The lesson's length, copied in; reached once seven tenths of it was watched (D46, the school's default share).
+    int("minutes", "Lesson length (minutes)", { ...opt, rules: { copy: { via: "lesson_id", from: "minutes" } } }),
+    int("reached", "Watched enough", { rules: { formula: { if: [{ gte: [{ coalesce: ["seconds", 0] }, { mul: [{ coalesce: ["minutes", 0] }, 42] }] }, 1, 0] } } }),
+    // Stamped by the server the first time the lesson was watched enough (LA9): never written by a browser (D43, D46).
+    at("completed_at", "Completed", { ...opt, rules: stampNow("reached", [1]) }),
     choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),
     at("seen_at", "Last seen", opt),
   ],
@@ -204,10 +214,12 @@ export const NOTES: Table = table(
     id,
     createdAt,
     fk("person_id", "people", "Student"),
-    fk("course_id", "courses", "Course"),
+    fk("course_id", "courses", "Course", false, { rules: { copy: { via: "lesson_id", from: "course_id" } } }),
     fk("lesson_id", "lessons", "Lesson"),
     int("at_second", "At (seconds)", opt),
     longText("body", "Note", false),
+    // Taken back by the learner (S8): the row stays, out of their list.
+    at("removed_at", "Removed", opt),
   ],
 );
 
@@ -220,7 +232,8 @@ export const APPROVALS: Table = table(
     id,
     createdAt,
     fk("student_id", "people", "Student"),
-    fk("guardian_id", "people", "Guardian"),
+    // The guardian who answered (stamped by Adminium when a guardian's session does, LA10).
+    fk("guardian_id", "people", "Guardian", true),
     fk("offer_id", "offers", "Offer", true),
     fk("course_id", "courses", "Course", true),
     choice("state", "Status", { waiting: "Waiting", approved: "Approved", refused: "Refused", expired: "Expired" }, {

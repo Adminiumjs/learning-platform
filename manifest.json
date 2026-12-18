@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.14",
+    "minAdminiumVersion": "0.4.0-rc.17",
     "engines": [
       "sqlite",
       "postgres",
@@ -4912,6 +4912,21 @@
             }
           },
           {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Title"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "class_id",
+                "from": "name"
+              }
+            }
+          },
+          {
             "ref": "starts_at",
             "type": "timestamptz",
             "label": {
@@ -4924,6 +4939,34 @@
             "label": {
               "en-US": "Ends"
             }
+          },
+          {
+            "ref": "code",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Session code"
+            },
+            "nullable": true,
+            "rules": {
+              "code": {
+                "length": 6,
+                "renew": {
+                  "on": {
+                    "column": "code_opened_at",
+                    "changed": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "code_opened_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Code shown"
+            },
+            "nullable": true
           },
           {
             "ref": "meeting_link",
@@ -5008,7 +5051,24 @@
             "cancelled": [
               "planned"
             ]
-          }
+          },
+          "actions": [
+            {
+              "id": "show-code",
+              "label": {
+                "en-US": "Show the code"
+              },
+              "set": {
+                "code_opened_at": {
+                  "now": true
+                }
+              },
+              "in": [
+                "planned",
+                "live"
+              ]
+            }
+          ]
         },
         "belongs": [
           {
@@ -5153,6 +5213,12 @@
             "references": "classes",
             "label": {
               "en-US": "Class"
+            },
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "class_id"
+              }
             }
           },
           {
@@ -5230,7 +5296,18 @@
             "label": {
               "en-US": "Saw the recording notice"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "by",
+                  "values": [
+                    "code"
+                  ]
+                }
+              }
+            }
           }
         ],
         "unique": [
@@ -5837,6 +5914,15 @@
             "nullable": true
           },
           {
+            "ref": "enrolment_id",
+            "type": "fk",
+            "references": "enrolments",
+            "label": {
+              "en-US": "Enrolment"
+            },
+            "nullable": true
+          },
+          {
             "ref": "title",
             "type": "text",
             "maxLength": 140,
@@ -6169,12 +6255,69 @@
             "default": 0
           },
           {
+            "ref": "complete",
+            "type": "int",
+            "label": {
+              "en-US": "Complete"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "lessons_of",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              "lessons_done",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "lessons_of",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "completed_at",
             "type": "timestamptz",
             "label": {
               "en-US": "Completed"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "complete",
+                  "values": [
+                    1
+                  ]
+                }
+              }
+            }
           }
         ],
         "unique": [
@@ -6723,6 +6866,12 @@
             "references": "courses",
             "label": {
               "en-US": "Course"
+            },
+            "rules": {
+              "copy": {
+                "via": "lesson_id",
+                "from": "course_id"
+              }
             }
           },
           {
@@ -6739,7 +6888,13 @@
             "label": {
               "en-US": "Time on it (seconds)"
             },
-            "default": 0
+            "default": 0,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 86400
+              }
+            }
           },
           {
             "ref": "position",
@@ -6747,7 +6902,13 @@
             "label": {
               "en-US": "Resume at (seconds)"
             },
-            "default": 0
+            "default": 0,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 86400
+              }
+            }
           },
           {
             "ref": "marked_done_at",
@@ -6758,12 +6919,73 @@
             "nullable": true
           },
           {
+            "ref": "minutes",
+            "type": "int",
+            "label": {
+              "en-US": "Lesson length (minutes)"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "lesson_id",
+                "from": "minutes"
+              }
+            }
+          },
+          {
+            "ref": "reached",
+            "type": "int",
+            "label": {
+              "en-US": "Watched enough"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      {
+                        "coalesce": [
+                          "seconds",
+                          0
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "coalesce": [
+                              "minutes",
+                              0
+                            ]
+                          },
+                          42
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "completed_at",
             "type": "timestamptz",
             "label": {
               "en-US": "Completed"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "reached",
+                  "values": [
+                    1
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "completed_by",
@@ -6847,6 +7069,12 @@
             "references": "courses",
             "label": {
               "en-US": "Course"
+            },
+            "rules": {
+              "copy": {
+                "via": "lesson_id",
+                "from": "course_id"
+              }
             }
           },
           {
@@ -6871,6 +7099,14 @@
             "label": {
               "en-US": "Note"
             }
+          },
+          {
+            "ref": "removed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Removed"
+            },
+            "nullable": true
           }
         ],
         "belongs": [
@@ -6916,7 +7152,8 @@
             "references": "people",
             "label": {
               "en-US": "Guardian"
-            }
+            },
+            "nullable": true
           },
           {
             "ref": "offer_id",
@@ -8412,6 +8649,15 @@
             "nullable": true
           },
           {
+            "ref": "country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Payer's country (from the payment service)"
+            },
+            "nullable": true
+          },
+          {
             "ref": "refunded",
             "type": "money",
             "label": {
@@ -8463,6 +8709,156 @@
           }
         ],
         "keyField": "ref",
+        "keep": {
+          "law": "tax"
+        }
+      },
+      {
+        "ref": "money_events",
+        "label": {
+          "en-US": "Money event"
+        },
+        "labelPlural": {
+          "en-US": "Money events"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "payment_id",
+            "type": "fk",
+            "references": "payments",
+            "label": {
+              "en-US": "Payment"
+            }
+          },
+          {
+            "ref": "ref",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Reference"
+            },
+            "unique": true
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "refund",
+              "refund_undone",
+              "dispute_opened",
+              "dispute_won",
+              "dispute_lost"
+            ],
+            "label": {
+              "en-US": "Event"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "refund": {
+                    "en-US": "Refund"
+                  },
+                  "refund_undone": {
+                    "en-US": "Refund undone"
+                  },
+                  "dispute_opened": {
+                    "en-US": "Dispute opened"
+                  },
+                  "dispute_won": {
+                    "en-US": "Dispute won"
+                  },
+                  "dispute_lost": {
+                    "en-US": "Dispute lost"
+                  }
+                },
+                "tones": {
+                  "refund": "neutral",
+                  "refund_undone": "info",
+                  "dispute_opened": "danger",
+                  "dispute_won": "pos",
+                  "dispute_lost": "danger"
+                }
+              }
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "money",
+            "label": {
+              "en-US": "Amount"
+            }
+          },
+          {
+            "ref": "at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "When the money moved"
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "source",
+            "type": "enum",
+            "enum": [
+              "staff",
+              "member",
+              "app",
+              "auto",
+              "provider",
+              "dispute"
+            ],
+            "label": {
+              "en-US": "By"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "staff": {
+                    "en-US": "Staff"
+                  },
+                  "member": {
+                    "en-US": "The member"
+                  },
+                  "app": {
+                    "en-US": "The app"
+                  },
+                  "auto": {
+                    "en-US": "Automatic"
+                  },
+                  "provider": {
+                    "en-US": "The payment service"
+                  },
+                  "dispute": {
+                    "en-US": "A dispute"
+                  }
+                }
+              }
+            }
+          }
+        ],
         "keep": {
           "law": "tax"
         }
@@ -11693,6 +12089,7 @@
   "roles": [
     {
       "key": "teacher",
+      "secondFactor": true,
       "name": "Teacher",
       "modules": [
         "creator",
@@ -12190,6 +12587,7 @@
     },
     {
       "key": "instructor",
+      "secondFactor": true,
       "name": "Open-teaching instructor",
       "modules": [
         "creator"
@@ -12380,6 +12778,7 @@
     },
     {
       "key": "assistant",
+      "secondFactor": true,
       "name": "Assistant",
       "modules": [
         "academy",
@@ -12557,6 +12956,7 @@
     },
     {
       "key": "office",
+      "secondFactor": true,
       "name": "School office",
       "modules": [
         "academy",
@@ -12628,6 +13028,7 @@
         "table:@reviews_seen:read",
         "table:@purchases:read",
         "table:@payments:read",
+        "table:@money_events:read",
         "table:@withdrawals:read",
         "table:@share_rules:read",
         "table:@referrals:read",
@@ -12717,6 +13118,7 @@
         "table:@announcements:update",
         "table:@announcements:delete",
         "table:@payments:create",
+        "holds:@:enrol",
         "memberships:@:manage",
         "table:@memberships:update",
         "table:@people:read_pii",
@@ -12749,6 +13151,7 @@
     },
     {
       "key": "finance",
+      "secondFactor": true,
       "name": "Finance",
       "permissions": [
         "app:@:staff",
@@ -12816,6 +13219,7 @@
         "table:@reviews_seen:read",
         "table:@purchases:read",
         "table:@payments:read",
+        "table:@money_events:read",
         "table:@withdrawals:read",
         "table:@share_rules:read",
         "table:@referrals:read",
@@ -12870,6 +13274,7 @@
     },
     {
       "key": "head",
+      "secondFactor": true,
       "name": "Head of school",
       "permissions": [
         "app:@:staff",
@@ -12937,6 +13342,7 @@
         "table:@reviews_seen:read",
         "table:@purchases:read",
         "table:@payments:read",
+        "table:@money_events:read",
         "table:@withdrawals:read",
         "table:@share_rules:read",
         "table:@referrals:read",
@@ -13142,6 +13548,7 @@
         "table:@plan_courses:create",
         "table:@plan_courses:update",
         "table:@plan_courses:delete",
+        "holds:@:enrol",
         "memberships:@:manage",
         "table:@memberships:update",
         "table:@people:read_pii",
@@ -13343,6 +13750,23 @@
       "then": "delete"
     },
     {
+      "key": "recordings",
+      "label": {
+        "en-US": "Class recordings"
+      },
+      "tables": [
+        "recordings"
+      ],
+      "keep": {
+        "n": 1,
+        "unit": "days",
+        "from": [
+          "remove_on"
+        ]
+      },
+      "then": "delete"
+    },
+    {
       "key": "mail",
       "label": {
         "en-US": "E-mails sent"
@@ -13387,6 +13811,363 @@
     }
   ],
   "publicAccess": [
+    {
+      "table": "lessons",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "module_id",
+        "title",
+        "position",
+        "kind",
+        "body",
+        "minutes",
+        "preview",
+        "opens_at",
+        "needs_check"
+      ],
+      "filters": [
+        {
+          "column": "opens_at",
+          "op": "not-after-now",
+          "orEmpty": true
+        }
+      ],
+      "level": "verified",
+      "holds": {
+        "rows": [
+          {
+            "table": "enrolments",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "active"
+                ]
+              },
+              {
+                "column": "class_id",
+                "empty": true
+              },
+              {
+                "column": "ends_at",
+                "notBefore": "now",
+                "orEmpty": true
+              }
+            ],
+            "match": {
+              "column": "course_id",
+              "row": "course_id"
+            }
+          },
+          {
+            "table": "purchases",
+            "by": "learner_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "paid",
+                  "part_paid"
+                ]
+              }
+            ],
+            "match": {
+              "column": "offer_id",
+              "row": "course_id",
+              "through": [
+                {
+                  "table": "offer_courses",
+                  "from": "offer_id",
+                  "to": "course_id"
+                }
+              ]
+            }
+          },
+          {
+            "table": "course_unlocks",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "recalled_at",
+                "empty": true
+              },
+              {
+                "column": "membership_id",
+                "member": {
+                  "table": "memberships"
+                }
+              }
+            ],
+            "match": {
+              "column": "course_id",
+              "row": "course_id"
+            }
+          },
+          {
+            "table": "seat_holders",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "accepted_at",
+                "empty": false
+              },
+              {
+                "column": "removed_at",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "seat_id",
+              "row": "course_id",
+              "through": [
+                {
+                  "table": "seats",
+                  "from": "id",
+                  "to": "offer_id",
+                  "where": [
+                    {
+                      "column": "state",
+                      "in": [
+                        "open"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "table": "offers",
+                  "from": "id",
+                  "to": "course_id"
+                }
+              ]
+            }
+          },
+          {
+            "table": "class_members",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "left_on",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "class_id",
+              "row": "id",
+              "through": [
+                {
+                  "table": "class_releases",
+                  "from": "class_id",
+                  "to": "lesson_id",
+                  "where": [
+                    {
+                      "column": "opens_at",
+                      "notAfter": "now"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "requires": [
+          {
+            "table": "lesson_prerequisites",
+            "column": "lesson_id",
+            "row": "id",
+            "needs": "needs_lesson_id",
+            "done": {
+              "table": "progress",
+              "by": "person_id",
+              "column": "lesson_id",
+              "where": [
+                {
+                  "column": "completed_at",
+                  "empty": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "table": "lesson_media",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "lesson_id",
+        "kind",
+        "file",
+        "link",
+        "captions_language",
+        "seconds",
+        "position"
+      ],
+      "level": "verified",
+      "holds": {
+        "via": {
+          "column": "lesson_id",
+          "table": "lessons"
+        }
+      },
+      "media": [
+        "file"
+      ]
+    },
+    {
+      "table": "progress",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "lesson_id",
+        "seconds",
+        "position",
+        "marked_done_at",
+        "completed_at",
+        "seen_at"
+      ],
+      "writable": [
+        "lesson_id",
+        "seconds",
+        "position",
+        "marked_done_at",
+        "seen_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "holds": {
+        "via": {
+          "column": "lesson_id",
+          "table": "lessons"
+        },
+        "changes": true
+      }
+    },
+    {
+      "table": "notes",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "select": [
+        "id",
+        "lesson_id",
+        "at_second",
+        "body",
+        "created_at",
+        "removed_at"
+      ],
+      "writable": [
+        "lesson_id",
+        "at_second",
+        "body",
+        "removed_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "holds": {
+        "via": {
+          "column": "lesson_id",
+          "table": "lessons"
+        },
+        "changes": true
+      }
+    },
+    {
+      "table": "sessions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "class_id",
+        "course_id",
+        "lesson_id",
+        "n",
+        "title",
+        "starts_at",
+        "ends_at",
+        "meeting_link",
+        "recorded",
+        "state"
+      ],
+      "level": "verified",
+      "holds": {
+        "rows": [
+          {
+            "table": "class_members",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "left_on",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "class_id",
+              "row": "class_id"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "table": "attendance",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id",
+        "session_id",
+        "mark",
+        "by",
+        "recorded_notice_at"
+      ],
+      "writable": [
+        "session_id"
+      ],
+      "defaults": {
+        "by": "code",
+        "mark": "present"
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "holds": {
+        "via": {
+          "column": "session_id",
+          "table": "sessions"
+        }
+      },
+      "sessionCode": {
+        "table": "sessions",
+        "link": "session_id",
+        "column": "code",
+        "opened": "code_opened_at",
+        "minutes": 15
+      }
+    },
     {
       "table": "settings",
       "methods": [
@@ -13527,6 +14308,99 @@
       ]
     },
     {
+      "table": "modules",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "title",
+        "position",
+        "summary"
+      ],
+      "visibleWith": {
+        "table": "courses",
+        "via": "course_id"
+      }
+    },
+    {
+      "table": "lessons",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "module_id",
+        "title",
+        "position",
+        "kind",
+        "minutes",
+        "preview"
+      ],
+      "visibleWith": {
+        "table": "courses",
+        "via": "course_id"
+      }
+    },
+    {
+      "table": "lessons",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "title",
+        "body"
+      ],
+      "filters": [
+        {
+          "column": "preview",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "visibleWith": {
+        "table": "courses",
+        "via": "course_id"
+      }
+    },
+    {
+      "table": "classes",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "name",
+        "places",
+        "state",
+        "term_id"
+      ],
+      "visibleWith": {
+        "table": "courses",
+        "via": "course_id"
+      }
+    },
+    {
+      "table": "class_members",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "class_id",
+        "left_on"
+      ],
+      "visibleWith": {
+        "table": "classes",
+        "via": "class_id"
+      }
+    },
+    {
       "table": "programmes",
       "methods": [
         "GET"
@@ -13652,9 +14526,66 @@
       ],
       "claim": {
         "verify": "email-link",
-        "email": "email"
+        "email": "email",
+        "remember": {
+          "days": 30,
+          "idleDays": 7,
+          "setting": {
+            "days": {
+              "table": "settings",
+              "column": "keep_signed_in_days"
+            },
+            "idleDays": {
+              "table": "settings",
+              "column": "idle_days"
+            }
+          }
+        }
       },
       "humanCheck": true,
+      "download": true,
+      "guardians": {
+        "table": "guardian_links",
+        "guardian": "guardian_id",
+        "student": "student_id",
+        "state": {
+          "column": "state",
+          "active": "active",
+          "ended": "ended"
+        },
+        "proofs": {
+          "guardian": "guardian_proved_at",
+          "student": "student_accepted_at",
+          "office": "office_confirmed_at"
+        },
+        "ended": "ended_at",
+        "endedBy": "ended_by",
+        "minor": "minor"
+      },
+      "calendar": {
+        "table": "sessions",
+        "through": [
+          {
+            "table": "class_members",
+            "from": "person_id",
+            "to": "class_id",
+            "where": [
+              {
+                "column": "left_on",
+                "empty": true
+              }
+            ]
+          },
+          {
+            "table": "sessions",
+            "from": "class_id",
+            "to": "id"
+          }
+        ],
+        "title": "title",
+        "starts": "starts_at",
+        "ends": "ends_at"
+      },
       "forget": {
         "columns": [
           "name",
@@ -13713,26 +14644,6 @@
         "state",
         "lessons_done",
         "lessons_of",
-        "completed_at"
-      ],
-      "claimedBy": {
-        "table": "people",
-        "column": "person_id"
-      },
-      "level": "verified"
-    },
-    {
-      "table": "progress",
-      "methods": [
-        "GET"
-      ],
-      "select": [
-        "id",
-        "course_id",
-        "lesson_id",
-        "seconds",
-        "position",
-        "marked_done_at",
         "completed_at"
       ],
       "claimedBy": {
@@ -13809,7 +14720,8 @@
         "table": "people",
         "column": "person_id"
       },
-      "level": "verified"
+      "level": "verified",
+      "guardian": true
     },
     {
       "table": "grade_items",
@@ -13863,7 +14775,8 @@
         "table": "people",
         "column": "person_id"
       },
-      "level": "verified"
+      "level": "verified",
+      "guardian": true
     },
     {
       "table": "class_members",
@@ -13881,7 +14794,8 @@
         "table": "people",
         "column": "person_id"
       },
-      "level": "verified"
+      "level": "verified",
+      "guardian": true
     },
     {
       "table": "certificates",
@@ -13933,7 +14847,8 @@
         "table": "people",
         "column": "person_id"
       },
-      "level": "verified"
+      "level": "verified",
+      "guardian": true
     },
     {
       "table": "report_card_lines",
@@ -14111,6 +15026,138 @@
         "via": "submission_id"
       },
       "level": "verified"
+    },
+    {
+      "table": "absence_notes",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "from_on",
+        "to_on",
+        "reason",
+        "note",
+        "guardian_id",
+        "seen_at",
+        "created_at"
+      ],
+      "writable": [
+        "from_on",
+        "to_on",
+        "reason",
+        "note"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "POST"
+        ],
+        "stamp": "guardian_id"
+      }
+    },
+    {
+      "table": "approvals",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "select": [
+        "id",
+        "offer_id",
+        "course_id",
+        "state",
+        "decided_at",
+        "start_now_at",
+        "created_at"
+      ],
+      "writable": [
+        "state",
+        "start_now_at"
+      ],
+      "writableValues": {
+        "state": [
+          "approved",
+          "refused"
+        ]
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "student_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "PATCH"
+        ],
+        "stamp": "guardian_id"
+      }
+    },
+    {
+      "table": "seats",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "offer_id",
+        "company",
+        "count",
+        "state",
+        "opened_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "buyer_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "seat_holders",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "seat_id",
+        "email",
+        "invited_at",
+        "accepted_at",
+        "removed_at"
+      ],
+      "writable": [
+        "seat_id",
+        "email"
+      ],
+      "visibleWith": {
+        "table": "seats",
+        "via": "seat_id"
+      },
+      "level": "verified",
+      "seats": {
+        "count": "count",
+        "open": [
+          {
+            "column": "state",
+            "in": [
+              "open"
+            ]
+          }
+        ],
+        "email": "email",
+        "person": "person_id",
+        "invited": "invited_at",
+        "accepted": "accepted_at",
+        "removed": "removed_at",
+        "invitesPerDay": 20,
+        "movesWithinDays": 90
+      }
     },
     {
       "table": "purchases",
@@ -14343,7 +15390,19 @@
           "refunded": "refunded",
           "provider": "provider",
           "currency": "currency",
-          "voided": "voided"
+          "voided": "voided",
+          "country": "country",
+          "fee": "fee",
+          "events": {
+            "table": "money_events",
+            "payment": "payment_id",
+            "ref": "ref",
+            "kind": "kind",
+            "amount": "amount",
+            "at": "at",
+            "currency": "currency",
+            "source": "source"
+          }
         },
         "status": {
           "column": "state",
@@ -14386,7 +15445,13 @@
         "quantity": null,
         "joiningFee": "joining_fee",
         "maxPeriods": "max_periods",
-        "minimumPeriods": "minimum_periods"
+        "minimumPeriods": "minimum_periods",
+        "content": {
+          "column": "content_kind",
+          "recorded": [
+            "recorded"
+          ]
+        }
       },
       "member": {
         "customer": "person_id",
@@ -14438,6 +15503,52 @@
         }
       },
       "returnTo": "/account/membership"
+    }
+  ],
+  "issues": [
+    {
+      "key": "certificate",
+      "when": {
+        "table": "enrolments",
+        "column": "complete",
+        "to": [
+          1
+        ]
+      },
+      "where": [
+        {
+          "column": "course_id.certificate_on",
+          "in": [
+            true
+          ]
+        },
+        {
+          "column": "course_id.certificate_needs_check",
+          "in": [
+            false
+          ]
+        }
+      ],
+      "make": "certificates",
+      "link": "enrolment_id",
+      "values": {
+        "person_id": {
+          "from": "person_id"
+        },
+        "course_id": {
+          "from": "course_id"
+        },
+        "title": {
+          "from": "course_id.title"
+        },
+        "issued_on": {
+          "today": true
+        },
+        "expires_on": {
+          "today": true,
+          "months": "course_id.certificate_months"
+        }
+      }
     }
   ],
   "sampleData": {
@@ -14497,6 +15608,7 @@
         "email": "kofi.mensah@example.com",
         "role": "instructor"
       }
-    ]
+    ],
+    "memberships": true
   }
 }

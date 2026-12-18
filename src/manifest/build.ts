@@ -18,6 +18,7 @@ import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { MODULES } from "./modules.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { PEOPLE } from "./people.ts";
+import { ISSUES } from "./issues.ts";
 import { CHECK_ACCESS, PUBLIC_ACCESS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
@@ -31,7 +32,7 @@ export const VERSION = "0.2.0";
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.0-rc.14";
+export const MIN_ADMINIUM = "0.4.0-rc.17";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -72,8 +73,10 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: [...PUBLIC_ACCESS, ...CHECK_ACCESS],
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
+    issues: ISSUES,
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
-    sampleData: { file: SAMPLE_FILE, people: samplePeople() },
+    // Its members are recorded as Adminium's own test memberships, so O10's actions work on them (LA28).
+    sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },
   };
 }
 

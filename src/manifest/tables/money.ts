@@ -95,8 +95,10 @@ export const PAYMENTS: Table = table(
     int("part", "Part", opt),
     choice("method", "Paid by", { online: "Online", pay_link: "Pay link", bank: "Bank transfer", cash: "Cash", other: "Other" }),
     at("paid_at", "Paid"),
-    // The provider's fee (LM2), for the ledger's lines.
+    // The provider's fee (LM2), for the ledger's lines: written by Adminium from the service's word (LA16).
     money("fee", "Provider fee", opt),
+    // The country the payment service knows the payer by (a card's issuing country): sale evidence for EU VAT (LA16).
+    text("country", 2, "Payer's country (from the payment service)", opt),
     money("refunded", "Refunded", opt),
     text("payment_ref", 120, "Provider reference", { ...opt, unique: true }),
     text("provider", 40, "Provider", opt),
@@ -105,6 +107,31 @@ export const PAYMENTS: Table = table(
     bool("voided", "Voided", false),
   ],
   { keyField: "ref", keep: KEPT_FOR_TAX },
+);
+
+/**
+ * A refund done or undone, a dispute opened, won or lost on a payment (LA21), dated when the money moved. Adminium
+ * alone writes these rows, once each (`ref`); nobody changes or deletes one. Earnings (T12) posts from them, and the
+ * reports count refunds by `at`.
+ */
+export const MONEY_EVENTS: Table = table(
+  "money_events",
+  "Money event",
+  "Money events",
+  [
+    id,
+    createdAt,
+    fk("payment_id", "payments", "Payment"),
+    text("ref", 120, "Reference", { unique: true }),
+    choice("kind", "Event", { refund: "Refund", refund_undone: "Refund undone", dispute_opened: "Dispute opened", dispute_won: "Dispute won", dispute_lost: "Dispute lost" }, {
+      tones: { refund: "neutral", refund_undone: "info", dispute_opened: "danger", dispute_won: "pos", dispute_lost: "danger" },
+    }),
+    money("amount", "Amount"),
+    at("at", "When the money moved"),
+    text("currency", 3, "Currency", opt),
+    choice("source", "By", { staff: "Staff", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
+  ],
+  { keep: KEPT_FOR_TAX },
 );
 
 /** A withdrawal (D55): its deadline, what is kept for a live offer, what goes back. */
@@ -225,4 +252,4 @@ export const OUTBOX: Table = table(
   ],
 );
 
-export const MONEY_TABLES: Table[] = [PURCHASES, PAYMENTS, WITHDRAWALS, SHARE_RULES, REFERRALS, OUTBOX];
+export const MONEY_TABLES: Table[] = [PURCHASES, PAYMENTS, MONEY_EVENTS, WITHDRAWALS, SHARE_RULES, REFERRALS, OUTBOX];

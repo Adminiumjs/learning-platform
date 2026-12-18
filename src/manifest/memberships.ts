@@ -35,6 +35,9 @@ export const MEMBERSHIPS = [
       joiningFee: "joining_fee",
       maxPeriods: "max_periods",
       minimumPeriods: "minimum_periods",
+      // What a plan sells (M11, LA27): a recorded-only plan's right to withdraw ends at first access; live and mixed
+      // plans keep the share back (D55).
+      content: { column: "content_kind", recorded: ["recorded"] },
     },
     member: {
       customer: "person_id",
@@ -91,6 +94,10 @@ export const PAYMENTS = {
         provider: "provider",
         currency: "currency",
         voided: "voided",
+        // Sale evidence (LA16) and dated money events (LA21): written by Adminium alone.
+        country: "country",
+        fee: "fee",
+        events: { table: "money_events", payment: "payment_id", ref: "ref", kind: "kind", amount: "amount", at: "at", currency: "currency", source: "source" },
       },
       status: { column: "state", paid: "paid", refunded: "refunded", from: ["due"] },
       customerEmail: "holder_email",

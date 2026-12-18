@@ -6,6 +6,8 @@
  * money moves (paid, refunded, withdrawn, disputed) are the payments engine's
  * and the withdrawal flow's; a role-only move names its roles in slice 7.
  */
+import { l } from "./labels.ts";
+
 const states = (column: string, initial: string, moves: Record<string, string[]>, more: Record<string, unknown> = {}) => ({ column, initial, moves, ...more });
 
 export const STATES: Record<string, Record<string, unknown>> = {
@@ -20,7 +22,13 @@ export const STATES: Record<string, Record<string, unknown>> = {
   offers: states("state", "draft", { draft: ["on_sale"], on_sale: ["paused", "ended"], paused: ["on_sale", "ended"], ended: [] }),
   programmes: states("state", "draft", { draft: ["open", "running"], open: ["running", "ended"], running: ["ended"], ended: [] }),
   classes: states("state", "planned", { planned: ["running", "ended"], running: ["ended"], ended: [] }),
-  sessions: states("state", "planned", { planned: ["live", "done", "cancelled"], live: ["done"], done: [], cancelled: ["planned"] }),
+  // "Show the code" (E-live, LA20): a new code each time, typed by students for the next minutes.
+  sessions: states(
+    "state",
+    "planned",
+    { planned: ["live", "done", "cancelled"], live: ["done"], done: [], cancelled: ["planned"] },
+    { actions: [{ id: "show-code", label: l("Show the code"), set: { code_opened_at: { now: true } }, in: ["planned", "live"] }] },
+  ),
   // A paused enrolment (a failed part, an overdue fee the school chose to pause on, D36, D38) opens again; an ended one stays ended.
   enrolments: states("state", "active", { active: ["paused", "ended"], paused: ["active", "ended"], ended: [] }),
   purchases: states(

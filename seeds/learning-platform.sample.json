@@ -4206,6 +4206,349 @@
       ]
     },
     {
+      "ref": "class_releases",
+      "rows": [
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:1"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:2"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:3"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:4"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:5"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:6"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:7"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:8"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:9"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:10"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:11"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:12"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:13"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:14"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:15"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:16"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:17"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:18"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:19"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:20"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:21"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:22"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:23"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:24"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:25"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        },
+        {
+          "class_id": {
+            "@ref": "class:c7"
+          },
+          "lesson_id": {
+            "@ref": "lesson:c7:26"
+          },
+          "opens_at": {
+            "@day": -29,
+            "@week": true,
+            "@time": "08:00"
+          }
+        }
+      ]
+    },
+    {
       "ref": "class_staff",
       "rows": [
         {
@@ -10511,6 +10854,7 @@
       "ref": "enrolments",
       "rows": [
         {
+          "@label": "enrolment:aylin:c1",
           "created_at": {
             "@day": -133,
             "@week": true,
@@ -10546,6 +10890,7 @@
           }
         },
         {
+          "@label": "enrolment:aylin:c2",
           "created_at": {
             "@day": -11,
             "@week": true,
@@ -10575,6 +10920,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:aylin:c7",
           "created_at": {
             "@day": -30,
             "@week": true,
@@ -10608,6 +10954,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:aylin:c6",
           "created_at": {
             "@day": -23,
             "@week": true,
@@ -10637,6 +10984,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:joana:c7",
           "created_at": {
             "@day": -42,
             "@week": true,
@@ -10670,6 +11018,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:leo:c8",
           "created_at": {
             "@day": -41,
             "@week": true,
@@ -10701,6 +11050,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:clara:c9",
           "created_at": {
             "@day": -41,
             "@week": true,
@@ -10732,6 +11082,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:maya:c8",
           "created_at": {
             "@day": -15,
             "@week": true,
@@ -10763,6 +11114,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:priyanka:c1",
           "created_at": {
             "@day": -73,
             "@week": true,
@@ -10792,6 +11144,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:priyanka:c4",
           "created_at": {
             "@day": -73,
             "@week": true,
@@ -10821,6 +11174,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:tom:c3",
           "created_at": {
             "@day": -40,
             "@week": true,
@@ -10858,6 +11212,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:hugo:c2",
           "created_at": {
             "@day": -6,
             "@week": true,
@@ -10889,6 +11244,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:grace:c3",
           "created_at": {
             "@day": -4,
             "@week": true,
@@ -10928,6 +11284,7 @@
           "completed_at": null
         },
         {
+          "@label": "enrolment:nuno:c2",
           "created_at": {
             "@day": -11,
             "@week": true,
@@ -15430,6 +15787,9 @@
             "@ref": "course:c1"
           },
           "report_card_id": null,
+          "enrolment_id": {
+            "@ref": "enrolment:aylin:c1"
+          },
           "title": "Portuguese for Newcomers (A1)",
           "issued_on": {
             "@day": -15,
@@ -15449,6 +15809,7 @@
           "report_card_id": {
             "@ref": "card:leo:t0"
           },
+          "enrolment_id": null,
           "title": "Teen A2 — 2025/26",
           "issued_on": {
             "@day": -95,
@@ -16043,6 +16404,437 @@
           },
           "course_id": {
             "@ref": "course:c3"
+          }
+        }
+      ]
+    },
+    {
+      "ref": "memberships",
+      "rows": [
+        {
+          "@label": "member:aylin",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "email": "aylin.demir@example.com",
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        },
+        {
+          "@label": "member:priyanka",
+          "joined_at": {
+            "@day": -73,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:priyanka"
+          },
+          "email": "priyanka.rao@example.com",
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        },
+        {
+          "@label": "member:tom",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:tom"
+          },
+          "email": "tom.becker@example.com",
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "status": "lapsed",
+          "paid_through": {
+            "@day": -13,
+            "@week": true
+          },
+          "renews_at": null,
+          "way": "provider"
+        },
+        {
+          "@label": "member:rafael",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:rafael-gomes"
+          },
+          "email": "rafael.gomes@example.com",
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        },
+        {
+          "@label": "member:mei",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:mei-lin"
+          },
+          "email": "mei.lin@example.com",
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        }
+      ]
+    },
+    {
+      "ref": "membership_periods",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:aylin"
+          },
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 12,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:aylin"
+          },
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 12,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -73,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -73,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -43,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:tom"
+          },
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 12,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:rafael"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:rafael"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:mei"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:mei"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        }
+      ]
+    },
+    {
+      "ref": "course_unlocks",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -11,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c2"
+          },
+          "membership_id": {
+            "@ref": "member:aylin"
+          },
+          "period": "2026-10",
+          "recalled_at": null
+        },
+        {
+          "created_at": {
+            "@day": -40,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:tom"
+          },
+          "course_id": {
+            "@ref": "course:c3"
+          },
+          "membership_id": {
+            "@ref": "member:tom"
+          },
+          "period": "2026-09",
+          "recalled_at": {
+            "@day": -13,
+            "@week": true,
+            "@time": "23:59"
           }
         }
       ]

@@ -23,16 +23,26 @@ const writers = manifest.publicAccess.filter((e) => e.methods.some((m) => m !== 
 const written = new Set(writers.flatMap((e) => [...(e.writable ?? []), ...Object.keys(e.defaults ?? {})].map((c) => `${e.table}.${c}`)));
 const columnsOf = (table: string) => manifest.requiredSchema.tables.find((t) => t.ref === table)!.columns.map((c) => c.ref);
 
-/** The tables a gate reads a holding from (plan §4.2): every column is a source. */
-const SOURCE_TABLES = ["enrolments", "course_unlocks", "class_members", "seat_holders", "seats", "memberships", "membership_periods", "purchases", "payments", "approvals"];
+/** The tables a gate reads a holding from (plan §4.2, `gates.ts`): every column is a source. */
+const SOURCE_TABLES = ["enrolments", "course_unlocks", "class_members", "class_releases", "seats", "memberships", "membership_periods", "purchases", "payments", "offer_courses", "offers", "lesson_prerequisites"];
 
 describe("D43: no public entry writes a gate's source", () => {
   it("no entry writes any column of a source table", () => {
     for (const table of SOURCE_TABLES) for (const column of columnsOf(table)) expect(written.has(`${table}.${column}`), `${table}.${column}`).toBe(false);
   });
 
-  it("no entry writes a lesson's completion, which counts for a certificate and for money (D46)", () => {
-    for (const column of columnsOf("progress")) expect(written.has(`progress.${column}`), `progress.${column}`).toBe(false);
+  it("a seat holder's row is written only through the seats door, and only its purchase and address (LA6)", () => {
+    const writers = manifest.publicAccess.filter((e) => e.table === "seat_holders" && e.methods.some((m) => m !== "GET")) as (Entry & { seats?: unknown })[];
+    expect(writers.length).toBe(1);
+    expect(writers[0]!.seats).toBeDefined();
+    expect([...(writers[0]!.writable ?? [])].sort()).toEqual(["email", "seat_id"]);
+  });
+
+  it("no entry writes a lesson's completion, which counts for a certificate and for money (D46): the server stamps it", () => {
+    for (const column of ["completed_at", "completed_by", "reached", "minutes", "course_id", "person_id"]) expect(written.has(`progress.${column}`), `progress.${column}`).toBe(false);
+    const progress = manifest.requiredSchema.tables.find((t) => t.ref === "progress")!.columns as { ref: string; rules?: { stamp?: unknown; formula?: unknown } }[];
+    expect(progress.find((c) => c.ref === "completed_at")?.rules?.stamp).toBeDefined();
+    expect(progress.find((c) => c.ref === "reached")?.rules?.formula).toBeDefined();
   });
 
   it.todo("the install refuses a `holds` source column a public entry of the key writes (LA1's install check)");

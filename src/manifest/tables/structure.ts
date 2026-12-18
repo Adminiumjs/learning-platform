@@ -234,8 +234,13 @@ export const SESSIONS: Table = table(
     fk("course_id", "courses", "Course"),
     fk("lesson_id", "lessons", "Lesson", true),
     int("n", "Session"),
+    // The class's name, copied in: what a learner's calendar feed calls the session (LA7).
+    text("title", 80, "Title", { ...opt, rules: { copy: { via: "class_id", from: "name" } } }),
     at("starts_at", "Starts"),
     at("ends_at", "Ends"),
+    // The code students type to mark themselves present (LA20, D24): a new one each time staff show it.
+    text("code", 16, "Session code", { ...opt, rules: { code: { length: 6, renew: { on: { column: "code_opened_at", changed: true } } } } }),
+    at("code_opened_at", "Code shown", opt),
     text("meeting_link", 500, "Meeting link", { ...opt, rules: { validation: { format: "url" } } }),
     bool("recorded", "Recorded", false),
     choice("state", "Status", { planned: "Planned", live: "Live", done: "Done", cancelled: "Cancelled" }, {
@@ -270,15 +275,17 @@ export const ATTENDANCE: Table = table(
   [
     id,
     fk("session_id", "sessions", "Session"),
-    fk("class_id", "classes", "Class"),
+    // The session's class, copied in: a student names the session only.
+    fk("class_id", "classes", "Class", false, { rules: { copy: { via: "session_id", from: "class_id" } } }),
     fk("person_id", "people", "Student"),
     choice("mark", "Mark", { present: "Present", late: "Late", absent: "Absent", excused: "Excused" }, {
       tones: { present: "pos", late: "warn", absent: "danger", excused: "neutral" },
     }),
     // By the session code (LA20), or marked by staff.
     choice("by", "Marked by", { code: "Session code", staff: "Staff" }, { default: "staff" }),
-    // The "this session is recorded" notice, shown to the student before they joined (D19).
-    at("recorded_notice_at", "Saw the recording notice", opt),
+    // The "this session is recorded" notice, shown before joining (D19): stamped when the student marks themself
+    // present by the code, which they do from the join screen that shows it.
+    at("recorded_notice_at", "Saw the recording notice", { ...opt, rules: stampNow("by", ["code"]) }),
   ],
   { unique: [["session_id", "person_id"]] },
 );
@@ -375,6 +382,8 @@ export const CERTIFICATES: Table = table(
     fk("person_id", "people", "Student"),
     fk("course_id", "courses", "Course", true),
     fk("report_card_id", "report_cards", "Report card", true),
+    // The enrolment whose completion made it (LA32): one certificate per enrolment, however often it completes.
+    fk("enrolment_id", "enrolments", "Enrolment", true),
     text("title", 140, "Title"),
     date("issued_on", "Issued"),
     // Expiry (§4.6): set when it is issued, from the course's months; empty = never. Changing a course's months later

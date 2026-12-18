@@ -24,8 +24,8 @@ describe("the customer side's doors", () => {
     for (const door of DOORS) if ("waits" in door) for (const w of door.waits) expect(WAIT_REASONS, door.name).toContain(w);
   });
 
-  it("stays under the engine's cap of 64 entries (LA15 raises it)", () => {
-    expect(manifest.publicAccess.length).toBeLessThanOrEqual(64);
+  it("stays under the engine's cap of 128 entries (LA15)", () => {
+    expect(manifest.publicAccess.length).toBeLessThanOrEqual(128);
   });
 });
 

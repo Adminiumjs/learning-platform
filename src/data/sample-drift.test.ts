@@ -64,9 +64,24 @@ describe("Adminium would add it", () => {
     for (const one of people) expect(keys.has(one.split('"')[3]!), one).toBe(true);
   });
 
-  it("writes nothing Adminium keeps or sends: no member, period, credit unlock or queued e-mail", () => {
-    for (const ref of ["memberships", "membership_periods", "course_unlocks", "outbox"]) expect(table(ref), ref).toEqual([]);
+  it("writes nothing Adminium sends: no queued e-mail", () => {
+    expect(table("outbox")).toEqual([]);
     expect(read(SAMPLE_FILE)).not.toMatch(/@(?!example\.com)[a-z0-9.-]+\.[a-z]{2,}"/);
+  });
+});
+
+describe("the members (LA28: recorded as Adminium's own test memberships)", () => {
+  it("has the comps' five members, each with a period per month paid and nothing still due", () => {
+    expect(table("memberships").map((m) => m["status"])).toEqual(["active", "active", "lapsed", "active", "active"]);
+    expect(table("membership_periods").length).toBe(10);
+    for (const p of table("membership_periods")) expect([p["state"], p["due"]]).toEqual(["paid", 0]);
+  });
+  it("spends Aylin's credit on Business English and recalls Tom's with his lapsed membership (D35)", () => {
+    const unlocks = table("course_unlocks");
+    expect(unlocks.map((u) => [u["membership_id"], u["recalled_at"] === null])).toEqual([
+      [{ "@ref": "member:aylin" }, true],
+      [{ "@ref": "member:tom" }, false],
+    ]);
   });
 });
 

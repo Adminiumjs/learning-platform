@@ -498,6 +498,16 @@ export function buildSample(): SampleBundle {
       }),
     ),
   );
+  // Each class's lessons, released to the class on its first day (LA1): a class member reads its course through the
+  // class, and a lesson's own `opens_at` still holds it back until then.
+  put(
+    "class_releases",
+    CLASSED.flatMap((c) =>
+      lessons
+        .filter((l) => JSON.stringify(l["course_id"]) === JSON.stringify(ref(`course:${c}`)))
+        .map((l) => ({ class_id: ref(`class:${c}`), lesson_id: ref(l["@label"] as string), opens_at: wall("2026-09-14", "08:00") })),
+    ),
+  );
   put(
     "class_staff",
     classed.flatMap((c) => [
@@ -713,6 +723,7 @@ export function buildSample(): SampleBundle {
   const lessonsOf = (courseId: string) => COURSES.find((c) => c.id === courseId)!.lessons ?? 0;
   put("enrolments", [
     ...enrolments.map((e) => ({
+      "@label": `enrolment:${e.person}:${e.course}`,
       created_at: wall(e.from, "10:00"),
       person_id: personRef(e.person),
       course_id: ref(`course:${e.course}`),
@@ -932,6 +943,8 @@ export function buildSample(): SampleBundle {
       person_id: personRef(c.person),
       course_id: c.course === undefined ? null : ref(`course:${c.course}`),
       report_card_id: c.course === undefined ? ref("card:leo:t0") : null,
+      // The completed enrolment it was issued for (LA32): Adminium makes no second one for it.
+      enrolment_id: c.course !== undefined && (D.ENROLMENTS as { person: string; course: string }[]).some((e) => e.person === c.person && e.course === c.course) ? ref(`enrolment:${c.person}:${c.course}`) : null,
       title: c.title ?? COURSES.find((x) => x.id === c.course)!.title,
       issued_on: day(c.on),
     })),
@@ -1043,6 +1056,57 @@ export function buildSample(): SampleBundle {
   put(
     "plan_courses",
     plans.flatMap((p) => (p.covers ?? []).map((c) => ({ plan_id: ref(`plan:${p.id}`), course_id: ref(`course:${c}`) }))),
+  );
+
+  // ── the members, their periods and credits (LA28: recorded as Adminium's own test memberships) ──
+  // Rafael and Mei are named on O10 by their names: the students of B1 Evenings and German on Saturdays.
+  interface Member { person: string; name?: string; plan: string; status: string; since: string; paidThrough: string; periods: string[] }
+  const members = D.MEMBERSHIPS as Member[];
+  const monthEnd = (start: string) => D.addDays(`${start.slice(0, 7) === "2026-12" ? "2027-01" : `2026-${String(Number(start.slice(5, 7)) + 1).padStart(2, "0")}`}-01`, -1) as string;
+  put(
+    "memberships",
+    members.map((m) => ({
+      "@label": `member:${m.person}`,
+      joined_at: wall(m.since, "10:00"),
+      person_id: personRef(m.name ?? m.person),
+      email: emailOf(m.name ?? (D.person(m.person) as { name: string }).name),
+      plan_id: ref(`plan:${m.plan}`),
+      status: m.status === "current" ? "active" : m.status,
+      paid_through: day(m.paidThrough),
+      renews_at: m.status === "current" ? wall(D.addDays(m.paidThrough, 1) as string, "00:00") : null,
+      way: "provider",
+    })),
+  );
+  put(
+    "membership_periods",
+    members.flatMap((m) =>
+      m.periods.map((start) => ({
+        created_at: wall(start, "00:05"),
+        membership_id: ref(`member:${m.person}`),
+        plan_id: ref(`plan:${m.plan}`),
+        kind: "period",
+        starts_on: day(start),
+        ends_on: day(monthEnd(start)),
+        amount: euros(plans.find((p) => p.id === m.plan)!.price),
+        due: 0,
+        state: "paid",
+      })),
+    ),
+  );
+  interface Credit { person: string; period: string; used: { course: string; on: string }[]; closedOn?: string }
+  put(
+    "course_unlocks",
+    (D.CREDITS as Credit[]).flatMap((c) =>
+      c.used.map((u) => ({
+        created_at: wall(u.on, "10:00"),
+        person_id: personRef(c.person),
+        course_id: ref(`course:${u.course}`),
+        membership_id: ref(`member:${c.person}`),
+        period: c.period,
+        // A credit's course closes with its membership (D35): Tom's, recalled when his lapsed.
+        recalled_at: c.closedOn === undefined ? null : wall(c.closedOn, "23:59"),
+      })),
+    ),
   );
 
   return { format: SAMPLE_FORMAT, app: "learning-platform", weekAnchor: "tue", assets: {}, tables };

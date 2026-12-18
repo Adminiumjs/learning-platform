@@ -18,12 +18,18 @@
  * land a learner reads no lesson body and writes no work through these
  * pages, so nothing a student writes can open a course (D43).
  */
+import { setting } from "./columns.ts";
+import { CLASS_ACCESS, GATED_ACCESS } from "./gates.ts";
+
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, level: "verified" }) as const;
 
 const COURSE_CARD = ["id", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "instructor_id", "published_at", "retires_on", "places", "waiting_list_on", "certificate_on", "drip_days", "grade_scale", "pass_mark"];
 
 export const PUBLIC_ACCESS = [
+  // ── what a learner holds (S8; `gates.ts`) ────────────────────────────────────
+  ...GATED_ACCESS,
+  ...CLASS_ACCESS,
   // ── the catalogue (S1–S4, S18) ─────────────────────────────────────────────
   {
     table: "settings",
@@ -76,6 +82,20 @@ export const PUBLIC_ACCESS = [
   { table: "offer_courses", methods: ["GET"], select: ["id", "offer_id", "course_id"] },
   { table: "staff", methods: ["GET"], select: ["id", "name", "bio", "photo"], filters: [{ column: "active", op: "eq", value: true }] },
   // A programme has no "published": it is shown while it takes applications or runs (`states.ts`).
+  // S2's outline (LA24): a published course's modules and lesson titles, never a lesson's body; a preview lesson's
+  // body is the one exception, as the comps show it to visitors.
+  { table: "modules", methods: ["GET"], select: ["id", "course_id", "title", "position", "summary"], visibleWith: { table: "courses", via: "course_id" } },
+  { table: "lessons", methods: ["GET"], select: ["id", "course_id", "module_id", "title", "position", "kind", "minutes", "preview"], visibleWith: { table: "courses", via: "course_id" } },
+  {
+    table: "lessons",
+    methods: ["GET"],
+    select: ["id", "course_id", "title", "body"],
+    filters: [{ column: "preview", op: "eq", value: true }],
+    visibleWith: { table: "courses", via: "course_id" },
+  },
+  // S2 and S5's waiting list (LA24): a course's classes and how many places each has taken, never who took them.
+  { table: "classes", methods: ["GET"], select: ["id", "course_id", "name", "places", "state", "term_id"], visibleWith: { table: "courses", via: "course_id" } },
+  { table: "class_members", methods: ["GET"], select: ["id", "class_id", "left_on"], visibleWith: { table: "classes", via: "class_id" } },
   { table: "programmes", methods: ["GET"], select: ["id", "title", "kind", "description", "applications_on"], filters: [{ column: "state", op: "in", value: ["open", "running"] }] },
   { table: "programme_courses", methods: ["GET"], select: ["id", "programme_id", "course_id", "year_level_id", "position"] },
   { table: "year_levels", methods: ["GET"], select: ["id", "programme_id", "name", "position"] },
@@ -96,8 +116,39 @@ export const PUBLIC_ACCESS = [
     table: "people",
     methods: ["GET"],
     select: ["id", "name", "language", "age_confirmed", "minor", "certificate_name"],
-    claim: { verify: "email-link", email: "email" },
+    // "Keep me signed in on this device" (S6, LA13): unticked; at most 30 days and 7 idle, lowered by the school (O9).
+    claim: {
+      verify: "email-link",
+      email: "email",
+      remember: { days: 30, idleDays: 7, setting: { days: setting("keep_signed_in_days"), idleDays: setting("idle_days") } },
+    },
     humanCheck: true,
+    // "Download my data" (S20, LA25): the person's own rows, as Adminium finds them for an access request.
+    download: true,
+    // Guardians (D45, LA10): a guardian follows a student while the link is active, the guardian proved their
+    // mailbox, and the adult student accepted or the office checked; read live on every request. No entry writes a
+    // link: its doors and the office do.
+    guardians: {
+      table: "guardian_links",
+      guardian: "guardian_id",
+      student: "student_id",
+      state: { column: "state", active: "active", ended: "ended" },
+      proofs: { guardian: "guardian_proved_at", student: "student_accepted_at", office: "office_confirmed_at" },
+      ended: "ended_at",
+      endedBy: "ended_by",
+      minor: "minor",
+    },
+    // S15's private calendar link (LA7): the sessions of the classes the person is in, by class name and time.
+    calendar: {
+      table: "sessions",
+      through: [
+        { table: "class_members", from: "person_id", to: "class_id", where: [{ column: "left_on", empty: true }] },
+        { table: "sessions", from: "class_id", to: "id" },
+      ],
+      title: "title",
+      starts: "starts_at",
+      ends: "ends_at",
+    },
     // "Erase my account" (S20): Adminium blanks these and the copies `people.ts` names; money stays for the tax years.
     forget: { columns: ["name", "email", "birth_date", "note"], copies: true },
   },
@@ -118,7 +169,6 @@ export const PUBLIC_ACCESS = [
     select: ["id", "course_id", "class_id", "way", "starts_at", "ends_at", "state", "lessons_done", "lessons_of", "completed_at"],
     ...mine,
   },
-  { table: "progress", methods: ["GET"], select: ["id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "completed_at"], ...mine },
   { table: "submissions", methods: ["GET"], select: ["id", "assignment_id", "course_id", "state", "body", "saved_at", "handed_in_at", "late"], ...mine },
   { table: "attempts", methods: ["GET"], select: ["id", "assignment_id", "course_id", "n", "started_at", "ends_at", "handed_in_at", "state", "score", "score_of"], ...mine },
   // A mark shows once its teacher releases it.
@@ -128,12 +178,13 @@ export const PUBLIC_ACCESS = [
     select: ["id", "grade_item_id", "course_id", "mark", "comment", "graded_at"],
     filters: [{ column: "released", op: "eq", value: true }],
     ...mine,
+    guardian: true,
   },
   // S14: a mark's item and its category, reached through the learner's own released grade.
   { table: "grade_items", methods: ["GET"], select: ["id", "course_id", "category_id", "title", "out_of", "position"], ...under("grades", "grade_item_id") },
   { table: "grade_categories", methods: ["GET"], select: ["id", "course_id", "name", "weight", "position"], ...under("grade_items", "category_id") },
-  { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "mark"], ...mine },
-  { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine },
+  { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "mark"], ...mine, guardian: true },
+  { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine, guardian: true },
   { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "expires_on", "revoked_at", "revoked_reason"], ...mine },
   {
     table: "report_cards",
@@ -141,6 +192,7 @@ export const PUBLIC_ACCESS = [
     select: ["id", "class_id", "term_id", "title", "scale", "pass_mark", "attendance", "comment", "outcome", "published_at", "teacher"],
     filters: [{ column: "state", op: "eq", value: "published" }],
     ...mine,
+    guardian: true,
   },
   { table: "report_card_lines", methods: ["GET"], select: ["id", "report_card_id", "area", "mark", "comment", "position"], ...under("report_cards", "report_card_id") },
   // Asking for more time (S11): the teacher decides.
@@ -177,6 +229,52 @@ export const PUBLIC_ACCESS = [
   // Peer review (S12): the work a learner was given to review, without its author.
   { table: "peer_assignments", methods: ["GET"], select: ["id", "assignment_id", "submission_id", "due_at"], claimedBy: { table: "people", column: "reviewer_id" }, level: "verified" },
   { table: "submissions", methods: ["GET"], select: ["id", "assignment_id", "body", "handed_in_at"], ...under("peer_assignments", "submission_id") },
+
+  // ── guardians (G2, D21, D39; LA10) ───────────────────────────────────────────
+  // An absence note, from the student or, for them, a guardian (stamped as theirs).
+  {
+    table: "absence_notes",
+    methods: ["GET", "POST"],
+    select: ["id", "from_on", "to_on", "reason", "note", "guardian_id", "seen_at", "created_at"],
+    writable: ["from_on", "to_on", "reason", "note"],
+    ...mine,
+    guardian: { writes: ["POST"], stamp: "guardian_id" },
+  },
+  // A minor's purchase waits for a guardian's yes (D39): the guardian answers it, stamped as theirs.
+  {
+    table: "approvals",
+    methods: ["GET", "PATCH"],
+    select: ["id", "offer_id", "course_id", "state", "decided_at", "start_now_at", "created_at"],
+    writable: ["state", "start_now_at"],
+    writableValues: { state: ["approved", "refused"] },
+    claimedBy: { table: "people", column: "student_id" },
+    level: "verified",
+    guardian: { writes: ["PATCH"], stamp: "guardian_id" },
+  },
+
+  // ── company seats (S21; LA6) ──────────────────────────────────────────────
+  { table: "seats", methods: ["GET"], select: ["id", "offer_id", "company", "count", "state", "opened_at"], claimedBy: { table: "people", column: "buyer_id" }, level: "verified" },
+  // The buyer invites by address and takes an invitation back; Adminium caps it at the seats bought and moves a
+  // taken seat at most once a period.
+  {
+    table: "seat_holders",
+    methods: ["GET", "POST"],
+    select: ["id", "seat_id", "email", "invited_at", "accepted_at", "removed_at"],
+    writable: ["seat_id", "email"],
+    visibleWith: { table: "seats", via: "seat_id" },
+    level: "verified",
+    seats: {
+      count: "count",
+      open: [{ column: "state", in: ["open"] }],
+      email: "email",
+      person: "person_id",
+      invited: "invited_at",
+      accepted: "accepted_at",
+      removed: "removed_at",
+      invitesPerDay: 20,
+      movesWithinDays: 90,
+    },
+  },
 
   // ── money (S5, S20) ────────────────────────────────────────────────────────
   {

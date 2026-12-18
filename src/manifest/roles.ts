@@ -116,7 +116,15 @@ const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "share_rules", "
  * desk's work through the actions `memberships:@:manage` gives.
  */
 const MEMBER_TABLES = ["memberships", "membership_periods"];
+/** Written by Adminium alone (LA21): no role creates, changes or deletes a dated money event. */
+const ENGINE_ONLY = ["money_events"];
 export const MEMBER_LIMITS = { memberships: { writable: ["staff_note"] } };
+/**
+ * The source door (LA1, D43): only a role holding it creates a row a course's gate reads (an enrolment, a class place,
+ * a seat, an accepted application) or moves a column the gate reads. The office and the head enrol; teachers,
+ * assistants, instructors and finance never do.
+ */
+export const HOLDS_ENROL = "holds:@:enrol";
 const MEMBER_WORK = ["memberships:@:manage", ...grant("memberships", "update")];
 /** Nobody deletes the money, the outbox or a certificate: they are voided, ended or revoked. */
 const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans"]);
@@ -161,6 +169,8 @@ const ASSISTANT_PERMISSIONS = [
 export const ROLES = [
   {
     key: "teacher",
+    // Every staff role signs in with a second factor (Q24, LA23): Adminium sends the person to enrol one.
+    secondFactor: true,
     name: "Teacher",
     modules: ["creator", "academy", "school"],
     permissions: TEACHER_PERMISSIONS,
@@ -179,6 +189,7 @@ export const ROLES = [
   },
   {
     key: "instructor",
+    secondFactor: true,
     name: "Open-teaching instructor",
     modules: ["creator"],
     permissions: INSTRUCTOR_PERMISSIONS,
@@ -192,6 +203,7 @@ export const ROLES = [
   },
   {
     key: "assistant",
+    secondFactor: true,
     name: "Assistant",
     modules: ["academy", "school"],
     permissions: ASSISTANT_PERMISSIONS,
@@ -201,6 +213,7 @@ export const ROLES = [
   },
   {
     key: "office",
+    secondFactor: true,
     name: "School office",
     modules: ["academy", "school"],
     permissions: [
@@ -209,6 +222,8 @@ export const ROLES = [
       ...writes(OFFICE_WRITES),
       // An outside payment is recorded by the office (D4); a refund is finance's.
       ...grant("payments", "create"),
+      // The office enrols, puts students in classes and seats (O3, O1): rows a course's gate reads (D43, LA1's source door).
+      HOLDS_ENROL,
       ...MEMBER_WORK,
       ...CONTACT_PII.map(pii),
       ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox", "memberships"),
@@ -217,6 +232,7 @@ export const ROLES = [
   },
   {
     key: "finance",
+    secondFactor: true,
     name: "Finance",
     permissions: [
       "app:@:staff",
@@ -231,11 +247,13 @@ export const ROLES = [
   },
   {
     key: "head",
+    secondFactor: true,
     name: "Head of school",
     permissions: [
       "app:@:staff",
       ...EVERY_TABLE.map(read),
-      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff" && !MEMBER_TABLES.includes(t))),
+      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff" && !MEMBER_TABLES.includes(t) && !ENGINE_ONLY.includes(t))),
+      HOLDS_ENROL,
       ...MEMBER_WORK,
       ...CONTACT_PII.map(pii),
       "payments:@:refund",

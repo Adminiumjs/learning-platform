@@ -117,7 +117,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           const found = ok(await at.staff.get<{ data: { status: string; lastError?: string } }>(`/api/v1/jobs/${jobId}`)).data;
           return found.status === "succeeded" || found.status === "failed" ? found : undefined;
         }, "the sample to be added", 300_000, 2_000);
-        expect(job.lastError ?? null).toBeNull();
+        expect(job.lastError ?? null, job.lastError).toBeNull();
         expect(ok(await at.staff.get<{ loaded: boolean }>(`/api/v1/apps/${KEY}/sample-data`)).loaded).toBe(true);
         before = await counts(at);
         for (const [ref, n] of Object.entries(before)) expect(n, ref).toBe(sampleCounts[ref] ?? 0);
