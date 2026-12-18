@@ -131,10 +131,10 @@ describe("the public source's enrolments (slice 2)", () => {
     expect(await port.places("1")).toEqual({ classId: "4", full: true, waiting: 0, mine: false });
     expect(await publicSource(fakeClient()).places("1")).toBeNull();
     const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
-    expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["LA16"]);
-    expect(await waits({ way: "free", courseId: "1" })).toEqual(["LA1"]);
-    expect(await waits({ way: "credit", courseId: "1", membershipId: "1" })).toEqual(["LA1"]);
-    expect(await waits({ way: "guardian", offerId: "1" })).toEqual(["LA10"]);
+    expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["checkout"]);
+    expect(await waits({ way: "free", courseId: "1" })).toEqual(["LA36"]);
+    expect(await waits({ way: "credit", courseId: "1", membershipId: "1" })).toEqual(["LA36"]);
+    expect(await waits({ way: "guardian", offerId: "1" })).toEqual(["checkout"]);
   });
   it("joins the waiting list for the class", async () => {
     const made: unknown[] = [];
