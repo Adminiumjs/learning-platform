@@ -8,7 +8,7 @@
 import { useId, useRef, useState } from "react";
 
 import { useI18n, type T } from "../../i18n/index.tsx";
-import { exportZip, planImport, writeImport, type CourseSource, type ImportPlan, type ImportProblem } from "../../lib/course-io/format.ts";
+import { exportZip, fileContentPath, planImport, writeImport, type CourseSource, type ImportPlan, type ImportProblem } from "../../lib/course-io/format.ts";
 import { Btn, Note } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
@@ -18,6 +18,18 @@ const of = (rows: Row[], courseId: unknown) => rows.filter((r) => str(r["course_
 
 /** Who may export and import: those who may make a course. */
 export const canMove = (port: StaffPort) => port.me().can("courses", "create");
+
+/** The course's zip, its lessons' files read through the staff session (LA33); a file that can't be read is listed as waiting. */
+export async function courseZip(port: StaffPort, src: CourseSource, at: string): Promise<Uint8Array> {
+  const bytes = new Map<string, Uint8Array>();
+  for (const m of src.media) {
+    const ref = m["file"];
+    if (m["kind"] === "video_link" || typeof ref !== "string" || ref === "") continue;
+    const got = await port.bytes(fileContentPath(ref)).catch(() => null);
+    if (got !== null && got.bytes.length > 0) bytes.set(String(m["id"]), got.bytes);
+  }
+  return exportZip(src, at, bytes);
+}
 
 export async function loadCourseSource(port: StaffPort, courseId: unknown): Promise<CourseSource> {
   const [courses, modules, lessons, media, prerequisites, rubrics, assignments] = await Promise.all(["courses", "modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments"].map((r) => port.rows(r)));
@@ -55,8 +67,8 @@ export function CourseIO({ port, courseId, now }: { port: StaffPort; courseId: u
     setBusy(true);
     setProblem(null);
     loadCourseSource(port, courseId)
-      .then((src) => {
-        const bytes = exportZip(src, at());
+      .then(async (src) => {
+        const bytes = await courseZip(port, src, at());
         const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/zip" }));
         const a = document.createElement("a");
         a.href = url;
@@ -77,7 +89,7 @@ export function CourseIO({ port, courseId, now }: { port: StaffPort; courseId: u
       .then(async (buf) => {
         const plan = planImport(new Uint8Array(buf));
         if (typeof plan === "string") throw new Error(problemWords(plan, t));
-        const course = await writeImport(port, plan, t("io.suffix"));
+        const course = await writeImport({ create: (ref, values) => port.create(ref, values), upload: (blob, target) => port.upload(blob, target) }, plan, t("io.suffix"));
         setReport({ title: str(course["title"]), lines: reportLines(plan, t) });
         say(t("io.imported"));
       })

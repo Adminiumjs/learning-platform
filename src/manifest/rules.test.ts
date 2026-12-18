@@ -14,7 +14,10 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { validateManifest } from "@adminiumjs/manifest";
+
 import { buildManifest } from "./build.ts";
+import { LESSON_GATE } from "./gates.ts";
 
 interface Entry { table: string; methods: string[]; writable?: string[]; defaults?: Record<string, unknown>; identity?: unknown }
 const manifest = buildManifest() as { publicAccess: Entry[]; requiredSchema: { tables: { ref: string; columns: { ref: string }[] }[] } };
@@ -45,8 +48,18 @@ describe("D43: no public entry writes a gate's source", () => {
     expect(progress.find((c) => c.ref === "reached")?.rules?.formula).toBeDefined();
   });
 
-  it.todo("the install refuses a `holds` source column a public entry of the key writes (LA1's install check)");
-  it.todo("a credit unlock opens its course only while the person's own membership is current (LA1, M9)");
+  it("Adminium's validator refuses a public entry that writes a gate's source column (LA1's install check; the contract proves the install refuses it too)", () => {
+    const forged = structuredClone(buildManifest()) as { publicAccess: unknown[] };
+    forged.publicAccess.push({ table: "enrolments", methods: ["POST"], select: ["id"], writable: ["course_id", "state"], claimedBy: { table: "people", column: "person_id" }, level: "verified" });
+    const result = validateManifest(forged);
+    expect(result.ok).toBe(false);
+    expect(result.ok ? "" : result.issues.map((i) => i.message).join("\n")).toContain('"enrolments.state" is read by the holds of publicAccess');
+  });
+
+  it("a credit unlock opens its course only while the person's own membership is current and it is not recalled (LA1, M9, D35)", () => {
+    const unlocks = LESSON_GATE.rows.find((r) => r.table === "course_unlocks")!;
+    expect(unlocks.where).toEqual([{ column: "recalled_at", empty: true }, { column: "membership_id", member: { table: "memberships" } }]);
+  });
 });
 
 describe("D44: the answer key", () => {
@@ -59,8 +72,8 @@ describe("D44: the answer key", () => {
     for (const file of ["manifest.json", "seeds/learning-platform.sample.json"]) expect(readFileSync(`${root}${file}`, "utf8"), file).not.toMatch(/QUIZ_KEYS|"key":\s*\{\s*"(single|multiple|short)"/);
   });
 
-  it.todo("the forms door, catalogue and answer route refuse a form of kind quiz (LA4, CR-FORMS-1)");
-  it.todo("a quiz's questions leave the server only through the quiz door, after it opens (LA4)");
+  it.todo("the forms door, catalogue and answer route refuse a form of kind quiz (CR-FORMS-1, T12: the engine's LA4 door is in)");
+  it.todo("a quiz's questions leave the server only through the quiz door, after it opens (CR-FORMS, T12: the attempts table's `quiz` word needs Forms' quiz forms)");
 });
 
 describe("D45: guardian links", () => {
@@ -68,11 +81,30 @@ describe("D45: guardian links", () => {
     for (const column of columnsOf("guardian_links")) expect(written.has(`guardian_links.${column}`), `guardian_links.${column}`).toBe(false);
   });
 
-  it.todo("a link is active only with the guardian's proved mailbox and the student's accept or the office's check (LA10)");
-  it.todo("an invited link reaches nothing of the student (LA10)");
+  it("a link is active only with the guardian's proved mailbox and the student's accept or the office's check (LA10)", () => {
+    const identity = manifest.publicAccess.find((e) => e.table === "people" && e.identity === undefined && (e as { guardians?: unknown }).guardians !== undefined) as unknown as { guardians: Record<string, unknown> };
+    expect(identity.guardians).toMatchObject({
+      table: "guardian_links",
+      state: { column: "state", active: "active", ended: "ended" },
+      proofs: { guardian: "guardian_proved_at", student: "student_accepted_at", office: "office_confirmed_at" },
+      minor: "minor",
+    });
+  });
+  it("an invited link reaches nothing of the student: reach is Adminium's, read live; the contract proves it (LA10)", () => {
+    // Every entry a guardian reads for a student says so; none of them is a gate, and none writes a link.
+    const forGuardians = manifest.publicAccess.filter((e) => (e as { guardian?: unknown }).guardian !== undefined);
+    expect(forGuardians.map((e) => e.table).sort()).toEqual(["absence_notes", "approvals", "attendance", "class_members", "grades", "report_cards"]);
+  });
 });
 
 describe("D52: a guardian's or a token's session holds no course", () => {
-  it.todo("a guardian session reads the linked student's tabs and never a lesson (LA10, LA1)");
-  it.todo("a session from a link token never counts as holding a course (LA1)");
+  it("a guardian session reads the linked student's tabs and never a lesson: no gated entry answers for a guardian (LA10, LA1)", () => {
+    for (const e of manifest.publicAccess as (Entry & { holds?: unknown; guardian?: unknown })[]) if (e.holds !== undefined) expect(e.guardian, e.table).toBeUndefined();
+  });
+  it("a session from a link token never counts as holding a course: every gate asks a verified session of the person (LA1)", () => {
+    for (const e of manifest.publicAccess as (Entry & { holds?: unknown; level?: string; unlockBy?: unknown })[]) {
+      if (e.holds === undefined) continue;
+      expect([e.table, e.level, e.unlockBy]).toEqual([e.table, "verified", undefined]);
+    }
+  });
 });

@@ -9,7 +9,7 @@ import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { courseFile, exportZip, planImport, writeImport } from "../../lib/course-io/format.ts";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import { CourseIO, exportName, loadCourseSource, reportLines } from "./CourseIO.tsx";
+import { CourseIO, courseZip, exportName, loadCourseSource, reportLines } from "./CourseIO.tsx";
 
 const t = translator("en-US");
 const AT = "2026-10-13T08:20:00.000Z";
@@ -69,7 +69,29 @@ describe("the panel", () => {
   });
 });
 
-describe("export and import wait", () => {
+describe("a lesson's files (LA33)", () => {
+  it("travel in the zip, read through the staff session, and an import sends each again for its new lesson", async () => {
+    const lessonFile = { id: 7, lesson_id: 1, kind: "captions", file: "fil_abc", captions_language: "en", position: 1 };
+    const src = { course: { title: "C" }, modules: [], lessons: [{ id: 1, title: "L", position: 1 }], media: [lessonFile], prerequisites: [], rubrics: [], assignments: [] };
+    const read: string[] = [];
+    const port = { bytes: async (path: string) => (read.push(path), { bytes: new TextEncoder().encode("WEBVTT\n"), filename: "x.vtt" }) } as never;
+    const zip = await courseZip(port, src, "2026-10-13T09:00:00.000Z");
+    expect(read).toEqual(["/api/v1/files/fil_abc/content"]);
+    const plan = planImport(zip);
+    if (typeof plan === "string") throw new Error(plan);
+    expect(plan.report.waiting).toEqual([]);
+    expect(plan.lessons[0]!.files.map((f) => [f.kind, f.captions_language, new TextDecoder().decode(f.bytes)])).toEqual([["captions", "en", "WEBVTT\n"]]);
+    const made: [string, Record<string, unknown>][] = [];
+    const sent: string[] = [];
+    await writeImport({ create: async (ref, values) => (made.push([ref, values]), { id: made.length }), upload: async (_blob, target) => (sent.push(`${target.table}.${target.column} ${target.filename}`), "fil_new") }, plan, " (copy)");
+    expect(sent).toEqual(["lesson_media.file fil_abc"]);
+    expect(made.find(([ref]) => ref === "lesson_media")![1]).toMatchObject({ kind: "captions", file: "fil_new", captions_language: "en" });
+  });
+  it("a file whose bytes can't be read is listed as not carried", async () => {
+    const src = { course: { title: "C" }, modules: [], lessons: [{ id: 1, title: "L", position: 1 }], media: [{ id: 7, lesson_id: 1, kind: "file", file: "fil_x", position: 1 }], prerequisites: [], rubrics: [], assignments: [] };
+    const plan = planImport(await courseZip({ bytes: async () => Promise.reject(new Error("gone")) } as never, src, "2026-10-13T09:00:00.000Z"));
+    if (typeof plan === "string") throw new Error(plan);
+    expect(plan.report.waiting).toEqual([{ what: "file", title: "L: fil_x", ask: "LA33" }]);
+  });
   it.todo("a quiz's questions travel in the zip once Forms exports a form (T12, CR-FORMS)");
-  it.todo("uploaded lesson files travel in the zip, and an import uploads them, once LA33 lands");
 });

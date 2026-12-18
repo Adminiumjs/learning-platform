@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import { addRecording, ClassRecordings, loadRecordings, RecordingAdd, recordingsOf, type RecData } from "./Recordings.tsx";
+import { addRecording, ClassRecordings, loadRecordings, RecordingAdd, recordingsOf, uploadRecording, type RecData } from "./Recordings.tsx";
 
 const t = translator("en-US");
 const AFTER9 = "2026-10-13T20:00:00.000Z";
@@ -71,9 +71,32 @@ describe("the panels' words", () => {
 });
 
 describe("recordings wait", () => {
-  it.todo("a recording file is uploaded from E7 once LA33 lands (a staff surface sends a file to Adminium's files route)");
-  it.todo("each recording is removed on its day by Adminium's sweep once LA22 lands (a record class over a class's rows)");
-  it.todo("the class watches a recording through the gated media route once LA3 lands");
-  it.todo("the class is told \"Recording is up\" once LA19 lands (one-to-many mail)");
-  it.todo("attendance by the session code stamps the recorded notice as the student joins (LA20)");
+  it("a recording file is uploaded from E7 through the staff session (LA33), then its row names the file", async () => {
+    const port = sampleStaff("daniel");
+    const d = await loadRecordings(port);
+    const s9 = session(d, b1(d)["id"], 9);
+    await expect(uploadRecording(port, d, s9["id"], new Blob([new Uint8Array([1])]), "session.mp4", "2026-10-13T18:30:00.000Z", t)).rejects.toThrow("once the session has ended");
+    const row = await uploadRecording(port, d, s9["id"], new Blob([new Uint8Array([1])]), "session.mp4", AFTER9, t);
+    expect(row).toMatchObject({ kind: "file", file: "sample:session.mp4", session_id: s9["id"], remove_on: "2027-01-11" });
+  });
+  it("each recording is removed by Adminium's sweep the day after its day: a record class of no person (LA22)", async () => {
+    const { RECORD_CLASSES } = await import("../../manifest/record-classes.ts");
+    const recordings = RECORD_CLASSES.find((c) => c.key === "recordings")!;
+    expect(recordings).toMatchObject({ tables: ["recordings"], keep: { n: 1, unit: "days", from: ["remove_on"] }, then: "delete" });
+    expect("person" in recordings).toBe(false);
+  });
+  it("the class watches a recording through the gated media route (LA3): held through its session, played by a signed link", async () => {
+    const { buildManifest } = await import("../../manifest/build.ts");
+    const entry = (buildManifest() as { publicAccess: Record<string, unknown>[] }).publicAccess.find((e) => e["table"] === "recordings")!;
+    expect(entry).toMatchObject({ methods: ["GET"], level: "verified", holds: { via: { column: "session_id", table: "sessions" } }, media: ["file"] });
+  });
+  it.todo("the class is told \"Recording is up\" (T17: the outbox, its template and a producer `each` over the class; LA19's one-to-many mail is in)");
+  it("attendance by the session code stamps the recorded notice as the student joins (LA20)", async () => {
+    const { buildManifest } = await import("../../manifest/build.ts");
+    const m = buildManifest() as { publicAccess: Record<string, unknown>[]; requiredSchema: { tables: { ref: string; columns: { ref: string; rules?: Record<string, unknown> }[] }[] } };
+    const code = m.publicAccess.find((e) => e["table"] === "attendance" && e["sessionCode"] !== undefined)!;
+    expect(code).toMatchObject({ methods: ["POST"], defaults: { by: "code", mark: "present" }, sessionCode: { table: "sessions", column: "code", opened: "code_opened_at" } });
+    const notice = m.requiredSchema.tables.find((x) => x.ref === "attendance")!.columns.find((c) => c.ref === "recorded_notice_at")!;
+    expect(notice.rules).toEqual({ stamp: { set: "now", on: { column: "by", values: ["code"] } } });
+  });
 });

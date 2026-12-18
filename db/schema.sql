@@ -575,6 +575,7 @@ CREATE TABLE learning_platform_attendance (
   "session_id" INTEGER NOT NULL REFERENCES learning_platform_sessions (id),
   "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "session_at" TIMESTAMPTZ,
   "mark" TEXT NOT NULL CHECK ("mark" IN ('present', 'late', 'absent', 'excused')),
   "by" TEXT NOT NULL DEFAULT 'staff' CHECK ("by" IN ('code', 'staff')),
   "recorded_notice_at" TIMESTAMPTZ,

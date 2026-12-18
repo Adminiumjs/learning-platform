@@ -58,7 +58,7 @@ describe("the card", () => {
 });
 
 describe("affiliates wait", () => {
-  it.todo("a sale through a link is credited on the Earnings ledger (lib/affiliates.ts credit) once LA16 and Earnings land");
-  it.todo("a refund inside the hold refuses the line, after it adds a correction, on the ledger once Earnings lands");
-  it.todo("the visitor's /r/<code> consent line sets the cookie only on Allow, once LA16 serves the click");
+  it.todo("a sale through a link is credited on the Earnings ledger (lib/affiliates.ts credit) once Earnings lands (T12; LA16's evidence is in)");
+  it.todo("a refund inside the hold refuses the line, after it adds a correction, on the ledger once Earnings lands (T12; LA21's dated refunds are in)");
+  it.todo("the visitor's /r/<code> consent line sets the cookie only on Allow, once the click is kept on the server (`referral-click`: not part of LA16 as built)");
 });

@@ -68,9 +68,9 @@ const rethrow = (error: unknown): never => {
   throw problemOf(error);
 };
 
-/** A door that waits on LA1. */
+/** A course's own rows (talk, work) held through the course: LA35 (`doors.ts`). */
 const wait1 = async (): Promise<never> => {
-  throw new WaitingDoor(["LA1"]);
+  throw new WaitingDoor(["LA35"]);
 };
 
 const strOf = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
@@ -139,7 +139,7 @@ export function referralLink(code: string): string {
 
 /** A door that waits on LA4 (quiz attempts on the server's clock). */
 const wait4 = async (): Promise<never> => {
-  throw new WaitingDoor(["LA4"]);
+  throw new WaitingDoor(["CR-FORMS"]);
 };
 
 /**
@@ -398,7 +398,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       }));
     },
     askLive: async () => {
-      throw new WaitingDoor(["LA1"]);
+      throw new WaitingDoor(["LA35"]);
     },
     posts: wait1,
     ask: wait1,

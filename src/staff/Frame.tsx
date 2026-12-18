@@ -79,7 +79,18 @@ export function Frame({ school, me, view, go, built, embedded, theme, children }
           </span>
         </div>
       </aside>
-      <div className="s-body">{children}</div>
+      <div className="s-body">
+        {/* LA23: a staff role needs a second factor; until it is set up the role grants nothing, so say what to do. */}
+        {me.secondFactorNeeded === true ? (
+          <p className="note t-warn" role="alert" style={{ margin: 16 }}>
+            {t("staff.secondFactor")}{" "}
+            <a href="/account/security" target="_top">
+              {t("staff.secondFactorLink")}
+            </a>
+          </p>
+        ) : null}
+        {children}
+      </div>
     </div>
   );
 }

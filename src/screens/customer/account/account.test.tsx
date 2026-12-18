@@ -52,7 +52,7 @@ describe("S20: account", () => {
   });
   it("my data is my own rows, and forgetting me signs me out", async () => {
     const aylin = as("aylin.demir@example.com");
-    const data = JSON.parse(await aylin.myData()) as Record<string, unknown[]>;
+    const data = JSON.parse(await (await aylin.myData()).blob.text()) as Record<string, unknown[]>;
     expect(Object.keys(data)).toContain("purchases");
     await aylin.forgetMe();
     expect(await aylin.me()).toBeNull();

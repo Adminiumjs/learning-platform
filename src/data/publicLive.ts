@@ -13,6 +13,7 @@ import type { Row } from "./catalogue.ts";
 import { DoorError, type RawDoors } from "./doors.ts";
 import type { Agenda, AgendaItem, DeviceView, GuardianLinkView, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
 import { WaitingDoor } from "./port.ts";
+import { lastWeek, weekOf } from "../lib/week.ts";
 
 const MOST = 200;
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
@@ -103,7 +104,10 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         lastSeen: new Date(d.lastUsedAt).toISOString(),
       })),
     // S20 (LA25): the person's own rows, as Adminium finds them for an access request.
-    myData: async () => (await client.downloadMyData()).blob.text(),
+    myData: async () => {
+      const file = await client.downloadMyData();
+      return { blob: file.blob, filename: file.filename ?? "my-data.zip" };
+    },
 
     // S2 (LA24): a published course's modules and lesson titles, which a visitor reads.
     outline: async (courseId): Promise<OutlineModule[]> => {
@@ -193,25 +197,22 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         teacher: null,
       };
     },
-    wardWeek: async (studentId, weekOf): Promise<WardWeek> => {
+    // The weekly summary (T18 s8, `lib/week.ts`): last week's classes, presence and released marks, as the ward's rows
+    // read for the guardian. Hand-ins and work due are the course's rows (LA35): none until then.
+    wardWeek: async (studentId, weekOfDay): Promise<WardWeek> => {
       const r = need(raw, ["LA10"]);
       const link = (await links(r)).following.find((l) => l.person.key === studentId && l.reaches);
       if (link === undefined) throw new DoorError(403, "PUBLIC_NOT_GUARDIAN", "No active link reaches this student.");
-      const from = weekOf.slice(0, 10);
-      const to = new Date(Date.parse(`${from}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
+      const range = lastWeek(weekOfDay);
       const [attendance, grades] = await Promise.all([wardRows(r, "attendance", studentId), wardRows(r, "grades", studentId)]);
-      const inWeek = (at: unknown) => typeof at === "string" && at.slice(0, 10) >= from && at.slice(0, 10) <= to;
-      return {
-        student: { id: studentId, name: link.person.name ?? "", className: null, year: null },
-        from,
-        to,
-        present: attendance.filter((a) => a["mark"] === "present" || a["mark"] === "late").length,
-        classes: attendance.length,
-        handedIn: 0,
-        due: [],
-        grades: grades.filter((g) => inWeek(g["graded_at"])).map((g) => ({ title: "", mark: num(g["mark"]) ?? 0, outOf: null })),
-        changes: [],
-      };
+      const counts = weekOf(range, {
+        sessions: attendance.flatMap((a) => (str(a["session_at"]) === null ? [] : [{ startsAt: String(a["session_at"]), cancelled: false }])),
+        marks: attendance.flatMap((a) => (str(a["session_at"]) === null ? [] : [{ on: String(a["session_at"]), mark: String(a["mark"]) }])),
+        handIns: [],
+        open: [],
+        grades: grades.map((g) => ({ title: "", mark: num(g["mark"]), outOf: null, released: true, gradedAt: str(g["graded_at"]) })),
+      });
+      return { student: { id: studentId, name: link.person.name ?? "", className: null, year: null }, from: range.from, to: range.to, ...counts, changes: [] };
     },
     // D21: a guardian's absence note for the student, stamped as theirs.
     sendAbsence: async (studentId, on, reason, note) => {

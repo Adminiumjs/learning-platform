@@ -482,7 +482,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         const mineRows = list.filter((r) => r["person_id"] === who || r["buyer_id"] === who || r["student_id"] === who || (ref === "people" && r["id"] === who));
         if (mineRows.length > 0) own[ref] = mineRows;
       }
-      return JSON.stringify(own, null, 2);
+      return { blob: new Blob([JSON.stringify(own, null, 2)], { type: "application/json" }), filename: "my-data.json" };
     },
     forgetMe: async () => {
       signedIn();

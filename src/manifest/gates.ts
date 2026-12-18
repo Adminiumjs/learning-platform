@@ -51,23 +51,20 @@ export function courseSources(row: "course_id" | "id") {
       ],
       match: { column: "course_id", row },
     },
-    // A company seat (LA6, D41): taken and not given back, while the purchase is open; the seat's offer names the course.
-    {
+    // A company seat (LA6, D41): taken and not given back, while the purchase is open; the seat's offer names its
+    // course, or its courses when it is a bundle.
+    ...[
+      { table: "offers", from: "id", to: "course_id" },
+      { table: "offer_courses", from: "offer_id", to: "course_id" },
+    ].map((last) => ({
       table: "seat_holders",
       by: "person_id",
       where: [
         { column: "accepted_at", empty: false },
         { column: "removed_at", empty: true },
       ],
-      match: {
-        column: "seat_id",
-        row,
-        through: [
-          { table: "seats", from: "id", to: "offer_id", where: [{ column: "state", in: ["open"] }] },
-          { table: "offers", from: "id", to: "course_id" },
-        ],
-      },
-    },
+      match: { column: "seat_id", row, through: [{ table: "seats", from: "id", to: "offer_id", where: [{ column: "state", in: ["open"] }] }, last] },
+    })),
   ];
 }
 

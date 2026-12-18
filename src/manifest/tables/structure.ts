@@ -278,6 +278,8 @@ export const ATTENDANCE: Table = table(
     // The session's class, copied in: a student names the session only.
     fk("class_id", "classes", "Class", false, { rules: { copy: { via: "session_id", from: "class_id" } } }),
     fk("person_id", "people", "Student"),
+    // The session's start, copied in: when the mark was made, for a guardian's weekly summary (G2, LA10).
+    at("session_at", "Session", { ...opt, rules: { copy: { via: "session_id", from: "starts_at" } } }),
     choice("mark", "Mark", { present: "Present", late: "Late", absent: "Absent", excused: "Excused" }, {
       tones: { present: "pos", late: "warn", absent: "danger", excused: "neutral" },
     }),

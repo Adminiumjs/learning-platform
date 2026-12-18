@@ -45,9 +45,13 @@ export function serverVersion(): string {
 
 export type Bundle = Packed & { key: string; version: string };
 
-/** This repo's app: its manifest, its sample and a stand-in page for each side; `version` packs it as a later one. */
-export function appBundle(options: { version?: string } = {}): Bundle {
+/**
+ * This repo's app: its manifest, its sample and a stand-in page for each side; `version` packs it as a later one, and
+ * `edit` changes the manifest first (a forged entry the install must refuse).
+ */
+export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void } = {}): Bundle {
   const manifest = JSON.parse(readFileSync(join(REPO, "manifest.json"), "utf8")) as { key: string; version: string; sampleData?: { file: string } };
+  options.edit?.(manifest as unknown as Record<string, unknown>);
   const version = options.version ?? manifest.version;
   const files: Record<string, Buffer> = {
     "package.json": Buffer.from(JSON.stringify({ name: `@adminiumjs/app-${manifest.key}`, version })),
@@ -61,6 +65,8 @@ export function appBundle(options: { version?: string } = {}): Bundle {
 
 export interface Server {
   base: string;
+  /** The e2e server's mail sink: `GET ${sink}/messages` lists what Adminium sent. */
+  sink: string;
   log(): string;
   stop(): Promise<void>;
 }
@@ -99,6 +105,7 @@ export async function boot(engine: Engine, port: number, database: string): Prom
   }
   return {
     base,
+    sink: `http://127.0.0.1:${String(port + 2)}`,
     log: () => log,
     stop: () =>
       new Promise<void>((resolve) => {
@@ -197,6 +204,7 @@ export class Caller {
   get = <T = unknown>(path: string) => this.send<T>("GET", path);
   post = <T = unknown>(path: string, body?: unknown) => this.send<T>("POST", path, body ?? {});
   patch = <T = unknown>(path: string, body: unknown) => this.send<T>("PATCH", path, body);
+  put = <T = unknown>(path: string, body: unknown) => this.send<T>("PUT", path, body);
 }
 
 /** Expect a status, and hand back the body. */

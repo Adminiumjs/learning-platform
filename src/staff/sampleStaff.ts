@@ -136,6 +136,12 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
       Object.assign(row, patch);
       return { ...row };
     },
+    // The sample keeps no files: an upload is named, never stored.
+    upload: async (_file, target) => {
+      refuse(target.table, "create");
+      return `sample:${target.filename}`;
+    },
+    bytes: async () => ({ bytes: new Uint8Array(), filename: null }),
     remove: async (ref, rowId) => {
       refuse(ref, "delete");
       const rows = rowsOf(ref);

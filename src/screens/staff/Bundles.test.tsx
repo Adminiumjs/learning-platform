@@ -83,6 +83,9 @@ describe("the editor's words", () => {
 });
 
 describe("bundles wait", () => {
-  it.todo("a bundle's buyer gets each of its courses through the gate's bundle path once LA1 lands");
-  it.todo("a bundle is sold with its sale evidence once LA16 lands");
+  it("a bundle's buyer gets each of its courses through the gate's bundle path (LA1): a paid purchase, through the bundle's courses", async () => {
+    const { LESSON_GATE } = await import("../../manifest/gates.ts");
+    expect(LESSON_GATE.rows).toContainEqual({ table: "purchases", by: "learner_id", where: [{ column: "state", in: ["paid", "part_paid"] }], match: { column: "offer_id", row: "course_id", through: [{ table: "offer_courses", from: "offer_id", to: "course_id" }] } });
+  });
+  it.todo("a bundle is sold online with its sale evidence once the purchase door lands (`checkout`; LA16's country and fee are written by Adminium on the payment)");
 });

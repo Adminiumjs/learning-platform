@@ -48,6 +48,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     // The role as this install names it; the owner holds none, and the frame says "Owner".
     roleName: held.find((r) => r.slug === `${APP_KEY}-${role ?? ""}`)?.name ?? "",
     can,
+    secondFactorNeeded: config.secondFactorNeeded === true,
   };
   const zone = config.timezone ?? "UTC";
   const modules: Record<ModuleId, boolean> = { creator: true, academy: false, school: false, ...(config.modules ?? {}) } as Record<ModuleId, boolean>;
@@ -79,6 +80,22 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     create: async (ref, values) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {}),
     remove: async (ref, id) => {
       await send(await dataPath(ref, id), "DELETE");
+    },
+    // LA33: the session's own file route, the CSRF token taken on the first config().
+    upload: async (file, target) => {
+      configured ??= transport.port.config();
+      await configured;
+      const sent = await transport.upload(file, {
+        filename: target.filename,
+        table: await transport.tableId(config.tables[target.table] ?? target.table),
+        column: target.column,
+        ...(target.recordId === undefined ? {} : { recordId: String(target.recordId) }),
+      });
+      return sent.ref ?? sent.file.id;
+    },
+    bytes: async (path) => {
+      const got = await transport.bytes(path);
+      return { bytes: new Uint8Array(await got.blob.arrayBuffer()), filename: got.filename };
     },
     memberPanel: async (memberId) => {
       const query = `connectionId=${encodeURIComponent(await transport.connection())}&table=${encodeURIComponent(await transport.tableId(config.tables["memberships"] ?? "memberships"))}&memberKey=${encodeURIComponent(String(memberId))}`;

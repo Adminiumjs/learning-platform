@@ -78,11 +78,11 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
         onMoney={(tab) => go("money", tab)}
         onSignOutEverywhere={onSignOutEverywhere}
         onDownload={() => {
-          void port.myData().then((json) => {
-            const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+          void port.myData().then((file) => {
+            const url = URL.createObjectURL(file.blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "my-data.json";
+            a.download = file.filename;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
           }, failed);

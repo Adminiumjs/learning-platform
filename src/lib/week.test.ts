@@ -43,7 +43,23 @@ describe("the weekly summary's week", () => {
   });
 });
 
-describe("the weekly summary waits", () => {
-  it.todo("a guardian's live source answers wardWeek through lib/week.ts once LA10 lets a guardian read the ward's rows");
-  it.todo("the Monday mail goes to each active guardian link, and none for an empty week, once LA19 runs a scheduled job");
+describe("the weekly summary on a live install (LA10)", () => {
+  it("a guardian's live source answers wardWeek through lib/week.ts, from the ward's rows read for them", async () => {
+    const { publicSource } = await import("../data/publicSource.ts");
+    const asked: string[] = [];
+    const raw = {
+      ref: async (name: string) => `learning_platform_${name}_verified`,
+      send: async (_method: string, path: string, _body?: unknown, headers: Record<string, string> = {}) => {
+        asked.push(`${path} for ${headers["x-adminium-public-for"] ?? "-"}`);
+        if (path === "/public/guardians") return { data: { following: [{ id: "1", state: "active", person: { key: "7", name: "Leo Santos" }, guardianProved: true, studentAccepted: false, officeConfirmed: true, reaches: true }], followedBy: [] } };
+        if (path.includes("attendance")) return { data: [{ id: 1, session_at: "2026-10-06T17:00:00Z", mark: "present" }, { id: 2, session_at: "2026-10-08T17:00:00Z", mark: "absent" }, { id: 3, session_at: "2026-09-29T17:00:00Z", mark: "present" }] };
+        if (path.includes("grades")) return { data: [{ id: 1, mark: "16.00", graded_at: "2026-10-07T12:00:00Z" }] };
+        return { data: [] };
+      },
+    };
+    const week = await publicSource({} as never, raw as never).wardWeek("7", "2026-10-13");
+    expect([week.from, week.to, week.present, week.classes, week.grades.map((g) => g.mark)]).toEqual(["2026-10-05", "2026-10-09", 1, 2, [16]]);
+    expect(asked.filter((a) => a.includes("records"))).toEqual(["/public/records/learning_platform_attendance_verified?limit=200 for 7", "/public/records/learning_platform_grades_verified?limit=200 for 7"]);
+  });
+  it.todo("the Monday mail goes to each active guardian link, and none for an empty week (T17: the outbox, its template and its producer; LA19's one-to-many mail is in)");
 });

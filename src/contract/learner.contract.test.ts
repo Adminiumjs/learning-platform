@@ -1,0 +1,347 @@
+/**
+ * THE SCHOOL'S OWN PAGES ON A BUILT ADMINIUM 0.4.0-rc.17, ON EVERY ENGINE (plan 92 app-engine).
+ *
+ * Tessera installed with all three parts and its sample (`testing/staffInstall.ts`), the public side switched on, and
+ * learners, a guardian and a company's buyer signed in by the link Adminium e-mails them (`testing/learners.ts`), each
+ * through the learner's port the pages use (`publicSource`). Every promise of plan 92 §12 the engine now keeps is
+ * proved here as the role that makes each write, and every refusal as the role that may not:
+ *
+ *   D43  the install refuses a public entry that writes a gate's source; a learner opens what a way in gives, and a
+ *        credit only while the person's OWN membership is current (M9);
+ *   D45  a guardian link reaches the student only with both proofs; an invited link reaches nothing; the office
+ *        cannot activate one without them;
+ *   D46  completion is the server's stamp from the time watched; a certificate is made once when an enrolment
+ *        completes (LA32);
+ *   D52  a guardian's session reads the student's tabs and never a lesson;
+ *   and the doors LA6 (seats), LA7 (calendar), LA13 (keep me signed in), LA20 (session code), LA22 (recordings' class),
+ *   LA24 (outline), LA25 (my data), LA3 + LA33 (a recording uploaded from E7 and played by its class only).
+ *
+ * Runs where `contract.test.ts` runs; four ports from `LEARNER_PORT_BASE` (5021).
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { DoorError } from "../data/doors.ts";
+import { WaitingDoor } from "../data/port.ts";
+import { loadRecordings, uploadRecording } from "../screens/staff/Recordings.tsx";
+import { translator } from "../i18n/index.tsx";
+import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
+import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
+import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+import type { Row } from "../staff/port.ts";
+
+const why = missing();
+if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
+const PORT_BASE = Number(process.env["LEARNER_PORT_BASE"] ?? 5021);
+const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
+const t = translator("en-US");
+
+const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+/** The status a refused promise answered with (the client's error or a raw door's). */
+const refusal = async (p: Promise<unknown>): Promise<number | string> =>
+  p.then(
+    () => "allowed",
+    (e: unknown) => (e as { status?: number }).status ?? (e as Error).message,
+  );
+
+describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === null ? ` (${serverVersion()})` : ` — skipped: ${why}`}`, () => {
+  ENGINES.forEach(([engine, available]) => {
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      let at: Tessera;
+      let school: School;
+      let courses: Row[];
+      let lessons: Row[];
+      const course = (title: string) => courses.find((c) => c["title"] === title)!;
+      const lessonsOf = (title: string) => lessons.filter((l) => str(l["course_id"]) === str(course(title)["id"]));
+      const people: Record<string, Learner> = {};
+      const as = async (name: string, options: { remember?: boolean } = {}): Promise<Learner> => (people[name] ??= await signIn(at, school, await reachable(at, name), options));
+
+      beforeAll(async () => {
+        at = await installTessera(engine, PORT_BASE, `lp_learner_${engine}${SUFFIX}`);
+        school = await openSchool(at);
+        const owner = await at.port("owner");
+        courses = await owner.rows("courses");
+        lessons = await owner.rows("lessons");
+      }, 900_000);
+      afterAll(async () => {
+        await at?.server.stop();
+      });
+
+      describe("D43: a gate's sources", () => {
+        it("the install refuses a public entry that writes a gate's source column (LA1's install check)", async () => {
+          const { appBundle } = await import("../testing/contract-harness.ts");
+          const forged = appBundle({
+            version: "0.2.9",
+            edit: (m) => {
+              (m["publicAccess"] as unknown[]).push({ table: "enrolments", methods: ["POST"], select: ["id"], writable: ["course_id", "state"], claimedBy: { table: "people", column: "person_id" }, level: "verified" });
+            },
+          });
+          const reply = await at.owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(forged.integrity)}`, forged.buffer);
+          if (reply.status < 400) {
+            const plan = await at.owner.post<{ plan: { installable: boolean } }>("/api/v1/apps/plan", { key: forged.key, version: forged.version, connectionId: at.connectionId });
+            expect(plan.status !== 200 || plan.body.plan.installable === false).toBe(true);
+            expect(JSON.stringify(plan.body)).toContain('"enrolments.state" is read by the holds of publicAccess');
+          } else {
+            expect(reply.status).toBe(422);
+            expect(JSON.stringify(reply.body)).toContain('\\"enrolments.state\\" is read by the holds of publicAccess');
+          }
+        }, 120_000);
+
+        it("a learner reads the lessons of a course they hold, and none of one they don't", async () => {
+          const aylin = await as("Aylin Demir");
+          const held = new Set((await aylin.client.list<Row>("lessons", { limit: 200 })).data.map((l) => str(l["course_id"])));
+          // Paid once (c1), a credit (c2), free (c6), and B1 Evenings through her class's releases (c7).
+          for (const title of ["Portuguese for Newcomers (A1)", "Business English Emails", "Spanish Starter", "B1 Evenings — Term 1"]) expect(held.has(str(course(title)["id"])), title).toBe(true);
+          expect(held.has(str(course("Meetings in English")["id"]))).toBe(false);
+          const foreign = lessonsOf("Meetings in English")[0]!;
+          expect(await refusal(aylin.port.lesson(str(foreign["id"])))).toBe(404);
+        }, 180_000);
+
+        it("a credit opens nothing on another person's membership, a lapsed one, or a test one outside a rehearsal (LA1, M9)", async () => {
+          const owner = await at.port("owner");
+          const members = await owner.rows("memberships");
+          const people = await owner.rows("people");
+          const personOf = (name: string) => people.find((p) => p["name"] === name)!["id"];
+          const memberOf = (name: string) => members.find((m) => str(m["person_id"]) === str(personOf(name)))!;
+          const meetings = course("Meetings in English")["id"];
+          // Priyanka spends a credit of Aylin's membership (a forged unlock: staff wrote it): it opens nothing.
+          await owner.create("course_unlocks", { person_id: personOf("Priyanka Rao"), course_id: meetings, membership_id: memberOf("Aylin Demir")["id"], period: "2026-10" });
+          const priyanka = await as("Priyanka Rao");
+          // A person who holds nothing at all is refused the list (403), not shown an empty one: both open nothing.
+          const held = async (who: Learner): Promise<Row[]> =>
+            who.client.list<Row>("lessons", { limit: 200 }).then(
+              (r) => r.data,
+              (e: { status?: number }) => {
+                if (e.status === 403) return [];
+                throw e;
+              },
+            );
+          const reads = async (who: Learner) => (await held(who)).some((l) => str(l["course_id"]) === str(meetings));
+          expect(await reads(priyanka)).toBe(false);
+          // Her own Library membership is the sample's, so a test membership (LA28): a credit of one counts only in a
+          // staff rehearsal, never for a learner's session. (A live one's credit opening its course is the engine's
+          // own proof, holds-courses.test.ts: this install has no payment service to take one.)
+          await owner.create("course_unlocks", { person_id: personOf("Priyanka Rao"), course_id: meetings, membership_id: memberOf("Priyanka Rao")["id"], period: "2026-11" });
+          expect(await reads(priyanka)).toBe(false);
+          // Tom's own membership lapsed: an unlock of it, not recalled, opens nothing (D35).
+          await owner.create("course_unlocks", { person_id: personOf("Tom Becker"), course_id: course("Portuguese for Newcomers (A1)")["id"], membership_id: memberOf("Tom Becker")["id"], period: "2026-11" });
+          const tom = await as("Tom Becker");
+          expect((await held(tom)).some((l) => str(l["course_id"]) === str(course("Portuguese for Newcomers (A1)")["id"]))).toBe(false);
+        }, 240_000);
+
+        it("an enrolment is written only by a role with the source door: finance is refused, the office enrols (LA1 SP1)", async () => {
+          const finance = await at.port("finance");
+          const office = await at.port("office");
+          const people = await office.rows("people");
+          const tom = people.find((p) => p["name"] === "Tom Becker")!;
+          const values = { person_id: tom["id"], course_id: course("Café Portuguese")["id"], way: "office", starts_at: new Date().toISOString(), state: "active" };
+          await expect(finance.create("enrolments", values)).rejects.toThrow();
+          const made = await office.create("enrolments", values);
+          expect(made["written_by"]).toBe("staff");
+        }, 120_000);
+      });
+
+      describe("D46: a lesson's progress, and completion", () => {
+        it("a learner keeps their place and tick on a lesson they hold; completion is the server's stamp from the time", async () => {
+          const aylin = await as("Aylin Demir");
+          const started = new Set((await aylin.client.list<Row>("progress", { limit: 200 })).data.map((p) => str(p["lesson_id"])));
+          const lesson = lessonsOf("Spanish Starter").find((l) => (Number(l["minutes"]) || 0) > 0 && l["opens_at"] == null && !started.has(str(l["id"])))!;
+          await aylin.port.savePosition(str(lesson["id"]), 30);
+          const first = (await aylin.client.list<Row>("progress", { limit: 200 })).data.find((p) => str(p["lesson_id"]) === str(lesson["id"]))!;
+          // The lesson's course is copied in by Adminium; she named the lesson only.
+          expect(str(first["course_id"])).toBe(str(lesson["course_id"]));
+          let view = await aylin.port.lesson(str(lesson["id"]));
+          expect([view.position, view.done]).toEqual([30, false]);
+          await aylin.port.savePosition(str(lesson["id"]), Number(lesson["minutes"]) * 60);
+          const row = (await aylin.client.list<Row>("progress", { limit: 200 })).data.find((p) => str(p["lesson_id"]) === str(lesson["id"]))!;
+          expect(row["completed_at"]).not.toBeNull();
+          view = await aylin.port.lesson(str(lesson["id"]));
+          expect(view.done).toBe(true);
+          // A held row cannot be moved to another lesson (`holds.changes`), nor made on a lesson she doesn't hold.
+          expect(await refusal(aylin.client.update("progress", str(row["id"]), { lesson_id: lessonsOf("Spanish Starter")[1]!["id"] }))).toBe(400);
+          expect(await refusal(aylin.client.create("progress", { lesson_id: lessonsOf("Meetings in English")[0]!["id"], seconds: 5 }))).not.toBe("allowed");
+        }, 180_000);
+
+        it("her notes on the lesson: added, edited, taken back", async () => {
+          const aylin = await as("Aylin Demir");
+          const lesson = str(lessonsOf("Spanish Starter")[0]!["id"]);
+          await aylin.port.addNote(lesson, 12, "hola");
+          const [note] = await aylin.port.notes(lesson);
+          await aylin.port.editNote(note!.id, "hola!");
+          expect((await aylin.port.notes(lesson)).map((n) => n.body)).toEqual(["hola!"]);
+          await aylin.port.deleteNote(note!.id);
+          expect(await aylin.port.notes(lesson)).toEqual([]);
+        }, 120_000);
+
+        it("a certificate is made once when an enrolment completes, with its code and the course's title (LA32)", async () => {
+          const office = await at.port("office");
+          const spanish = course("Spanish Starter");
+          const people = await office.rows("people");
+          const aylinId = people.find((p) => p["name"] === "Aylin Demir")!["id"];
+          const enrolment = (await office.rows("enrolments")).find((e) => str(e["person_id"]) === str(aylinId) && str(e["course_id"]) === str(spanish["id"]))!;
+          await office.update("enrolments", enrolment["id"], { lessons_done: enrolment["lessons_of"] });
+          const made = await until(async () => {
+            const found = (await office.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]));
+            return found.length > 0 ? found : undefined;
+          }, "the certificate", 60_000, 1_000);
+          expect(made).toHaveLength(1);
+          expect(made[0]).toMatchObject({ title: "Spanish Starter", person_id: aylinId });
+          expect(str(made[0]!["code"])).toMatch(/^CRT-[A-Z0-9]{10}$/);
+          expect(str((await office.rows("enrolments")).find((e) => e["id"] === enrolment["id"])!["completed_at"])).not.toBe("");
+          // Completing again makes none.
+          await office.update("enrolments", enrolment["id"], { lessons_done: 0 });
+          await office.update("enrolments", enrolment["id"], { lessons_done: enrolment["lessons_of"] });
+          await new Promise((r) => setTimeout(r, 3_000));
+          expect((await office.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]))).toHaveLength(1);
+        }, 180_000);
+      });
+
+      describe("the catalogue and the week (LA24, LA7, LA20)", () => {
+        it("a visitor reads a published course's outline, never a lesson body but a preview's", async () => {
+          const { createPublicClient } = await import("@adminiumjs/public-client");
+          const { publicSource } = await import("../data/publicSource.ts");
+          const visitor = publicSource(createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!);
+          const outline = await visitor.outline(str(course("Portuguese for Newcomers (A1)")["id"]));
+          expect(outline.length).toBeGreaterThan(1);
+          expect(outline.flatMap((m) => m.lessons).length).toBe(lessonsOf("Portuguese for Newcomers (A1)").length);
+          expect(await refusal(visitor.lesson(str(lessonsOf("Portuguese for Newcomers (A1)")[1]!["id"])))).not.toBe("allowed");
+        }, 120_000);
+
+        it("the week shows her class's sessions, and her private calendar link serves them", async () => {
+          const aylin = await as("Aylin Demir");
+          const week = await aylin.port.agenda("2000-01-01", "2100-01-01");
+          expect(week.items.some((i) => i.kind === "session" && i.className === "B1 Evenings")).toBe(true);
+          const link = await aylin.port.calendarFeed();
+          const ics = await (await fetch(link.startsWith("http") ? link : `${at.server.base}${link}`)).text();
+          expect(ics).toContain("BEGIN:VCALENDAR");
+          expect(ics).toContain("B1 Evenings");
+          const again = await aylin.port.resetCalendarFeed();
+          expect(again).not.toBe(link);
+          expect((await fetch(link.startsWith("http") ? link : `${at.server.base}${link}`)).status).not.toBe(200);
+        }, 180_000);
+
+        it("the code the teacher shows marks a class member present, with the recording notice (LA20, D19); a wrong code does not", async () => {
+          // "Show the code" is the teacher's E-live (T15); here the owner moves the same column the action sets.
+          const office = await at.port("owner");
+          const evenings = (await office.rows("classes")).find((c) => c["name"] === "B1 Evenings")!;
+          const session = (await office.rows("sessions")).filter((s) => str(s["class_id"]) === str(evenings["id"]) && s["state"] === "planned").sort((a, b) => str(a["starts_at"]).localeCompare(str(b["starts_at"])))[0]!;
+          await office.update("sessions", session["id"], { code_opened_at: new Date().toISOString() });
+          const code = str((await office.rows("sessions")).find((s) => s["id"] === session["id"])!["code"]);
+          expect(code).toMatch(/^[A-Z0-9]{6}$/);
+          const aylin = await as("Aylin Demir");
+          expect(await aylin.port.sendSessionCode(str(session["id"]), code === "AAAAAA" ? "BBBBBB" : "AAAAAA")).toBe(false);
+          expect(await aylin.port.sendSessionCode(str(session["id"]), code)).toBe(true);
+          const aylinId = str((await office.rows("people")).find((p) => p["name"] === "Aylin Demir")!["id"]);
+          const mark = (await office.rows("attendance")).find((a) => str(a["session_id"]) === str(session["id"]) && str(a["person_id"]) === aylinId)!;
+          expect(mark).toMatchObject({ by: "code", mark: "present" });
+          expect(str(mark["recorded_notice_at"])).not.toBe("");
+          expect((await aylin.port.liveSession(str(session["id"]))).present).toBe(true);
+          // Priyanka is in no evening class: the session is not hers to mark.
+          const priyanka = await as("Priyanka Rao");
+          expect(await refusal(priyanka.port.sendSessionCode(str(session["id"]), code))).not.toBe("allowed");
+        }, 180_000);
+      });
+
+      describe("D45, D52: guardians (LA10)", () => {
+        it("Carla follows Leo through a proved link and reads his tabs, never a lesson", async () => {
+          const carla = await as("Carla Santos");
+          const wards = await carla.port.wards();
+          const leo = wards.find((w) => w.name === "Leo Santos")!;
+          expect(leo).toBeDefined();
+          const view = await carla.port.ward(leo.id);
+          expect(view.student.name).toBe("Leo Santos");
+          const lessonsRef = await carla.raw.ref("lessons", "read");
+          expect(await refusal(carla.raw.send("GET", `/public/records/${lessonsRef}?limit=5`, undefined, { "x-adminium-public-for": leo.id }))).not.toBe("allowed");
+          // A guardian writes an absence note for him, stamped as hers.
+          await carla.port.sendAbsence(leo.id, "2030-01-07", "family", "");
+          const office = await at.port("office");
+          const note = (await office.rows("absence_notes")).find((n) => str(n["from_on"]).startsWith("2030-01-07"))!;
+          expect(str(note["guardian_id"])).toBe(str((await office.rows("people")).find((p) => p["name"] === "Carla Santos")!["id"]));
+        }, 180_000);
+
+        it("an invited link (only the guardian's proof) reaches nothing of the student", async () => {
+          const rita = await as("Rita Costa");
+          expect(await rita.port.wards()).toEqual([]);
+          const office = await at.port("office");
+          const maya = (await office.rows("people")).find((p) => p["name"] === "Maya Costa")!;
+          const gradesRef = await rita.raw.ref("grades", "read");
+          const refused = await rita.raw.send("GET", `/public/records/${gradesRef}`, undefined, { "x-adminium-public-for": str(maya["id"]) }).then(
+            () => null,
+            (e: DoorError) => e.code,
+          );
+          expect(refused).toBe("PUBLIC_NOT_GUARDIAN");
+        }, 180_000);
+
+        it("the office cannot make a link active without both proofs (D45)", async () => {
+          const office = await at.port("office");
+          const people = await office.rows("people");
+          const joana = people.find((p) => p["name"] === "Joana Pires")!;
+          const invited = (await office.rows("guardian_links")).find((g) => str(g["student_id"]) === str(joana["id"]) && g["state"] === "invited")!;
+          await expect(office.update("guardian_links", invited["id"], { state: "active" })).rejects.toThrow();
+        }, 120_000);
+      });
+
+      describe("company seats (LA6)", () => {
+        it("the buyer invites by address; the invited person takes the seat and holds the bundle's courses", async () => {
+          const nuno = await as("Nuno Alves");
+          const team = (await nuno.port.team())!;
+          expect(team.seats).toBe(10);
+          const office = await at.port("office");
+          const email = `new.hire.${engine}@tessera-learners.dev`;
+          await office.create("people", { name: `New Hire ${engine}`, email, state: "active", age_confirmed: true });
+          await nuno.port.inviteSeat(email);
+          const invite = (await nuno.port.team())!.invites.find((i) => i.email === email)!;
+          expect(invite).toBeDefined();
+          const hire = await signIn(at, school, email);
+          const ref = await hire.raw.ref("seat_holders", "read");
+          await hire.raw.send("POST", `/public/seats/${ref}/${invite.id}/take`, {});
+          const held = new Set((await hire.client.list<Row>("lessons", { limit: 200 })).data.map((l) => str(l["course_id"])));
+          expect(held.has(str(course("Business English Emails")["id"]))).toBe(true);
+          expect(held.has(str(course("Meetings in English")["id"]))).toBe(true);
+        }, 240_000);
+      });
+
+      describe("the account (LA13, LA25)", () => {
+        it("kept signed in on this device: the device is listed, and the person's data downloads", async () => {
+          const aylin = await signIn(at, school, await reachable(at, "Aylin Demir"), { remember: true });
+          const devices = await aylin.port.devices();
+          expect(devices.length).toBeGreaterThanOrEqual(1);
+          expect(Date.parse(devices[0]!.keptUntil!)).toBeGreaterThan(Date.now());
+          // Her own rows, as the zip Adminium hands out for an access request.
+          const data = await aylin.port.myData();
+          const bytes = new Uint8Array(await data.blob.arrayBuffer());
+          expect([bytes[0], bytes[1]]).toEqual([0x50, 0x4b]);
+          expect(data.filename).toMatch(/\.zip$/);
+        }, 180_000);
+      });
+
+      describe("a class's recording (LA33 upload, LA3 playback)", () => {
+        it("E7 uploads a recording file as the class's teacher; its class plays it by a signed link, nobody else", async () => {
+          const office = await at.port("teacher");
+          const d = await loadRecordings(office);
+          const evenings = d.classes.find((c) => c["name"] === "B1 Evenings")!;
+          const ended = d.sessions.filter((s) => str(s["class_id"]) === str(evenings["id"]) && s["recorded"] === true && str(s["ends_at"]) < new Date().toISOString() && !d.recordings.some((r) => str(r["session_id"]) === str(s["id"])))[0]!;
+          // A tiny MP4: an `ftyp` box Adminium's sniffing reads as video.
+          const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 2, 0, 0x69, 0x73, 0x6f, 0x6d, 0x6d, 0x70, 0x34, 0x31]);
+          const row = await uploadRecording(office, d, ended["id"], new Blob([mp4], { type: "video/mp4" }), "session.mp4", new Date().toISOString(), t);
+          expect(row["kind"]).toBe("file");
+          const aylin = await as("Aylin Demir");
+          const link = await aylin.client.mediaLink("recordings", str(row["id"]), "file");
+          expect((await fetch(link.url.startsWith("http") ? link.url : `${at.server.base}${link.url}`)).status).toBe(200);
+          const priyanka = await as("Priyanka Rao");
+          expect(await refusal(priyanka.client.mediaLink("recordings", str(row["id"]), "file"))).not.toBe("allowed");
+        }, 180_000);
+
+        it("recordings are a record class of no person, kept until their day (LA22)", async () => {
+          const classes = JSON.stringify(ok(await at.owner.get<unknown>(`/api/v1/privacy/records/classes`)));
+          expect(classes).toContain('"recordings"');
+        }, 60_000);
+      });
+
+      it("a door that still waits says what on (the quiz: CR-FORMS; work and talk: LA35)", async () => {
+        const aylin = await as("Aylin Demir");
+        expect(await aylin.port.posts("1", "lesson").catch((e: WaitingDoor) => e.waits)).toEqual(["LA35"]);
+        expect(await aylin.port.quiz("1").catch((e: WaitingDoor) => e.waits)).toEqual(["CR-FORMS"]);
+      });
+    });
+  });
+});

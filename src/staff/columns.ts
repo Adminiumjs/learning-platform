@@ -43,7 +43,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   timetable_changes: {id:"n",created_at:"t",class_id:"n",slot_id:"n",on_date:"d",staff_id:"n"},
   sessions: {id:"n",class_id:"n",course_id:"n",lesson_id:"n",n:"n",starts_at:"t",ends_at:"t",code_opened_at:"t",recorded:"b"},
   recordings: {id:"n",created_at:"t",session_id:"n",class_id:"n",remove_on:"d"},
-  attendance: {id:"n",session_id:"n",class_id:"n",person_id:"n",recorded_notice_at:"t"},
+  attendance: {id:"n",session_id:"n",class_id:"n",person_id:"n",session_at:"t",recorded_notice_at:"t"},
   absence_notes: {id:"n",created_at:"t",person_id:"n",guardian_id:"n",from_on:"d",to_on:"d",seen_at:"t"},
   applications: {id:"n",created_at:"t",person_id:"n",programme_id:"n",term_id:"n",response_id:"n",decided_at:"t"},
   report_cards: {id:"n",created_at:"t",person_id:"n",class_id:"n",term_id:"n",pass_mark:"n",attendance:"n",published_at:"t",due_on:"d"},

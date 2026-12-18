@@ -3,7 +3,7 @@
  *
  *   - `RecordingAdd`: E7's "After" (P3 E7, `designs/plan-92/build/p3.mjs:97`): "Session 9 has ended", "Add the
  *     recording" (a link from the meeting tool), "Upload a file", "Add", "Shown only to this class, removed after 90
- *     days." The upload waits on LA33 (a staff surface cannot send a file yet).
+ *     days." A file is sent through the staff session (LA33) and played to the class by a signed link (LA3).
  *   - `ClassRecordings`: a class's recordings, each with its session, how, who saw the notice, the day it goes and
  *     "Remove now".
  *
@@ -14,7 +14,7 @@ import { useId, useState } from "react";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { daysLeft, recordingProblem, removeOnFor, withoutNotice, DEFAULT_KEEP_DAYS } from "../../lib/recordings.ts";
 import { fmtDate, fmtDay, fmtTime } from "../../staff/format.ts";
-import { Btn, Card, Chip, Confirm, Field, Mono, Note, NotYet, Table } from "../../staff/parts.tsx";
+import { Btn, Card, Chip, Confirm, Field, Mono, Note, Table } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
 
@@ -52,6 +52,17 @@ export async function addRecording(port: StaffPort, d: RecData, sessionId: unkno
   const problem = recordingProblem({ session: { recorded: session["recorded"] === true, endsAt: str(session["ends_at"]) }, link, now, has });
   if (problem !== null) throw new Error(t(PROBLEM[problem]));
   return port.create("recordings", { session_id: session["id"], class_id: session["class_id"], kind: "link", link: link.trim().slice(0, 500), remove_on: removeOnFor(str(session["ends_at"]), keepDaysOf(d), port.zone()) });
+}
+
+/** Add a session's recording as an uploaded file (LA33): sent first, then its row, kept the school's days. */
+export async function uploadRecording(port: StaffPort, d: RecData, sessionId: unknown, file: Blob, filename: string, now: string, t: T): Promise<Row> {
+  const session = d.sessions.find((s) => same(s["id"], sessionId));
+  if (session === undefined) throw new Error(t("rec.p.noSession"));
+  const has = d.recordings.some((r) => same(r["session_id"], session["id"]));
+  const problem = recordingProblem({ session: { recorded: session["recorded"] === true, endsAt: str(session["ends_at"]) }, link: "https://upload.invalid/", now, has });
+  if (problem !== null) throw new Error(t(PROBLEM[problem]));
+  const ref = await port.upload(file, { table: "recordings", column: "file", filename });
+  return port.create("recordings", { session_id: session["id"], class_id: session["class_id"], kind: "file", file: ref, remove_on: removeOnFor(str(session["ends_at"]), keepDaysOf(d), port.zone()) });
 }
 
 export interface RecLine {
@@ -126,7 +137,29 @@ export function RecordingAdd({ port, d, sessionId, now, onAdded }: { port: Staff
               {t("rec.addBtn")}
             </Btn>
           </div>
-          {upload ? <NotYet what={t("rec.uploadWaits")} /> : null}
+          {upload ? (
+            <Field id={`${id}-f`} label={t("rec.upload")}>
+              <input
+                id={`${id}-f`}
+                type="file"
+                accept="video/mp4,video/webm,audio/mpeg"
+                disabled={!can || busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file === undefined) return;
+                  setBusy(true);
+                  setProblem(null);
+                  uploadRecording(port, d, session["id"], file, file.name, now, t)
+                    .then(() => {
+                      say(t("rec.addedSaid"));
+                      onAdded();
+                    })
+                    .catch((err: unknown) => setProblem(err instanceof Error ? err.message : String(err)))
+                    .finally(() => setBusy(false));
+                }}
+              />
+            </Field>
+          ) : null}
         </>
       )}
       {problem !== null ? (

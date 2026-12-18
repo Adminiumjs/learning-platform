@@ -101,6 +101,17 @@ describe("E14 boards", () => {
 });
 
 describe("E14 waits", () => {
-  it.todo("a certificate is issued when an enrolment completes, with its code, issued_on and expires_on from the course's months, and only after a passed check where the course needs one (D54), once LA32 lands");
+  it("a certificate is issued by Adminium when an enrolment completes, with its code, issued_on and expires_on from the course's months, never where the course needs a check (D54, LA32; the contract proves it)", async () => {
+    const { ISSUES } = await import("../../manifest/issues.ts");
+    expect(ISSUES).toEqual([
+      expect.objectContaining({
+        when: { table: "enrolments", column: "complete", to: [1] },
+        where: [{ column: "course_id.certificate_on", in: [true] }, { column: "course_id.certificate_needs_check", in: [false] }],
+        make: "certificates",
+        link: "enrolment_id",
+        values: expect.objectContaining({ issued_on: { today: true }, expires_on: { today: true, months: "course_id.certificate_months" }, title: { from: "course_id.title" } }),
+      }),
+    ]);
+  });
   it.todo("the student is e-mailed the reason when a certificate is revoked (T17: the template and its producer)");
 });

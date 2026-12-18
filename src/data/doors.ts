@@ -42,6 +42,12 @@ export const VARIANTS: Record<string, Variant> = {
 const PREFIX = "learning_platform_";
 const refPattern = (table: string) => new RegExp(`(?:^|_)${PREFIX}${table}(?:_(?:claimed|verified|unlocked))?(?:_\\d+)?$`);
 
+/**
+ * The entries a key never advertises (`publicConfigOf`: an entry read only by a session that holds, with no claim of
+ * its own): the gated reads of `gates.ts`. Adminium names each `<table>_verified`.
+ */
+export const SESSION_ONLY = new Set(["lessons", "lesson_media", "sessions", "recordings"]);
+
 /** The key's ref for a table's entry that allows `action`, told apart by its variant; null when the key has none. */
 export function refFor(refs: Readonly<Record<string, PublicRefConfig>>, name: string, action: PublicAction): string | null {
   const [table] = name.split("#") as [string];
@@ -49,7 +55,14 @@ export function refFor(refs: Readonly<Record<string, PublicRefConfig>>, name: st
   const pattern = refPattern(table);
   const fits = Object.entries(refs).filter(([ref, r]) => pattern.test(ref) && r.actions.includes(action));
   const chosen = fits.filter(([, r]) => (variant.has ?? []).every((c) => r.expose.includes(c)) && !(variant.lacks ?? []).some((c) => r.expose.includes(c)));
-  return (chosen[0] ?? (VARIANTS[name] === undefined ? fits[0] : undefined))?.[0] ?? null;
+  const found = (chosen[0] ?? (VARIANTS[name] === undefined ? fits[0] : undefined))?.[0];
+  if (found !== undefined) return found;
+  if (name === table && SESSION_ONLY.has(table) && action === "read") {
+    // Named as its neighbours are: the same start before the app's prefix (a schema's, on some engines).
+    const start = Object.keys(refs).map((ref) => new RegExp(`^(.*?)${PREFIX}`).exec(ref)?.[1]).find((x) => x !== undefined) ?? "";
+    return `${start}${PREFIX}${table}_verified`;
+  }
+  return null;
 }
 
 type Named = Pick<PublicClient, "list" | "get" | "create" | "update" | "remove" | "mediaLink" | "file">;

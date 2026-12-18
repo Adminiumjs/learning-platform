@@ -183,7 +183,7 @@ export const PUBLIC_ACCESS = [
   // S14: a mark's item and its category, reached through the learner's own released grade.
   { table: "grade_items", methods: ["GET"], select: ["id", "course_id", "category_id", "title", "out_of", "position"], ...under("grades", "grade_item_id") },
   { table: "grade_categories", methods: ["GET"], select: ["id", "course_id", "name", "weight", "position"], ...under("grade_items", "category_id") },
-  { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "mark"], ...mine, guardian: true },
+  { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "session_at", "mark"], ...mine, guardian: true },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine, guardian: true },
   { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "expires_on", "revoked_at", "revoked_reason"], ...mine },
   {

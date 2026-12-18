@@ -6,8 +6,9 @@
  *   - Nothing of a student: no enrolments, progress, attempts, submissions, grades, certificates, posts or reviews;
  *     no staff, no offers, no prices. A course moved to another school is sold there on its own terms.
  *   - An import makes a NEW draft course and never touches one that exists; its text is re-sanitised (D47).
- *   - Waiting: a quiz's questions live in Forms (T12, CR-FORMS); uploaded files' bytes need LA33 (staff files from a
- *     surface). Until then the zip lists them under `waiting`, and an import reports them as not brought.
+ *   - Files: a lesson's uploaded video, audio, captions or handout travel in the zip under `files/`, read through the
+ *     staff session and sent again on import (LA33). A file whose bytes could not be read is listed under `waiting`.
+ *   - Waiting: a quiz's questions live in Forms (T12, CR-FORMS).
  */
 import { sanitiseMarkdown } from "./sanitise.ts";
 import { readZip, writeZip, ZipError } from "./zip.ts";
@@ -40,11 +41,28 @@ export interface CourseFile {
   exportedAt: string;
   course: Row;
   modules: (Row & { key: string })[];
-  lessons: (Row & { key: string; module: string | null; links: { kind: string; link: string; position: number }[]; needs: string[] })[];
+  lessons: (Row & { key: string; module: string | null; links: { kind: string; link: string; position: number }[]; needs: string[]; files?: LessonFile[] })[];
   rubrics: (Row & { key: string })[];
   assignments: (Row & { lesson: string | null; rubric: string | null })[];
   /** What this export could not carry, and why. */
   waiting: { what: "questions" | "file"; title: string; ask: "CR-FORMS" | "LA33" }[];
+}
+
+/** A lesson's uploaded file in the zip (LA33): its place under `files/` and the lesson media row it makes again. */
+export interface LessonFile {
+  path: string;
+  name: string;
+  kind: "video" | "audio" | "captions" | "file";
+  captions_language: string | null;
+  seconds: number | null;
+  position: number;
+}
+const FILE_KINDS = ["video", "audio", "captions", "file"] as const;
+
+/** Where a file column's ref is read from through the staff session: its content route. */
+export function fileContentPath(ref: string): string {
+  const inUrl = /\/api\/v1\/files\/([^/?#]+)\/content/.exec(ref);
+  return `/api/v1/files/${encodeURIComponent(inUrl?.[1] ?? ref)}/content`;
 }
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
@@ -66,8 +84,15 @@ export function courseFile(src: CourseSource, at: string): CourseFile {
     modules: modules.map((m) => ({ key: mKey.get(str(m["id"]))!, ...pick(m, MODULE_FIELDS) })),
     lessons: lessons.map((l) => {
       const media = src.media.filter((x) => str(x["lesson_id"]) === str(l["id"])).sort(byPos);
-      for (const x of media) if (x["kind"] !== "video_link" && str(x["file"]) !== "") waiting.push({ what: "file", title: `${str(l["title"])}: ${str(x["file"]).split("/").pop()}`, ask: "LA33" });
+      const key = lKey.get(str(l["id"]))!;
+      const files: LessonFile[] = media
+        .filter((x) => x["kind"] !== "video_link" && str(x["file"]) !== "")
+        .map((x, i) => {
+          const name = (str(x["name"]) || str(x["file"]).split("/").pop() || `file-${String(i + 1)}`).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
+          return { path: `files/${key}-${String(i + 1)}-${name}`, name, kind: oneOf(x["kind"], FILE_KINDS, "file"), captions_language: str(x["captions_language"]) || null, seconds: typeof x["seconds"] === "number" ? x["seconds"] : null, position: Number(x["position"] ?? i + 1) };
+        });
       return {
+        files,
         key: lKey.get(str(l["id"]))!,
         module: l["module_id"] === null || l["module_id"] === undefined ? null : (mKey.get(str(l["module_id"])) ?? null),
         ...pick(l, LESSON_FIELDS),
@@ -89,13 +114,34 @@ export function courseFile(src: CourseSource, at: string): CourseFile {
 
 const enc = new TextEncoder();
 
-export function exportZip(src: CourseSource, at: string): Uint8Array {
+/**
+ * The zip: `course.json`, a README, and each lesson file whose bytes were read (`bytes`, by the media row's id). A
+ * file whose bytes are missing is listed under `waiting` and left out.
+ */
+export function exportZip(src: CourseSource, at: string, bytes: ReadonlyMap<string, Uint8Array> = new Map()): Uint8Array {
   const file = courseFile(src, at);
+  const entries: { name: string; bytes: Uint8Array }[] = [];
+  // `courseFile` keeps the lessons in this order: the i-th shaped lesson is the i-th row.
+  for (const [i, lesson] of [...src.lessons].sort(byPos).entries()) {
+    const shaped = file.lessons[i];
+    if (shaped === undefined) continue;
+    const media = src.media.filter((x) => str(x["lesson_id"]) === str(lesson["id"]) && x["kind"] !== "video_link" && str(x["file"]) !== "").sort(byPos);
+    shaped.files = (shaped.files ?? []).filter((f, i) => {
+      const got = bytes.get(str(media[i]?.["id"]));
+      if (got === undefined) {
+        file.waiting.push({ what: "file", title: `${str(lesson["title"])}: ${f.name}`, ask: "LA33" });
+        return false;
+      }
+      entries.push({ name: f.path, bytes: got });
+      return true;
+    });
+  }
   const readme = `${str(src.course["title"])}\n\nA course exported from a Learning Platform school on ${at.slice(0, 10)}.\nOutline, lessons, rubrics and assignments. No students, no answers.\n${file.waiting.length > 0 ? `\nNot carried yet:\n${file.waiting.map((w) => `- ${w.title}`).join("\n")}\n` : ""}`;
   return writeZip(
     [
       { name: "course.json", bytes: enc.encode(JSON.stringify(file, null, 2)) },
       { name: "README.txt", bytes: enc.encode(readme) },
+      ...entries,
     ],
     new Date(at),
   );
@@ -106,7 +152,7 @@ export type ImportProblem = "not_a_zip" | "no_course" | "other_format" | "newer_
 export interface ImportPlan {
   course: Row;
   modules: { key: string; row: Row }[];
-  lessons: { key: string; module: string | null; row: Row; links: string[]; needs: string[] }[];
+  lessons: { key: string; module: string | null; row: Row; links: string[]; needs: string[]; files: (LessonFile & { bytes: Uint8Array })[] }[];
   rubrics: { key: string; row: Row }[];
   assignments: { lesson: string | null; rubric: string | null; row: Row }[];
   /** What the import took out or could not bring, for the report. */
@@ -182,6 +228,13 @@ export function planImport(bytes: Uint8Array): ImportPlan | ImportProblem {
     const ok = links.filter(httpsLink) as string[];
     report.droppedLinks += links.length - ok.length;
     const mod = key(l.module);
+    // Files the zip carries, each by its own entry: a path outside `files/` or with no bytes is not brought.
+    const files = (Array.isArray(l.files) ? l.files : []).slice(0, 20).flatMap((x) => {
+      const path = typeof x?.path === "string" && /^files\/[A-Za-z0-9._-]{1,120}$/.test(x.path) ? x.path : null;
+      const entry = path === null ? undefined : entries.find((e) => e.name === path);
+      if (entry === undefined) return [];
+      return [{ path: path!, name: asText(x.name, 80) ?? "file", kind: oneOf(x.kind, FILE_KINDS, "file"), captions_language: asText(x.captions_language, 16), seconds: asInt(x.seconds, 0, 86400), position: asInt(x.position, 0, 10000) ?? 1, bytes: entry.bytes }];
+    });
     return [
       {
         key: k,
@@ -189,6 +242,7 @@ export function planImport(bytes: Uint8Array): ImportPlan | ImportProblem {
         row: { title: t, position: asInt(l["position"], 0, 10000) ?? 1, kind: oneOf(l["kind"], ["video", "text", "live", "quiz", "assignment", "file", "link"], "text"), body: md(l["body"], 50000), minutes: asInt(l["minutes"], 0, 10000), preview: asBool(l["preview"]), needs_check: asBool(l["needs_check"]) },
         links: ok,
         needs: (Array.isArray(l.needs) ? l.needs : []).map(key).filter((x): x is string => x !== null),
+        files,
       },
     ];
   });
@@ -226,6 +280,8 @@ export function planImport(bytes: Uint8Array): ImportPlan | ImportProblem {
 
 export interface Writer {
   create(ref: string, values: Row): Promise<Row>;
+  /** Send a file for a file column (LA33); answers the ref the row holds. */
+  upload?(file: Blob, target: { table: string; column: string; filename: string }): Promise<string>;
 }
 
 /** Write a plan as a NEW draft course, made by the school; answers the new course. */
@@ -240,6 +296,11 @@ export async function writeImport(w: Writer, plan: ImportPlan, suffix: string): 
     lIds.set(l.key, row["id"]);
     let pos = 1;
     for (const link of l.links) await w.create("lesson_media", { lesson_id: row["id"], course_id: cid, kind: "video_link", link, position: pos++ });
+    for (const f of l.files) {
+      if (w.upload === undefined) continue;
+      const ref = await w.upload(new Blob([f.bytes as BlobPart]), { table: "lesson_media", column: "file", filename: f.name });
+      await w.create("lesson_media", { lesson_id: row["id"], course_id: cid, kind: f.kind, file: ref, captions_language: f.captions_language, seconds: f.seconds, position: pos++ });
+    }
   }
   for (const l of plan.lessons) for (const n of l.needs) await w.create("lesson_prerequisites", { course_id: cid, lesson_id: lIds.get(l.key), needs_lesson_id: lIds.get(n) });
   const rIds = new Map<string, unknown>();

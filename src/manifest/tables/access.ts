@@ -193,7 +193,9 @@ export const PROGRESS: Table = table(
     at("marked_done_at", "Marked done", opt),
     // The lesson's length, copied in; reached once seven tenths of it was watched (D46, the school's default share).
     int("minutes", "Lesson length (minutes)", { ...opt, rules: { copy: { via: "lesson_id", from: "minutes" } } }),
-    int("reached", "Watched enough", { rules: { formula: { if: [{ gte: [{ coalesce: ["seconds", 0] }, { mul: [{ coalesce: ["minutes", 0] }, 42] }] }, 1, 0] } } }),
+    int("reached", "Watched enough", {
+      rules: { formula: { if: [{ and: [{ gt: [{ coalesce: ["minutes", 0] }, 0] }, { gte: [{ coalesce: ["seconds", 0] }, { mul: [{ coalesce: ["minutes", 0] }, 42] }] }] }, 1, 0] } },
+    }),
     // Stamped by the server the first time the lesson was watched enough (LA9): never written by a browser (D43, D46).
     at("completed_at", "Completed", { ...opt, rules: stampNow("reached", [1]) }),
     choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),

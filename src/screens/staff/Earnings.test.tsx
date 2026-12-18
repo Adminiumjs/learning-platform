@@ -51,7 +51,7 @@ describe("O6's writes, on the sample", () => {
     expect(linesFor(e, "kofi", "2026-10")).toHaveLength(before + 1);
     expect(() => addCorrection(port, "kofi", 0, "x", t)).toThrow();
   });
-  it.todo("reads and writes the Earnings add-on's block on live (T12; LA21 for dated refunds and disputes)");
+  it.todo("reads and writes the Earnings add-on's block on live (T12; the app's `money_events` table carries LA21's dated refunds and disputes for it)");
 });
 
 describe("O6 boards", () => {

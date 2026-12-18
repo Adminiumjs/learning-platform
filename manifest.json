@@ -5230,6 +5230,20 @@
             }
           },
           {
+            "ref": "session_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Session"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "starts_at"
+              }
+            }
+          },
+          {
             "ref": "mark",
             "type": "enum",
             "enum": [
@@ -6942,22 +6956,37 @@
               "formula": {
                 "if": [
                   {
-                    "gte": [
+                    "and": [
                       {
-                        "coalesce": [
-                          "seconds",
-                          0
-                        ]
-                      },
-                      {
-                        "mul": [
+                        "gt": [
                           {
                             "coalesce": [
                               "minutes",
                               0
                             ]
                           },
-                          42
+                          0
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              "seconds",
+                              0
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "coalesce": [
+                                  "minutes",
+                                  0
+                                ]
+                              },
+                              42
+                            ]
+                          }
                         ]
                       }
                     ]
@@ -13947,6 +13976,44 @@
             }
           },
           {
+            "table": "seat_holders",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "accepted_at",
+                "empty": false
+              },
+              {
+                "column": "removed_at",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "seat_id",
+              "row": "course_id",
+              "through": [
+                {
+                  "table": "seats",
+                  "from": "id",
+                  "to": "offer_id",
+                  "where": [
+                    {
+                      "column": "state",
+                      "in": [
+                        "open"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "table": "offer_courses",
+                  "from": "offer_id",
+                  "to": "course_id"
+                }
+              ]
+            }
+          },
+          {
             "table": "class_members",
             "by": "person_id",
             "where": [
@@ -14794,6 +14861,7 @@
         "id",
         "session_id",
         "class_id",
+        "session_at",
         "mark"
       ],
       "claimedBy": {

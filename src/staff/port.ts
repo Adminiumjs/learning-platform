@@ -22,6 +22,8 @@ export interface StaffMe {
   /** The role as the school names it ("School office"); the owner's is "Owner". */
   roleName: string;
   can: (table: string, action: TableAction) => boolean;
+  /** Their role needs a second factor they have not set up (LA23): until they do, the role grants nothing. */
+  secondFactorNeeded?: boolean;
 }
 
 /**
@@ -72,6 +74,13 @@ export interface StaffPort {
   update(ref: string, id: unknown, patch: Row): Promise<Row>;
   /** Delete a row (a collection's course taken off a plan). */
   remove(ref: string, id: unknown): Promise<void>;
+  /**
+   * Send a file to Adminium for a file column (LA33): answers the ref the row's column holds. The column's own rule
+   * says which files are taken; a row named by `recordId` is attached at once.
+   */
+  upload(file: Blob, target: { table: string; column: string; filename: string; recordId?: unknown }): Promise<string>;
+  /** A file's bytes through the staff session (LA33): a lesson file the course export carries. */
+  bytes(path: string): Promise<{ bytes: Uint8Array; filename: string | null }>;
   /** Adminium's member desk for one membership row (O10); null where Adminium keeps no record of it. */
   memberPanel(memberId: unknown): Promise<MemberPanel | null>;
   memberAction(id: string, input: MemberActionInput): Promise<void>;

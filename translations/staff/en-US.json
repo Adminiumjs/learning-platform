@@ -896,5 +896,7 @@
   "o9.affiliatesLine": "They earn {a}% of the price less VAT, payable {b} days after the sale.",
   "o9.f.affiliate_rate": "Affiliate commission (%)",
   "o9.f.affiliate_hold_days": "Days before a commission is payable",
-  "o9.rateRange": "Affiliate commission: from 0.01 to 90%, to the cent."
+  "o9.rateRange": "Affiliate commission: from 0.01 to 90%, to the cent.",
+  "staff.secondFactor": "Your role needs a second factor before the school's screens open. Set one up in your account.",
+  "staff.secondFactorLink": "Set up a second factor"
 }

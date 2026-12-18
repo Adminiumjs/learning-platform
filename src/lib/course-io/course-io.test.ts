@@ -59,10 +59,9 @@ describe("export", () => {
     expect(f.lessons.map((l) => [l.key, l.module, l.needs, l.links.length])).toEqual([["l1", "m1", [], 1], ["l2", "m2", ["l1"], 0]]);
     expect(f.assignments.map((a) => [a["title"], a.lesson, a.rubric])).toEqual([["Write a reply", "l2", "r1"], ["Check", "l1", null]]);
     expect(JSON.stringify(f)).not.toMatch(/"id"|opens_at|form_id/);
-    expect(f.waiting).toEqual([
-      { what: "file", title: "Replies: handout.pdf", ask: "LA33" },
-      { what: "questions", title: "Check", ask: "CR-FORMS" },
-    ]);
+    // A lesson's file is carried in the zip (LA33); a quiz's questions are Forms' (CR-FORMS).
+    expect(f.lessons[1]!.files).toEqual([{ path: "files/l2-1-handout.pdf", name: "handout.pdf", kind: "file", captions_language: null, seconds: null, position: 1 }]);
+    expect(f.waiting).toEqual([{ what: "questions", title: "Check", ask: "CR-FORMS" }]);
   });
 });
 

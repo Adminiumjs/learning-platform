@@ -156,7 +156,7 @@ describe("the public source's week (slice 3)", () => {
     const port = publicSource(fakeClient({ list }));
     expect((await port.agenda("2026-10-12", "2026-10-18")).items).toEqual([{ kind: "session", id: "3", courseId: "7", className: "B1 Evenings", n: 5, startsAt: "2026-10-13T18:00:00Z", endsAt: "2026-10-13T19:30:00Z", recorded: true, online: true, room: null }]);
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    expect(await waits(port.askLive("9", "?"))).toEqual(["LA1"]);
+    expect(await waits(port.askLive("9", "?"))).toEqual(["LA35"]);
     expect(await waits(port.calendarFeed())).toEqual(["LA7"]);
     expect(await waits(port.resetCalendarFeed())).toEqual(["LA7"]);
     expect(await waits(port.sendSessionCode("9", "7QK4"))).toEqual(["LA20"]);
@@ -182,7 +182,7 @@ describe("the public source's lesson and talk (slice 4)", () => {
     await port.deleteNote("2");
     expect(calls[2]).toBe("update notes 2 removed_at");
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    for (const p of [port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")]) expect(await waits(p)).toEqual(["LA1"]);
+    for (const p of [port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")]) expect(await waits(p)).toEqual(["LA35"]);
   });
   it("reads the learner's conversations with their messages, the school speaking as one", async () => {
     const list = (async (ref: string) => ({
@@ -245,11 +245,11 @@ describe("the public source's results (slice 6)", () => {
 });
 
 describe("the public source's work (slice 5)", () => {
-  it("work and peer feedback wait on LA1; the quiz on LA4", async () => {
+  it("work and peer feedback wait on LA35; the quiz on Forms' quizzes (CR-FORMS)", async () => {
     const port = publicSource(fakeClient());
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    for (const p of [port.workList(), port.work("3"), port.saveDraft("3", "x"), port.handIn("3", "x", []), port.peerReview("4"), port.sendFeedback("1", ["Yes"], "x")]) expect(await waits(p)).toEqual(["LA1"]);
-    for (const p of [port.quiz("1"), port.startAttempt("1"), port.saveAnswer("9", 1, 0), port.handInAttempt("9")]) expect(await waits(p)).toEqual(["LA4"]);
+    for (const p of [port.workList(), port.work("3"), port.saveDraft("3", "x"), port.handIn("3", "x", []), port.peerReview("4"), port.sendFeedback("1", ["Yes"], "x")]) expect(await waits(p)).toEqual(["LA35"]);
+    for (const p of [port.quiz("1"), port.startAttempt("1"), port.saveAnswer("9", 1, 0), port.handInAttempt("9")]) expect(await waits(p)).toEqual(["CR-FORMS"]);
   });
   it("asks for more time through the served extensions entry", async () => {
     const made: [string, unknown][] = [];

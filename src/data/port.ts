@@ -236,10 +236,10 @@ export interface LearnerPort {
   answerGuardian(linkId: string, accept: boolean): Promise<void>;
   /** An adult ends a guardian's access at once (S20s End). Waits on LA10. */
   endGuardian(linkId: string): Promise<void>;
-  /** S20 Devices. Waits on LA13. */
+  /** S20 Devices kept signed in (LA13). */
   devices(): Promise<DeviceView[]>;
-  /** S20 My data: the learner's own rows, as a JSON file. Waits on LA25. */
-  myData(): Promise<string>;
+  /** S20 My data: the learner's own rows, as the file Adminium hands out (LA25: a zip; the sample's JSON). */
+  myData(): Promise<{ blob: Blob; filename: string }>;
   /** S20 Ask to erase my account (Adminium's forget). */
   forgetMe(): Promise<void>;
   /** S20m Purchases, the learner's own. Served. */
