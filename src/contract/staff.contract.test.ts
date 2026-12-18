@@ -230,9 +230,18 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const after = await loadMemberships(port);
           expect(after.planCourses.filter((pc) => pc["plan_id"] === row["id"]).map((pc) => String(pc["course_id"]))).toEqual([ids[0]]);
           const library = after.plans.find((p) => p["name"] === "Library")!;
-          // No members on a sample install (LA28): the plan moves, nobody is moved.
-          expect(await movePrice(port, after, library, "21", t)).toEqual({ moved: 0, left: 0 });
+          // The sample's three Library members are Adminium's test memberships (LA28): each is moved or told as left.
+          const moved = await movePrice(port, after, library, "21", t);
+          expect(moved.moved + moved.left).toBe(3);
           expect(Number((await port.rows("membership_plans")).find((p) => p["id"] === library["id"])!["price"])).toBe(21);
+        });
+        it("a sample member is Adminium's own, with its desk's actions (LA28)", async () => {
+          const port = await at.port("finance");
+          const d = await loadMemberships(port);
+          const member = d.members.find((m) => m["status"] === "active")!;
+          const panel = await port.memberPanel(member["id"]);
+          expect(panel).not.toBeNull();
+          expect(panel!.actions.length).toBeGreaterThan(0);
         });
         it("Adminium's desk keeps no record of a row it never made", async () => {
           expect(await (await at.port("finance")).memberPanel(999999)).toBeNull();

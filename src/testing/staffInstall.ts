@@ -62,6 +62,9 @@ export async function installTessera(engine: Engine, portBase: number, database:
     ok(await new Caller(server.base, { origin: server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
     const caller = new Caller(server.base, { origin: server.base });
     await caller.signInToScreens(email, password, KEY);
+    // Every staff role needs a second factor (LA23): until it is set up, the role grants nothing but the screens.
+    expect((ok(await caller.get<{ secondFactorNeeded?: true }>(`/apps/${KEY}/staff/surface-config.json`)).secondFactorNeeded), key).toBe(true);
+    await caller.setUpSecondFactor();
     callers[key] = caller;
   }
 
