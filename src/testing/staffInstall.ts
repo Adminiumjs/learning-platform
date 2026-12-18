@@ -29,19 +29,42 @@ export interface Tessera {
   port(who: StaffKey | "owner"): Promise<StaffPort>;
 }
 
-export async function installTessera(engine: Engine, portBase: number, database: string): Promise<Tessera> {
-  const server = await boot(engine, portBase, database);
+/** An add-on packed for upload: its bundle, key and version. */
+export interface PackedAddOn {
+  buffer: Buffer;
+  integrity: string;
+  key: string;
+  version: string;
+}
+
+export async function installTessera(engine: Engine, portBase: number, database: string, options: { addOns?: readonly PackedAddOn[] } = {}): Promise<Tessera> {
+  // A catalogue add-on uploaded by a test is run on a developer's trust (outside production only).
+  const keys = (options.addOns ?? []).map((a) => a.key);
+  const server = await boot(engine, portBase, database, keys.length === 0 ? {} : { ADMINIUM_ADD_ON_DEV_TRUST: keys.join(",") });
+  // A set-up that fails stops its server: a later run must not find this one answering on its ports.
+  try {
+    return await setUp(server, engine, options);
+  } catch (error) {
+    await server.stop();
+    throw error;
+  }
+}
+
+async function setUp(server: Server, engine: Engine, options: { addOns?: readonly PackedAddOn[] }): Promise<Tessera> {
   const owner = new Caller(server.base, { origin: server.base });
   await owner.signIn(ADMIN.email, ADMIN.password);
   const connections = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections"));
   const connectionId = connections.connections.find((c) => c.name === "northwind")!.id;
   ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
+  // Add-ons first (Forms, for its links): uploaded, then installed with the app as the plan offers them.
+  for (const addOn of options.addOns ?? []) ok(await owner.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(addOn.integrity)}`, addOn.buffer));
+  const choices = (options.addOns ?? []).map((a) => ({ key: a.key, version: a.version }));
   const app = appBundle();
   const uploaded = await owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
   expect([200, 201], JSON.stringify(uploaded.body).slice(0, 800)).toContain(uploaded.status);
   const body = { key: app.key, version: app.version, connectionId };
-  const plan = ok(await owner.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", body)).plan;
-  ok(await owner.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, modules: { academy: true, school: true } }));
+  const plan = ok(await owner.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", { ...body, ...(choices.length === 0 ? {} : { addOns: choices.map((c) => c.key) }) })).plan;
+  ok(await owner.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, modules: { academy: true, school: true }, ...(choices.length === 0 ? {} : { addOns: choices }) }));
   const { jobId } = ok(await owner.post<{ jobId: string }>(`/api/v1/apps/${KEY}/sample-data`));
   const job = await until(async () => {
     const found = ok(await owner.get<{ data: { status: string; lastError?: string } }>(`/api/v1/jobs/${jobId}`)).data;

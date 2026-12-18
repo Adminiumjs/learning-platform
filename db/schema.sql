@@ -348,7 +348,7 @@ CREATE TABLE learning_platform_attempts (
   "score_of" NUMERIC(18, 2),
   "essay_waiting" BOOLEAN NOT NULL DEFAULT FALSE,
   "copy_hash" VARCHAR(64),
-  "response_id" INTEGER,
+  "response_id" VARCHAR(36),
   UNIQUE ("assignment_id", "person_id", "n")
 );
 
@@ -602,7 +602,7 @@ CREATE TABLE learning_platform_applications (
   "programme_id" INTEGER NOT NULL REFERENCES learning_platform_programmes (id),
   "term_id" INTEGER REFERENCES learning_platform_terms (id),
   "state" TEXT NOT NULL DEFAULT 'sent' CHECK ("state" IN ('sent', 'accepted', 'refused', 'withdrawn')),
-  "response_id" INTEGER,
+  "response_id" VARCHAR(36),
   "decided_at" TIMESTAMPTZ,
   "decided_by" VARCHAR(64)
 );
@@ -934,7 +934,7 @@ CREATE TABLE learning_platform_conversation_messages (
 CREATE TABLE learning_platform_reviews_seen (
   id SERIAL PRIMARY KEY,
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "response_id" INTEGER,
+  "response_id" VARCHAR(36),
   "seen_by" VARCHAR(64),
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now()
 );

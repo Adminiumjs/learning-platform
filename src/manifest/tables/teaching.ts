@@ -328,7 +328,7 @@ export const ATTEMPTS: Table = table(
     bool("essay_waiting", "Essay waiting for a grade", false),
     // The questions drawn and the copy hash fixed at start.
     text("copy_hash", 64, "Copy", opt),
-    { ref: "response_id", type: "int", nullable: true, label: l("Answers"), rules: { addOnLink: { addOn: "forms", table: "answers" } } },
+    { ref: "response_id", type: "text", maxLength: 36, nullable: true, label: l("Answers"), rules: { addOnLink: { addOn: "forms", table: "answers" } } },
   ],
   { unique: [["assignment_id", "person_id", "n"]] },
 );

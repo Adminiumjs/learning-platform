@@ -3158,7 +3158,8 @@
           },
           {
             "ref": "response_id",
-            "type": "int",
+            "type": "text",
+            "maxLength": 36,
             "nullable": true,
             "label": {
               "en-US": "Answers"
@@ -5543,7 +5544,8 @@
           },
           {
             "ref": "response_id",
-            "type": "int",
+            "type": "text",
+            "maxLength": 36,
             "nullable": true,
             "label": {
               "en-US": "Answers"
@@ -8172,7 +8174,8 @@
           },
           {
             "ref": "response_id",
-            "type": "int",
+            "type": "text",
+            "maxLength": 36,
             "nullable": true,
             "label": {
               "en-US": "Review"
