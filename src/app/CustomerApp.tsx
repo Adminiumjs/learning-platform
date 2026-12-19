@@ -268,14 +268,14 @@ export function CustomerApp() {
             online={value(online)}
             sending={sending}
             picked={pickedPlan}
-            onJoin={(planId) => {
+            onJoin={(planId, consent) => {
               if (me === null) {
                 signInThen("membership");
                 return;
               }
               setSending(planId);
               port
-                .joinPlan(planId, locale)
+                .joinPlan(planId, locale, consent)
                 .then(
                   (url) => {
                     if (url !== null) window.location.assign(url);

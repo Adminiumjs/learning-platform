@@ -188,6 +188,7 @@
   "plans.creditNote": "Et kursus, du åbner med en kredit, forbliver åbent, så længe dit medlemskab er aktivt. Når det slutter, lukker de kurser; dine fremskridt gemmes.",
   "plans.paidThrough": "Betalt til og med",
   "plans.join": "Bliv medlem",
+  "plans.acceptTerms": "Jeg accepterer Vilkårene og Oplysningerne om fortrydelse fra {school}.",
   "plans.renewsMonthly": "Fornyes hver måned, indtil du opsiger. Opsig online når som helst under Dit medlemskab.",
   "plans.renews": "Fornyes, indtil du opsiger. Opsig online når som helst under Dit medlemskab.",
   "plans.sample": "Eksempelskolen opkræver intet: der blev ikke tegnet noget medlemskab.",

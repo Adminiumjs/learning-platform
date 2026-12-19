@@ -3,14 +3,20 @@
  * how it renews, and Join. Joining is Adminium's (`memberships.start`): the
  * person goes to the payment service's page and comes back member. While no
  * live payment service is on, no Join button is drawn: the school is asked.
+ *
+ * Join is pressed only with the terms ticked (Adminium refuses a start without them), and, on a plan that opens
+ * recorded courses, the legal kit's digital start-now line beside it, unticked (D13): what was ticked goes with Join.
  */
-import { Btn, Chip, Icon, Mono, Note } from "../../../components/ui.tsx";
+import { useState } from "react";
+
+import { Btn, Check, Chip, Icon, Mono, Note } from "../../../components/ui.tsx";
 import type { Catalogue, Plan } from "../../../data/catalogue.ts";
-import type { MyMembership, School } from "../../../data/port.ts";
+import type { JoinConsent, MyMembership, School } from "../../../data/port.ts";
 import { dayOf } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import type { MessageKey } from "../../../i18n/messages.ts";
 import { EVERY, soldBy, useMoney } from "../catalogue/parts.tsx";
+import { digitalStartLine } from "../../../lib/startNow.ts";
 
 export interface PlansProps {
   cat: Catalogue;
@@ -20,9 +26,31 @@ export interface PlansProps {
   online: boolean | null;
   /** The plan whose Join is being sent. */
   sending: string | null;
-  onJoin: (planId: string) => void;
+  onJoin: (planId: string, consent: JoinConsent) => void;
   /** The plan a course page sent the learner to: drawn picked. */
   picked?: string | null;
+}
+
+/** Whether a plan opens recorded courses (digital content): its start-now line is then drawn. */
+export function opensDigital(cat: Catalogue, plan: Plan): boolean {
+  const opened = plan.covers === "collection" ? cat.courses.filter((c) => plan.courseIds.includes(c.id)) : cat.courses;
+  return opened.some((c) => c.kind === "recorded");
+}
+
+/** A plan's Join: the terms tick, the start-now tick where it applies, and the button, pressed only with the terms. */
+function Join({ plan, school, digital, primary, sending, onJoin }: { plan: Plan; school: School; digital: boolean; primary: boolean; sending: string | null; onJoin: PlansProps["onJoin"] }) {
+  const { t, locale } = useI18n();
+  const [terms, setTerms] = useState(false);
+  const [earlyStart, setEarlyStart] = useState(false);
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <Check id={`terms-${plan.id}`} checked={terms} onChange={setTerms} label={t("plans.acceptTerms", { school: school.name })} />
+      {digital ? <Check id={`start-now-${plan.id}`} checked={earlyStart} onChange={setEarlyStart} label={digitalStartLine(locale) ?? t("enrol.startDigital")} sub={t("enrol.startDigitalSub")} /> : null}
+      <Btn kind={primary ? "primary" : "plain"} style={{ width: "100%" }} disabled={sending !== null || !terms} aria-busy={sending === plan.id} onClick={() => (terms ? onJoin(plan.id, { terms: true, earlyStart: digital && earlyStart }) : undefined)}>
+        {t("plans.join")}
+      </Btn>
+    </div>
+  );
 }
 
 const PERIOD: Record<Plan["period"], MessageKey> = { day: "plans.aDay", week: "plans.aWeek", month: "plans.aMonth", year: "plans.aYear" };
@@ -90,9 +118,7 @@ export default function Plans({ cat, school, memberships, online, sending, onJoi
                     ) : null}
                   </p>
                 ) : online === true ? (
-                  <Btn kind={on || picked === null ? "primary" : "plain"} style={{ width: "100%" }} disabled={sending !== null} aria-busy={sending === p.id} onClick={() => onJoin(p.id)}>
-                    {t("plans.join")}
-                  </Btn>
+                  <Join plan={p} school={school} digital={opensDigital(cat, p)} primary={on || picked === null} sending={sending} onJoin={onJoin} />
                 ) : null}
                 <p className="tiny">{t(p.periodCount === 1 && p.period === "month" ? "plans.renewsMonthly" : "plans.renews")}</p>
               </article>

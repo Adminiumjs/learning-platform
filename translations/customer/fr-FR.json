@@ -188,6 +188,7 @@
   "plans.creditNote": "Un cours ouvert avec un crédit reste ouvert tant que votre abonnement est en cours. À la fin de l'abonnement, ces cours se ferment ; votre progression est conservée.",
   "plans.paidThrough": "Payé jusqu'au",
   "plans.join": "S'abonner",
+  "plans.acceptTerms": "J'accepte les Conditions et les Informations sur la rétractation de {school}.",
   "plans.renewsMonthly": "Se renouvelle chaque mois jusqu'à résiliation. Résiliez en ligne à tout moment depuis Votre abonnement.",
   "plans.renews": "Se renouvelle jusqu'à résiliation. Résiliez en ligne à tout moment depuis Votre abonnement.",
   "plans.sample": "L'établissement d'exemple ne facture rien : aucun abonnement n'a été souscrit.",

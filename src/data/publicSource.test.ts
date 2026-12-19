@@ -114,8 +114,10 @@ describe("the public source's enrolments (slice 2)", () => {
     const memberships = {
       start: async (input: unknown) => (asked.push(input), { id: "9", next: "page", url: "https://pay.example/9" }),
     } as unknown as PublicClient["memberships"];
-    expect(await publicSource(fakeClient({ memberships })).joinPlan("3", "en-US")).toBe("https://pay.example/9");
-    expect(asked).toEqual([{ plan: "3", way: "provider", locale: "en-US" }]);
+    const legal = (async () => ({ version: 4, publishedAt: "2026-11-02T10:00:00Z", texts: {}, identity: null })) as unknown as PublicClient["legal"];
+    expect(await publicSource(fakeClient({ memberships, legal })).joinPlan("3", "en-US", { terms: true, earlyStart: true })).toBe("https://pay.example/9");
+    // The consent goes with the start: the terms' published version, and the start-now answer.
+    expect(asked).toEqual([{ plan: "3", way: "provider", locale: "en-US", legal: { version: "4", earlyStart: true } }]);
   });
   it("reads the learner's memberships; the credits left wait on LA1", async () => {
     const memberships = {

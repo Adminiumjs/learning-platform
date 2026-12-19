@@ -181,7 +181,7 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
       });
 
       it.todo(
-        "the sample's payments reach Earnings, so its monthly check ticks on an install that added it: sample rows hand nothing over to a ledger, and an app's rows for an add-on may bring none of its lines (LA58)",
+        "the sample's payments reach Earnings, so its monthly check ticks on an install that added it: sample rows hand nothing over to a ledger, an app's rows for an add-on may bring none of its lines, and which rows are the sample's is kept in Adminium's own ledger, never served to the app (LA58)",
       );
 
       it.todo("LA56: a member's month shares its instructors' part by completed lessons, each course's slice a sale of the course and the leftover a sale of the plan, replacing the plan's sale");

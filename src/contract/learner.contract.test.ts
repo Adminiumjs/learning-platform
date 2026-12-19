@@ -476,6 +476,41 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 180_000);
       });
 
+      describe("S4 Join: the terms go with the start", () => {
+        it("a learner who ticks the terms joins; a start without them is refused, and nothing is written", async () => {
+          // A rehearsal (the owner manages payments): the provider's page is the test service's, and the membership a test one.
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
+          const table = ok(await at.owner.get<{ data: { tables: { settings: { id: string; version: number } }[] } }>("/api/v1/payments/memberships")).data.tables[0]!;
+          ok(await at.owner.patch("/api/v1/payments/memberships/settings", { id: table.settings.id, version: table.settings.version, change: { enabled: true, failedRule: "lock", ways: ["provider", "link"] } }));
+          const rehearsing: School = {
+            key: school.key,
+            fetch: (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+              const headers = new Headers(init.headers);
+              for (const [k, v] of Object.entries(at.owner.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
+              return school.fetch(input, { ...init, headers });
+            }) as typeof fetch,
+          };
+          const owner = await at.port("owner");
+          const samir = await signIn(at, rehearsing, await reachable(at, "Samir Haddad"));
+          const samirId = str((await owner.rows("people")).find((p) => p["name"] === "Samir Haddad")!["id"]);
+          const plan = str((await owner.rows("membership_plans")).find((p) => p["name"] === "Library")!["id"]);
+          const his = async () => (await owner.rows("memberships")).filter((m) => str(m["person_id"]) === samirId);
+          expect(await his()).toEqual([]);
+          // No tick: the app makes no call (S4 draws Join disabled), and a start sent without the terms is refused.
+          expect(await refusal(samir.client.memberships.start({ plan, way: "provider", locale: "en-US" }))).toBe(400);
+          expect(await his()).toEqual([]);
+          // Ticked: Join goes through the learner's port with the terms' published version, and the membership keeps it.
+          const version = String((await samir.client.legal()).version);
+          await samir.port.joinPlan(plan, "en-US", { terms: true, earlyStart: true });
+          const [joined] = await his();
+          expect(joined, "Samir's membership").toBeDefined();
+          expect(str(joined!["legal_version"])).toBe(version);
+          expect(joined!["terms_accepted_at"]).toBeTruthy();
+          expect([true, 1, "1"]).toContain(joined!["early_start"]);
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
+        }, 180_000);
+      });
+
       it("a door that still waits says what on (the quiz: CR-FORMS)", async () => {
         const aylin = await as("Aylin Demir");
         expect(await aylin.port.quiz("1").catch((e: WaitingDoor) => e.waits)).toEqual(["CR-FORMS"]);

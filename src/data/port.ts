@@ -202,8 +202,11 @@ export interface LearnerPort {
   joinOnline(): Promise<boolean>;
   /** The learner's memberships (`memberships.mine`), with the credits left where the source can say (LA1). */
   memberships(): Promise<MyMembership[]>;
-  /** Join a plan (`memberships.start`): the payment page to go to, or null when it began at once. */
-  joinPlan(planId: string, lang: string): Promise<string | null>;
+  /**
+   * Join a plan (`memberships.start`): the payment page to go to, or null when it began at once. Only with the
+   * learner's consent from S4: the terms ticked (no call is made without), and the start-now line where it was drawn.
+   */
+  joinPlan(planId: string, lang: string, consent: JoinConsent): Promise<string | null>;
   /** Whether a course's class is full and how many wait: null where the source can't say (a class is a course's child, LA24). */
   places(courseId: string): Promise<Places | null>;
   joinWaitingList(courseId: string, classId: string): Promise<void>;
@@ -798,4 +801,10 @@ export interface LegalShelf {
   version: number | null;
   publishedAt: string | null;
   texts: Partial<Record<LegalKind, LegalText>>;
+}
+
+/** What the learner agreed to on S4 before Join: the school's terms (always), and to start at once (the start-now tick). */
+export interface JoinConsent {
+  terms: true;
+  earlyStart: boolean;
 }

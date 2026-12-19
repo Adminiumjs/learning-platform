@@ -188,6 +188,7 @@
   "plans.creditNote": "用点数打开的课程在会员有效期间保持开放。会员结束后，这些课程会关闭；您的学习进度会保留。",
   "plans.paidThrough": "已付至",
   "plans.join": "加入",
+  "plans.acceptTerms": "我接受 {school} 的《条款》和《撤回须知》。",
   "plans.renewsMonthly": "每月自动续费，直到您取消。您可随时在“我的会员”中在线取消。",
   "plans.renews": "自动续费，直到您取消。您可随时在“我的会员”中在线取消。",
   "plans.sample": "示例学校不收取任何费用：未开通任何会员。",

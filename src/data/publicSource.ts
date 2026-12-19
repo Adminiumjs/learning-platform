@@ -312,8 +312,10 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         taxGiven: aff["tax_data_at"] != null,
       };
     },
-    joinPlan: async (planId, lang) => {
-      const started = await client.memberships.start({ plan: planId, way: "provider", locale: lang });
+    joinPlan: async (planId, lang, consent) => {
+      // The terms the learner accepted are the version the school publishes now, read as Join is pressed.
+      const { version } = await client.legal();
+      const started = await client.memberships.start({ plan: planId, way: "provider", locale: lang, legal: { version: String(version), earlyStart: consent.earlyStart } });
       return started.next === "page" ? started.url : null;
     },
     joinWaitingList: async (courseId, classId) => {

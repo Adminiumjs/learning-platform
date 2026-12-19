@@ -188,6 +188,7 @@
   "plans.creditNote": "用點數開啟的課程，在會員方案有效期間會保持開放。方案結束時這些課程會關閉；您的學習進度會保留。",
   "plans.paidThrough": "已付至",
   "plans.join": "加入",
+  "plans.acceptTerms": "我接受{school}的「條款」及「解約資訊」。",
   "plans.renewsMonthly": "每月自動續約，直到您取消。您可隨時在「您的會員方案」線上取消。",
   "plans.renews": "自動續約，直到您取消。您可隨時在「您的會員方案」線上取消。",
   "plans.sample": "範例學校不會收取任何費用：並未建立會員方案。",

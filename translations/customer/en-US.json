@@ -188,6 +188,7 @@
   "plans.creditNote": "A course you open with a credit stays open while your membership is current. When it ends, those courses close; your progress is kept.",
   "plans.paidThrough": "Paid through",
   "plans.join": "Join",
+  "plans.acceptTerms": "I accept the Terms and the Withdrawal information of {school}.",
   "plans.renewsMonthly": "Renews every month until you cancel. Cancel online at any time from Your membership.",
   "plans.renews": "Renews until you cancel. Cancel online at any time from Your membership.",
   "plans.sample": "The sample school charges nothing: no membership was taken out.",

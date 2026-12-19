@@ -188,6 +188,7 @@
   "plans.creditNote": "Ein mit einem Credit geöffneter Kurs bleibt offen, solange Ihre Mitgliedschaft läuft. Endet sie, schließen diese Kurse; Ihr Fortschritt bleibt erhalten.",
   "plans.paidThrough": "Bezahlt bis",
   "plans.join": "Beitreten",
+  "plans.acceptTerms": "Ich akzeptiere die AGB und die Widerrufsbelehrung von {school}.",
   "plans.renewsMonthly": "Verlängert sich jeden Monat, bis Sie kündigen. Kündigen Sie jederzeit online unter „Ihre Mitgliedschaft“.",
   "plans.renews": "Verlängert sich, bis Sie kündigen. Kündigen Sie jederzeit online unter „Ihre Mitgliedschaft“.",
   "plans.sample": "Die Beispielschule berechnet nichts: Es wurde keine Mitgliedschaft abgeschlossen.",

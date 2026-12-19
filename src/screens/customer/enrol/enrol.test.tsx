@@ -7,7 +7,7 @@ import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
 import CoursePage from "../catalogue/CoursePage.tsx";
 import Enrol, { type EnrolProps } from "./Enrol.tsx";
-import Plans from "./Plans.tsx";
+import Plans, { opensDigital } from "./Plans.tsx";
 import { enrolRest, parseEnrol } from "./route.ts";
 
 const MEMBER_REST = { renewsAt: null, cancelTakesAt: null, nextPlanId: null, can: { cancel: false, undo: false, change: false, manage: false } };
@@ -130,5 +130,15 @@ describe("S4 plans", () => {
     const out = html(<Plans cat={cat} school={school} memberships={[{ id: "m", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: 2, ...MEMBER_REST }]} online sending={null} onJoin={nop} />);
     expect(out).toContain("Your plan");
     expect(out.match(/>Join</g)).toHaveLength(2);
+  });
+  it("draws Join pressed only with the terms ticked, and the digital start-now line on a plan that opens recorded courses", () => {
+    const out = html(<Plans cat={cat} school={school} memberships={[]} online sending={null} onJoin={nop} />);
+    // Each Join stands under its own unticked terms box, and is drawn disabled until it is ticked.
+    expect(out.match(/I accept the Terms and the Withdrawal information of Tessera Languages\./g)).toHaveLength(3);
+    expect(out.match(/<button[^>]*disabled=""[^>]*><span>Join</g)).toHaveLength(3);
+    const digital = cat.plans.filter((p) => opensDigital(cat, p));
+    expect(digital.length).toBeGreaterThan(0);
+    expect(out.match(/id="start-now-/g)).toHaveLength(digital.length);
+    for (const p of cat.plans) expect(out.includes(`id="start-now-${p.id}"`)).toBe(digital.includes(p));
   });
 });
