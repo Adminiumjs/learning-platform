@@ -120,6 +120,9 @@ export const GATED_ACCESS = [
     methods: ["GET", "POST", "PATCH"],
     select: ["id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "completed_at", "seen_at"],
     writable: ["lesson_id", "seconds", "position", "marked_done_at", "seen_at"],
+    // The time on a lesson is the server's measure (LA48, T19b A7): a save asks for a number, and gets at most what it
+    // held plus the seconds since it was last counted; a new row starts at nought.
+    measured: { column: "seconds", at: "counted_at" },
     ...held(),
   },
   // S8 "My notes": the learner's own, on a lesson they hold.

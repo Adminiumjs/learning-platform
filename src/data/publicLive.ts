@@ -330,7 +330,8 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         nextId: at >= 0 && at + 1 < all.length && open.has(id(all[at + 1]!["id"])) ? id(all[at + 1]!["id"]) : null,
       };
     },
-    // The resume place and the time on it (D46: the server stamps completion from the time).
+    // The resume place and the time on it (D46): the time is asked for, and the server keeps no more than what passed
+    // since it last counted (LA48); it stamps completion from that.
     savePosition: async (lessonId, seconds) => {
       const row = await progressOf(lessonId);
       const at = Math.max(0, Math.min(86_400, Math.round(seconds)));

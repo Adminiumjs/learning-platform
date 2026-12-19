@@ -200,6 +200,8 @@ export const PROGRESS: Table = table(
     at("completed_at", "Completed", { ...opt, rules: stampNow("reached", [1]) }),
     choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),
     at("seen_at", "Last seen", opt),
+    // When the server last counted `seconds` (LA48, T19b A7): a save adds no more than the time since, never written.
+    at("counted_at", "Time counted at", opt),
   ],
   { unique: [["person_id", "lesson_id"]] },
 );
@@ -234,7 +236,9 @@ export const APPROVALS: Table = table(
     id,
     createdAt,
     fk("student_id", "people", "Student"),
-    // The guardian who answered (stamped by Adminium when a guardian's session does, LA10).
+    // The guardian asked, who gets the mail (D39): a guardian of the student's active link.
+    fk("asked_guardian_id", "people", "Asked of", true),
+    // The guardian who answered: Adminium's stamp of a guardian's session, never written by anyone (LA10, LA45).
     fk("guardian_id", "people", "Guardian", true),
     fk("offer_id", "offers", "Offer", true),
     fk("course_id", "courses", "Course", true),

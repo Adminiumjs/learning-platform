@@ -38,7 +38,7 @@ const past = () => new Date(Date.now() - 3_600_000).toISOString();
  * The findings the app closes with an engine ask (LA45–LA48, `workplan/92-learning-platform.md`): each attack runs once
  * its ask is in the floor and the app has adopted it. Until then it is skipped, named by the ask it waits on.
  */
-const LANDED = new Set<string>([]);
+const LANDED = new Set<string>(["LA45", "LA46", "LA47", "LA48"]);
 const waits = (ask: string) => (LANDED.has(ask) ? it : it.skip);
 
 describe.skipIf(why !== null)(`T19b: the app's attacker review on a built Adminium${why === null ? ` (${serverVersion()})` : ` — skipped: ${why}`}`, () => {

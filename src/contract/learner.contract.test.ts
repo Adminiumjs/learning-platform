@@ -144,19 +144,28 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
       });
 
       describe("D46: a lesson's progress, and completion", () => {
-        it("a learner keeps their place and tick on a lesson they hold; completion is the server's stamp from the time", async () => {
+        it("a learner keeps their place and tick on a lesson they hold; the time is the server's measure, completion its stamp (LA48)", async () => {
           const aylin = await as("Aylin Demir");
+          const mine = async () => (await aylin.client.list<Row>("progress", { limit: 200 })).data.find((p) => str(p["lesson_id"]) === str(lesson["id"]))!;
           const started = new Set((await aylin.client.list<Row>("progress", { limit: 200 })).data.map((p) => str(p["lesson_id"])));
           const lesson = lessonsOf("Spanish Starter").find((l) => (Number(l["minutes"]) || 0) > 0 && l["opens_at"] == null && !started.has(str(l["id"])))!;
+          const opened = Date.now();
           await aylin.port.savePosition(str(lesson["id"]), 30);
-          const first = (await aylin.client.list<Row>("progress", { limit: 200 })).data.find((p) => str(p["lesson_id"]) === str(lesson["id"]))!;
-          // The lesson's course is copied in by Adminium; she named the lesson only.
+          const first = await mine();
+          // The lesson's course is copied in by Adminium; she named the lesson only. A new row's time starts at nought.
           expect(str(first["course_id"])).toBe(str(lesson["course_id"]));
+          expect(Number(first["seconds"])).toBe(0);
           let view = await aylin.port.lesson(str(lesson["id"]));
           expect([view.position, view.done]).toEqual([30, false]);
+          // "I watched all of it", a moment later: the server counts no more than the time that passed (T19b A7).
           await aylin.port.savePosition(str(lesson["id"]), Number(lesson["minutes"]) * 60);
-          const row = (await aylin.client.list<Row>("progress", { limit: 200 })).data.find((p) => str(p["lesson_id"]) === str(lesson["id"]))!;
-          expect(row["completed_at"]).not.toBeNull();
+          const row = await mine();
+          expect(Number(row["seconds"])).toBeLessThanOrEqual(Math.ceil((Date.now() - opened) / 1000) + 1);
+          expect(row["completed_at"]).toBeNull();
+          expect((await aylin.port.lesson(str(lesson["id"]))).done).toBe(false);
+          // Time the school counts (here the office's own write) reaches the lesson's share: completion is the server's stamp.
+          await (await at.port("owner")).update("progress", row["id"], { seconds: Number(lesson["minutes"]) * 60 });
+          expect((await mine())["completed_at"]).not.toBeNull();
           view = await aylin.port.lesson(str(lesson["id"]));
           expect(view.done).toBe(true);
           // A held row cannot be moved to another lesson (`holds.changes`), nor made on a lesson she doesn't hold.
