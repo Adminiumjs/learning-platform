@@ -190,12 +190,14 @@ export const PUBLIC_ACCESS = [
     },
   },
   // S11 (LA35): the learner's own work, written on work of a course they hold; handed in is the last word (the teacher
-  // returns it). Files wait on the learner's own file door.
+  // returns it). Its files (LA50): uploaded first, then the whole list written; each read back by its id.
   {
     table: "submissions",
     methods: ["GET", "POST", "PATCH"],
-    select: ["id", "assignment_id", "course_id", "state", "body", "saved_at", "handed_in_at", "late"],
-    writable: ["assignment_id", "body", "saved_at", "state"],
+    select: ["id", "assignment_id", "course_id", "state", "body", "files", "saved_at", "handed_in_at", "late"],
+    writable: ["assignment_id", "body", "files", "saved_at", "state"],
+    uploads: ["files"],
+    files: ["files"],
     writableValues: { state: ["draft", "handed_in"] },
     ...mine,
     holds: { via: { column: "assignment_id", table: "assignments" } },
@@ -400,14 +402,14 @@ export const PUBLIC_ACCESS = [
  * The certificate check (S22, LA8): anyone who types a certificate's code
  * (or scans its QR) reads that one certificate, and only with the code. The
  * code is ten characters after `CRT-`, past what the guess limits let anyone
- * try. The name it shows (D53: initials unless the student chose their full
- * name) waits on a formula column (`doors.ts`).
+ * try. The name it shows (D53, LA52) is the holder's initials unless they
+ * chose their full name: Adminium's copy of `people.shown_name`.
  */
 export const CHECK_ACCESS = [
   {
     table: "certificates",
     methods: ["GET"],
-    select: ["title", "course_id", "issued_on", "expires_on", "revoked_at"],
+    select: ["title", "course_id", "holder_name", "issued_on", "expires_on", "revoked_at"],
     unlockBy: { header: true, column: "code", self: true, length: 10 },
   },
 ];
