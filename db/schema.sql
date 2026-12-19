@@ -138,6 +138,7 @@ CREATE TABLE learning_platform_people (
   "bounced_at" TIMESTAMPTZ,
   "certificate_name" TEXT NOT NULL DEFAULT 'initials' CHECK ("certificate_name" IN ('initials', 'full')),
   "note" VARCHAR(500),
+  "shown_name" VARCHAR(120),
   "short_name" VARCHAR(80)
 );
 
@@ -750,6 +751,7 @@ CREATE TABLE learning_platform_certificates (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "code" VARCHAR(16) NOT NULL UNIQUE,
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "holder_name" VARCHAR(120),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "report_card_id" INTEGER REFERENCES learning_platform_report_cards (id),
   "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),

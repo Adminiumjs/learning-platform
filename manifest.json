@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.19",
+    "minAdminiumVersion": "0.4.0-rc.20",
     "engines": [
       "sqlite",
       "postgres",
@@ -1636,6 +1636,38 @@
             "nullable": true,
             "rules": {
               "personal": true
+            }
+          },
+          {
+            "ref": "shown_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Name on a certificate check",
+              "de-DE": "Name bei der Zertifikatsprüfung",
+              "fr-FR": "Nom affiché à la vérification du certificat",
+              "da-DK": "Navn ved kontrol af beviset",
+              "cs-CZ": "Jméno při ověření certifikátu",
+              "ar-EG": "الاسم عند التحقق من الشهادة",
+              "zh-CN": "证书查验时显示的姓名",
+              "zh-TW": "證書查驗時顯示的姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "certificate_name",
+                      "full"
+                    ]
+                  },
+                  "name",
+                  {
+                    "initials": "name"
+                  }
+                ]
+              }
             }
           },
           {
@@ -6640,7 +6672,21 @@
                   "ogg"
                 ],
                 "maxBytes": 20971520,
-                "maxCount": 5
+                "maxCount": 5,
+                "upload": {
+                  "kinds": [
+                    "pdf",
+                    "office",
+                    "zip",
+                    "text",
+                    "png",
+                    "jpg",
+                    "mp3",
+                    "wav"
+                  ],
+                  "maxBytes": 20971520,
+                  "maxCount": 5
+                }
               }
             }
           },
@@ -11179,6 +11225,30 @@
               "ar-EG": "الطالب",
               "zh-CN": "学生",
               "zh-TW": "學生"
+            }
+          },
+          {
+            "ref": "holder_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Holder's name on the check",
+              "de-DE": "Name der Inhaberin oder des Inhabers bei der Prüfung",
+              "fr-FR": "Nom du titulaire à la vérification",
+              "da-DK": "Indehaverens navn ved kontrol",
+              "cs-CZ": "Jméno držitele při ověření",
+              "ar-EG": "اسم الحامل عند التحقق",
+              "zh-CN": "查验时显示的持有人姓名",
+              "zh-TW": "查驗時顯示的持有人姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "shown_name",
+                "mode": "always",
+                "follow": true
+              }
             }
           },
           {
@@ -23571,6 +23641,21 @@
             "position"
           ]
         },
+        "certificates": {
+          "writable": [
+            "code",
+            "person_id",
+            "course_id",
+            "report_card_id",
+            "enrolment_id",
+            "title",
+            "issued_on",
+            "expires_on",
+            "revoked_at",
+            "revoked_reason",
+            "revoked_by"
+          ]
+        },
         "conversations": {
           "writable": [
             "person_id",
@@ -24154,6 +24239,21 @@
             "mark",
             "comment",
             "position"
+          ]
+        },
+        "certificates": {
+          "writable": [
+            "code",
+            "person_id",
+            "course_id",
+            "report_card_id",
+            "enrolment_id",
+            "title",
+            "issued_on",
+            "expires_on",
+            "revoked_at",
+            "revoked_reason",
+            "revoked_by"
           ]
         },
         "progress": {
@@ -25484,6 +25584,7 @@
         "course_id",
         "state",
         "body",
+        "files",
         "saved_at",
         "handed_in_at",
         "late"
@@ -25491,8 +25592,15 @@
       "writable": [
         "assignment_id",
         "body",
+        "files",
         "saved_at",
         "state"
+      ],
+      "uploads": [
+        "files"
+      ],
+      "files": [
+        "files"
       ],
       "writableValues": {
         "state": [
@@ -26627,6 +26735,7 @@
       "select": [
         "title",
         "course_id",
+        "holder_name",
         "issued_on",
         "expires_on",
         "revoked_at"
@@ -38479,6 +38588,1264 @@
           ],
           "footer": "{{practice.school_name}} · {{practice.address}}\n你收到這封郵件的原因：你在 {{practice.school_name}} 任教。"
         }
+      }
+    },
+    {
+      "key": "learning-platform-office-day",
+      "name": "office_day",
+      "locales": {
+        "en-US": {
+          "subject": "The office’s morning",
+          "preheader": "What came in, and what waits.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your morning"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "New enrolments since yesterday: {{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "None."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "Applications to decide: {{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "None."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "Absence notes not yet seen: {{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "None."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "Work due in the next two days: {{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "None."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "Purchases waiting for a guardian: {{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "None."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "Mail that bounced yesterday: {{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "None."
+              }
+            }
+          ]
+        },
+        "de-DE": {
+          "subject": "Der Morgen im Sekretariat",
+          "preheader": "Was eingegangen ist und was wartet.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihr Morgen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "Neue Einschreibungen seit gestern: {{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "Keine."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "Zu entscheidende Bewerbungen: {{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Keine."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "Noch nicht gesehene Entschuldigungen: {{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "Keine."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "In den nächsten zwei Tagen fällige Aufgaben: {{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "Keine."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "Käufe, die auf Erziehungsberechtigte warten: {{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Keine."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "Gestern unzustellbare E-Mails: {{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "Keine."
+              }
+            }
+          ]
+        },
+        "fr-FR": {
+          "subject": "La matinée du secrétariat",
+          "preheader": "Ce qui est arrivé, et ce qui attend.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Votre matinée"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "Nouvelles inscriptions depuis hier : {{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "Aucun."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "Candidatures à décider : {{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Aucun."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "Justificatifs d’absence non encore vus : {{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "Aucun."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "Travaux à rendre dans les deux jours : {{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "Aucun."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "Achats en attente d’un responsable : {{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Aucun."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "E-mails non distribués hier : {{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "Aucun."
+              }
+            }
+          ]
+        },
+        "da-DK": {
+          "subject": "Kontorets morgen",
+          "preheader": "Hvad der er kommet ind, og hvad der venter.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Din morgen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "Nye tilmeldinger siden i går: {{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "Ingen."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "Ansøgninger at afgøre: {{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Ingen."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "Fraværsbeskeder ikke set endnu: {{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "Ingen."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "Opgaver med frist inden for to dage: {{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "Ingen."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "Køb der venter på en værge: {{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Ingen."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "E-mails der kom retur i går: {{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "Ingen."
+              }
+            }
+          ]
+        },
+        "cs-CZ": {
+          "subject": "Ráno v kanceláři",
+          "preheader": "Co přišlo a co čeká.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vaše ráno"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "Nové zápisy od včerejška: {{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "Žádné."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "Přihlášky k rozhodnutí: {{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Žádné."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "Dosud neviděné omluvenky: {{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "Žádné."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "Úkoly s termínem do dvou dnů: {{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "Žádné."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "Nákupy čekající na zákonného zástupce: {{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "Žádné."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "Včera nedoručené e-maily: {{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "Žádné."
+              }
+            }
+          ]
+        },
+        "ar-EG": {
+          "subject": "صباح المكتب",
+          "preheader": "ما وصل، وما ينتظر.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "صباحك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "تسجيلات جديدة منذ أمس: {{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "لا شيء."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "طلبات تنتظر القرار: {{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "لا شيء."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "إشعارات غياب لم تُطّلع عليها بعد: {{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "لا شيء."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "أعمال مستحقة خلال يومين: {{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "لا شيء."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "مشتريات تنتظر ولي الأمر: {{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "لا شيء."
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "رسائل ارتدّت أمس: {{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "لا شيء."
+              }
+            }
+          ]
+        },
+        "zh-CN": {
+          "subject": "办公室的早晨",
+          "preheader": "新进来的，以及等待处理的。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你的早晨"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "昨天以来的新报名：{{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "无。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "待决定的申请：{{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "无。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "尚未查看的请假条：{{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "无。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "两天内到期的作业：{{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "无。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "等待监护人的购买：{{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "无。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "昨天退回的邮件：{{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "无。"
+              }
+            }
+          ]
+        },
+        "zh-TW": {
+          "subject": "辦公室的早晨",
+          "preheader": "新進來的，以及等待處理的。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你的早晨"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-enrolments",
+              "data": {
+                "paras": [
+                  "昨天以來的新報名：{{count.enrolments}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-enrolments",
+              "data": {
+                "section": "enrolments",
+                "row": {
+                  "title": "{{row.way}}",
+                  "meta": "{{row.starts_at}}"
+                },
+                "empty": "無。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-applications",
+              "data": {
+                "paras": [
+                  "待決定的申請：{{count.applications}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-applications",
+              "data": {
+                "section": "applications",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "無。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-absences",
+              "data": {
+                "paras": [
+                  "尚未查看的請假單：{{count.absences}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-absences",
+              "data": {
+                "section": "absences",
+                "row": {
+                  "title": "{{row.from_on}} – {{row.to_on}}",
+                  "meta": "{{row.reason}}"
+                },
+                "empty": "無。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-work-due",
+              "data": {
+                "paras": [
+                  "兩天內到期的作業：{{count.work-due}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-work-due",
+              "data": {
+                "section": "work-due",
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.due_at}}"
+                },
+                "empty": "無。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-approvals",
+              "data": {
+                "paras": [
+                  "等待監護人的購買：{{count.approvals}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-approvals",
+              "data": {
+                "section": "approvals",
+                "row": {
+                  "title": "{{row.created_at}}"
+                },
+                "empty": "無。"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "count-bounced",
+              "data": {
+                "paras": [
+                  "昨天退回的郵件：{{count.bounced}}"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows-bounced",
+              "data": {
+                "section": "bounced",
+                "row": {
+                  "title": "{{row.name}}",
+                  "meta": "{{row.email}}"
+                },
+                "empty": "無。"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "automations": [
+    {
+      "key": "office-day",
+      "name": {
+        "en-US": "The office’s morning summary",
+        "de-DE": "Morgenübersicht für das Sekretariat",
+        "fr-FR": "Le résumé du matin du secrétariat",
+        "da-DK": "Kontorets morgenoversigt",
+        "cs-CZ": "Ranní přehled kanceláře",
+        "ar-EG": "ملخص الصباح للمكتب",
+        "zh-CN": "办公室晨间摘要",
+        "zh-TW": "辦公室晨間摘要"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "07:00"
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "Each morning"
+          },
+          {
+            "id": "sum",
+            "kind": "action",
+            "title": "The office’s counts",
+            "action": {
+              "kind": "digest",
+              "templateKey": "learning-platform-office-day",
+              "to": {
+                "roles": [
+                  "office"
+                ]
+              },
+              "sections": [
+                {
+                  "key": "enrolments",
+                  "reach": "readable",
+                  "table": "enrolments",
+                  "within": {
+                    "column": "created_at",
+                    "lastDays": 1
+                  },
+                  "orderBy": {
+                    "column": "created_at",
+                    "dir": "desc"
+                  },
+                  "limit": 20
+                },
+                {
+                  "key": "applications",
+                  "reach": "readable",
+                  "table": "applications",
+                  "where": [
+                    {
+                      "left": {
+                        "field": "state"
+                      },
+                      "op": "is",
+                      "right": "sent"
+                    }
+                  ],
+                  "orderBy": {
+                    "column": "created_at"
+                  },
+                  "limit": 20
+                },
+                {
+                  "key": "absences",
+                  "reach": "readable",
+                  "table": "absence_notes",
+                  "where": [
+                    {
+                      "left": {
+                        "field": "seen_at"
+                      },
+                      "op": "is_empty"
+                    }
+                  ],
+                  "orderBy": {
+                    "column": "from_on"
+                  },
+                  "limit": 20
+                },
+                {
+                  "key": "work-due",
+                  "reach": "readable",
+                  "table": "assignments",
+                  "where": [
+                    {
+                      "left": {
+                        "field": "due_at"
+                      },
+                      "op": "within_next",
+                      "right": {
+                        "amount": 2,
+                        "unit": "days"
+                      }
+                    }
+                  ],
+                  "orderBy": {
+                    "column": "due_at"
+                  },
+                  "limit": 20
+                },
+                {
+                  "key": "approvals",
+                  "reach": "readable",
+                  "table": "approvals",
+                  "where": [
+                    {
+                      "left": {
+                        "field": "state"
+                      },
+                      "op": "is",
+                      "right": "waiting"
+                    }
+                  ],
+                  "orderBy": {
+                    "column": "created_at"
+                  },
+                  "limit": 20
+                },
+                {
+                  "key": "bounced",
+                  "reach": "readable",
+                  "table": "people",
+                  "where": [
+                    {
+                      "left": {
+                        "field": "bounced_at"
+                      },
+                      "op": "within_last",
+                      "right": {
+                        "amount": 1,
+                        "unit": "days"
+                      }
+                    }
+                  ],
+                  "limit": 20
+                }
+              ],
+              "sendEmpty": true
+            }
+          }
+        ]
       }
     }
   ],
