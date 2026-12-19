@@ -23,7 +23,7 @@
  * (`auth.require2fa`), not a per-role one. Until the engine has one by role (LA23),
  * the set-up (O11) turns the install-wide one on.
  */
-import { CLASS_ROWS, COURSE_ROWS, REPORT_ROWS, TALK_ROWS } from "./belongs.ts";
+import { CLASS_ROWS, COURSE_ROWS, PERSON_ROWS, REPORT_ROWS, TALK_ROWS } from "./belongs.ts";
 import { PAGE_REFS } from "./pages.ts";
 import { TABLES } from "./tables.ts";
 
@@ -128,10 +128,10 @@ const TEACHER_READS = ["enrolments", "progress", "attempts", "submissions", "pee
   // T15b: E6's waiting list (read only: the office offers places), E12's guardians and year moves.
   "waiting_list", "guardian_links", "year_moves"];
 /**
- * A teacher's reads of a student's family and pastoral rows (E12, E13): school-wide until a person can be theirs through
- * a class place or an enrolment (LA47, T19b A4).
+ * The people a teacher or an assistant reads (T19b A4, LA47): their own students only, by name, never the office's note,
+ * a birth date or an address.
  */
-export const WAITS_LA47 = new Set(["absence_notes", "guardian_links", "year_moves"]);
+const PEOPLE_SEEN = { readable: ["id", "created_at", "name", "language", "minor", "state", "certificate_name"] };
 
 const OFFICE_WRITES = [
   "people",
@@ -244,8 +244,9 @@ export const ROLES = [
     name: "Teacher",
     modules: ["creator", "academy", "school"],
     permissions: TEACHER_PERMISSIONS,
-    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, ...TALK_ROWS, ...REPORT_ROWS, "courses", "classes", "reports", "certificates"], {
+    limits: withOwnRows(TEACHER_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, ...TALK_ROWS, ...REPORT_ROWS, ...PERSON_ROWS, "courses", "classes", "reports", "certificates"], {
       staff: STAFF_SEEN,
+      people: PEOPLE_SEEN,
       // E5 (T15a), E6 (T15b): a student's extra time is all a teacher writes on a class place; the place is the office's (D43).
       class_members: { writable: ["extra_time"] },
       // E13 (T15b): a teacher marks a note seen; the note is the student's or the guardian's.
@@ -293,8 +294,9 @@ export const ROLES = [
     name: "Assistant",
     modules: ["academy", "school"],
     permissions: ASSISTANT_PERMISSIONS,
-    limits: withOwnRows(ASSISTANT_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, "courses", "classes"], {
+    limits: withOwnRows(ASSISTANT_PERMISSIONS, [...COURSE_ROWS, ...CLASS_ROWS, ...PERSON_ROWS, "courses", "classes"], {
       staff: STAFF_SEEN,
+      people: PEOPLE_SEEN,
       submissions: { writable: ["state"], writableValues: { state: ["returned", "graded"] } },
     }),
   },

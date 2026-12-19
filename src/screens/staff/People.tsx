@@ -241,7 +241,8 @@ export function Record({ port, d, person, onBack }: { port: StaffPort; d: People
           <p className="tiny">{minor ? t("e12.noGuardianMinor", { name: name.split(" ")[0]! }) : t("e12.noGuardianAdult", { name: name.split(" ")[0]! })}</p>
         ) : (
           links.map((l) => {
-            const g = str(d.people.find((p) => same(p["id"], l["guardian_id"]))?.["name"]);
+            // The link names its guardian (LA47): a teacher reads their student's link, never the guardian's own row.
+            const g = str(l["guardian_name"] ?? d.people.find((p) => same(p["id"], l["guardian_id"]))?.["name"]);
             const active = l["state"] === "active";
             return (
               <div key={str(l["id"])} className="row">

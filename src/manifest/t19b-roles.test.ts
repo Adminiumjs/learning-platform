@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { courseSources } from "./gates.ts";
-import { ROLES, WAITS_LA47 } from "./roles.ts";
+import { ROLES } from "./roles.ts";
 
 type Limits = Record<string, { rows?: Record<string, unknown>; readable?: string[]; writableFrom?: Record<string, unknown[]> }>;
 type Role = { key: string; permissions: string[]; limits?: Limits };
@@ -22,16 +22,14 @@ describe("T19b: a teaching role reaches its own rows, or the school's shape, not
       const open = tablesOf(r, ["read", "create", "update", "delete"])
         .filter((t) => !SCHOOL_WIDE.has(t))
         .filter((t) => ["read", "update", "delete"].some((a) => r.permissions.includes(`table:@${t}:${a}`) && r.limits?.[t]?.rows?.[a] === undefined))
-        // `people` and `staff` read whole are the next test's.
-        .filter((t) => t !== "people" && t !== "staff")
-        // A4's school-wide reads wait on a person being a teacher's through a place or an enrolment (LA47).
-        .filter((t) => !WAITS_LA47.has(t));
+        // `staff` read whole (its columns limited) is the next tests'.
+        .filter((t) => t !== "staff");
       expect(open).toEqual([]);
     });
   }
 
-  // A4 (LA47): the app's half (`people.note` personal, `readable` on people) goes with the engine's reach.
-  it.skip("teacher and assistant: the people they read are named only, never an office note, a birth date or an address (waits LA47)", () => {
+  // A4: the app's half (`people.note` personal, `readable` on people) and the engine's reach (LA47).
+  it("teacher and assistant: the people they read are named only, never an office note, a birth date or an address (A4, LA47)", () => {
     for (const key of ["teacher", "assistant"]) {
       const readable = role(key).limits?.["people"]?.readable;
       expect(readable, `${key} reads people`).toBeDefined();

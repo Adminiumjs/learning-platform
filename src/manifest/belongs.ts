@@ -60,6 +60,17 @@ export const TALK_ROWS = ["extensions", "announcements", "conversations", "conve
  */
 export const REPORT_ROWS = ["report_cards", "report_card_lines", "report_decisions", "room_members"];
 
+/**
+ * LA47 (T19b A4): a person is a teacher's while they hold a place in one of the teacher's classes they have not left, or
+ * an enrolment on one of the teacher's courses that has not ended; their absence notes, guardian links and year moves
+ * follow them. A guardian is nobody's student: a teacher reads the guardian's name on the link (`guardian_name`).
+ */
+export const PERSON_ROWS = ["people", "absence_notes", "guardian_links", "year_moves"];
+const personWays = [
+  { through: { table: "class_members", link: "person_id", via: "class_id", while: { column: "left_on", isNull: true } } },
+  { through: { table: "enrolments", link: "person_id", via: "course_id", while: { column: "state", in: ["active", "paused"] } } },
+];
+
 export const BELONGS: Record<string, unknown[]> = {
   courses: courseWays,
   classes: classWays,
@@ -77,4 +88,8 @@ export const BELONGS: Record<string, unknown[]> = {
   report_card_lines: viaClass,
   report_decisions: [{ via: "post_id" }],
   room_members: [{ via: "room_id" }],
+  people: personWays,
+  absence_notes: [{ via: "person_id" }],
+  guardian_links: [{ via: "student_id" }],
+  year_moves: [{ via: "person_id" }],
 };

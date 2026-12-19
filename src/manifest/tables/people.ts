@@ -107,7 +107,8 @@ export const PEOPLE_TABLE: Table = table(
     at("bounced_at", "Mail bounced", opt),
     // The certificate check shows the full name only if the person chose so (D53).
     choice("certificate_name", "Name on a public certificate check", { initials: "Initials", full: "Full name" }, { default: "initials" }),
-    text("note", 500, "Office note", opt),
+    // The office's own words about the person (T19b A4): personal, so a role without read_pii sees it masked.
+    text("note", 500, "Office note", { ...opt, rules: { personal: true } }),
   ],
   { keyField: "name" },
 );
@@ -129,6 +130,8 @@ export const GUARDIAN_LINKS: Table = table(
     createdAt,
     fk("guardian_id", "people", "Guardian"),
     fk("student_id", "people", "Student"),
+    // The guardian's name, kept on the link (LA47): a teacher reads their own students' links, never the guardian's row.
+    text("guardian_name", 120, "Guardian's name", { ...opt, semantic: "name", rules: { copy: { via: "guardian_id", from: "name", mode: "always", follow: true } } }),
     choice("state", "Status", { invited: "Invited", active: "Active", ended: "Ended" }, { default: "invited", tones: { invited: "info", active: "pos", ended: "neutral" } }),
     choice("started_by", "Asked by", { guardian: "The guardian", student: "The student", office: "The office" }),
     at("guardian_proved_at", "Guardian proved their mailbox", opt),

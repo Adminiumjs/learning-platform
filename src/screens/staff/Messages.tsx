@@ -47,10 +47,14 @@ export function inboxOf(d: TalkData, me: StaffMe): Row[] {
   return d.conversations.filter((c) => mine === null || mine.has(str(c["course_id"]))).sort((a, b) => newest(last(a), last(b)));
 }
 
-/** The active guardians of a student (who get a copy of a minor's thread). */
+/**
+ * The active guardians of a student (who get a copy of a minor's thread): named from the link, since a teacher reads
+ * their students' links and never a guardian's own row (LA47, T19b A4).
+ */
 export function guardiansOf(d: TalkData, personId: unknown): Row[] {
-  const ids = d.links.filter((l) => same(l["student_id"], personId) && l["state"] === "active").map((l) => str(l["guardian_id"]));
-  return d.people.filter((p) => ids.includes(str(p["id"])));
+  return d.links
+    .filter((l) => same(l["student_id"], personId) && l["state"] === "active")
+    .map((l) => ({ id: l["guardian_id"], name: l["guardian_name"] ?? d.people.find((p) => same(p["id"], l["guardian_id"]))?.["name"] ?? null }));
 }
 
 /** Reply as the school: the message is the staff member's; an empty one is refused. */
@@ -115,8 +119,8 @@ export function recipientsOf(d: TalkData, a: Audience, today: string): { student
     ids = new Set(classes.flatMap((c) => classStudents(c["id"], d.members, d.people, today)).map((p) => str(p["id"])));
   } else ids = new Set(d.enrolments.filter(live).map((e) => str(e["person_id"])));
   const students = d.people.filter((p) => ids.has(str(p["id"])));
-  const gIds = new Set(students.filter((p) => p["minor"] === true).flatMap((p) => guardiansOf(d, p["id"]).map((g) => str(g["id"]))));
-  return { students, guardians: d.people.filter((p) => gIds.has(str(p["id"]))) };
+  const guardians = new Map(students.filter((p) => p["minor"] === true).flatMap((p) => guardiansOf(d, p["id"]).map((g) => [str(g["id"]), g] as const)));
+  return { students, guardians: [...guardians.values()] };
 }
 
 /** The title an announcement keeps: its first line, cut at a word (the comp asks only for the message). */
