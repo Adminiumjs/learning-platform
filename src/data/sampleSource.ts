@@ -664,7 +664,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         reportCards: await child.reportCards(),
         nextReportBy: str(draft?.["due_on"]),
         approvals: (rows["approvals"] ?? [])
-          .filter((a) => a["student_id"] === p["id"] && a["guardian_id"] === mine() && a["state"] === "waiting")
+          .filter((a) => a["student_id"] === p["id"] && a["asked_guardian_id"] === mine() && a["state"] === "waiting")
           .map((a) => {
             const offer = offerOf(String(a["offer_id"]));
             return { id: String(a["id"]), title: str(courseOf(String(a["course_id"]))?.["title"]) ?? str(offer?.["title"]) ?? "", price: num(offer?.["price"]) ?? Number(offer?.["price"] ?? 0), currency: school.currency, askedAt: String(a["created_at"]) };
@@ -702,7 +702,8 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       return { student: cardOf(p), from, to, ...counts, changes: agenda.changes };
     },
     answerApproval: async (approvalId: string, approve: boolean) => {
-      const a = (rows["approvals"] ?? []).find((x) => String(x["id"]) === approvalId && x["guardian_id"] === signedIn());
+      const a = (rows["approvals"] ?? []).find((x) => String(x["id"]) === approvalId && x["asked_guardian_id"] === signedIn());
+      if (a !== undefined) a["guardian_id"] = signedIn();
       if (a === undefined) throw new SignInError("other");
       a["state"] = approve ? "approved" : "declined";
       a["decided_at"] = new Date(moment()).toISOString();

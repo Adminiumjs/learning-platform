@@ -500,6 +500,8 @@ export function ConfirmLink({ port, link, guardian, student, staffName, onDone, 
       <p className="sub">
         <Dated on={fmtDay(str(link["guardian_proved_at"]), zone)} text={(on) => t("o3.confirmSub", { guardian: g, on })} />
       </p>
+      {/* LA46 (T19b A3): a proof is of a mailbox, so a new address takes the link back to invited. */}
+      <p className="tiny">{t("o3.addressNote")}</p>
       <fieldset className="col" style={{ border: "none", padding: 0, margin: 0, gap: 8 }}>
         <legend className="lbl" style={{ marginBottom: 6 }}>
           {t("o3.howChecked")}

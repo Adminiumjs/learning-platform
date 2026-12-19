@@ -12,6 +12,8 @@ import { publicSource } from "../data/publicSource.ts";
 import { Caller, ok, until, type Server } from "./contract-harness.ts";
 import type { Tessera } from "./staffInstall.ts";
 
+type Row = Record<string, unknown>;
+
 export interface School {
   key: string;
   /** A fetch that sends what a browser on the school's page sends: its origin. */
@@ -39,14 +41,39 @@ export async function openSchool(at: Tessera): Promise<School> {
   return { key: config.publishableKey, fetch: fetchAsPage };
 }
 
+/**
+ * The active guardian links each new address was moved off (LA46: a new address drops the proofs made from the old
+ * one), by address: proved again once its person signs in from it (`signIn`).
+ */
+const moved = new Map<string, string[]>();
+
 /** Give a sample person an address Adminium sends to (the sample's are on example.com, which it never sends to). */
 export async function reachable(at: Tessera, name: string): Promise<string> {
   const owner = await at.port("owner");
   const person = (await owner.rows("people")).find((p) => p["name"] === name);
   if (person === undefined) throw new Error(`no sample person "${name}"`);
   const email = `${name.toLowerCase().replace(/[^a-z]+/g, ".")}@tessera-learners.dev`;
+  if (person["email"] === email) return email;
+  const mine = (l: Row) => l["state"] === "active" && (String(l["guardian_id"]) === String(person["id"]) || String(l["student_id"]) === String(person["id"]));
+  moved.set(email, [...(moved.get(email) ?? []), ...(await owner.rows("guardian_links")).filter(mine).map((l) => String(l["id"]))]);
   await owner.update("people", person["id"], { email });
   return email;
+}
+
+/**
+ * The links a new address took the proofs of, proved again as the school's pages do it: the person, just signed in from
+ * the new mailbox, proves it (a guardian) or accepts again (an adult student); the office checks a minor's link again.
+ */
+async function proveAgain(at: Tessera, learner: Learner): Promise<void> {
+  const ids = moved.get(learner.email) ?? [];
+  moved.delete(learner.email);
+  if (ids.length === 0) return;
+  const wire = (await learner.raw.send<{ data: { following: { id: string; state: string; guardianProved: boolean }[]; followedBy: { id: string; state: string; studentAccepted: boolean }[] } }>("GET", "/public/guardians")).data;
+  for (const l of wire.following) if (ids.includes(String(l.id)) && l.state !== "active" && !l.guardianProved) await learner.raw.send("POST", `/public/guardians/${encodeURIComponent(l.id)}/prove`, {});
+  const owner = await at.port("owner");
+  for (const l of (await owner.rows("guardian_links")).filter((x) => ids.includes(String(x["id"])) && x["state"] !== "active")) {
+    await owner.update("guardian_links", l["id"], { office_confirmed_at: new Date().toISOString(), office_confirmed_by: "contract", office_check: "in person, with ID", state: "active" });
+  }
 }
 
 /** The mail Adminium sent to an address that carries a sign-in link: its token and its code. */
@@ -85,7 +112,9 @@ export async function signIn(at: Tessera, school: School, email: string, options
     throw new Error(`the sign-in link for ${email} did not open`);
   }
   // The client as the port speaks it: the app's table names, mapped to the key's refs.
-  return { email, client: named(client), raw, port };
+  const learner = { email, client: named(client), raw, port };
+  await proveAgain(at, learner);
+  return learner;
 }
 
 function memoryStore() {

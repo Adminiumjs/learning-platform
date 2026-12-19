@@ -1527,5 +1527,6 @@
   "e10.guardianOne": "{n} værge",
   "e10.guardianMany": "{n} værger",
   "e8.course": "Kursus",
-  "e8.allCourses": "Alle mine kurser"
+  "e8.allCourses": "Alle mine kurser",
+  "o3.addressNote": "En ny e-mailadresse hos en af dem sender forbindelsen tilbage til inviteret: værgen bekræfter den nye adresse, og I tjekker igen."
 }

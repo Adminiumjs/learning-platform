@@ -133,7 +133,8 @@ export const PUBLIC_ACCESS = [
       table: "guardian_links",
       guardian: "guardian_id",
       student: "student_id",
-      state: { column: "state", active: "active", ended: "ended" },
+      // A new address on either side drops that side's proof (LA46, T19b A3): a guardian's sends the link back to invited.
+      state: { column: "state", active: "active", ended: "ended", invited: "invited" },
       proofs: { guardian: "guardian_proved_at", student: "student_accepted_at", office: "office_confirmed_at" },
       ended: "ended_at",
       endedBy: "ended_by",
@@ -241,7 +242,8 @@ export const PUBLIC_ACCESS = [
     ...mine,
     guardian: { writes: ["POST"], stamp: "guardian_id" },
   },
-  // A minor's purchase waits for a guardian's yes (D39): the guardian answers it, stamped as theirs.
+  // A minor's purchase waits for a guardian's yes (D39): only a guardian answers it, stamped as theirs (LA45, T19b A2);
+  // the student reads it and writes nothing.
   {
     table: "approvals",
     methods: ["GET", "PATCH"],
@@ -250,7 +252,7 @@ export const PUBLIC_ACCESS = [
     writableValues: { state: ["approved", "refused"] },
     claimedBy: { table: "people", column: "student_id" },
     level: "verified",
-    guardian: { writes: ["PATCH"], stamp: "guardian_id" },
+    guardian: { writes: ["PATCH"], stamp: "guardian_id", only: true },
   },
 
   // ── company seats (S21; LA6) ──────────────────────────────────────────────

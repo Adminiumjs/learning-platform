@@ -1527,5 +1527,6 @@
   "e10.guardianOne": "{n} 名监护人",
   "e10.guardianMany": "{n} 名监护人",
   "e8.course": "课程",
-  "e8.allCourses": "我的所有课程"
+  "e8.allCourses": "我的所有课程",
+  "o3.addressNote": "任一方更换电子邮件地址后，关联会回到“已邀请”：监护人需验证新地址，你们再核实一次。"
 }

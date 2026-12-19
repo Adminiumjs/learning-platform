@@ -1527,5 +1527,6 @@
   "e10.guardianOne": "{n} 位監護人",
   "e10.guardianMany": "{n} 位監護人",
   "e8.course": "課程",
-  "e8.allCourses": "我的所有課程"
+  "e8.allCourses": "我的所有課程",
+  "o3.addressNote": "任一方更換電子郵件地址後，連結會回到「已邀請」：監護人需驗證新地址，你們再核實一次。"
 }

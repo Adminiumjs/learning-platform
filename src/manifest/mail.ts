@@ -165,7 +165,7 @@ export const ALL_PRODUCERS = [
     ...onCreate("guardian_links", [{ column: "state", eq: "invited" }, { column: "started_by", in: ["office", "student"] }]),
     ...each("id", { table: "guardian_links", from: "id", to: "guardian_id" }),
   },
-  { kind: "approval_asked", link: col("approval"), ...onCreate("approvals", { column: "state", eq: "waiting" }), ...each("id", { table: "approvals", from: "id", to: "guardian_id" }) },
+  { kind: "approval_asked", link: col("approval"), ...onCreate("approvals", { column: "state", eq: "waiting" }), ...each("id", { table: "approvals", from: "id", to: "asked_guardian_id" }) },
   // The buyer types the holder's address: the mail goes there, capped (anyone may type an address).
   { kind: "seat_invite", link: col("seat_holder"), ...onCreate("seat_holders"), recipient: { column: "email" }, dailyCap: 200 },
   { kind: "waiting_place", link: col("waiting"), ...onMove("waiting_list", "state", "offered"), repeat: true },

@@ -1527,5 +1527,6 @@
   "e10.guardianOne": "{n} guardian",
   "e10.guardianMany": "{n} guardians",
   "e8.course": "Course",
-  "e8.allCourses": "All my courses"
+  "e8.allCourses": "All my courses",
+  "o3.addressNote": "A new e-mail address for either of them sends the link back to invited: the guardian proves the new address, and you check again."
 }

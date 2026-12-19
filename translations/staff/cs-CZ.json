@@ -1527,5 +1527,6 @@
   "e10.guardianOne": "{n} zákonný zástupce",
   "e10.guardianMany": "zákonní zástupci ({n})",
   "e8.course": "Kurz",
-  "e8.allCourses": "Všechny moje kurzy"
+  "e8.allCourses": "Všechny moje kurzy",
+  "o3.addressNote": "Nová e-mailová adresa u kteréhokoli z nich vrátí propojení do stavu pozváno: zákonný zástupce ověří novou adresu a vy to znovu zkontrolujete."
 }

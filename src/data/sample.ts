@@ -798,7 +798,7 @@ export function buildSample(): SampleBundle {
     (D.APPROVALS as { student: string; guardian: string; course: string; asked: { date: string; time: string }; state: string }[]).map((a) => ({
       created_at: at(a.asked),
       student_id: personRef(a.student),
-      guardian_id: personRef(a.guardian),
+      asked_guardian_id: personRef(a.guardian),
       offer_id: ref(offerOf(a.course)),
       course_id: ref(`course:${a.course}`),
       state: a.state,

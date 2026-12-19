@@ -1527,5 +1527,6 @@
   "e10.guardianOne": "{n} erziehungsberechtigte Person",
   "e10.guardianMany": "{n} Erziehungsberechtigte",
   "e8.course": "Kurs",
-  "e8.allCourses": "Alle meine Kurse"
+  "e8.allCourses": "Alle meine Kurse",
+  "o3.addressNote": "Eine neue E-Mail-Adresse bei einem der beiden setzt die Verknüpfung auf „eingeladen“ zurück: Der Erziehungsberechtigte bestätigt die neue Adresse, und Sie prüfen erneut."
 }

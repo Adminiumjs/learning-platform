@@ -73,7 +73,8 @@ describe("who each mail reaches", () => {
     expect(en.blocks.find((b) => b.block === "email.button")?.data["url"]).toBe("{{signInLink}}");
   });
   it("a minor's purchase: the guardian asked to approve (K5)", () => {
-    expect(of("approval_asked").map(path)).toEqual(["id>approvals.guardian_id"]);
+    // The guardian asked (LA45: `guardian_id` is the stamp of who answered).
+    expect(of("approval_asked").map(path)).toEqual(["id>approvals.asked_guardian_id"]);
   });
   it("a sold course's change (§327r): each learner whose place runs (B5)", () => {
     expect(of("course_changes").map(path)).toEqual(["id>enrolments.person_id"]);
