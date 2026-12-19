@@ -19,7 +19,7 @@
  * pages, so nothing a student writes can open a course (D43).
  */
 import { setting } from "./columns.ts";
-import { CLASS_ACCESS, GATED_ACCESS } from "./gates.ts";
+import { CLASS_ACCESS, GATED_ACCESS, HELD_COURSES, heldBy } from "./gates.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, level: "verified" }) as const;
@@ -66,6 +66,8 @@ export const PUBLIC_ACCESS = [
   },
   {
     table: "courses",
+    // Named (LA35): the outline below reads through the catalogue, the learner's own rows through `held`.
+    name: "catalogue",
     methods: ["GET"],
     select: COURSE_CARD,
     filters: [{ column: "state", op: "eq", value: "published" }],
@@ -85,17 +87,17 @@ export const PUBLIC_ACCESS = [
   // A programme has no "published": it is shown while it takes applications or runs (`states.ts`).
   // S2's outline (LA24): a published course's modules and lesson titles, never a lesson's body; a preview lesson's
   // body is the one exception, as the comps show it to visitors.
-  { table: "modules", methods: ["GET"], select: ["id", "course_id", "title", "position", "summary"], visibleWith: { table: "courses", via: "course_id" } },
-  { table: "lessons", methods: ["GET"], select: ["id", "course_id", "module_id", "title", "position", "kind", "minutes", "preview"], visibleWith: { table: "courses", via: "course_id" } },
+  { table: "modules", methods: ["GET"], select: ["id", "course_id", "title", "position", "summary"], visibleWith: { table: "courses", via: "course_id", entry: "catalogue" } },
+  { table: "lessons", methods: ["GET"], select: ["id", "course_id", "module_id", "title", "position", "kind", "minutes", "preview"], visibleWith: { table: "courses", via: "course_id", entry: "catalogue" } },
   {
     table: "lessons",
     methods: ["GET"],
     select: ["id", "course_id", "title", "body"],
     filters: [{ column: "preview", op: "eq", value: true }],
-    visibleWith: { table: "courses", via: "course_id" },
+    visibleWith: { table: "courses", via: "course_id", entry: "catalogue" },
   },
   // S2 and S5's waiting list (LA24): a course's classes and how many places each has taken, never who took them.
-  { table: "classes", methods: ["GET"], select: ["id", "course_id", "name", "places", "state", "term_id"], visibleWith: { table: "courses", via: "course_id" } },
+  { table: "classes", methods: ["GET"], select: ["id", "course_id", "name", "places", "state", "term_id"], visibleWith: { table: "courses", via: "course_id", entry: "catalogue" } },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "left_on"], visibleWith: { table: "classes", via: "class_id" } },
   { table: "programmes", methods: ["GET"], select: ["id", "title", "kind", "description", "applications_on"], filters: [{ column: "state", op: "in", value: ["open", "running"] }] },
   { table: "programme_courses", methods: ["GET"], select: ["id", "programme_id", "course_id", "year_level_id", "position"] },
@@ -187,7 +189,17 @@ export const PUBLIC_ACCESS = [
       },
     },
   },
-  { table: "submissions", methods: ["GET"], select: ["id", "assignment_id", "course_id", "state", "body", "saved_at", "handed_in_at", "late"], ...mine },
+  // S11 (LA35): the learner's own work, written on work of a course they hold; handed in is the last word (the teacher
+  // returns it). Files wait on the learner's own file door.
+  {
+    table: "submissions",
+    methods: ["GET", "POST", "PATCH"],
+    select: ["id", "assignment_id", "course_id", "state", "body", "saved_at", "handed_in_at", "late"],
+    writable: ["assignment_id", "body", "saved_at", "state"],
+    writableValues: { state: ["draft", "handed_in"] },
+    ...mine,
+    holds: { via: { column: "assignment_id", table: "assignments" } },
+  },
   { table: "attempts", methods: ["GET"], select: ["id", "assignment_id", "course_id", "n", "started_at", "ends_at", "handed_in_at", "state", "score", "score_of"], ...mine },
   // A mark shows once its teacher releases it.
   {
@@ -247,6 +259,8 @@ export const PUBLIC_ACCESS = [
   // Peer review (S12): the work a learner was given to review, without its author.
   { table: "peer_assignments", methods: ["GET"], select: ["id", "assignment_id", "submission_id", "due_at"], claimedBy: { table: "people", column: "reviewer_id" }, level: "verified" },
   { table: "submissions", methods: ["GET"], select: ["id", "assignment_id", "body", "handed_in_at"], ...under("peer_assignments", "submission_id") },
+  // S12's feedback (LA35): one per review given, never a mark (D7); sent is the server's stamp.
+  { table: "peer_reviews", methods: ["GET", "POST"], select: ["id", "peer_assignment_id", "submitted_at"], writable: ["peer_assignment_id", "feedback"], ...under("peer_assignments", "peer_assignment_id") },
 
   // ── guardians (G2, D21, D39; LA10) ───────────────────────────────────────────
   // An absence note, from the student or, for them, a guardian (stamped as theirs).
@@ -312,7 +326,42 @@ export const PUBLIC_ACCESS = [
   },
   { table: "withdrawals", methods: ["GET"], select: ["id", "purchase_id", "received_at", "refund_by", "kind", "kept", "refund", "refunded_at", "state"], ...mine },
 
-  // ── messages with the school (S19) ─────────────────────────────────────────
+  // ── a course's own rows, held through the course (S9–S12; LA35) ─────────────
+  { table: "courses", name: "held", methods: ["GET"], select: ["id", "title", "grade_scale", "pass_mark"], level: "verified", holds: HELD_COURSES },
+  // S9, S10: the course's questions, replies and room posts, by short name (LA39); a hidden post is read by nobody here.
+  {
+    table: "posts",
+    name: "talk",
+    methods: ["GET"],
+    select: ["id", "course_id", "lesson_id", "room_id", "parent_id", "person_id", "author_name", "staff_author", "body", "answered_at", "created_at"],
+    filters: [{ column: "hidden", op: "eq", value: false }],
+    ...heldBy(),
+  },
+  // A learner's own question, reply or room post, on a course they hold.
+  { table: "posts", methods: ["POST"], select: ["id", "course_id", "body"], writable: ["course_id", "lesson_id", "room_id", "parent_id", "body"], ...mine, ...heldBy() },
+  // "Report a post" (D18): the reporter is never named to the author; one post read through the course's talk.
+  {
+    table: "reports",
+    methods: ["POST"],
+    select: ["id", "post_id", "reason"],
+    writable: ["post_id", "reason", "note"],
+    defaults: { state: "open" },
+    claimedBy: { table: "people", column: "reporter_id" },
+    level: "verified",
+    holds: { via: { column: "post_id", table: "posts", entry: "talk" } },
+  },
+  // S10: a held course's study rooms, how many are in each, and which the learner is in.
+  { table: "rooms", methods: ["GET"], select: ["id", "course_id", "name", "open", "meeting_link", "members"], filters: [{ column: "open", op: "eq", value: true }], ...heldBy() },
+  { table: "room_members", methods: ["GET"], select: ["id", "room_id", "person_id"], ...mine },
+  // S11, S12: the course's work and its rubrics; the learner's own draft and hand-in, on work of a course they hold.
+  {
+    table: "assignments",
+    methods: ["GET"],
+    select: ["id", "course_id", "lesson_id", "kind", "title", "instructions", "opens_at", "due_at", "points", "rubric_id", "late_allowed", "peer_ends_at", "attempts", "minutes"],
+    filters: [{ column: "opens_at", op: "not-after-now", orEmpty: true }],
+    ...heldBy(),
+  },
+  { table: "rubrics", methods: ["GET"], select: ["id", "course_id", "title", "criteria"], ...heldBy() },
   {
     table: "conversations",
     methods: ["GET", "POST"],

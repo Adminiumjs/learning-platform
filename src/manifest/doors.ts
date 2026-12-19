@@ -9,9 +9,6 @@
  *
  * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
- *   LA35          a course's own rows held through the course (posts, rooms, work, rubrics): `holds.via` needs the
- *                 key's one gated entry of `courses`, and a second `courses` entry makes LA24's `visibleWith` of
- *                 the catalogue unclear ("more than one entry reads courses"). New ask: name the parent entry;
  *   CR-FORMS      the quiz door (LA4, landed) needs Forms' quiz forms (T12);
  *   checkout      a course bought online: a purchase as a payable the school's page starts (LA16 gives the sale
  *                 evidence; the purchase door is the app's next step, with the guardian's approve-and-pay);
@@ -60,17 +57,18 @@ export const DOORS: Door[] = [
   L.entry("Save position", "progress", "PATCH"),
   L.entry("Mark done", "progress", "PATCH"),
   L.entry("Notes: add, edit, delete", "notes", "POST"),
-  L.waits("Discussion (S9)", "LA35"),
-  L.waits("Ask or reply", "LA35"),
-  L.waits("Report a post", "LA35"),
-  L.waits("Study room (S10)", "LA35"),
-  L.waits("Post to a room", "LA35"),
-  L.waits("Assignment (S11)", "LA35"),
-  L.waits("Save draft", "LA35"),
-  L.waits("Hand in, with files", "LA35"),
+  L.entry("Discussion (S9)", "posts"),
+  L.entry("Ask or reply", "posts", "POST"),
+  L.entry("Report a post", "reports", "POST"),
+  L.entry("Study room (S10)", "rooms"),
+  L.entry("Post to a room", "posts", "POST"),
+  L.entry("Assignment (S11)", "assignments"),
+  L.entry("Save draft", "submissions", "POST"),
+  // The text is handed in (LA35); files wait on the learner's own file door.
+  L.entry("Hand in, with files", "submissions", "PATCH"),
   L.entry("Ask for an extension", "extensions", "POST"),
   L.entry("Peer review (S12)", "peer_assignments"),
-  L.waits("Send feedback", "LA35"),
+  L.entry("Send feedback", "peer_reviews", "POST"),
   L.waits("Quiz rules (S13)", "CR-FORMS"),
   L.waits("Start attempt", "CR-FORMS"),
   L.waits("Fetch a question", "CR-FORMS"),
@@ -84,7 +82,7 @@ export const DOORS: Door[] = [
   L.engine("Reset the feed link", "calendar-feed renew (LA7)"),
   L.entry("Live class panel (S16)", "sessions"),
   L.entry("Session code", "attendance", "POST"),
-  L.waits("Ask the teacher, live", "LA35"),
+  L.entry("Ask the teacher, live", "posts", "POST"),
   L.entry("Saved (S17)", "saved_courses"),
   L.entry("Save or unsave", "saved_courses", "PATCH"),
   L.entry("Messages (S19)", "conversations"),
@@ -129,7 +127,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "LA35", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
+export const WAIT_REASONS = ["LA26", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

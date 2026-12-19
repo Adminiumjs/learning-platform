@@ -9,6 +9,7 @@ import { catalogueOf, type GradeScale, type Row } from "./catalogue.ts";
 import type { CertificateCheck, CourseGrades, PurchaseView, ReferralsView, ReportCardView, WithdrawalView } from "./port.ts";
 import { named, refFor, type RawDoors } from "./doors.ts";
 import { liveDoors } from "./publicLive.ts";
+import { liveTalk } from "./publicTalk.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
@@ -66,11 +67,6 @@ export function problemOf(error: unknown): SignInError {
 
 const rethrow = (error: unknown): never => {
   throw problemOf(error);
-};
-
-/** A course's own rows (talk, work) held through the course: LA35 (`doors.ts`). */
-const wait1 = async (): Promise<never> => {
-  throw new WaitingDoor(["LA35"]);
 };
 
 const strOf = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
@@ -143,6 +139,8 @@ const wait4 = async (): Promise<never> => {
  */
 export function publicSource(bare: PublicClient, raw: RawDoors | null = null): LearnerPort {
   const client = named(bare);
+  const doors = liveDoors(client, raw, Date.now);
+  const talk = liveTalk(client);
   // S6 (LA13): "keep me signed in" is answered before the code is checked, so the server keeps the device.
   let remember = false;
   return {
@@ -389,15 +387,6 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         revokedReason: strOf(c["revoked_reason"]),
       }));
     },
-    askLive: async () => {
-      throw new WaitingDoor(["LA35"]);
-    },
-    posts: wait1,
-    ask: wait1,
-    reply: wait1,
-    report: wait1,
-    rooms: wait1,
-    postToRoom: wait1,
     // Messages with the school are the learner's own rows: served today.
     conversations: async (): Promise<Conversation[]> => {
       if ((await client.signedInAs()) === null) return [];
@@ -426,17 +415,10 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       await client.create("conversation_messages", { conversation_id: id, body });
       return id;
     },
-    // Work: the assignment's row, its rubric and the learner's draft are LA1's; a quiz's questions, clock and score LA4's.
-    workList: wait1,
-    work: wait1,
-    saveDraft: wait1,
-    handIn: wait1,
+    // A quiz's questions, clock and score are the quiz door's (LA4, with Forms' quiz forms: CR-FORMS).
     askExtension: async (assignmentId, until) => {
       await client.create("extensions", { assignment_id: assignmentId, until });
     },
-    // The paragraphs are served (`peer_assignments`), but not the work's title or rubric, nor sending feedback: LA1.
-    peerReview: wait1,
-    sendFeedback: wait1,
     quiz: wait4,
     startAttempt: wait4,
     saveAnswer: wait4,
@@ -451,6 +433,27 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       await bare.enrol(ref, req.courseId, req.way === "credit" ? { way: "credit", membership: req.membershipId } : { way: "free" }).catch(rethrow);
       return { kind: "opened", courseId: req.courseId };
     },
-    ...liveDoors(client, raw, Date.now),
+    ...doors,
+    // A course's talk, rooms and work, held through the course (LA35).
+    posts: talk.posts,
+    ask: talk.ask,
+    reply: talk.reply,
+    report: talk.report,
+    rooms: talk.rooms,
+    postToRoom: talk.postToRoom,
+    askLive: talk.askLive,
+    workList: talk.workList,
+    work: talk.work,
+    saveDraft: talk.saveDraft,
+    handIn: talk.handIn,
+    peerReview: talk.peerReview,
+    sendFeedback: talk.sendFeedback,
+    // S7b, S15: the sessions of the learner's classes, and the work due in the window (LA35).
+    agenda: async (from, to) => {
+      const [week, work] = await Promise.all([doors.agenda(from, to), talk.workItems().catch(() => [])]);
+      const due = work.filter((i) => i.dueAt >= from && i.dueAt.slice(0, 10) <= to.slice(0, 10));
+      const when = (i: (typeof week.items)[number]) => (i.kind === "session" ? i.startsAt : i.dueAt);
+      return { ...week, items: [...week.items, ...due].sort((a, b) => when(a).localeCompare(when(b))) };
+    },
   };
 }

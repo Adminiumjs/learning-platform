@@ -59,7 +59,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   notes: {id:"n",created_at:"t",person_id:"n",course_id:"n",lesson_id:"n",at_second:"n",removed_at:"t"},
   approvals: {id:"n",created_at:"t",student_id:"n",asked_guardian_id:"n",guardian_id:"n",offer_id:"n",course_id:"n",decided_at:"t",start_now_at:"t"},
   year_moves: {id:"n",created_at:"t",person_id:"n",from_year_id:"n",to_year_id:"n"},
-  rooms: {id:"n",created_at:"t",class_id:"n",course_id:"n",open:"b"},
+  rooms: {id:"n",created_at:"t",class_id:"n",course_id:"n",open:"b",members:"n"},
   room_members: {id:"n",room_id:"n",person_id:"n"},
   posts: {id:"n",created_at:"t",course_id:"n",lesson_id:"n",room_id:"n",parent_id:"n",person_id:"n",hidden:"b",answered_at:"t",waiting:"n"},
   reports: {id:"n",created_at:"t",post_id:"n",reporter_id:"n"},

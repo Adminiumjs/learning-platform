@@ -287,6 +287,8 @@ export const ROOMS: Table = table(
     bool("open", "Open", true),
     // The room's own meeting (S10 "Join the room's meeting").
     text("meeting_link", 500, "Meeting link", { ...opt, rules: { validation: { format: "url" } } }),
+    // How many are in it (S10), counted by Adminium: a learner reads the number, never who.
+    int("members", "Members", { default: 0, rules: { rollup: { from: "room_members", via: "room_id", count: true } } }),
   ],
   { keyField: "name" },
 );

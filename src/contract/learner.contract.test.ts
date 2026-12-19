@@ -349,9 +349,76 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 60_000);
       });
 
-      it("a door that still waits says what on (the quiz: CR-FORMS; work and talk: LA35)", async () => {
+      describe("a course's own rows, held through the course (LA35, LA39)", () => {
+        it("a holder reads the course's talk by short name and asks; someone who does not hold it reads and writes nothing there", async () => {
+          const aylin = await as("Aylin Demir");
+          const b1 = str(course("B1 Evenings — Term 1")["id"]);
+          const asked = await aylin.port.posts(b1, "lesson");
+          expect(asked.length).toBeGreaterThan(0);
+          expect(asked.every((p) => !p.body.includes("@") && p.by !== "Mei-Lin Chen")).toBe(true);
+          await aylin.port.ask(b1, null, `A question ${engine}`);
+          expect((await aylin.port.posts(b1, "class")).some((p) => p.mine && p.body === `A question ${engine}`)).toBe(true);
+          const other = asked.find((p) => !p.mine)!;
+          await aylin.port.report(other.id, "rude", "");
+          const priyanka = await as("Priyanka Rao");
+          expect(await priyanka.port.posts(b1, "lesson").catch(() => [])).toEqual([]);
+          expect(await refusal(priyanka.port.ask(b1, null, "Hi"))).not.toBe("allowed");
+          expect(await refusal(priyanka.port.report(other.id, "rude", ""))).not.toBe("allowed");
+        }, 180_000);
+
+        it("a holder's study room: its members counted, never named, and the learner's own post", async () => {
+          const aylin = await as("Aylin Demir");
+          const [room] = await aylin.port.rooms();
+          expect(room).toMatchObject({ name: "B1 Evenings — Room A", members: 7 });
+          await aylin.port.postToRoom(room!.id, `Room ${engine}`);
+          expect((await aylin.port.rooms())[0]!.posts.some((p) => p.mine && p.body === `Room ${engine}`)).toBe(true);
+          expect(await (await as("Priyanka Rao")).port.rooms()).toEqual([]);
+        }, 180_000);
+
+        it("a holder's work: the brief, a draft saved, then handed in; the course is Adminium's copy; someone else reads no brief", async () => {
+          const aylin = await as("Aylin Demir");
+          const item = (await aylin.port.workList()).find((w) => w.kind === "work" && w.title === "A complaint e-mail")!;
+          expect(item).toBeDefined();
+          expect((await aylin.port.work(item.id)).courseTitle).toBe("B1 Evenings — Term 1");
+          await aylin.port.saveDraft(item.id, "Dear Sir or Madam,");
+          expect(await aylin.port.handIn(item.id, "Dear Sir or Madam, I write to complain.", [])).toEqual({ late: false });
+          const mine = (await aylin.client.list<Row>("submissions", { limit: 50 })).data.find((x) => str(x["assignment_id"]) === item.id)!;
+          expect(mine).toMatchObject({ state: "handed_in" });
+          expect(str(mine["course_id"])).toBe(str(course("B1 Evenings — Term 1")["id"]));
+          expect(await refusal((await as("Priyanka Rao")).port.work(item.id))).not.toBe("allowed");
+        }, 180_000);
+
+        it("peer review: feedback on the work given, once, never on someone else's review", async () => {
+          const aylin = await as("Aylin Demir");
+          const peer = (await aylin.port.workList()).find((w) => w.kind === "peer")!;
+          const view = await aylin.port.peerReview(peer.id);
+          expect(view.items).toHaveLength(2);
+          await aylin.port.sendFeedback(view.items[0]!.id, ["Yes"], "More examples.");
+          expect((await aylin.port.peerReview(peer.id)).items[0]!.sent).toBe(true);
+          expect(await refusal(aylin.port.sendFeedback(view.items[0]!.id, ["Yes"], "Again"))).not.toBe("allowed");
+          expect(await refusal((await as("Priyanka Rao")).client.create("peer_reviews", { peer_assignment_id: view.items[1]!.id, feedback: "x" }))).not.toBe("allowed");
+        }, 180_000);
+      });
+
+      describe("the enrol door (LA36)", () => {
+        it("free on a free course opens it; free on a paid one, and a credit of a test membership, are refused", async () => {
+          const priyanka = await as("Priyanka Rao");
+          const spanish = str(course("Spanish Starter")["id"]);
+          expect(await priyanka.port.enrol({ way: "free", courseId: spanish })).toEqual({ kind: "opened", courseId: spanish });
+          const held = new Set((await priyanka.client.list<Row>("lessons", { limit: 200 })).data.map((l) => str(l["course_id"])));
+          expect(held.has(spanish)).toBe(true);
+          // Asked again: answered, not written twice.
+          expect(await priyanka.port.enrol({ way: "free", courseId: spanish })).toEqual({ kind: "opened", courseId: spanish });
+          expect(await refusal(priyanka.port.enrol({ way: "free", courseId: str(course("Café Portuguese")["id"]) }))).not.toBe("allowed");
+          const owner = await at.port("owner");
+          const priyankaId = str((await owner.rows("people")).find((p) => p["name"] === "Priyanka Rao")!["id"]);
+          const membership = (await owner.rows("memberships")).find((m) => str(m["person_id"]) === priyankaId)!;
+          expect(await refusal(priyanka.port.enrol({ way: "credit", courseId: str(course("Meetings in English")["id"]), membershipId: str(membership["id"]) }))).not.toBe("allowed");
+        }, 180_000);
+      });
+
+      it("a door that still waits says what on (the quiz: CR-FORMS)", async () => {
         const aylin = await as("Aylin Demir");
-        expect(await aylin.port.posts("1", "lesson").catch((e: WaitingDoor) => e.waits)).toEqual(["LA35"]);
         expect(await aylin.port.quiz("1").catch((e: WaitingDoor) => e.waits)).toEqual(["CR-FORMS"]);
       });
     });

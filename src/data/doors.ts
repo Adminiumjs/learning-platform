@@ -37,6 +37,9 @@ export const VARIANTS: Record<string, Variant> = {
   // The identity entry signs in; the second is the person's own details to write.
   people: { has: ["minor"] },
   "people#details": { lacks: ["minor"] },
+  // The catalogue anyone reads, and the courses the learner holds (LA35).
+  courses: { has: ["description"] },
+  "courses#held": { lacks: ["description"] },
 };
 
 const PREFIX = "learning_platform_";
@@ -46,7 +49,7 @@ const refPattern = (table: string) => new RegExp(`(?:^|_)${PREFIX}${table}(?:_(?
  * The entries a key never advertises (`publicConfigOf`: an entry read only by a session that holds, with no claim of
  * its own): the gated reads of `gates.ts`. Adminium names each `<table>_verified`.
  */
-export const SESSION_ONLY = new Set(["lessons", "lesson_media", "sessions", "recordings"]);
+export const SESSION_ONLY = new Set(["lessons", "lesson_media", "sessions", "recordings", "courses#held", "posts", "rooms", "assignments", "rubrics"]);
 
 /** The key's ref for a table's entry that allows `action`, told apart by its variant; null when the key has none. */
 export function refFor(refs: Readonly<Record<string, PublicRefConfig>>, name: string, action: PublicAction): string | null {
@@ -57,7 +60,7 @@ export function refFor(refs: Readonly<Record<string, PublicRefConfig>>, name: st
   const chosen = fits.filter(([, r]) => (variant.has ?? []).every((c) => r.expose.includes(c)) && !(variant.lacks ?? []).some((c) => r.expose.includes(c)));
   const found = (chosen[0] ?? (VARIANTS[name] === undefined ? fits[0] : undefined))?.[0];
   if (found !== undefined) return found;
-  if (name === table && SESSION_ONLY.has(table) && action === "read") {
+  if (SESSION_ONLY.has(name) && action === "read") {
     // Named as its neighbours are: the same start before the app's prefix (a schema's, on some engines).
     const start = Object.keys(refs).map((ref) => new RegExp(`^(.*?)${PREFIX}`).exec(ref)?.[1]).find((x) => x !== undefined) ?? "";
     return `${start}${PREFIX}${table}_verified`;

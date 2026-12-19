@@ -61,25 +61,17 @@ describe("screens and their doors", () => {
     for (const v of ["day", "learning", "schedule", "live"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
     expect(partOffered("day", "week", "public")).toBe(true);
     for (const part of ["feed", "reset"]) expect(partOffered("schedule", part, "public"), part).toBe(true);
-    // Asking the teacher during the class is a post in the course's talk (LA35): left out of the panel until then.
-    expect(partOffered("live", "ask", "public")).toBe(false);
+    // Asking the teacher during the class is a post in the course's talk (LA35).
+    expect(partOffered("live", "ask", "public")).toBe(true);
   });
-  it("S8 and S19 are offered on a connected build (LA1–LA3: a held lesson, its media, progress and notes); S9 and S10 wait on LA35", () => {
-    for (const v of ["lesson", "messages"] as const) expect(offered(v, "public"), v).toBe(true);
-    expect(waitsOf("class")).toEqual(["LA35"]);
-    expect(waitsOf("rooms")).toEqual(["LA35"]);
-    for (const v of ["lesson", "class", "rooms", "messages"] as const) expect(offered(v, "sample"), v).toBe(true);
+  it("S8, S9, S10 and S19 are offered on a connected build (LA1–LA3: a held lesson; LA35: the course's talk and rooms)", () => {
+    for (const v of ["lesson", "class", "rooms", "messages"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
   });
-  it.todo("S9 and S10 are offered on a connected build once a course's own rows are held through the course (LA35)");
-  it("S11, the Work list and S12 wait on LA35, S13 on Forms' quizzes (CR-FORMS); the sample draws them", () => {
-    expect(waitsOf("work")).toEqual(["LA35"]);
-    expect(waitsOf("assignment")).toEqual(["LA35"]);
-    expect(waitsOf("peer")).toEqual(["LA35"]);
+  it("S11, the Work list and S12 are offered on a connected build (LA35: the course's work held through it); S13 waits on Forms' quizzes (CR-FORMS)", () => {
+    for (const v of ["work", "assignment", "peer"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
     expect(waitsOf("quiz")).toEqual(["CR-FORMS"]);
-    for (const v of ["work", "assignment", "peer", "quiz"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([false, true]);
+    expect([offered("quiz", "public"), offered("quiz", "sample")]).toEqual([false, true]);
   });
-  it.todo("S11 and the Work list are offered on a connected build once a course's work is held through the course (LA35)");
-  it.todo("S12 is offered on a connected build once the work's rubric and feedback are held through the course (LA35)");
   it.todo("S13 is offered on a connected build once Forms serves quiz forms (CR-FORMS, T12; the quiz door LA4 is in)");
   it("S20's devices, download and guardian links, S21's seats and the guardian's G1/G2 are served (LA13, LA25, LA10, LA6)", () => {
     for (const v of ["account", "team", "students", "student", "week"] as const) expect(offered(v, "public"), v).toBe(true);

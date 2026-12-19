@@ -180,7 +180,7 @@ export const ALL_PRODUCERS = [
   {
     kind: "peer_feedback",
     link: col("peer_review"),
-    onChange: { table: "peer_reviews", columns: ["submitted_at"], changed: true, where: [{ column: "submitted_at", isNull: false }, { column: "hidden", eq: false }] },
+    ...onCreate("peer_reviews", { column: "hidden", eq: false }),
     ...each("peer_assignment_id", { table: "peer_assignments", from: "id", to: "submission_id" }, { table: "submissions", from: "id", to: "person_id" }),
   },
   { kind: "class_changed", link: col("change"), ...onCreate("timetable_changes"), ...each("class_id", MEMBERS) },

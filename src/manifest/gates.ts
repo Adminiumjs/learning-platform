@@ -95,6 +95,20 @@ const PREREQUISITES = {
 
 export const LESSON_GATE = { rows: [...courseSources("course_id"), CLASS_RELEASE], requires: [PREREQUISITES] };
 
+/**
+ * The courses a learner holds (LA35): every way into a course, and a place in one of its classes they have not left.
+ * The course's own rows (its talk, rooms, work and rubrics) are held through this entry (`holds.via.entry: "held"`), so
+ * the gate is written once.
+ */
+export const HELD_COURSES = {
+  rows: [
+    ...courseSources("id"),
+    { table: "class_members", by: "person_id", where: [{ column: "left_on", empty: true }], match: { column: "class_id", row: "id", through: [{ table: "classes", from: "id", to: "course_id" }] } },
+  ],
+};
+/** A row of a course the learner holds (LA35). */
+export const heldBy = (column = "course_id") => ({ level: "verified", holds: { via: { column, table: "courses", entry: "held" } } }) as const;
+
 export const GATED_ACCESS = [
   // S8: the lessons of a course the learner holds, opened on their day.
   {

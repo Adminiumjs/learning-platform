@@ -115,9 +115,9 @@ export const COURSES: Table = table(
     // How long before a class or a due date its reminder goes (L2, L6); empty: the school's (LA41).
     int("reminder_hours", "Reminders before a class or a due date (hours)", { ...opt, rules: { validation: { min: 1, max: 72 } } }),
     // The morning mails to its teachers (T1, T2; LA42): what waits, counted by Adminium, and whether anything does.
-    int("questions_waiting", "Questions waiting", { rules: { rollup: { from: "posts", via: "course_id", count: true, where: { column: "waiting", eq: 1 } } } }),
+    int("questions_waiting", "Questions waiting", { default: 0, rules: { rollup: { from: "posts", via: "course_id", count: true, where: { column: "waiting", eq: 1 } } } }),
     int("has_questions", "Has questions waiting", { rules: { formula: { if: [{ gt: [{ coalesce: ["questions_waiting", 0] }, 0] }, 1, 0] } } }),
-    int("to_grade", "Work to mark", { rules: { rollup: { from: "submissions", via: "course_id", count: true, where: { column: "state", eq: "handed_in" } } } }),
+    int("to_grade", "Work to mark", { default: 0, rules: { rollup: { from: "submissions", via: "course_id", count: true, where: { column: "state", eq: "handed_in" } } } }),
     int("has_to_grade", "Has work to mark", { rules: { formula: { if: [{ gt: [{ coalesce: ["to_grade", 0] }, 0] }, 1, 0] } } }),
   ],
   { keyField: "title" },
@@ -369,7 +369,8 @@ export const SUBMISSIONS: Table = table(
     id,
     createdAt,
     fk("assignment_id", "assignments", "Assignment"),
-    fk("course_id", "courses", "Course"),
+    // The work's course, copied by Adminium: a learner names the work, never the course (LA35).
+    fk("course_id", "courses", "Course", false, { rules: { copy: { via: "assignment_id", from: "course_id" } } }),
     fk("person_id", "people", "Student"),
     // The student's short name, kept in step with theirs (LA39): an instructor reads it, never the person (D50).
     text("student_name", 80, "Student's short name", { ...opt, rules: { copy: { via: "person_id", from: "short_name", mode: "always", follow: true } } }),
@@ -412,9 +413,10 @@ export const PEER_REVIEWS: Table = table(
     id,
     createdAt,
     fk("peer_assignment_id", "peer_assignments", "Review to do", false, { unique: true }),
-    fk("course_id", "courses", "Course"),
+    fk("course_id", "courses", "Course", false, { rules: { copy: { via: "peer_assignment_id", from: "course_id" } } }),
     markdown("feedback", "Feedback", 5000),
-    at("submitted_at", "Sent", opt),
+    // Sent when the reviewer sends it: the row is made then (LA35), stamped by the server.
+    at("submitted_at", "Sent", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
     bool("hidden", "Hidden by staff", false),
   ],
 );

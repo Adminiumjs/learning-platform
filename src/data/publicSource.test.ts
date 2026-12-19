@@ -163,7 +163,6 @@ describe("the public source's week (slice 3)", () => {
     const port = publicSource(fakeClient({ list }));
     expect((await port.agenda("2026-10-12", "2026-10-18")).items).toEqual([{ kind: "session", id: "3", courseId: "7", className: "B1 Evenings", n: 5, startsAt: "2026-10-13T18:00:00Z", endsAt: "2026-10-13T19:30:00Z", recorded: true, online: true, room: null }]);
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    expect(await waits(port.askLive("9", "?"))).toEqual(["LA35"]);
     expect(await waits(port.calendarFeed())).toEqual(["LA7"]);
     expect(await waits(port.resetCalendarFeed())).toEqual(["LA7"]);
     expect(await waits(port.sendSessionCode("9", "7QK4"))).toEqual(["LA20"]);
@@ -188,8 +187,35 @@ describe("the public source's lesson and talk (slice 4)", () => {
     expect((await port.notes("86")).map((n) => n.body)).toEqual(["a", "b"]);
     await port.deleteNote("2");
     expect(calls[2]).toBe("update notes 2 removed_at");
-    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    for (const p of [port.posts("7", "lesson"), port.ask("7", null, "?"), port.report("1", "rude", ""), port.rooms(), port.postToRoom("1", "x")]) expect(await waits(p)).toEqual(["LA35"]);
+  });
+  it("reads a held course's talk by short name and writes the learner's own question, reply and report (LA35, LA39)", async () => {
+    const made: [string, unknown][] = [];
+    const lists: Record<string, Record<string, unknown>[]> = {
+      people: [{ id: 7, name: "Aylin Demir" }],
+      posts: [
+        { id: 1, course_id: 3, lesson_id: null, room_id: null, parent_id: null, person_id: 9, author_name: "Hugo M.", body: "When is the test?", created_at: "2026-10-12T10:00:00Z" },
+        { id: 2, course_id: 3, lesson_id: null, room_id: null, parent_id: 1, person_id: null, staff_author: "u1", body: "Friday.", created_at: "2026-10-12T11:00:00Z" },
+        { id: 3, course_id: 3, lesson_id: null, room_id: 5, parent_id: null, person_id: 7, author_name: "Aylin D.", body: "Hi room", created_at: "2026-10-12T12:00:00Z" },
+      ],
+      rooms: [{ id: 5, course_id: 3, name: "Room A", open: true, meeting_link: null, members: 4 }],
+      room_members: [{ id: 1, room_id: 5, person_id: 7 }],
+    };
+    const list = (async (ref: string) => ({ data: lists[ref] ?? [] })) as PublicClient["list"];
+    const create = (async (ref: string, values: unknown) => (made.push([ref, values]), {})) as PublicClient["create"];
+    const port = publicSource(fakeClient({ list, create }));
+    const [q] = await port.posts("3", "class");
+    expect(q).toMatchObject({ id: "1", by: "Hugo M.", mine: false, body: "When is the test?", answer: { by: "", role: "teacher", body: "Friday." } });
+    expect(await port.rooms()).toMatchObject([{ id: "5", name: "Room A", members: 4, posts: [{ id: "3", by: "Aylin D.", mine: true }] }]);
+    await port.ask("3", null, "?");
+    await port.reply("1", "Thanks");
+    await port.report("1", "rude", "");
+    await port.postToRoom("5", "Hello");
+    expect(made).toEqual([
+      ["posts", { course_id: "3", body: "?" }],
+      ["posts", { course_id: 3, parent_id: "1", body: "Thanks" }],
+      ["reports", { post_id: "1", reason: "rude" }],
+      ["posts", { course_id: 3, room_id: "5", body: "Hello" }],
+    ]);
   });
   it("reads the learner's conversations with their messages, the school speaking as one", async () => {
     const list = (async (ref: string) => ({
@@ -252,10 +278,32 @@ describe("the public source's results (slice 6)", () => {
 });
 
 describe("the public source's work (slice 5)", () => {
-  it("work and peer feedback wait on LA35; the quiz on Forms' quizzes (CR-FORMS)", async () => {
-    const port = publicSource(fakeClient());
+  it("reads a held course's work and writes the learner's draft and hand-in, and peer feedback (LA35); the quiz waits on Forms' quizzes (CR-FORMS)", async () => {
+    const made: string[] = [];
+    const lists: Record<string, Record<string, unknown>[]> = {
+      people: [{ id: 7 }],
+      assignments: [
+        { id: 3, course_id: 2, kind: "work", title: "Email to a client", due_at: "2099-10-20T22:00:00Z", late_allowed: false, rubric_id: 8 },
+        { id: 4, course_id: 2, kind: "peer", title: "Read a classmate", peer_ends_at: "2099-10-22T22:00:00Z", rubric_id: 8 },
+      ],
+      rubrics: [{ id: 8, criteria: JSON.stringify([{ name: "Clear?", levels: [{ label: "Yes" }, { label: "No" }] }]) }],
+      // A fake client has no config: a variant's name reaches the table's one list (`named`).
+      submissions: [{ id: 11, assignment_id: 3, state: "draft", body: "Dear", saved_at: "2026-10-12T10:00:00Z" }, { id: 31, body: "A paragraph" }],
+      peer_assignments: [{ id: 21, assignment_id: 4, submission_id: 31 }],
+      courses: [{ id: 2, title: "Business English Emails", grade_scale: "percent", pass_mark: "60" }],
+    };
+    const list = (async (ref: string) => ({ data: lists[ref] ?? [] })) as PublicClient["list"];
+    const create = (async (ref: string, v: Record<string, unknown>) => (made.push(`create ${ref} ${Object.keys(v).join(",")}`), {})) as PublicClient["create"];
+    const update = (async (ref: string, id: string, v: Record<string, unknown>) => (made.push(`update ${ref} ${id} ${Object.keys(v).join(",")}`), {})) as PublicClient["update"];
+    const port = publicSource(fakeClient({ list, create, update }));
+    expect((await port.workList()).map((w) => [w.kind, w.id])).toEqual([["work", "3"], ["peer", "4"]]);
+    expect(await port.work("3")).toMatchObject({ title: "Email to a client", courseTitle: "Business English Emails", passMark: 60, submission: { state: "draft", body: "Dear" } });
+    await port.saveDraft("3", "Dear client");
+    expect(await port.handIn("3", "Dear client,", [])).toEqual({ late: false });
+    expect(await port.peerReview("4")).toMatchObject({ items: [{ id: "21", body: "A paragraph", sent: false }], questions: [{ text: "Clear?", levels: ["Yes", "No"] }] });
+    await port.sendFeedback("21", ["Yes"], "More examples.");
+    expect(made).toEqual(["update submissions 11 body,saved_at", "update submissions 11 body,state", "create peer_reviews peer_assignment_id,feedback"]);
     const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    for (const p of [port.workList(), port.work("3"), port.saveDraft("3", "x"), port.handIn("3", "x", []), port.peerReview("4"), port.sendFeedback("1", ["Yes"], "x")]) expect(await waits(p)).toEqual(["LA35"]);
     for (const p of [port.quiz("1"), port.startAttempt("1"), port.saveAnswer("9", 1, 0), port.handInAttempt("9")]) expect(await waits(p)).toEqual(["CR-FORMS"]);
   });
   it("asks for more time through the served extensions entry", async () => {
