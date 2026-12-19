@@ -25861,13 +25861,21 @@
     },
     {
       "table": "posts",
+      "name": "mine",
       "methods": [
+        "GET",
         "POST"
       ],
       "select": [
         "id",
         "course_id",
-        "body"
+        "lesson_id",
+        "room_id",
+        "parent_id",
+        "author_name",
+        "body",
+        "hidden",
+        "created_at"
       ],
       "writable": [
         "course_id",
@@ -25887,6 +25895,24 @@
           "table": "courses",
           "entry": "held"
         }
+      }
+    },
+    {
+      "table": "report_decisions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "post_id",
+        "decision",
+        "reason"
+      ],
+      "level": "verified",
+      "visibleWith": {
+        "table": "posts",
+        "via": "post_id",
+        "entry": "mine"
       }
     },
     {
