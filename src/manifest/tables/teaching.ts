@@ -380,7 +380,22 @@ export const SUBMISSIONS: Table = table(
     }),
     markdown("body", "Text", 50000),
     // Word, zip and audio reach other students only after the scan passes (D51).
-    { ref: "files", type: "json", nullable: true, label: l("Files"), rules: { file: { accept: ["pdf", "office", "zip", "text", "png", "jpeg", "mp3", "wav", "ogg"], maxBytes: 20 * 1024 * 1024, maxCount: 5 } } },
+    // The learner uploads them from S11 (LA50): the same kinds, size and count.
+    {
+      ref: "files",
+      type: "json",
+      nullable: true,
+      label: l("Files"),
+      rules: {
+        file: {
+          accept: ["pdf", "office", "zip", "text", "png", "jpeg", "mp3", "wav", "ogg"],
+          maxBytes: 20 * 1024 * 1024,
+          maxCount: 5,
+          // Adminium takes eight upload kinds at most: a learner's audio is mp3 or wav (an ogg is the school's to add).
+          upload: { kinds: ["pdf", "office", "zip", "text", "png", "jpg", "mp3", "wav"], maxBytes: 20 * 1024 * 1024, maxCount: 5 },
+        },
+      },
+    },
     at("saved_at", "Saved", opt),
     at("handed_in_at", "Handed in", { ...opt, rules: stampNow("state", ["handed_in"]) }),
     bool("late", "Late", false),

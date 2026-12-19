@@ -42,7 +42,7 @@ export function WorkListRoute({ port, school }: { port: LearnerPort; school: Sch
   );
 }
 
-export function AssignmentRoute({ port, school, now, assignmentId, source }: { port: LearnerPort; school: School; now: string; assignmentId: string; source: "sample" | "public" }) {
+export function AssignmentRoute({ port, school, now, assignmentId }: { port: LearnerPort; school: School; now: string; assignmentId: string; source?: "sample" | "public" }) {
   const [tick, setTick] = useState(0);
   const [sending, setSending] = useState<string | null>(null);
   const work = useAsync(() => port.work(assignmentId), [port, assignmentId, tick]);
@@ -68,7 +68,7 @@ export function AssignmentRoute({ port, school, now, assignmentId, source }: { p
       work={w}
       now={now}
       sending={sending}
-      filesOn={source === "sample"}
+      filesOn
       onAskMore={(until) => write("more", port.askExtension(assignmentId, until), "work.asked")}
       onSave={(body) => write("save", port.saveDraft(assignmentId, body), "work.saved")}
       onHandIn={(body, files) => write("hand", port.handIn(assignmentId, body, files), "work.sent")}

@@ -1141,7 +1141,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       if (late && a["late_allowed"] !== true) throw new Error("closed");
       const sub = (rows["submissions"] ?? []).find((x) => x["assignment_id"] === a["id"] && x["person_id"] === who);
       const now = at();
-      const kept = files.length === 0 ? null : files.map((name) => ({ name }));
+      const kept = files.length === 0 ? null : files.map((f) => ({ name: typeof f === "string" ? f : f.name }));
       if (sub !== undefined) Object.assign(sub, { body, files: kept, state: "handed_in", handed_in_at: now, late });
       else rows["submissions"]!.push({ id: nextId++, created_at: now, assignment_id: a["id"], course_id: a["course_id"], person_id: who, state: "handed_in", body, files: kept, saved_at: null, handed_in_at: now, late });
       return { late };

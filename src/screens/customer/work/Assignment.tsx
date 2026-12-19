@@ -3,8 +3,9 @@
  * (the learner's own, when the teacher gave more time), the learner's text,
  * Save draft and Hand in; asking for more time; the released mark.
  *
- * Waits on LA1 (the brief and the learner's draft); files on LA14 (the scan,
- * D51). Asking for more time is served today (`extensions`).
+ * The brief and the learner's draft are held through the course (LA35); files
+ * go up with the hand-in (LA50, scanned: D51). Asking for more time is served
+ * today (`extensions`).
  */
 import { useRef, useState } from "react";
 
@@ -30,16 +31,16 @@ export interface AssignmentProps {
   work: WorkView;
   now: string;
   sending: string | null;
-  /** Files wait on LA14: the buttons are drawn only when it is offered. */
+  /** Whether files go with the work (LA50): the buttons are drawn only then. */
   filesOn: boolean;
   /** Asking for more time: absent where it is not offered. */
   onAskMore?: (until: string) => void;
   onSave: (body: string) => void;
-  onHandIn: (body: string, files: readonly string[]) => void;
+  onHandIn: (body: string, files: readonly File[]) => void;
 }
 
 /** What `submissions.files` takes (D51): five files, 20 MB each. */
-const ACCEPT = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ppt,.pptx,.zip,.txt,.png,.jpg,.jpeg,.mp3,.wav,.ogg";
+const ACCEPT = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ppt,.pptx,.zip,.txt,.png,.jpg,.jpeg,.mp3,.wav";
 const MAX_FILES = 5;
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -49,7 +50,7 @@ export default function Assignment({ school, work, now, sending, filesOn, onAskM
   const [asking, setAsking] = useState(false);
   const [until, setUntil] = useState("");
   const [confirm, setConfirm] = useState(false);
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   const [tooBig, setTooBig] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const granted = work.extension?.state === "granted" ? work.extension.until : null;
@@ -215,18 +216,18 @@ export default function Assignment({ school, work, now, sending, filesOn, onAskM
             onChange={(e) => {
               const picked = [...(e.target.files ?? [])];
               setTooBig(picked.some((f) => f.size > MAX_BYTES));
-              setFiles([...files, ...picked.filter((f) => f.size <= MAX_BYTES).map((f) => f.name)].slice(0, MAX_FILES));
+              setFiles([...files, ...picked.filter((f) => f.size <= MAX_BYTES)].slice(0, MAX_FILES - (work.submission?.files.length ?? 0)));
               e.target.value = "";
             }}
           />
           {files.length > 0 ? (
             <ul className="files">
-              {files.map((name, i) => (
-                <li key={`${name}-${String(i)}`} className="row">
+              {files.map((file, i) => (
+                <li key={`${file.name}-${String(i)}`} className="row">
                   <span className="grow" dir="auto">
-                    {name}
+                    {file.name}
                   </span>
-                  <IconBtn icon="x" label={t("work.removeFile", { name })} onClick={() => setFiles(files.filter((_, j) => j !== i))} />
+                  <IconBtn icon="x" label={t("work.removeFile", { name: file.name })} onClick={() => setFiles(files.filter((_, j) => j !== i))} />
                 </li>
               ))}
             </ul>

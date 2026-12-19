@@ -337,8 +337,11 @@ export interface LearnerPort {
   work(assignmentId: string): Promise<WorkView>;
   /** Returns when the draft was saved. LA1. */
   saveDraft(assignmentId: string, body: string): Promise<string>;
-  /** Hands the text in; late when the due time has passed (and the brief allows it). LA1 (+ LA14 with files). */
-  handIn(assignmentId: string, body: string, files: readonly string[]): Promise<{ late: boolean }>;
+  /**
+   * Hands the text in, with new files (a picked `File`, or a name on the sample); late when the due time has passed (and
+   * the brief allows it). The draft's own files stay with it (LA50).
+   */
+  handIn(assignmentId: string, body: string, files: readonly WorkFile[]): Promise<{ late: boolean }>;
   /** Asks the teacher for more time: served today (`extensions`). */
   askExtension(assignmentId: string, until: string): Promise<void>;
   /** S12: the paragraphs the learner was given to review, without their authors. Feedback waits on LA1. */
@@ -354,6 +357,9 @@ export interface LearnerPort {
 
 /** A piece of work: everything on the agenda but a session. */
 export type WorkItem = Exclude<AgendaItem, { kind: "session" }>;
+
+/** A file handed in with work: the picked file itself, or its name where nothing is uploaded (the sample). */
+export type WorkFile = string | File;
 
 export interface WorkView {
   id: string;

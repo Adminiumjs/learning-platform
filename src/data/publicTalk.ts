@@ -9,6 +9,7 @@
 import type { PublicClient } from "@adminiumjs/public-client";
 
 import type { Row } from "./catalogue.ts";
+import { refFor } from "./doors.ts";
 import type { LearnerPort, PeerView, Post, Room, WorkItem, WorkView } from "./port.ts";
 import { SignInError } from "./port.ts";
 
@@ -17,6 +18,14 @@ const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? 
 const num = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 const id = (v: unknown): string => String(v);
 const byTime = (a: Row, b: Row) => String(a["created_at"]).localeCompare(String(b["created_at"]));
+
+/** A hand-in's files as the row keeps them (LA50): a list of the files Adminium holds, each with its id and name. */
+type Kept = { id: string; name: string };
+function keptFiles(v: unknown): Kept[] {
+  const list = typeof v === "string" ? (JSON.parse(v) as unknown) : v;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((f) => (typeof f === "string" ? [{ id: f, name: f }] : typeof f === "object" && f !== null && "id" in f ? [{ id: String((f as { id: unknown }).id), name: String((f as { name?: unknown }).name ?? (f as { id: unknown }).id) }] : []));
+}
 
 async function rows(client: PublicClient, ref: string): Promise<Row[]> {
   const out: Row[] = [];
@@ -177,7 +186,7 @@ export function liveTalk(client: PublicClient, now: () => number = Date.now): Ta
         submission:
           sub === undefined
             ? null
-            : { state: sub["state"] as "draft", body: str(sub["body"]) ?? "", savedAt: str(sub["saved_at"]), handedInAt: str(sub["handed_in_at"]), late: sub["late"] === true, files: [] },
+            : { state: sub["state"] as "draft", body: str(sub["body"]) ?? "", savedAt: str(sub["saved_at"]), handedInAt: str(sub["handed_in_at"]), late: sub["late"] === true, files: keptFiles(sub["files"]).map((f) => f.name) },
         // The released mark is S14's (grades); the brief shows none of its own here.
         grade: null,
       };
@@ -190,15 +199,25 @@ export function liveTalk(client: PublicClient, now: () => number = Date.now): Ta
       else await client.update("submissions", id(sub["id"]), { body, saved_at: savedAt });
       return savedAt;
     },
-    handIn: async (assignmentId, body) => {
+    handIn: async (assignmentId, body, files) => {
       const a = await assignment(assignmentId);
       const ext = (await rows(client, "extensions").catch(() => [] as Row[])).find((x) => id(x["assignment_id"]) === assignmentId && x["state"] === "granted");
       const due = str(ext?.["until"]) ?? str(a["due_at"]);
       const late = due !== null && at() > due;
       if (late && a["late_allowed"] !== true) throw new Error("closed");
       const sub = await mySubmission(assignmentId);
-      if (sub === undefined) await client.create("submissions", { assignment_id: assignmentId, body, state: "handed_in" });
-      else await client.update("submissions", id(sub["id"]), { body, state: "handed_in" });
+      // New files go up first (LA50); the row is written with the whole list: the ones it kept, and the new ones.
+      const picked = files.filter((f): f is File => typeof f !== "string");
+      const uploaded: string[] = [];
+      if (picked.length > 0) {
+        const refs = (await client.config()).refs;
+        const ref = refFor(refs, "submissions", "update") ?? "submissions";
+        for (const file of picked) uploaded.push((await client.upload(ref, "files", file, file.name)).id);
+      }
+      const list = [...keptFiles(sub?.["files"]).map((f) => f.id), ...uploaded];
+      const values = { body, state: "handed_in", ...(list.length > 0 ? { files: list } : {}) };
+      if (sub === undefined) await client.create("submissions", { assignment_id: assignmentId, ...values });
+      else await client.update("submissions", id(sub["id"]), values);
       return { late };
     },
     peerReview: async (assignmentId): Promise<PeerView> => {
