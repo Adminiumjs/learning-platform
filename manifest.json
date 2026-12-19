@@ -22180,7 +22180,13 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "title",
+            "position",
+            "summary"
+          ]
         },
         "lessons": {
           "rows": {
@@ -22193,7 +22199,19 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "module_id",
+            "title",
+            "position",
+            "kind",
+            "body",
+            "minutes",
+            "preview",
+            "opens_at",
+            "needs_check"
+          ]
         },
         "lesson_media": {
           "rows": {
@@ -22206,7 +22224,17 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "lesson_id",
+            "course_id",
+            "kind",
+            "file",
+            "link",
+            "captions_language",
+            "seconds",
+            "position"
+          ]
         },
         "lesson_prerequisites": {
           "rows": {
@@ -22219,7 +22247,12 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "needs_lesson_id"
+          ]
         },
         "rubrics": {
           "rows": {
@@ -22232,7 +22265,12 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "title",
+            "criteria"
+          ]
         },
         "assignments": {
           "rows": {
@@ -22245,7 +22283,28 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "kind",
+            "title",
+            "instructions",
+            "opens_at",
+            "due_at",
+            "opened_live_at",
+            "points",
+            "rubric_id",
+            "attempts",
+            "minutes",
+            "pool_draw",
+            "reveal",
+            "form_id",
+            "locked",
+            "peer_count",
+            "peer_ends_at",
+            "late_allowed"
+          ]
         },
         "peer_assignments": {
           "rows": {
@@ -22331,7 +22390,18 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "room_id",
+            "parent_id",
+            "person_id",
+            "staff_author",
+            "body",
+            "hidden",
+            "answered_at"
+          ]
         },
         "rooms": {
           "rows": {
@@ -22398,7 +22468,20 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "class_id",
+            "course_id",
+            "lesson_id",
+            "n",
+            "starts_at",
+            "ends_at",
+            "code",
+            "code_opened_at",
+            "meeting_link",
+            "recorded",
+            "state"
+          ]
         },
         "recordings": {
           "rows": {
@@ -22424,7 +22507,13 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "session_id",
+            "person_id",
+            "mark",
+            "by"
+          ]
         },
         "extensions": {
           "rows": {
@@ -22460,7 +22549,14 @@
             "update": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "person_id",
+            "course_id",
+            "subject",
+            "copies_guardian",
+            "state"
+          ]
         },
         "conversation_messages": {
           "rows": {
@@ -22496,7 +22592,14 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "report_card_id",
+            "area",
+            "mark",
+            "comment",
+            "position"
+          ]
         },
         "report_decisions": {
           "rows": {
@@ -22683,7 +22786,13 @@
                 ]
               }
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "title",
+            "position",
+            "summary"
+          ]
         },
         "lessons": {
           "rows": {
@@ -22710,7 +22819,19 @@
                 ]
               }
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "module_id",
+            "title",
+            "position",
+            "kind",
+            "body",
+            "minutes",
+            "preview",
+            "opens_at",
+            "needs_check"
+          ]
         },
         "lesson_media": {
           "rows": {
@@ -22737,7 +22858,17 @@
                 ]
               }
             }
-          }
+          },
+          "writable": [
+            "lesson_id",
+            "course_id",
+            "kind",
+            "file",
+            "link",
+            "captions_language",
+            "seconds",
+            "position"
+          ]
         },
         "lesson_prerequisites": {
           "rows": {
@@ -22764,7 +22895,12 @@
                 ]
               }
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "needs_lesson_id"
+          ]
         },
         "rubrics": {
           "rows": {
@@ -22791,7 +22927,12 @@
                 ]
               }
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "title",
+            "criteria"
+          ]
         },
         "assignments": {
           "rows": {
@@ -22818,7 +22959,28 @@
                 ]
               }
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "kind",
+            "title",
+            "instructions",
+            "opens_at",
+            "due_at",
+            "opened_live_at",
+            "points",
+            "rubric_id",
+            "attempts",
+            "minutes",
+            "pool_draw",
+            "reveal",
+            "form_id",
+            "locked",
+            "peer_count",
+            "peer_ends_at",
+            "late_allowed"
+          ]
         },
         "posts": {
           "rows": {
@@ -22831,7 +22993,18 @@
             "delete": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "room_id",
+            "parent_id",
+            "person_id",
+            "staff_author",
+            "body",
+            "hidden",
+            "answered_at"
+          ]
         },
         "enrolments": {
           "rows": {
@@ -22862,7 +23035,14 @@
             "update": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "person_id",
+            "course_id",
+            "subject",
+            "copies_guardian",
+            "state"
+          ]
         },
         "conversation_messages": {
           "rows": {
@@ -23070,7 +23250,18 @@
             "update": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "room_id",
+            "parent_id",
+            "person_id",
+            "staff_author",
+            "body",
+            "hidden",
+            "answered_at"
+          ]
         },
         "class_members": {
           "rows": {
@@ -23094,7 +23285,13 @@
             "update": {
               "reach": "own"
             }
-          }
+          },
+          "writable": [
+            "session_id",
+            "person_id",
+            "mark",
+            "by"
+          ]
         },
         "courses": {
           "rows": {
@@ -23302,6 +23499,39 @@
         "memberships": {
           "writable": [
             "staff_note"
+          ]
+        },
+        "guardian_links": {
+          "writable": [
+            "guardian_id",
+            "student_id",
+            "state",
+            "started_by",
+            "guardian_proved_at",
+            "student_accepted_at",
+            "office_confirmed_at",
+            "office_confirmed_by",
+            "office_check",
+            "invite_ends_at",
+            "ended_by"
+          ]
+        },
+        "report_card_lines": {
+          "writable": [
+            "report_card_id",
+            "area",
+            "mark",
+            "comment",
+            "position"
+          ]
+        },
+        "conversations": {
+          "writable": [
+            "person_id",
+            "course_id",
+            "subject",
+            "copies_guardian",
+            "state"
           ]
         }
       }
@@ -23724,6 +23954,202 @@
         "memberships": {
           "writable": [
             "staff_note"
+          ]
+        },
+        "guardian_links": {
+          "writable": [
+            "guardian_id",
+            "student_id",
+            "state",
+            "started_by",
+            "guardian_proved_at",
+            "student_accepted_at",
+            "office_confirmed_at",
+            "office_confirmed_by",
+            "office_check",
+            "invite_ends_at",
+            "ended_by"
+          ]
+        },
+        "modules": {
+          "writable": [
+            "course_id",
+            "title",
+            "position",
+            "summary"
+          ]
+        },
+        "lessons": {
+          "writable": [
+            "course_id",
+            "module_id",
+            "title",
+            "position",
+            "kind",
+            "body",
+            "minutes",
+            "preview",
+            "opens_at",
+            "needs_check"
+          ]
+        },
+        "lesson_media": {
+          "writable": [
+            "lesson_id",
+            "course_id",
+            "kind",
+            "file",
+            "link",
+            "captions_language",
+            "seconds",
+            "position"
+          ]
+        },
+        "lesson_prerequisites": {
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "needs_lesson_id"
+          ]
+        },
+        "rubrics": {
+          "writable": [
+            "course_id",
+            "title",
+            "criteria"
+          ]
+        },
+        "assignments": {
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "kind",
+            "title",
+            "instructions",
+            "opens_at",
+            "due_at",
+            "opened_live_at",
+            "points",
+            "rubric_id",
+            "attempts",
+            "minutes",
+            "pool_draw",
+            "reveal",
+            "form_id",
+            "locked",
+            "peer_count",
+            "peer_ends_at",
+            "late_allowed"
+          ]
+        },
+        "attempts": {
+          "writable": [
+            "assignment_id",
+            "course_id",
+            "person_id",
+            "n",
+            "started_at",
+            "ends_at",
+            "extra_time",
+            "handed_in_at",
+            "state",
+            "score",
+            "score_of",
+            "essay_waiting",
+            "copy_hash",
+            "response_id"
+          ]
+        },
+        "submissions": {
+          "writable": [
+            "assignment_id",
+            "person_id",
+            "state",
+            "body",
+            "files",
+            "saved_at",
+            "late"
+          ]
+        },
+        "peer_reviews": {
+          "writable": [
+            "peer_assignment_id",
+            "feedback",
+            "hidden"
+          ]
+        },
+        "sessions": {
+          "writable": [
+            "class_id",
+            "course_id",
+            "lesson_id",
+            "n",
+            "starts_at",
+            "ends_at",
+            "code",
+            "code_opened_at",
+            "meeting_link",
+            "recorded",
+            "state"
+          ]
+        },
+        "attendance": {
+          "writable": [
+            "session_id",
+            "person_id",
+            "mark",
+            "by"
+          ]
+        },
+        "report_card_lines": {
+          "writable": [
+            "report_card_id",
+            "area",
+            "mark",
+            "comment",
+            "position"
+          ]
+        },
+        "progress": {
+          "writable": [
+            "person_id",
+            "lesson_id",
+            "seconds",
+            "position",
+            "marked_done_at",
+            "completed_by",
+            "seen_at",
+            "counted_at"
+          ]
+        },
+        "posts": {
+          "writable": [
+            "course_id",
+            "lesson_id",
+            "room_id",
+            "parent_id",
+            "person_id",
+            "staff_author",
+            "body",
+            "hidden",
+            "answered_at"
+          ]
+        },
+        "report_decisions": {
+          "writable": [
+            "report_id",
+            "decision",
+            "reason",
+            "decided_by"
+          ]
+        },
+        "conversations": {
+          "writable": [
+            "person_id",
+            "course_id",
+            "subject",
+            "copies_guardian",
+            "state"
           ]
         }
       }
