@@ -708,23 +708,23 @@ INSERT INTO learning_platform_purchases ("id", "created_at", "client_key", "ref"
   (14, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PU-000014', 16, 16, 2, 'recorded', '14 days, never below the law', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-05T09:00:00.000Z'::timestamptz, '2', 1, NULL, NULL, NULL, NULL, 'paid'),
   (15, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PU-000015', 8, 8, 3, 'recorded', '14 days, never below the law', 59, 47.97, 11.03, 23, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, 'withdrawn');
 
-INSERT INTO learning_platform_payments ("id", "created_at", "client_key", "ref", "purchase_id", "period_id", "amount", "currency", "part", "method", "paid_at", "fee", "country", "refunded", "payment_ref", "provider", "recorded_by", "voided", "course_id", "label", "referral_code", "vat_rate", "vat") VALUES
-  (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PA-000001', 1, NULL, 89, 'EUR', NULL, 'online', '2026-06-02T09:00:00.000Z'::timestamptz, 1.59, NULL, 0, 'pi_sample_1001', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (2, '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'PA-000002', 2, NULL, 140, 'EUR', 1, 'online', '2026-09-13T09:00:00.000Z'::timestamptz, 2.35, NULL, 0, 'pi_sample_1002', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (3, '2026-10-13T05:00:00.000Z'::timestamptz, NULL, 'PA-000003', 2, NULL, 140, 'EUR', 2, 'online', '2026-10-13T05:00:00.000Z'::timestamptz, 2.35, NULL, 0, 'pi_sample_1003', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (4, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'PA-000004', 3, NULL, 420, 'EUR', NULL, 'online', '2026-09-01T09:00:00.000Z'::timestamptz, 0, NULL, 0, 'pi_sample_1004', 'payments-paypal', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (5, '2026-09-07T09:00:00.000Z'::timestamptz, NULL, 'PA-000005', 4, NULL, 420, 'EUR', NULL, 'online', '2026-09-07T09:00:00.000Z'::timestamptz, 6.55, NULL, 387.7, 'pi_sample_1005', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (6, '2026-09-04T09:00:00.000Z'::timestamptz, NULL, 'PA-000006', 5, NULL, 39, 'EUR', NULL, 'online', '2026-09-04T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1006', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (7, '2026-09-09T09:00:00.000Z'::timestamptz, NULL, 'PA-000007', 6, NULL, 39, 'EUR', NULL, 'online', '2026-09-09T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1007', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (8, '2026-09-12T09:00:00.000Z'::timestamptz, NULL, 'PA-000008', 7, NULL, 39, 'EUR', NULL, 'online', '2026-09-12T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1008', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (9, '2026-09-15T09:00:00.000Z'::timestamptz, NULL, 'PA-000009', 8, NULL, 39, 'EUR', NULL, 'online', '2026-09-15T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1009', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (10, '2026-09-18T09:00:00.000Z'::timestamptz, NULL, 'PA-000010', 9, NULL, 39, 'EUR', NULL, 'online', '2026-09-18T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1010', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (11, '2026-09-21T09:00:00.000Z'::timestamptz, NULL, 'PA-000011', 10, NULL, 39, 'EUR', NULL, 'online', '2026-09-21T09:00:00.000Z'::timestamptz, 0.84, NULL, 39, 'pi_sample_1011', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (12, '2026-10-01T09:00:00.000Z'::timestamptz, NULL, 'PA-000012', 11, NULL, 39, 'EUR', NULL, 'online', '2026-10-01T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1012', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (13, '2026-10-08T09:00:00.000Z'::timestamptz, NULL, 'PA-000013', 12, NULL, 39, 'EUR', NULL, 'online', '2026-10-08T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1013', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (14, '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'PA-000014', 13, NULL, 59, 'EUR', NULL, 'online', '2026-10-07T09:00:00.000Z'::timestamptz, 1.14, NULL, 0, 'pi_sample_1014', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (15, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PA-000015', 14, NULL, 59, 'EUR', NULL, 'online', '2026-10-05T09:00:00.000Z'::timestamptz, 1.14, NULL, 0, 'pi_sample_1015', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL),
-  (16, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PA-000016', 15, NULL, 59, 'EUR', NULL, 'online', '2026-10-09T13:10:00.000Z'::timestamptz, 1.14, NULL, 59, 'pi_sample_1016', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO learning_platform_payments ("id", "created_at", "client_key", "ref", "purchase_id", "period_id", "amount", "currency", "part", "method", "paid_at", "fee", "country", "refunded", "payment_ref", "provider", "recorded_by", "voided", "course_id", "label", "referral_code", "vat_rate", "plan_id", "plan_label", "vat") VALUES
+  (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PA-000001', 1, NULL, 89, 'EUR', NULL, 'online', '2026-06-02T09:00:00.000Z'::timestamptz, 1.59, NULL, 0, 'pi_sample_1001', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (2, '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'PA-000002', 2, NULL, 140, 'EUR', 1, 'online', '2026-09-13T09:00:00.000Z'::timestamptz, 2.35, NULL, 0, 'pi_sample_1002', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (3, '2026-10-13T05:00:00.000Z'::timestamptz, NULL, 'PA-000003', 2, NULL, 140, 'EUR', 2, 'online', '2026-10-13T05:00:00.000Z'::timestamptz, 2.35, NULL, 0, 'pi_sample_1003', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (4, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'PA-000004', 3, NULL, 420, 'EUR', NULL, 'online', '2026-09-01T09:00:00.000Z'::timestamptz, 0, NULL, 0, 'pi_sample_1004', 'payments-paypal', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (5, '2026-09-07T09:00:00.000Z'::timestamptz, NULL, 'PA-000005', 4, NULL, 420, 'EUR', NULL, 'online', '2026-09-07T09:00:00.000Z'::timestamptz, 6.55, NULL, 387.7, 'pi_sample_1005', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (6, '2026-09-04T09:00:00.000Z'::timestamptz, NULL, 'PA-000006', 5, NULL, 39, 'EUR', NULL, 'online', '2026-09-04T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1006', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (7, '2026-09-09T09:00:00.000Z'::timestamptz, NULL, 'PA-000007', 6, NULL, 39, 'EUR', NULL, 'online', '2026-09-09T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1007', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (8, '2026-09-12T09:00:00.000Z'::timestamptz, NULL, 'PA-000008', 7, NULL, 39, 'EUR', NULL, 'online', '2026-09-12T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1008', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (9, '2026-09-15T09:00:00.000Z'::timestamptz, NULL, 'PA-000009', 8, NULL, 39, 'EUR', NULL, 'online', '2026-09-15T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1009', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (10, '2026-09-18T09:00:00.000Z'::timestamptz, NULL, 'PA-000010', 9, NULL, 39, 'EUR', NULL, 'online', '2026-09-18T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1010', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (11, '2026-09-21T09:00:00.000Z'::timestamptz, NULL, 'PA-000011', 10, NULL, 39, 'EUR', NULL, 'online', '2026-09-21T09:00:00.000Z'::timestamptz, 0.84, NULL, 39, 'pi_sample_1011', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (12, '2026-10-01T09:00:00.000Z'::timestamptz, NULL, 'PA-000012', 11, NULL, 39, 'EUR', NULL, 'online', '2026-10-01T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1012', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (13, '2026-10-08T09:00:00.000Z'::timestamptz, NULL, 'PA-000013', 12, NULL, 39, 'EUR', NULL, 'online', '2026-10-08T09:00:00.000Z'::timestamptz, 0.84, NULL, 0, 'pi_sample_1013', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (14, '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'PA-000014', 13, NULL, 59, 'EUR', NULL, 'online', '2026-10-07T09:00:00.000Z'::timestamptz, 1.14, NULL, 0, 'pi_sample_1014', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (15, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PA-000015', 14, NULL, 59, 'EUR', NULL, 'online', '2026-10-05T09:00:00.000Z'::timestamptz, 1.14, NULL, 0, 'pi_sample_1015', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (16, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PA-000016', 15, NULL, 59, 'EUR', NULL, 'online', '2026-10-09T13:10:00.000Z'::timestamptz, 1.14, NULL, 59, 'pi_sample_1016', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
 INSERT INTO learning_platform_withdrawals ("id", "created_at", "purchase_id", "person_id", "received_at", "refund_by", "kind", "sessions_had", "sessions_of", "kept", "refund", "refunded_at", "state") VALUES
   (1, '2026-10-11T09:02:00.000Z'::timestamptz, 15, 8, '2026-10-11T09:02:00.000Z'::timestamptz, '2026-10-25T10:02:00.000Z'::timestamptz, 'not_started', NULL, NULL, 0, 59, '2026-10-12T09:00:00.000Z'::timestamptz, 'refunded'),
@@ -1051,17 +1051,17 @@ INSERT INTO learning_platform_memberships ("id", "person_id", "email", "plan_id"
   (4, 18, 'rafael.gomes@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
   (5, 19, 'mei.lin@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz);
 
-INSERT INTO learning_platform_membership_periods ("id", "ref", "membership_id", "plan_id", "kind", "starts_on", "ends_on", "amount", "due", "state", "holder_email", "created_at") VALUES
-  (1, 'MP-000001', 1, 3, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (2, 'MP-000002', 1, 3, 'period', '2026-10-01', '2026-10-31', 12, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
-  (3, 'MP-000003', 2, 1, 'period', '2026-08-01', '2026-08-31', 19, 0, 'paid', NULL, '2026-07-31T23:05:00.000Z'::timestamptz),
-  (4, 'MP-000004', 2, 1, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (5, 'MP-000005', 2, 1, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
-  (6, 'MP-000006', 3, 3, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (7, 'MP-000007', 4, 1, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (8, 'MP-000008', 4, 1, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
-  (9, 'MP-000009', 5, 1, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (10, 'MP-000010', 5, 1, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz);
+INSERT INTO learning_platform_membership_periods ("id", "ref", "membership_id", "plan_id", "plan_name", "kind", "starts_on", "ends_on", "amount", "due", "state", "holder_email", "created_at") VALUES
+  (1, 'MP-000001', 1, 3, NULL, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (2, 'MP-000002', 1, 3, NULL, 'period', '2026-10-01', '2026-10-31', 12, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
+  (3, 'MP-000003', 2, 1, NULL, 'period', '2026-08-01', '2026-08-31', 19, 0, 'paid', NULL, '2026-07-31T23:05:00.000Z'::timestamptz),
+  (4, 'MP-000004', 2, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (5, 'MP-000005', 2, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
+  (6, 'MP-000006', 3, 3, NULL, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (7, 'MP-000007', 4, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (8, 'MP-000008', 4, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
+  (9, 'MP-000009', 5, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (10, 'MP-000010', 5, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz);
 
 INSERT INTO learning_platform_course_unlocks ("id", "created_at", "person_id", "course_id", "membership_id", "period", "recalled_at") VALUES
   (1, '2026-10-02T09:00:00.000Z'::timestamptz, 1, 2, 1, '2026-10', NULL),

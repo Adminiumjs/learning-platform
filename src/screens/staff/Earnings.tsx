@@ -240,7 +240,7 @@ function Board({ port, payout: startPayout = 0, payee: startPayee, affiliates, e
 
   const shareCard = (
     <Card title={t("o6.shareTitle", { month: monthName(month, locale).split(" ")[0]! })}>
-      {shares.length === 0 ? <p className="tiny">{t("o6.noShares")}</p> : null}
+      {shares.length === 0 ? <p className="tiny">{port.source === "sample" ? t("o6.noShares") : t("o6.sharesWait")}</p> : null}
       {shares.map((s, i) => (
         <div key={s.member} className="card pad-s">
           <p>
@@ -248,12 +248,18 @@ function Board({ port, payout: startPayout = 0, payee: startPayee, affiliates, e
           </p>
         </div>
       ))}
-      <p className="tiny">
-        {t("o6.rule")} {e.rule}
-      </p>
+      {e.rule !== "" ? (
+        <p className="tiny">
+          {t("o6.rule")} {e.rule}
+        </p>
+      ) : null}
       {e.checked.includes(month) ? (
         <Note tone="t-pos" icon="scale">
           {t("o6.checked", { month: monthName(month, locale).split(" ")[0]! })}
+        </Note>
+      ) : e.differs?.[month] !== undefined ? (
+        <Note tone="t-danger" icon="scale">
+          {t("o6.differs", { month: monthName(month, locale).split(" ")[0]!, lines: money(e.differs[month].lines), paid: money(e.differs[month].paid) })}
         </Note>
       ) : (
         <Note tone="t-warn" icon="scale">
@@ -298,8 +304,7 @@ function Board({ port, payout: startPayout = 0, payee: startPayee, affiliates, e
         <div className="s-cols r14">
           {linesCard}
           <div className="col" style={{ gap: 16 }}>
-            {/* A member's share is not posted to Earnings yet (`membership-share`): the sample alone draws it. */}
-            {port.source === "sample" ? shareCard : null}
+            {shareCard}
             {statementCard}
           </div>
         </div>

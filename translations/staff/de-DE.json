@@ -1529,5 +1529,7 @@
   "e8.course": "Kurs",
   "e8.allCourses": "Alle meine Kurse",
   "o3.addressNote": "Eine neue E-Mail-Adresse bei einem der beiden setzt die Verknüpfung auf „eingeladen“ zurück: Der Erziehungsberechtigte bestätigt die neue Adresse, und Sie prüfen erneut.",
-  "o6.byEarningsRole": "Abrechnungen, Auszahlungen, Korrekturen und Anteilsregeln erfasst in „Einnahmen Dritter“, wer dort die Rolle „Earnings · finance“ hat."
+  "o6.byEarningsRole": "Abrechnungen, Auszahlungen, Korrekturen und Anteilsregeln erfasst in „Einnahmen Dritter“, wer dort die Rolle „Earnings · finance“ hat.",
+  "o6.sharesWait": "Der Anteil je Mitglied nach abgeschlossenen Lektionen wird noch nicht gebucht: Jeder Monat wird als Verkauf seines Tarifs gebucht.",
+  "o6.differs": "Buchungen und Zahlungen weichen für {month} ab: {lines} gebucht, {paid} gezahlt."
 }

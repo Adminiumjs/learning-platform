@@ -11,6 +11,10 @@
  *   finance       Beatriz in finance reads every payee's lines; a statement, a payout and a share rule are Earnings' own
  *                 role's to write ("Earnings · finance"): refused without it, recorded with it, and O6 shows the
  *                 buttons only then;
+ *   the check     O6's monthly check finds the month's school's sale lines equal to its payments, and a payment Earnings
+ *                 never heard of (a bundle's) a difference;
+ *   a member      a membership's month posts a sale of its plan: a todo (LA57), as a membership starts only while a live
+ *                 payment service is on; the per-member share by completed lessons waits on LA56;
  *   an affiliate  reads their own lines from the school's pages once a public entry reaches an add-on's table (LA54).
  *
  * Runs where `contract.test.ts` runs, with the Earnings add-on built (`testing/addOns.ts`, `EARNINGS_ADD_ON`); four
@@ -99,6 +103,35 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         expect(by("share").map((l) => [str(l["payee_id"]), cents(l["amount"])])).toEqual([[str(kofi["id"]), 2950]]);
         expect(by("share")[0]!["label"]).toBeTruthy();
       });
+
+      it("O6's monthly check holds the month's school's sale lines against its payments, on live data", async () => {
+        const finance = await at.port("finance");
+        const month = monthOf(owner.today());
+        // Both sums as the rows stand: the school's own sale lines, and every payment taken this month but a voided one.
+        const sums = async () => ({
+          lines: (await finance.rows(L("lines"))).filter((l) => l["kind"] === "sale" && (l["payee_id"] === null || l["payee_id"] === undefined) && str(l["on"]).startsWith(month)).reduce((a, l) => a + cents(l["amount"]), 0),
+          paid: (await finance.rows("payments")).filter((p) => p["voided"] !== true && str(p["paid_at"]).startsWith(month)).reduce((a, p) => a + cents(p["amount"]), 0),
+        });
+        const drawn = (e: NonNullable<Awaited<ReturnType<typeof loadEarnings>>>) => (e.checked.includes(month) ? "checked" : e.differs?.[month] === undefined ? "none" : { lines: cents(e.differs[month].lines), paid: cents(e.differs[month].paid) });
+        const before = await sums();
+        // The four course sales above are each €72.57 of it.
+        expect(before.lines).toBeGreaterThanOrEqual(4 * 7257);
+        expect(drawn((await loadEarnings(finance))!)).toEqual(before.lines === before.paid ? "checked" : before);
+        // A payment Earnings never hears of (a bundle's, which posts no sale) moves the paid side alone.
+        const bundle = (await owner.rows("offers")).find((o) => o["bundle"] === true && (o["course_id"] === null || o["course_id"] === undefined))!;
+        const buyer = (await owner.rows("people")).find((p) => p["minor"] !== true)!;
+        const purchase = await owner.create("purchases", { buyer_id: buyer["id"], learner_id: buyer["id"], offer_id: bundle["id"], kind: "recorded", price: 120, net: 97.56, vat: 22.44, vat_rate: 23, currency: "EUR" });
+        await owner.create("payments", { purchase_id: purchase["id"], amount: 120, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
+        const after = await sums();
+        expect(after).toEqual({ lines: before.lines, paid: before.paid + 12000 });
+        expect(drawn((await loadEarnings(finance))!)).toEqual(after);
+      });
+
+      it.todo(
+        "a membership's month posts a sale of its plan (the school's sale and VAT lines) and the check matches: a membership's rows are Adminium's, started only while a live payment service is on, and a built Adminium under test has none (LA57)",
+      );
+
+      it.todo("LA56: a member's month shares its instructors' part by completed lessons, each course's slice a sale of the course and the leftover a sale of the plan, replacing the plan's sale");
 
       it.todo(
         "a refund gives back the same share (Earnings' `event` on a money event): a money event is Adminium's to write, for a payment taken online through a payment service, and a built Adminium under test has none to take or refund one (LA55)",

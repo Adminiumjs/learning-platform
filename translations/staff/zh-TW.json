@@ -1529,5 +1529,7 @@
   "e8.course": "課程",
   "e8.allCourses": "我的所有課程",
   "o3.addressNote": "任一方更換電子郵件地址後，連結會回到「已邀請」：監護人需驗證新地址，你們再核實一次。",
-  "o6.byEarningsRole": "結算單、付款、更正和分成規則由擁有收益分成「Earnings · finance」角色的人在收益分成中記錄。"
+  "o6.byEarningsRole": "結算單、付款、更正和分成規則由擁有收益分成「Earnings · finance」角色的人在收益分成中記錄。",
+  "o6.sharesWait": "按完成課時計算的會員分成尚未入帳：每個月按其方案的一筆銷售入帳。",
+  "o6.differs": "{month}的明細與付款不一致：明細 {lines}，已付 {paid}。"
 }

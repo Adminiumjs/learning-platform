@@ -117,6 +117,8 @@ export const MEMBERSHIP_PERIODS: Table = table(
     text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "MP-", length: 6 } } }),
     fk("membership_id", "memberships", "Membership"),
     fk("plan_id", "membership_plans", "Plan", true),
+    // The plan's name when the period was written: what its payment's sale is called in Earnings.
+    text("plan_name", 80, "Plan's name", { ...opt, rules: { copy: { via: "plan_id", from: "name" } } }),
     choice("kind", "Kind", PERIOD_KINDS, { default: "period" }),
     date("starts_on", "From"),
     date("ends_on", "To"),

@@ -16705,6 +16705,56 @@
               "copy": {
                 "via": "purchase_id",
                 "from": "vat_rate"
+              },
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "vat_rate"
+                }
+              }
+            }
+          },
+          {
+            "ref": "plan_id",
+            "type": "fk",
+            "references": "membership_plans",
+            "label": {
+              "en-US": "Plan sold",
+              "de-DE": "Verkaufter Tarif",
+              "fr-FR": "Formule vendue",
+              "da-DK": "Solgt abonnement",
+              "cs-CZ": "Prodaný tarif",
+              "ar-EG": "الخطة المباعة",
+              "zh-CN": "售出的方案",
+              "zh-TW": "售出的方案"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "period_id",
+                "from": "plan_id"
+              }
+            }
+          },
+          {
+            "ref": "plan_label",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Plan",
+              "de-DE": "Tarif",
+              "fr-FR": "Formule",
+              "da-DK": "Abonnement",
+              "cs-CZ": "Tarif",
+              "ar-EG": "الخطة",
+              "zh-CN": "方案",
+              "zh-TW": "方案"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "period_id",
+                "from": "plan_name"
               }
             }
           },
@@ -16783,6 +16833,33 @@
               "what": "course_id",
               "label": "label",
               "code": "referral_code"
+            }
+          },
+          {
+            "id": "membership-sale",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "sale"
+            },
+            "needs": "earnings",
+            "post": {
+              "on": {
+                "create": true
+              }
+            },
+            "only": {
+              "column": "plan_id",
+              "set": true
+            },
+            "map": {
+              "amount": "amount",
+              "vat": "vat",
+              "fee": "fee",
+              "currency": "currency",
+              "on": "paid_at",
+              "what": "plan_id",
+              "label": "plan_label"
             }
           }
         ]
@@ -19317,8 +19394,8 @@
               "en-US": "Plan",
               "de-DE": "Tarif",
               "fr-FR": "Formule",
-              "da-DK": "Plan",
-              "cs-CZ": "Plán",
+              "da-DK": "Abonnement",
+              "cs-CZ": "Tarif",
               "ar-EG": "الخطة",
               "zh-CN": "方案",
               "zh-TW": "方案"
@@ -19750,13 +19827,35 @@
               "en-US": "Plan",
               "de-DE": "Tarif",
               "fr-FR": "Formule",
-              "da-DK": "Plan",
-              "cs-CZ": "Plán",
+              "da-DK": "Abonnement",
+              "cs-CZ": "Tarif",
               "ar-EG": "الخطة",
               "zh-CN": "方案",
               "zh-TW": "方案"
             },
             "nullable": true
+          },
+          {
+            "ref": "plan_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Plan's name",
+              "de-DE": "Name des Tarifs",
+              "fr-FR": "Nom de la formule",
+              "da-DK": "Abonnementets navn",
+              "cs-CZ": "Název tarifu",
+              "ar-EG": "اسم الخطة",
+              "zh-CN": "方案名称",
+              "zh-TW": "方案名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "plan_id",
+                "from": "name"
+              }
+            }
           },
           {
             "ref": "kind",

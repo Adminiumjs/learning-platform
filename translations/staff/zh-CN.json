@@ -1529,5 +1529,7 @@
   "e8.course": "课程",
   "e8.allCourses": "我的所有课程",
   "o3.addressNote": "任一方更换电子邮件地址后，关联会回到“已邀请”：监护人需验证新地址，你们再核实一次。",
-  "o6.byEarningsRole": "结算单、付款、更正和分成规则由拥有收益分成“Earnings · finance”角色的人在收益分成中记录。"
+  "o6.byEarningsRole": "结算单、付款、更正和分成规则由拥有收益分成“Earnings · finance”角色的人在收益分成中记录。",
+  "o6.sharesWait": "按完成课时计算的会员分成尚未入账：每个月按其方案的一笔销售入账。",
+  "o6.differs": "{month}的明细与付款不一致：明细 {lines}，已付 {paid}。"
 }

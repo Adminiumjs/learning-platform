@@ -117,7 +117,11 @@ export const PAYMENTS: Table = table(
     fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "purchase_id", from: "course_id" } } }),
     text("label", 140, "Sold", { ...opt, rules: { copy: { via: "purchase_id", from: "offer_title" } } }),
     text("referral_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "purchase_id", from: "affiliate_code" } } }),
-    decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { copy: { via: "purchase_id", from: "vat_rate" } } }),
+    // The rate frozen at the sale: the purchase's; a membership's month takes the school's rate when it is paid.
+    decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { copy: { via: "purchase_id", from: "vat_rate" }, default: { from: { table: "settings", column: "vat_rate" } } } }),
+    // A membership's month (Q22): its plan and the plan's name, for the plan's sale in Earnings.
+    fk("plan_id", "membership_plans", "Plan sold", true, { rules: { copy: { via: "period_id", from: "plan_id" } } }),
+    text("plan_label", 80, "Plan", { ...opt, rules: { copy: { via: "period_id", from: "plan_name" } } }),
     money("vat", "VAT in it", {
       ...opt,
       rules: { formula: { div: [{ mul: ["amount", { coalesce: ["vat_rate", 0] }] }, { add: [100, { coalesce: ["vat_rate", 0] }] }] } },
@@ -127,7 +131,13 @@ export const PAYMENTS: Table = table(
     keyField: "ref",
     keep: KEPT_FOR_TAX,
     // A course's sale, posted once to the Earnings ledger: the school's lines, each payee's share by Earnings' rules,
-    // and the referrer's line (D48). A membership's payment is not a course's sale.
+    // and the referrer's line (D48).
+    //
+    // A membership's month is posted as a sale of its plan: the school's sale and VAT lines, so a month's lines equal
+    // its payments (O6's check), and whatever Earnings' rules say of the plan. The instructors' part shared by completed
+    // lessons (Q22 A) waits on LA56; when it lands, the month's per-course slices (each a sale of its course) and the
+    // leftover (a sale of the plan) replace this posting for payments made from then on, in the same release, so a
+    // month's money is posted once.
     postings: [
       {
         id: "sale",
@@ -136,6 +146,14 @@ export const PAYMENTS: Table = table(
         post: { on: { create: true } },
         only: { column: "course_id", set: true },
         map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "course_id", label: "label", code: "referral_code" },
+      },
+      {
+        id: "membership-sale",
+        into: { addOn: "earnings", ledger: "earnings", action: "sale" },
+        needs: EARNINGS,
+        post: { on: { create: true } },
+        only: { column: "plan_id", set: true },
+        map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "plan_id", label: "plan_label" },
       },
     ],
   },

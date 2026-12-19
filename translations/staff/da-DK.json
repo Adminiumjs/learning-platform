@@ -1529,5 +1529,7 @@
   "e8.course": "Kursus",
   "e8.allCourses": "Alle mine kurser",
   "o3.addressNote": "En ny e-mailadresse hos en af dem sender forbindelsen tilbage til inviteret: værgen bekræfter den nye adresse, og I tjekker igen.",
-  "o6.byEarningsRole": "Opgørelser, udbetalinger, rettelser og andelsregler registreres i Honorarer af en, der har rollen “Earnings · finance”."
+  "o6.byEarningsRole": "Opgørelser, udbetalinger, rettelser og andelsregler registreres i Honorarer af en, der har rollen “Earnings · finance”.",
+  "o6.sharesWait": "Et medlems andel efter gennemførte lektioner bogføres endnu ikke: hver måned bogføres som et salg af dens abonnement.",
+  "o6.differs": "Posteringer og betalinger afviger for {month}: {lines} bogført, {paid} betalt."
 }

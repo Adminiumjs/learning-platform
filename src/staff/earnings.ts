@@ -45,8 +45,10 @@ export interface Earnings {
   lines: Line[];
   shares: Share[];
   statements: Statement[];
-  /** Months whose lines were checked against the payments, as the add-on's monthly check reports them. */
+  /** Months whose school's sale lines equal the app's payments that month. */
   checked: string[];
+  /** Months where they differ, with both sums: the check on live data (the sample draws none). */
+  differs?: Record<string, { lines: number; paid: number }>;
   rule: string;
 }
 
@@ -97,8 +99,28 @@ const day = (v: unknown) => str(v).slice(0, 10);
  */
 const KIND_OF: Record<string, LineKind> = { share: "sale", restore: "sale", referral: "referral", refund: "refund", dispute: "refund", refused: "refused", correction: "correction", payout: "payout" };
 
+/**
+ * The monthly check: each month's sale lines of the school's own (a course's, a plan's) against the app's payments
+ * taken that month, voided ones left out. Equal, the month is checked; else both sums are said. A payment that posts no
+ * sale (a bundle's) shows as a difference: it is money Earnings has not heard of.
+ */
+export function monthlyCheck(lines: Row[], payments: Row[]): { checked: string[]; differs: Record<string, { lines: number; paid: number }> } {
+  const sums = new Map<string, { lines: number; paid: number }>();
+  const at = (month: string) => sums.get(month) ?? (sums.set(month, { lines: 0, paid: 0 }), sums.get(month)!);
+  const cents = (v: unknown) => Math.round(num(v) * 100);
+  for (const l of lines) if (l["kind"] === "sale" && (l["payee_id"] === null || l["payee_id"] === undefined)) at(monthOf(day(l["on"]))).lines += cents(l["amount"]);
+  for (const p of payments) if (p["voided"] !== true && str(p["paid_at"]) !== "") at(monthOf(day(p["paid_at"]))).paid += cents(p["amount"]);
+  const checked: string[] = [];
+  const differs: Record<string, { lines: number; paid: number }> = {};
+  for (const [month, sum] of [...sums].sort(([a], [b]) => a.localeCompare(b))) {
+    if (sum.lines === sum.paid) checked.push(month);
+    else differs[month] = { lines: sum.lines / 100, paid: sum.paid / 100 };
+  }
+  return { checked, differs };
+}
+
 /** Earnings' rows as O6 draws them: the payees this person reaches, their lines, their statements. */
-export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Row[] }): Earnings {
+export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Row[]; payments?: Row[] }): Earnings {
   const lines = rows.lines.flatMap((l): Line[] => {
     const kind = KIND_OF[str(l["kind"])];
     if (kind === undefined || l["payee_id"] === null || l["payee_id"] === undefined) return [];
@@ -108,10 +130,10 @@ export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Ro
   return {
     payees: rows.payees.map((p) => ({ id: str(p["id"]), name: str(p["name"]), tax: str(p["tax_number"]) === "" ? null : [str(p["tax_country"]), str(p["tax_number"])].filter((x) => x !== "").join(" ") })),
     lines,
-    // A member's share (Earnings' `credit`) is not posted by the app yet: no shares on a live install.
+    // A member's share by completed lessons (Q22 A) is not posted yet (LA56): no shares on a live install.
     shares: [],
     statements: rows.statements.map((st) => ({ key: str(st["id"]), no: str(st["number"]) || `#${str(st["id"])}`, payee: str(st["payee_id"]), month: monthOf(day(st["period_to"])), issued: day(st["issued_on"]), kind: "Self-billed invoice", amount: num(st["total"]) })),
-    checked: [],
+    ...(rows.payments === undefined ? { checked: [] } : monthlyCheck(rows.lines, rows.payments)),
     rule: "",
   };
 }
@@ -122,7 +144,9 @@ export async function loadEarnings(port: StaffPort): Promise<Earnings | null> {
   if (!port.addOns().includes("earnings")) return null;
   const read = async (table: string) => (port.me().can(earningsTable(table), "read") ? port.rows(earningsTable(table)) : []);
   const [payees, lines, statements] = await Promise.all([read("payees"), read("lines"), read("statements")]);
-  return earningsFrom({ payees, lines, statements });
+  // The check needs the school's payments: finance and the head read them, an instructor does not.
+  const payments = port.me().can("payments", "read") ? await port.rows("payments") : undefined;
+  return earningsFrom({ payees, lines, statements, ...(payments === undefined ? {} : { payments }) });
 }
 
 /** The last day of a month (`YYYY-MM`): what a statement files up to. */

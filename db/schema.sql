@@ -980,6 +980,7 @@ CREATE TABLE learning_platform_membership_periods (
   "ref" VARCHAR(12) UNIQUE,
   "membership_id" INTEGER NOT NULL REFERENCES learning_platform_memberships (id),
   "plan_id" INTEGER REFERENCES learning_platform_membership_plans (id),
+  "plan_name" VARCHAR(80),
   "kind" TEXT NOT NULL DEFAULT 'period' CHECK ("kind" IN ('period', 'difference', 'fee', 'trial')),
   "starts_on" DATE NOT NULL,
   "ends_on" DATE NOT NULL,
@@ -1013,6 +1014,8 @@ CREATE TABLE learning_platform_payments (
   "label" VARCHAR(140),
   "referral_code" VARCHAR(16),
   "vat_rate" NUMERIC(18, 2),
+  "plan_id" INTEGER REFERENCES learning_platform_membership_plans (id),
+  "plan_label" VARCHAR(80),
   "vat" NUMERIC(12, 2)
 );
 
@@ -1253,6 +1256,7 @@ CREATE INDEX idx_membership_periods_plan_id ON learning_platform_membership_peri
 CREATE INDEX idx_payments_purchase_id ON learning_platform_payments ("purchase_id");
 CREATE INDEX idx_payments_period_id ON learning_platform_payments ("period_id");
 CREATE INDEX idx_payments_course_id ON learning_platform_payments ("course_id");
+CREATE INDEX idx_payments_plan_id ON learning_platform_payments ("plan_id");
 CREATE INDEX idx_money_events_payment_id ON learning_platform_money_events ("payment_id");
 CREATE INDEX idx_withdrawals_purchase_id ON learning_platform_withdrawals ("purchase_id");
 CREATE INDEX idx_withdrawals_person_id ON learning_platform_withdrawals ("person_id");
