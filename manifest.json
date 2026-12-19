@@ -881,6 +881,27 @@
             }
           },
           {
+            "ref": "reminder_hours",
+            "type": "int",
+            "label": {
+              "en-US": "Reminders before a class or a due date (hours)",
+              "de-DE": "Erinnerung vor einer Stunde oder Abgabe (Stunden)",
+              "fr-FR": "Rappel avant un cours ou une échéance (heures)",
+              "da-DK": "Påmindelse før en time eller en frist (timer)",
+              "cs-CZ": "Připomínka před hodinou nebo termínem (hodiny)",
+              "ar-EG": "التذكير قبل الحصة أو موعد التسليم (بالساعات)",
+              "zh-CN": "上课或截止前提醒（小时）",
+              "zh-TW": "上課或截止前提醒（小時）"
+            },
+            "default": 24,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 72
+              }
+            }
+          },
+          {
             "ref": "study_rooms_on",
             "type": "bool",
             "default": true,
@@ -1616,6 +1637,27 @@
             "rules": {
               "personal": true
             }
+          },
+          {
+            "ref": "short_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Short name",
+              "de-DE": "Kurzname",
+              "fr-FR": "Nom abrégé",
+              "da-DK": "Kort navn",
+              "cs-CZ": "Zkrácené jméno",
+              "ar-EG": "الاسم المختصر",
+              "zh-CN": "简称",
+              "zh-TW": "簡稱"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "shortName": "name"
+              }
+            }
           }
         ],
         "keyField": "name",
@@ -1964,6 +2006,21 @@
                 }
               }
             }
+          },
+          {
+            "ref": "invite_ends_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Invitation ends",
+              "de-DE": "Einladung endet",
+              "fr-FR": "Fin de l’invitation",
+              "da-DK": "Invitationen udløber",
+              "cs-CZ": "Pozvánka končí",
+              "ar-EG": "تنتهي الدعوة",
+              "zh-CN": "邀请截止",
+              "zh-TW": "邀請截止"
+            },
+            "nullable": true
           },
           {
             "ref": "ended_by",
@@ -3415,6 +3472,143 @@
               "ar-EG": "دراسة ذاتية فقط: لا أسئلة، ولا تصحيح",
               "zh-CN": "仅限自学：不可提问，不评分",
               "zh-TW": "僅限自學：不提問、不評分"
+            }
+          },
+          {
+            "ref": "reminder_hours",
+            "type": "int",
+            "label": {
+              "en-US": "Reminders before a class or a due date (hours)",
+              "de-DE": "Erinnerung vor einer Stunde oder Abgabe (Stunden)",
+              "fr-FR": "Rappel avant un cours ou une échéance (heures)",
+              "da-DK": "Påmindelse før en time eller en frist (timer)",
+              "cs-CZ": "Připomínka před hodinou nebo termínem (hodiny)",
+              "ar-EG": "التذكير قبل الحصة أو موعد التسليم (بالساعات)",
+              "zh-CN": "上课或截止前提醒（小时）",
+              "zh-TW": "上課或截止前提醒（小時）"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 72
+              }
+            }
+          },
+          {
+            "ref": "questions_waiting",
+            "type": "int",
+            "label": {
+              "en-US": "Questions waiting",
+              "de-DE": "Offene Fragen",
+              "fr-FR": "Questions en attente",
+              "da-DK": "Ventende spørgsmål",
+              "cs-CZ": "Čekající otázky",
+              "ar-EG": "أسئلة بانتظار الرد",
+              "zh-CN": "待回答的问题",
+              "zh-TW": "待回答的問題"
+            },
+            "rules": {
+              "rollup": {
+                "from": "posts",
+                "via": "course_id",
+                "count": true,
+                "where": {
+                  "column": "waiting",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "has_questions",
+            "type": "int",
+            "label": {
+              "en-US": "Has questions waiting",
+              "de-DE": "Hat offene Fragen",
+              "fr-FR": "A des questions en attente",
+              "da-DK": "Har ventende spørgsmål",
+              "cs-CZ": "Má čekající otázky",
+              "ar-EG": "لديه أسئلة بانتظار الرد",
+              "zh-CN": "有待回答的问题",
+              "zh-TW": "有待回答的問題"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "coalesce": [
+                          "questions_waiting",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "to_grade",
+            "type": "int",
+            "label": {
+              "en-US": "Work to mark",
+              "de-DE": "Zu bewerten",
+              "fr-FR": "Travaux à noter",
+              "da-DK": "Opgaver at bedømme",
+              "cs-CZ": "Práce k hodnocení",
+              "ar-EG": "أعمال للتقييم",
+              "zh-CN": "待批改的作业",
+              "zh-TW": "待批改的作業"
+            },
+            "rules": {
+              "rollup": {
+                "from": "submissions",
+                "via": "course_id",
+                "count": true,
+                "where": {
+                  "column": "state",
+                  "eq": "handed_in"
+                }
+              }
+            }
+          },
+          {
+            "ref": "has_to_grade",
+            "type": "int",
+            "label": {
+              "en-US": "Has work to mark",
+              "de-DE": "Hat Arbeiten zu bewerten",
+              "fr-FR": "A des travaux à noter",
+              "da-DK": "Har opgaver at bedømme",
+              "cs-CZ": "Má práce k hodnocení",
+              "ar-EG": "لديه أعمال للتقييم",
+              "zh-CN": "有待批改的作业",
+              "zh-TW": "有待批改的作業"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "coalesce": [
+                          "to_grade",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
             }
           }
         ],
@@ -5906,6 +6100,30 @@
             }
           },
           {
+            "ref": "student_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Student's short name",
+              "de-DE": "Kurzname der lernenden Person",
+              "fr-FR": "Nom abrégé de l’élève",
+              "da-DK": "Elevens korte navn",
+              "cs-CZ": "Zkrácené jméno studenta",
+              "ar-EG": "الاسم المختصر للطالب",
+              "zh-CN": "学生简称",
+              "zh-TW": "學生簡稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "short_name",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "n",
             "type": "int",
             "label": {
@@ -6272,6 +6490,30 @@
               "ar-EG": "الطالب",
               "zh-CN": "学生",
               "zh-TW": "學生"
+            }
+          },
+          {
+            "ref": "student_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Student's short name",
+              "de-DE": "Kurzname der lernenden Person",
+              "fr-FR": "Nom abrégé de l’élève",
+              "da-DK": "Elevens korte navn",
+              "cs-CZ": "Zkrácené jméno studenta",
+              "ar-EG": "الاسم المختصر للطالب",
+              "zh-CN": "学生简称",
+              "zh-TW": "學生簡稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "short_name",
+                "mode": "always",
+                "follow": true
+              }
             }
           },
           {
@@ -13830,6 +14072,30 @@
             "nullable": true
           },
           {
+            "ref": "author_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Author's short name",
+              "de-DE": "Kurzname der verfassenden Person",
+              "fr-FR": "Nom abrégé de l’auteur",
+              "da-DK": "Forfatterens korte navn",
+              "cs-CZ": "Zkrácené jméno autora",
+              "ar-EG": "الاسم المختصر للكاتب",
+              "zh-CN": "作者简称",
+              "zh-TW": "作者簡稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "short_name",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "staff_author",
             "type": "text",
             "maxLength": 64,
@@ -13891,6 +14157,50 @@
               "zh-TW": "已回答"
             },
             "nullable": true
+          },
+          {
+            "ref": "waiting",
+            "type": "int",
+            "label": {
+              "en-US": "Waiting for an answer",
+              "de-DE": "Wartet auf Antwort",
+              "fr-FR": "En attente de réponse",
+              "da-DK": "Venter på svar",
+              "cs-CZ": "Čeká na odpověď",
+              "ar-EG": "بانتظار الرد",
+              "zh-CN": "等待回答",
+              "zh-TW": "等待回答"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "isNull": "parent_id"
+                      },
+                      {
+                        "isNull": "room_id"
+                      },
+                      {
+                        "isNull": "answered_at"
+                      },
+                      {
+                        "isNull": "staff_author"
+                      },
+                      {
+                        "eq": [
+                          "hidden",
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           }
         ],
         "belongs": [
@@ -14613,6 +14923,30 @@
               "ar-EG": "مع",
               "zh-CN": "搭配",
               "zh-TW": "搭配"
+            }
+          },
+          {
+            "ref": "student_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Student's short name",
+              "de-DE": "Kurzname der lernenden Person",
+              "fr-FR": "Nom abrégé de l’élève",
+              "da-DK": "Elevens korte navn",
+              "cs-CZ": "Zkrácené jméno studenta",
+              "ar-EG": "الاسم المختصر للطالب",
+              "zh-CN": "学生简称",
+              "zh-TW": "學生簡稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "short_name",
+                "mode": "always",
+                "follow": true
+              }
             }
           },
           {
@@ -17023,7 +17357,16 @@
               "waiting_place",
               "application_received",
               "application_decided",
-              "post_hidden"
+              "post_hidden",
+              "class_tomorrow",
+              "saved_class_opens",
+              "work_due",
+              "peer_feedback",
+              "guardian_week",
+              "questions_waiting",
+              "to_grade",
+              "post_reported",
+              "course_reviewed"
             ],
             "label": {
               "en-US": "Kind",
@@ -17317,6 +17660,96 @@
                     "ar-EG": "تم إخفاء المنشور",
                     "zh-CN": "帖子已隐藏",
                     "zh-TW": "貼文已隱藏"
+                  },
+                  "class_tomorrow": {
+                    "en-US": "Class tomorrow",
+                    "de-DE": "Stunde morgen",
+                    "fr-FR": "Cours demain",
+                    "da-DK": "Time i morgen",
+                    "cs-CZ": "Hodina zítra",
+                    "ar-EG": "حصة غدًا",
+                    "zh-CN": "明天上课",
+                    "zh-TW": "明天上課"
+                  },
+                  "saved_class_opens": {
+                    "en-US": "A saved course's class opens",
+                    "de-DE": "Neue Klasse eines gemerkten Kurses",
+                    "fr-FR": "Nouvelle classe d’un cours enregistré",
+                    "da-DK": "Nyt hold på et gemt kursus",
+                    "cs-CZ": "Nová třída uloženého kurzu",
+                    "ar-EG": "فصل جديد لدورة محفوظة",
+                    "zh-CN": "收藏课程开新班",
+                    "zh-TW": "收藏課程開新班"
+                  },
+                  "work_due": {
+                    "en-US": "Work due",
+                    "de-DE": "Aufgabe fällig",
+                    "fr-FR": "Travail à rendre",
+                    "da-DK": "Opgave skal afleveres",
+                    "cs-CZ": "Úkol k odevzdání",
+                    "ar-EG": "واجب مستحق",
+                    "zh-CN": "作业到期",
+                    "zh-TW": "作業到期"
+                  },
+                  "peer_feedback": {
+                    "en-US": "Peer feedback",
+                    "de-DE": "Feedback aus der Klasse",
+                    "fr-FR": "Retour d’un camarade",
+                    "da-DK": "Feedback fra holdkammerat",
+                    "cs-CZ": "Zpětná vazba od spolužáka",
+                    "ar-EG": "ملاحظات زميل",
+                    "zh-CN": "同学反馈",
+                    "zh-TW": "同學回饋"
+                  },
+                  "guardian_week": {
+                    "en-US": "Guardian's week",
+                    "de-DE": "Wochenüberblick für Erziehungsberechtigte",
+                    "fr-FR": "Semaine du responsable",
+                    "da-DK": "Værgens uge",
+                    "cs-CZ": "Týden pro zákonného zástupce",
+                    "ar-EG": "أسبوع ولي الأمر",
+                    "zh-CN": "监护人周报",
+                    "zh-TW": "監護人週報"
+                  },
+                  "questions_waiting": {
+                    "en-US": "Questions waiting",
+                    "de-DE": "Offene Fragen",
+                    "fr-FR": "Questions en attente",
+                    "da-DK": "Ventende spørgsmål",
+                    "cs-CZ": "Čekající otázky",
+                    "ar-EG": "أسئلة بانتظار الرد",
+                    "zh-CN": "待回答的问题",
+                    "zh-TW": "待回答的問題"
+                  },
+                  "to_grade": {
+                    "en-US": "Work to mark",
+                    "de-DE": "Zu bewerten",
+                    "fr-FR": "Travaux à noter",
+                    "da-DK": "Opgaver at bedømme",
+                    "cs-CZ": "Práce k hodnocení",
+                    "ar-EG": "أعمال للتقييم",
+                    "zh-CN": "待批改的作业",
+                    "zh-TW": "待批改的作業"
+                  },
+                  "post_reported": {
+                    "en-US": "Post reported",
+                    "de-DE": "Beitrag gemeldet",
+                    "fr-FR": "Message signalé",
+                    "da-DK": "Opslag anmeldt",
+                    "cs-CZ": "Příspěvek nahlášen",
+                    "ar-EG": "تم الإبلاغ عن منشور",
+                    "zh-CN": "帖子被举报",
+                    "zh-TW": "貼文被檢舉"
+                  },
+                  "course_reviewed": {
+                    "en-US": "Course reviewed",
+                    "de-DE": "Kurs geprüft",
+                    "fr-FR": "Cours examiné",
+                    "da-DK": "Kursus gennemgået",
+                    "cs-CZ": "Kurz posouzen",
+                    "ar-EG": "تمت مراجعة الدورة",
+                    "zh-CN": "课程已审核",
+                    "zh-TW": "課程已審核"
                   }
                 }
               }
@@ -17639,6 +18072,86 @@
               "ar-EG": "الطلب",
               "zh-CN": "申请",
               "zh-TW": "申請"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "session_id",
+            "type": "fk",
+            "references": "sessions",
+            "label": {
+              "en-US": "Session",
+              "de-DE": "Stunde",
+              "fr-FR": "Séance",
+              "da-DK": "Session",
+              "cs-CZ": "Hodina",
+              "ar-EG": "الجلسة",
+              "zh-CN": "课次",
+              "zh-TW": "課堂"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class",
+              "de-DE": "Klasse",
+              "fr-FR": "Classe",
+              "da-DK": "Hold",
+              "cs-CZ": "Třída",
+              "ar-EG": "الصف",
+              "zh-CN": "班级",
+              "zh-TW": "班級"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "assignment_id",
+            "type": "fk",
+            "references": "assignments",
+            "label": {
+              "en-US": "Assignment",
+              "de-DE": "Aufgabe",
+              "fr-FR": "Devoir",
+              "da-DK": "Opgave",
+              "cs-CZ": "Úkol",
+              "ar-EG": "واجب",
+              "zh-CN": "作业",
+              "zh-TW": "作業"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "peer_review_id",
+            "type": "fk",
+            "references": "peer_reviews",
+            "label": {
+              "en-US": "Peer feedback",
+              "de-DE": "Feedback aus der Klasse",
+              "fr-FR": "Retour d’un camarade",
+              "da-DK": "Feedback fra holdkammerat",
+              "cs-CZ": "Zpětná vazba od spolužáka",
+              "ar-EG": "ملاحظات زميل",
+              "zh-CN": "同学反馈",
+              "zh-TW": "同學回饋"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "report_id",
+            "type": "fk",
+            "references": "reports",
+            "label": {
+              "en-US": "Report",
+              "de-DE": "Meldung",
+              "fr-FR": "Signalement",
+              "da-DK": "Anmeldelse",
+              "cs-CZ": "Nahlášení",
+              "ar-EG": "البلاغ",
+              "zh-CN": "举报",
+              "zh-TW": "檢舉"
             },
             "nullable": true
           },
@@ -20302,6 +20815,10 @@
                 },
                 {
                   "column": "office_check"
+                },
+                {
+                  "column": "invite_ends_at",
+                  "control": "datetime"
                 }
               ]
             }
@@ -24276,6 +24793,7 @@
         },
         "ended": "ended_at",
         "endedBy": "ended_by",
+        "expires": "invite_ends_at",
         "minor": "minor"
       },
       "calendar": {
@@ -24366,7 +24884,72 @@
         "table": "people",
         "column": "person_id"
       },
-      "level": "verified"
+      "level": "verified",
+      "enrol": {
+        "target": {
+          "column": "course_id",
+          "where": [
+            {
+              "column": "state",
+              "in": [
+                "published"
+              ]
+            }
+          ]
+        },
+        "values": {
+          "state": "active"
+        },
+        "at": "starts_at",
+        "free": {
+          "where": [
+            {
+              "column": "free_signup",
+              "in": [
+                true
+              ]
+            }
+          ],
+          "values": {
+            "way": "free",
+            "written_by": "engine"
+          }
+        },
+        "credit": {
+          "where": [
+            {
+              "column": "credit_able",
+              "in": [
+                true
+              ]
+            }
+          ],
+          "membership": {
+            "table": "memberships"
+          },
+          "plan": {
+            "table": "membership_plans",
+            "credits": "credits"
+          },
+          "unlocks": {
+            "table": "course_unlocks",
+            "by": "person_id",
+            "target": "course_id",
+            "membership": "membership_id",
+            "period": "period",
+            "where": [
+              {
+                "column": "recalled_at",
+                "empty": true
+              }
+            ]
+          },
+          "values": {
+            "way": "credit",
+            "written_by": "membership"
+          }
+        }
+      }
     },
     {
       "table": "submissions",
@@ -25325,7 +25908,12 @@
       "approval": "approval_id",
       "seat_holder": "seat_holder_id",
       "waiting": "waiting_id",
-      "application": "application_id"
+      "application": "application_id",
+      "session": "session_id",
+      "class": "class_id",
+      "assignment": "assignment_id",
+      "peer_review": "peer_review_id",
+      "report": "report_id"
     },
     "recipient": {
       "via": "person_id",
@@ -25373,7 +25961,16 @@
       "waiting_place": "learning-platform-waiting-place",
       "application_received": "learning-platform-application-received",
       "application_decided": "learning-platform-application-decided",
-      "post_hidden": "learning-platform-post-hidden"
+      "post_hidden": "learning-platform-post-hidden",
+      "class_tomorrow": "learning-platform-class-tomorrow",
+      "saved_class_opens": "learning-platform-saved-class-opens",
+      "work_due": "learning-platform-work-due",
+      "peer_feedback": "learning-platform-peer-feedback",
+      "guardian_week": "learning-platform-guardian-week",
+      "questions_waiting": "learning-platform-questions-waiting",
+      "to_grade": "learning-platform-to-grade",
+      "post_reported": "learning-platform-post-reported",
+      "course_reviewed": "learning-platform-course-reviewed"
     },
     "classes": {
       "enrolled": "service",
@@ -25403,9 +26000,37 @@
       "waiting_place": "service",
       "application_received": "service",
       "application_decided": "service",
-      "post_hidden": "service"
+      "post_hidden": "service",
+      "class_tomorrow": "service",
+      "saved_class_opens": "service",
+      "work_due": "service",
+      "peer_feedback": "service",
+      "guardian_week": "service",
+      "questions_waiting": "service",
+      "to_grade": "service",
+      "post_reported": "service",
+      "course_reviewed": "service"
     },
     "producers": [
+      {
+        "kind": "enrolled",
+        "link": "enrolment_id",
+        "onCreate": {
+          "table": "enrolments",
+          "where": {
+            "column": "way",
+            "in": [
+              "free",
+              "paid",
+              "parts",
+              "bundle",
+              "membership",
+              "credit",
+              "seat"
+            ]
+          }
+        }
+      },
       {
         "kind": "withdrawal_received",
         "link": "withdrawal_id",
@@ -25557,6 +26182,480 @@
         "repeat": true
       },
       {
+        "kind": "lessons_opened",
+        "link": "release_id",
+        "onCreate": {
+          "table": "class_releases"
+        },
+        "due": {
+          "date": "opens_at",
+          "days": 0,
+          "at": "08:00"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "class_tomorrow",
+        "link": "session_id",
+        "before": {
+          "table": "sessions",
+          "at": "starts_at",
+          "lead": {
+            "via": "course_id",
+            "table": "courses",
+            "column": "reminder_hours",
+            "fallback": {
+              "table": "settings",
+              "column": "reminder_hours"
+            },
+            "max": 72,
+            "at": "17:00"
+          },
+          "where": {
+            "column": "state",
+            "in": [
+              "planned"
+            ]
+          }
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "saved_class_opens",
+        "link": "class_id",
+        "onCreate": {
+          "table": "classes",
+          "where": {
+            "column": "state",
+            "in": [
+              "planned",
+              "running"
+            ]
+          }
+        },
+        "each": {
+          "from": "course_id",
+          "through": [
+            {
+              "table": "saved_courses",
+              "from": "course_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "saved",
+                  "in": [
+                    true
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "work_due",
+        "link": "assignment_id",
+        "before": {
+          "table": "assignments",
+          "at": "due_at",
+          "lead": {
+            "via": "course_id",
+            "table": "courses",
+            "column": "reminder_hours",
+            "fallback": {
+              "table": "settings",
+              "column": "reminder_hours"
+            },
+            "max": 72,
+            "at": "09:00"
+          },
+          "where": {
+            "column": "kind",
+            "in": [
+              "work",
+              "peer"
+            ]
+          }
+        },
+        "each": {
+          "from": "course_id",
+          "through": [
+            {
+              "table": "enrolments",
+              "from": "course_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "peer_feedback",
+        "link": "peer_review_id",
+        "onChange": {
+          "table": "peer_reviews",
+          "columns": [
+            "submitted_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "submitted_at",
+              "isNull": false
+            },
+            {
+              "column": "hidden",
+              "eq": false
+            }
+          ]
+        },
+        "each": {
+          "from": "peer_assignment_id",
+          "through": [
+            {
+              "table": "peer_assignments",
+              "from": "id",
+              "to": "submission_id"
+            },
+            {
+              "table": "submissions",
+              "from": "id",
+              "to": "person_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "class_changed",
+        "link": "change_id",
+        "onCreate": {
+          "table": "timetable_changes"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "class_changed",
+        "link": "change_id",
+        "onCreate": {
+          "table": "timetable_changes"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            },
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "recording_up",
+        "link": "recording_id",
+        "onCreate": {
+          "table": "recordings"
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "graded",
+        "link": "grade_id",
+        "onChange": {
+          "table": "grades",
+          "column": "released",
+          "to": true
+        }
+      },
+      {
+        "kind": "answered",
+        "link": "post_id",
+        "onChange": {
+          "table": "posts",
+          "columns": [
+            "answered_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "answered_at",
+            "isNull": false
+          }
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "class"
+          }
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "course"
+          }
+        },
+        "each": {
+          "from": "course_id",
+          "through": [
+            {
+              "table": "enrolments",
+              "from": "course_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "class"
+          }
+        },
+        "each": {
+          "from": "class_id",
+          "through": [
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            },
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "course"
+          }
+        },
+        "each": {
+          "from": "course_id",
+          "through": [
+            {
+              "table": "enrolments",
+              "from": "course_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            },
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "announcement",
+        "link": "announcement_id",
+        "onCreate": {
+          "table": "announcements",
+          "where": {
+            "column": "audience",
+            "eq": "year"
+          }
+        },
+        "each": {
+          "from": "year_level_id",
+          "through": [
+            {
+              "table": "classes",
+              "from": "year_level_id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "planned",
+                    "running"
+                  ]
+                }
+              ]
+            },
+            {
+              "table": "class_members",
+              "from": "class_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "left_on",
+                  "notBefore": "today",
+                  "orEmpty": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
         "kind": "certificate",
         "link": "certificate_id",
         "onCreate": {
@@ -25579,6 +26678,378 @@
           "where": {
             "column": "revoked_at",
             "isNull": false
+          }
+        }
+      },
+      {
+        "kind": "report_card",
+        "link": "report_card_id",
+        "onChange": {
+          "table": "report_cards",
+          "column": "state",
+          "to": "published"
+        }
+      },
+      {
+        "kind": "report_card",
+        "link": "report_card_id",
+        "onChange": {
+          "table": "report_cards",
+          "column": "state",
+          "to": "published"
+        },
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "absence",
+        "link": "attendance_id",
+        "onCreate": {
+          "table": "attendance",
+          "where": {
+            "column": "mark",
+            "eq": "absent"
+          }
+        },
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "student_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "guardian_invite",
+        "link": "guardian_link_id",
+        "onCreate": {
+          "table": "guardian_links",
+          "where": [
+            {
+              "column": "state",
+              "eq": "invited"
+            },
+            {
+              "column": "started_by",
+              "in": [
+                "office",
+                "student"
+              ]
+            }
+          ]
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "id",
+              "to": "guardian_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "guardian_week",
+        "link": "guardian_link_id",
+        "every": {
+          "table": "guardian_links",
+          "day": "monday",
+          "at": "07:00",
+          "where": {
+            "column": "state",
+            "eq": "active"
+          }
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "id",
+              "to": "guardian_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "approval_asked",
+        "link": "approval_id",
+        "onCreate": {
+          "table": "approvals",
+          "where": {
+            "column": "state",
+            "eq": "waiting"
+          }
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "approvals",
+              "from": "id",
+              "to": "asked_guardian_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "seat_invite",
+        "link": "seat_holder_id",
+        "onCreate": {
+          "table": "seat_holders"
+        },
+        "recipient": {
+          "column": "email"
+        },
+        "dailyCap": 200
+      },
+      {
+        "kind": "waiting_place",
+        "link": "waiting_id",
+        "onChange": {
+          "table": "waiting_list",
+          "column": "state",
+          "to": "offered"
+        },
+        "repeat": true
+      },
+      {
+        "kind": "application_received",
+        "link": "application_id",
+        "onCreate": {
+          "table": "applications",
+          "where": {
+            "column": "state",
+            "eq": "sent"
+          }
+        }
+      },
+      {
+        "kind": "application_decided",
+        "link": "application_id",
+        "onChange": {
+          "table": "applications",
+          "column": "state",
+          "to": [
+            "accepted",
+            "refused"
+          ]
+        }
+      },
+      {
+        "kind": "post_hidden",
+        "link": "post_id",
+        "onChange": {
+          "table": "posts",
+          "column": "hidden",
+          "to": true,
+          "where": {
+            "column": "person_id",
+            "isNull": false
+          }
+        }
+      },
+      {
+        "kind": "questions_waiting",
+        "link": "course_id",
+        "every": {
+          "table": "courses",
+          "at": "08:00",
+          "where": {
+            "column": "has_questions",
+            "eq": 1
+          }
+        },
+        "staff": {
+          "from": "id",
+          "through": [
+            {
+              "table": "course_staff",
+              "from": "course_id",
+              "to": "staff_id",
+              "where": [
+                {
+                  "column": "role",
+                  "in": [
+                    "teacher"
+                  ]
+                }
+              ]
+            }
+          ],
+          "user": {
+            "table": "staff",
+            "column": "user_id"
+          }
+        }
+      },
+      {
+        "kind": "questions_waiting",
+        "link": "course_id",
+        "every": {
+          "table": "courses",
+          "at": "08:00",
+          "where": [
+            {
+              "column": "has_questions",
+              "eq": 1
+            },
+            {
+              "column": "owner",
+              "eq": "instructor"
+            }
+          ]
+        },
+        "staff": {
+          "from": "instructor_id",
+          "user": {
+            "table": "staff",
+            "column": "user_id"
+          }
+        }
+      },
+      {
+        "kind": "to_grade",
+        "link": "course_id",
+        "every": {
+          "table": "courses",
+          "at": "08:00",
+          "where": {
+            "column": "has_to_grade",
+            "eq": 1
+          }
+        },
+        "staff": {
+          "from": "id",
+          "through": [
+            {
+              "table": "course_staff",
+              "from": "course_id",
+              "to": "staff_id",
+              "where": [
+                {
+                  "column": "role",
+                  "in": [
+                    "teacher"
+                  ]
+                }
+              ]
+            }
+          ],
+          "user": {
+            "table": "staff",
+            "column": "user_id"
+          }
+        }
+      },
+      {
+        "kind": "to_grade",
+        "link": "course_id",
+        "every": {
+          "table": "courses",
+          "at": "08:00",
+          "where": [
+            {
+              "column": "has_to_grade",
+              "eq": 1
+            },
+            {
+              "column": "owner",
+              "eq": "instructor"
+            }
+          ]
+        },
+        "staff": {
+          "from": "instructor_id",
+          "user": {
+            "table": "staff",
+            "column": "user_id"
+          }
+        }
+      },
+      {
+        "kind": "post_reported",
+        "link": "report_id",
+        "onCreate": {
+          "table": "reports"
+        },
+        "staff": {
+          "from": "post_id",
+          "through": [
+            {
+              "table": "posts",
+              "from": "id",
+              "to": "course_id"
+            },
+            {
+              "table": "course_staff",
+              "from": "course_id",
+              "to": "staff_id",
+              "where": [
+                {
+                  "column": "role",
+                  "in": [
+                    "teacher"
+                  ]
+                }
+              ]
+            }
+          ],
+          "user": {
+            "table": "staff",
+            "column": "user_id"
+          }
+        }
+      },
+      {
+        "kind": "course_reviewed",
+        "link": "course_id",
+        "onChange": {
+          "table": "courses",
+          "column": "state",
+          "to": [
+            "published",
+            "draft"
+          ],
+          "where": {
+            "column": "owner",
+            "eq": "instructor"
+          }
+        },
+        "repeat": true,
+        "staff": {
+          "from": "instructor_id",
+          "user": {
+            "table": "staff",
+            "column": "user_id"
           }
         }
       }
@@ -32105,6 +33576,19 @@
             },
             {
               "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "This invitation ends on {{guardian_link.invite_ends_at.date}}."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "note",
               "data": {
                 "paras": [
@@ -32142,6 +33626,19 @@
               "data": {
                 "label": "Meine E-Mail bestätigen",
                 "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Diese Einladung endet am {{guardian_link.invite_ends_at.date}}."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
               }
             },
             {
@@ -32187,6 +33684,19 @@
             },
             {
               "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Cette invitation prend fin le {{guardian_link.invite_ends_at.date}}."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "note",
               "data": {
                 "paras": [
@@ -32224,6 +33734,19 @@
               "data": {
                 "label": "Bekræft min e-mail",
                 "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Invitationen udløber den {{guardian_link.invite_ends_at.date}}."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
               }
             },
             {
@@ -32269,6 +33792,19 @@
             },
             {
               "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Tato pozvánka končí {{guardian_link.invite_ends_at.date}}."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "note",
               "data": {
                 "paras": [
@@ -32306,6 +33842,19 @@
               "data": {
                 "label": "أثبت بريدي الإلكتروني",
                 "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "تنتهي هذه الدعوة في {{guardian_link.invite_ends_at.date}}."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
               }
             },
             {
@@ -32351,6 +33900,19 @@
             },
             {
               "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "此邀请将于 {{guardian_link.invite_ends_at.date}} 结束。"
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "note",
               "data": {
                 "paras": [
@@ -32388,6 +33950,19 @@
               "data": {
                 "label": "驗證我的電子郵件",
                 "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "此邀請將於 {{guardian_link.invite_ends_at.date}} 結束。"
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "guardian_link.invite_ends_at"
               }
             },
             {
@@ -33798,6 +35373,2140 @@
             }
           ],
           "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-class-tomorrow",
+      "name": "class_tomorrow",
+      "locales": {
+        "en-US": {
+          "subject": "Tomorrow: {{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} meets tomorrow"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}. See you there."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "This class is recorded. The recording is for the class only."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open the class",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Morgen: {{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} findet morgen statt"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}. Bis dann."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "Diese Stunde wird aufgezeichnet. Die Aufzeichnung ist nur für die Klasse."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Klasse öffnen",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Demain : {{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} a lieu demain"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}. À demain."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "Ce cours est enregistré. L’enregistrement est réservé à la classe."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ouvrir la classe",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "I morgen: {{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} mødes i morgen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}. Vi ses."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "Denne time optages. Optagelsen er kun for holdet."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Åbn holdet",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Zítra: {{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} je zítra"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}. Uvidíme se."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "Tato hodina se nahrává. Záznam je jen pro třídu."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Otevřít třídu",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "غدًا: {{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} غدًا"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}. نراك هناك."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "هذا الدرس مُسجّل. التسجيل متاح للفصل فقط."
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "افتح الفصل",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "明天：{{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} 明天上课"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}。到时见。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "本节课会录制，录像仅供本班观看。"
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "打开班级",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "明天：{{session.class.name}}",
+          "preheader": "{{session.starts_at.date}}, {{session.starts_at.time}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{session.class.name}} 明天上課"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{session.starts_at.date}}, {{session.starts_at.time}}。到時見。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "recorded",
+              "data": {
+                "paras": [
+                  "本堂課會錄影，錄影僅供本班觀看。"
+                ],
+                "tone": "muted"
+              },
+              "showWhen": {
+                "var": "session.recorded"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "開啟班級",
+                "url": "{{booking_url}}class"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-saved-class-opens",
+      "name": "saved_class_opens",
+      "locales": {
+        "en-US": {
+          "subject": "A new class of {{class.course.title}}",
+          "preheader": "{{class.name}} is open to join.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A new class of {{class.course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "You saved {{class.course.title}}. {{class.name}} is open to join now."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "See the course",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Eine neue Klasse für {{class.course.title}}",
+          "preheader": "{{class.name}} ist offen für Anmeldungen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Eine neue Klasse für {{class.course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Sie haben {{class.course.title}} gemerkt. {{class.name}} ist jetzt offen für Anmeldungen."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Kurs ansehen",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Une nouvelle classe pour {{class.course.title}}",
+          "preheader": "{{class.name}} est ouverte aux inscriptions.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Une nouvelle classe pour {{class.course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Vous avez enregistré {{class.course.title}}. {{class.name}} est ouverte aux inscriptions."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Voir le cours",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Et nyt hold på {{class.course.title}}",
+          "preheader": "{{class.name}} er åbent for tilmelding.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Et nyt hold på {{class.course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Du har gemt {{class.course.title}}. {{class.name}} er åbent for tilmelding nu."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Se kurset",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Nová třída kurzu {{class.course.title}}",
+          "preheader": "Do {{class.name}} se lze přihlásit.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nová třída kurzu {{class.course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Uložili jste si {{class.course.title}}. Do {{class.name}} se nyní lze přihlásit."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Zobrazit kurz",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "فصل جديد في {{class.course.title}}",
+          "preheader": "باب الانضمام إلى {{class.name}} مفتوح.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "فصل جديد في {{class.course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "لقد حفظت {{class.course.title}}. باب الانضمام إلى {{class.name}} مفتوح الآن."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "اعرض الدورة",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "{{class.course.title}} 开了新班",
+          "preheader": "{{class.name}} 现在可以报名。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{class.course.title}} 开了新班"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "你收藏了 {{class.course.title}}。{{class.name}} 现在可以报名。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "查看课程",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "{{class.course.title}} 開了新班",
+          "preheader": "{{class.name}} 現在可以報名。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{class.course.title}} 開了新班"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "你收藏了 {{class.course.title}}。{{class.name}} 現在可以報名。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "查看課程",
+                "url": "{{booking_url}}courses/{{class.course_id}}"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-work-due",
+      "name": "work_due",
+      "locales": {
+        "en-US": {
+          "subject": "Due tomorrow: {{assignment.title}}",
+          "preheader": "{{assignment.course.title}}, {{assignment.due_at.date}}, {{assignment.due_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} is due tomorrow"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}. Due {{assignment.due_at.date}}, {{assignment.due_at.time}}. If you have handed it in, there is nothing to do."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open your work",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Morgen fällig: {{assignment.title}}",
+          "preheader": "{{assignment.course.title}}, {{assignment.due_at.date}}, {{assignment.due_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} ist morgen fällig"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}. Fällig {{assignment.due_at.date}}, {{assignment.due_at.time}}. Wenn Sie es schon abgegeben haben, ist nichts zu tun."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ihre Aufgabe öffnen",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "À rendre demain : {{assignment.title}}",
+          "preheader": "{{assignment.course.title}}, {{assignment.due_at.date}}, {{assignment.due_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} est à rendre demain"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}. À rendre le {{assignment.due_at.date}}, {{assignment.due_at.time}}. Si vous l’avez déjà rendu, il n’y a rien à faire."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ouvrir votre travail",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Afleveres i morgen: {{assignment.title}}",
+          "preheader": "{{assignment.course.title}}, {{assignment.due_at.date}}, {{assignment.due_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} skal afleveres i morgen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}. Afleveres {{assignment.due_at.date}}, {{assignment.due_at.time}}. Har du allerede afleveret, skal du ikke gøre noget."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Åbn din opgave",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Zítra odevzdat: {{assignment.title}}",
+          "preheader": "{{assignment.course.title}}, {{assignment.due_at.date}}, {{assignment.due_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} se odevzdává zítra"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}. Termín {{assignment.due_at.date}}, {{assignment.due_at.time}}. Pokud jste už odevzdali, nemusíte nic dělat."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Otevřít úkol",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "موعد التسليم غدًا: {{assignment.title}}",
+          "preheader": "{{assignment.course.title}}، {{assignment.due_at.date}}, {{assignment.due_at.time}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "موعد تسليم {{assignment.title}} غدًا"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}. موعد التسليم {{assignment.due_at.date}}, {{assignment.due_at.time}}. إذا كنت قد سلّمته، فلا شيء عليك."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "افتح عملك",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "明天截止：{{assignment.title}}",
+          "preheader": "{{assignment.course.title}}，{{assignment.due_at.date}}, {{assignment.due_at.time}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} 明天截止"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}。截止时间 {{assignment.due_at.date}}, {{assignment.due_at.time}}。如果你已提交，无需任何操作。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "打开作业",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "明天截止：{{assignment.title}}",
+          "preheader": "{{assignment.course.title}}，{{assignment.due_at.date}}, {{assignment.due_at.time}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{assignment.title}} 明天截止"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{assignment.course.title}}。截止時間 {{assignment.due_at.date}}, {{assignment.due_at.time}}。如果你已繳交，無需任何操作。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "開啟作業",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-peer-feedback",
+      "name": "peer_feedback",
+      "locales": {
+        "en-US": {
+          "subject": "A classmate sent you feedback",
+          "preheader": "{{peer_review.course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You have feedback"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "A classmate read your work in {{peer_review.course.title}} and sent feedback. Their name is not shown."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Read the feedback",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Sie haben Feedback aus der Klasse",
+          "preheader": "{{peer_review.course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Sie haben Feedback"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jemand aus Ihrer Klasse hat Ihre Arbeit in {{peer_review.course.title}} gelesen und Feedback geschickt. Der Name wird nicht gezeigt."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Feedback lesen",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Un camarade vous a envoyé un retour",
+          "preheader": "{{peer_review.course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vous avez un retour"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Un camarade a lu votre travail dans {{peer_review.course.title}} et vous a envoyé un retour. Son nom n’est pas affiché."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Lire le retour",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "En holdkammerat har sendt dig feedback",
+          "preheader": "{{peer_review.course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Du har fået feedback"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "En holdkammerat har læst din opgave i {{peer_review.course.title}} og sendt feedback. Navnet vises ikke."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Læs feedbacken",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Spolužák vám poslal zpětnou vazbu",
+          "preheader": "{{peer_review.course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Máte zpětnou vazbu"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Spolužák si přečetl vaši práci v kurzu {{peer_review.course.title}} a poslal zpětnou vazbu. Jeho jméno se nezobrazuje."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Přečíst zpětnou vazbu",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "أرسل لك زميل ملاحظات",
+          "preheader": "{{peer_review.course.title}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "لديك ملاحظات"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "قرأ زميل في الفصل عملك في {{peer_review.course.title}} وأرسل ملاحظات. لا يظهر اسمه."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "اقرأ الملاحظات",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "同学给你发来了反馈",
+          "preheader": "{{peer_review.course.title}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你收到了反馈"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "一位同学阅读了你在 {{peer_review.course.title}} 中的作业并发来反馈。对方姓名不会显示。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "查看反馈",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "同學給你傳來了回饋",
+          "preheader": "{{peer_review.course.title}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你收到了回饋"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "一位同學閱讀了你在 {{peer_review.course.title}} 中的作業並傳來回饋。對方姓名不會顯示。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "查看回饋",
+                "url": "{{booking_url}}work"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-guardian-week",
+      "name": "guardian_week",
+      "locales": {
+        "en-US": {
+          "subject": "{{guardian_link.student.name}}’s week at {{practice.school_name}}",
+          "preheader": "Classes, work due and marks.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{guardian_link.student.name}}’s week"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Open My students to see {{guardian_link.student.name}}’s classes this week, the work due and the latest marks."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open My students",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you follow {{guardian_link.student.name}} at {{practice.school_name}} as their guardian."
+        },
+        "de-DE": {
+          "subject": "Die Woche von {{guardian_link.student.name}} bei {{practice.school_name}}",
+          "preheader": "Stunden, fällige Aufgaben und Noten.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Die Woche von {{guardian_link.student.name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Öffnen Sie „Meine Lernenden“, um die Stunden von {{guardian_link.student.name}} in dieser Woche, die fälligen Aufgaben und die neuesten Noten zu sehen."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Meine Lernenden öffnen",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie begleiten {{guardian_link.student.name}} bei {{practice.school_name}} als erziehungsberechtigte Person."
+        },
+        "fr-FR": {
+          "subject": "La semaine de {{guardian_link.student.name}} chez {{practice.school_name}}",
+          "preheader": "Cours, travaux à rendre et notes.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "La semaine de {{guardian_link.student.name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Ouvrez Mes élèves pour voir les cours de {{guardian_link.student.name}} cette semaine, les travaux à rendre et les dernières notes."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ouvrir Mes élèves",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous suivez {{guardian_link.student.name}} chez {{practice.school_name}} en tant que responsable légal."
+        },
+        "da-DK": {
+          "subject": "{{guardian_link.student.name}}s uge hos {{practice.school_name}}",
+          "preheader": "Timer, opgaver og karakterer.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{guardian_link.student.name}}s uge"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Åbn Mine elever for at se {{guardian_link.student.name}}s timer i denne uge, de opgaver der skal afleveres og de seneste karakterer."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Åbn Mine elever",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du følger {{guardian_link.student.name}} på {{practice.school_name}} som værge."
+        },
+        "cs-CZ": {
+          "subject": "Týden: {{guardian_link.student.name}} v {{practice.school_name}}",
+          "preheader": "Hodiny, úkoly a známky.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Týden: {{guardian_link.student.name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Otevřete Moji studenti a uvidíte hodiny tohoto týdne pro {{guardian_link.student.name}}, úkoly k odevzdání a poslední známky."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Otevřít Moji studenti",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: sledujete studenta {{guardian_link.student.name}} ve škole {{practice.school_name}} jako jeho zákonný zástupce."
+        },
+        "ar-EG": {
+          "subject": "أسبوع {{guardian_link.student.name}} في {{practice.school_name}}",
+          "preheader": "الحصص والواجبات والدرجات.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "أسبوع {{guardian_link.student.name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "افتح «طلابي» لترى حصص {{guardian_link.student.name}} هذا الأسبوع والواجبات المطلوبة وأحدث الدرجات."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "افتح «طلابي»",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: أنت تتابع {{guardian_link.student.name}} في {{practice.school_name}} بصفتك ولي أمره."
+        },
+        "zh-CN": {
+          "subject": "{{guardian_link.student.name}} 在 {{practice.school_name}} 的一周",
+          "preheader": "课程、待交作业和成绩。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{guardian_link.student.name}} 的一周"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "打开“我的学生”，查看 {{guardian_link.student.name}} 本周的课程、待交作业和最新成绩。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "打开“我的学生”",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您作为监护人关注 {{practice.school_name}} 的 {{guardian_link.student.name}}。"
+        },
+        "zh-TW": {
+          "subject": "{{guardian_link.student.name}} 在 {{practice.school_name}} 的一週",
+          "preheader": "課程、待交作業和成績。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{guardian_link.student.name}} 的一週"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "開啟「我的學生」，查看 {{guardian_link.student.name}} 本週的課程、待交作業和最新成績。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "開啟「我的學生」",
+                "url": "{{booking_url}}students"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您以監護人身分在{{practice.school_name}}關注{{guardian_link.student.name}}。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-questions-waiting",
+      "name": "questions_waiting",
+      "locales": {
+        "en-US": {
+          "subject": "Questions waiting in {{course.title}}",
+          "preheader": "Waiting for an answer: {{course.questions_waiting}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Questions waiting"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Questions waiting for an answer: {{course.questions_waiting}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you teach at {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Offene Fragen in {{course.title}}",
+          "preheader": "Warten auf eine Antwort: {{course.questions_waiting}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Offene Fragen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Fragen, die auf eine Antwort warten: {{course.questions_waiting}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie unterrichten bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Questions en attente dans {{course.title}}",
+          "preheader": "En attente d’une réponse : {{course.questions_waiting}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Questions en attente"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Questions en attente d’une réponse : {{course.questions_waiting}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous enseignez chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Spørgsmål venter i {{course.title}}",
+          "preheader": "Venter på svar: {{course.questions_waiting}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Spørgsmål venter"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Spørgsmål der venter på svar: {{course.questions_waiting}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du underviser hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Otázky čekají v kurzu {{course.title}}",
+          "preheader": "Čeká na odpověď: {{course.questions_waiting}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Otázky čekají"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Otázky čekající na odpověď: {{course.questions_waiting}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč vám tento e-mail přišel: učíte v {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "أسئلة بانتظار الرد في {{course.title}}",
+          "preheader": "بانتظار الرد: {{course.questions_waiting}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "أسئلة بانتظار الرد"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. أسئلة بانتظار الرد: {{course.questions_waiting}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب وصول هذه الرسالة: أنت تُدرّس في {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "{{course.title}} 有待回答的问题",
+          "preheader": "待回答：{{course.questions_waiting}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "待回答的问题"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}。待回答的问题：{{course.questions_waiting}}。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到这封邮件的原因：你在 {{practice.school_name}} 任教。"
+        },
+        "zh-TW": {
+          "subject": "{{course.title}} 有待回答的問題",
+          "preheader": "待回答：{{course.questions_waiting}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "待回答的問題"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}。待回答的問題：{{course.questions_waiting}}。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到這封郵件的原因：你在 {{practice.school_name}} 任教。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-to-grade",
+      "name": "to_grade",
+      "locales": {
+        "en-US": {
+          "subject": "Work to mark in {{course.title}}",
+          "preheader": "Handed in, not marked: {{course.to_grade}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Work to mark"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Handed in and not marked yet: {{course.to_grade}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you teach at {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Zu bewerten in {{course.title}}",
+          "preheader": "Abgegeben, nicht bewertet: {{course.to_grade}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Zu bewerten"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Abgegeben und noch nicht bewertet: {{course.to_grade}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie unterrichten bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Travaux à noter dans {{course.title}}",
+          "preheader": "Rendus, non notés : {{course.to_grade}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Travaux à noter"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Rendus et pas encore notés : {{course.to_grade}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous enseignez chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Opgaver at bedømme i {{course.title}}",
+          "preheader": "Afleveret, ikke bedømt: {{course.to_grade}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Opgaver at bedømme"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Afleveret og endnu ikke bedømt: {{course.to_grade}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du underviser hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Práce k hodnocení v kurzu {{course.title}}",
+          "preheader": "Odevzdáno, neohodnoceno: {{course.to_grade}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Práce k hodnocení"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. Odevzdáno a dosud neohodnoceno: {{course.to_grade}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč vám tento e-mail přišel: učíte v {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "أعمال للتقييم في {{course.title}}",
+          "preheader": "مُسلّمة وغير مُقيّمة: {{course.to_grade}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "أعمال للتقييم"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}. مُسلّمة ولم تُقيّم بعد: {{course.to_grade}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب وصول هذه الرسالة: أنت تُدرّس في {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "{{course.title}} 有待批改的作业",
+          "preheader": "已提交未批改：{{course.to_grade}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "待批改的作业"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}。已提交但尚未批改：{{course.to_grade}}。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到这封邮件的原因：你在 {{practice.school_name}} 任教。"
+        },
+        "zh-TW": {
+          "subject": "{{course.title}} 有待批改的作業",
+          "preheader": "已繳交未批改：{{course.to_grade}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "待批改的作業"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{course.title}}。已繳交但尚未批改：{{course.to_grade}}。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到這封郵件的原因：你在 {{practice.school_name}} 任教。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-post-reported",
+      "name": "post_reported",
+      "locales": {
+        "en-US": {
+          "subject": "A post was reported in {{report.post.course.title}}",
+          "preheader": "Reason: {{report.reason}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A post was reported"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Someone reported a post in {{report.post.course.title}}. Reason: {{report.reason}}. Look at it and decide whether it stays."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you teach at {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Ein Beitrag in {{report.post.course.title}} wurde gemeldet",
+          "preheader": "Grund: {{report.reason}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ein Beitrag wurde gemeldet"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jemand hat einen Beitrag in {{report.post.course.title}} gemeldet. Grund: {{report.reason}}. Sehen Sie ihn sich an und entscheiden Sie, ob er bleibt."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie unterrichten bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Un message a été signalé dans {{report.post.course.title}}",
+          "preheader": "Motif : {{report.reason}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Un message a été signalé"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Quelqu’un a signalé un message dans {{report.post.course.title}}. Motif : {{report.reason}}. Regardez-le et décidez s’il reste."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous enseignez chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Et opslag i {{report.post.course.title}} er blevet anmeldt",
+          "preheader": "Årsag: {{report.reason}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Et opslag er blevet anmeldt"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Nogen har anmeldt et opslag i {{report.post.course.title}}. Årsag: {{report.reason}}. Se det, og beslut om det skal blive."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du underviser hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Příspěvek v kurzu {{report.post.course.title}} byl nahlášen",
+          "preheader": "Důvod: {{report.reason}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Příspěvek byl nahlášen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Někdo nahlásil příspěvek v kurzu {{report.post.course.title}}. Důvod: {{report.reason}}. Podívejte se na něj a rozhodněte, zda zůstane."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč vám tento e-mail přišel: učíte v {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "تم الإبلاغ عن منشور في {{report.post.course.title}}",
+          "preheader": "السبب: {{report.reason}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "تم الإبلاغ عن منشور"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "أبلغ أحدهم عن منشور في {{report.post.course.title}}. السبب: {{report.reason}}. اطّلع عليه وقرّر إن كان سيبقى."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب وصول هذه الرسالة: أنت تُدرّس في {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "{{report.post.course.title}} 中有帖子被举报",
+          "preheader": "原因：{{report.reason}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "有帖子被举报"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "有人举报了 {{report.post.course.title}} 中的一个帖子。原因：{{report.reason}}。请查看并决定是否保留。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到这封邮件的原因：你在 {{practice.school_name}} 任教。"
+        },
+        "zh-TW": {
+          "subject": "{{report.post.course.title}} 中有貼文被檢舉",
+          "preheader": "原因：{{report.reason}}。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "有貼文被檢舉"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "有人檢舉了 {{report.post.course.title}} 中的一則貼文。原因：{{report.reason}}。請查看並決定是否保留。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到這封郵件的原因：你在 {{practice.school_name}} 任教。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-course-reviewed",
+      "name": "course_reviewed",
+      "locales": {
+        "en-US": {
+          "subject": "{{course.title}} was reviewed",
+          "preheader": "The school looked at your course.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} was reviewed"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "The school looked at {{course.title}}. Open it to see whether it is published or back with you for changes."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you teach at {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "{{course.title}} wurde geprüft",
+          "preheader": "Die Schule hat Ihren Kurs angesehen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} wurde geprüft"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Die Schule hat {{course.title}} angesehen. Öffnen Sie ihn, um zu sehen, ob er veröffentlicht ist oder zur Überarbeitung bei Ihnen liegt."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie unterrichten bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "{{course.title}} a été examiné",
+          "preheader": "L’établissement a regardé votre cours.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} a été examiné"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "L’établissement a regardé {{course.title}}. Ouvrez-le pour voir s’il est publié ou s’il vous revient pour des modifications."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous enseignez chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "{{course.title}} er blevet gennemgået",
+          "preheader": "Skolen har set på dit kursus.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} er blevet gennemgået"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Skolen har set på {{course.title}}. Åbn det for at se, om det er udgivet eller sendt tilbage til dig med ændringer."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du underviser hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Kurz {{course.title}} byl posouzen",
+          "preheader": "Škola si prohlédla váš kurz.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Kurz {{course.title}} byl posouzen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Škola si prohlédla kurz {{course.title}}. Otevřete ho a uvidíte, zda je zveřejněn, nebo vrácen k úpravám."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč vám tento e-mail přišel: učíte v {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "تمت مراجعة {{course.title}}",
+          "preheader": "اطّلعت المدرسة على دورتك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "تمت مراجعة {{course.title}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "اطّلعت المدرسة على {{course.title}}. افتحها لترى إن كانت قد نُشرت أو أُعيدت إليك لإجراء تعديلات."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب وصول هذه الرسالة: أنت تُدرّس في {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "{{course.title}} 已审核",
+          "preheader": "学校已查看你的课程。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} 已审核"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "学校已查看 {{course.title}}。打开课程，查看它是已发布还是退回给你修改。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到这封邮件的原因：你在 {{practice.school_name}} 任教。"
+        },
+        "zh-TW": {
+          "subject": "{{course.title}} 已審核",
+          "preheader": "學校已查看你的課程。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{course.title}} 已審核"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "學校已查看 {{course.title}}。開啟課程，查看它是已發布還是退回給你修改。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n你收到這封郵件的原因：你在 {{practice.school_name}} 任教。"
         }
       }
     }

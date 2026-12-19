@@ -110,6 +110,7 @@ CREATE TABLE learning_platform_settings (
   "affiliate_hold_days" INTEGER NOT NULL DEFAULT 30,
   "instructor_share" NUMERIC(18, 2) NOT NULL DEFAULT 50,
   "peer_review_on" BOOLEAN NOT NULL DEFAULT TRUE,
+  "reminder_hours" INTEGER NOT NULL DEFAULT 24,
   "study_rooms_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "reviews_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "certificate_title" VARCHAR(80) NOT NULL DEFAULT 'Certificate of completion',
@@ -136,7 +137,8 @@ CREATE TABLE learning_platform_people (
   "invited_at" TIMESTAMPTZ,
   "bounced_at" TIMESTAMPTZ,
   "certificate_name" TEXT NOT NULL DEFAULT 'initials' CHECK ("certificate_name" IN ('initials', 'full')),
-  "note" VARCHAR(500)
+  "note" VARCHAR(500),
+  "short_name" VARCHAR(80)
 );
 
 CREATE TABLE learning_platform_guardian_links (
@@ -153,6 +155,7 @@ CREATE TABLE learning_platform_guardian_links (
   "office_confirmed_by" VARCHAR(120),
   "office_check" VARCHAR(200),
   "ended_at" TIMESTAMPTZ,
+  "invite_ends_at" TIMESTAMPTZ,
   "ended_by" TEXT CHECK ("ended_by" IN ('student', 'guardian', 'office', 'age')),
   UNIQUE ("guardian_id", "student_id")
 );
@@ -223,7 +226,12 @@ CREATE TABLE learning_platform_courses (
   "waiting_list_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "reviews_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "records_sessions" BOOLEAN NOT NULL DEFAULT FALSE,
-  "self_study" BOOLEAN NOT NULL DEFAULT FALSE
+  "self_study" BOOLEAN NOT NULL DEFAULT FALSE,
+  "reminder_hours" INTEGER,
+  "questions_waiting" INTEGER NOT NULL,
+  "has_questions" INTEGER NOT NULL,
+  "to_grade" INTEGER NOT NULL,
+  "has_to_grade" INTEGER NOT NULL
 );
 
 CREATE TABLE learning_platform_course_staff (
@@ -348,6 +356,7 @@ CREATE TABLE learning_platform_attempts (
   "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "student_name" VARCHAR(80),
   "n" INTEGER NOT NULL,
   "started_at" TIMESTAMPTZ NOT NULL,
   "ends_at" TIMESTAMPTZ,
@@ -368,6 +377,7 @@ CREATE TABLE learning_platform_submissions (
   "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "student_name" VARCHAR(80),
   "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'handed_in', 'returned', 'graded')),
   "body" TEXT,
   "files" JSONB,
@@ -887,10 +897,12 @@ CREATE TABLE learning_platform_posts (
   "room_id" INTEGER REFERENCES learning_platform_rooms (id),
   "parent_id" INTEGER REFERENCES learning_platform_posts (id),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
+  "author_name" VARCHAR(80),
   "staff_author" VARCHAR(64),
   "body" TEXT NOT NULL,
   "hidden" BOOLEAN NOT NULL DEFAULT FALSE,
-  "answered_at" TIMESTAMPTZ
+  "answered_at" TIMESTAMPTZ,
+  "waiting" INTEGER NOT NULL
 );
 
 CREATE TABLE learning_platform_reports (
@@ -930,6 +942,7 @@ CREATE TABLE learning_platform_conversations (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "student_name" VARCHAR(80),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "subject" VARCHAR(140) NOT NULL,
   "copies_guardian" BOOLEAN NOT NULL DEFAULT FALSE,
@@ -1042,7 +1055,7 @@ CREATE TABLE learning_platform_referrals (
 
 CREATE TABLE learning_platform_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed')),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
@@ -1063,6 +1076,11 @@ CREATE TABLE learning_platform_outbox (
   "seat_holder_id" INTEGER REFERENCES learning_platform_seat_holders (id),
   "waiting_id" INTEGER REFERENCES learning_platform_waiting_list (id),
   "application_id" INTEGER REFERENCES learning_platform_applications (id),
+  "session_id" INTEGER REFERENCES learning_platform_sessions (id),
+  "class_id" INTEGER REFERENCES learning_platform_classes (id),
+  "assignment_id" INTEGER REFERENCES learning_platform_assignments (id),
+  "peer_review_id" INTEGER REFERENCES learning_platform_peer_reviews (id),
+  "report_id" INTEGER REFERENCES learning_platform_reports (id),
   "to_address" VARCHAR(254),
   "language" VARCHAR(16),
   "status" TEXT NOT NULL DEFAULT 'queued' CHECK ("status" IN ('queued', 'held', 'sent', 'failed', 'skipped')),
@@ -1258,5 +1276,10 @@ CREATE INDEX idx_outbox_approval_id ON learning_platform_outbox ("approval_id");
 CREATE INDEX idx_outbox_seat_holder_id ON learning_platform_outbox ("seat_holder_id");
 CREATE INDEX idx_outbox_waiting_id ON learning_platform_outbox ("waiting_id");
 CREATE INDEX idx_outbox_application_id ON learning_platform_outbox ("application_id");
+CREATE INDEX idx_outbox_session_id ON learning_platform_outbox ("session_id");
+CREATE INDEX idx_outbox_class_id ON learning_platform_outbox ("class_id");
+CREATE INDEX idx_outbox_assignment_id ON learning_platform_outbox ("assignment_id");
+CREATE INDEX idx_outbox_peer_review_id ON learning_platform_outbox ("peer_review_id");
+CREATE INDEX idx_outbox_report_id ON learning_platform_outbox ("report_id");
 CREATE INDEX idx_plan_courses_plan_id ON learning_platform_plan_courses ("plan_id");
 CREATE INDEX idx_plan_courses_course_id ON learning_platform_plan_courses ("course_id");

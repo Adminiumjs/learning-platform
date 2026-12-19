@@ -7,8 +7,8 @@
 
 BEGIN;
 
-INSERT INTO learning_platform_settings ("id", "school_name", "mark", "address", "country", "email", "phone", "zone", "currency", "language", "minimum_age", "age_of_majority", "keep_years", "keep_signed_in_days", "idle_days", "recordings_keep_days", "release_day", "release_time", "academy_pass", "school_pass", "grace_days", "vat_rate", "prices_include_vat", "complete_share", "fernusg_notice", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "instructor_share", "peer_review_on", "study_rooms_on", "reviews_on", "certificate_title", "tagline", "logo", "accent", "look", "announcement", "sells_eu", "eu_on") VALUES
-  (1, 'Tessera Languages', NULL, 'Rua das Flores 41, 1200-194 Lisboa (SAMPLE)', 'PT', 'office@example.com', '+351 21 000 0000', 'Europe/Lisbon', 'EUR', 'en', 16, 18, 5, 30, 7, 90, 'mon', '07:00', 60, 10, 0, 23, TRUE, 70, FALSE, TRUE, 20, 30, 50, TRUE, TRUE, TRUE, 'Certificate of completion', 'Languages in Lisbon, in class and online', NULL, NULL, 'classroom', NULL, NULL, NULL);
+INSERT INTO learning_platform_settings ("id", "school_name", "mark", "address", "country", "email", "phone", "zone", "currency", "language", "minimum_age", "age_of_majority", "keep_years", "keep_signed_in_days", "idle_days", "recordings_keep_days", "release_day", "release_time", "academy_pass", "school_pass", "grace_days", "vat_rate", "prices_include_vat", "complete_share", "fernusg_notice", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "instructor_share", "peer_review_on", "reminder_hours", "study_rooms_on", "reviews_on", "certificate_title", "tagline", "logo", "accent", "look", "announcement", "sells_eu", "eu_on") VALUES
+  (1, 'Tessera Languages', NULL, 'Rua das Flores 41, 1200-194 Lisboa (SAMPLE)', 'PT', 'office@example.com', '+351 21 000 0000', 'Europe/Lisbon', 'EUR', 'en', 16, 18, 5, 30, 7, 90, 'mon', '07:00', 60, 10, 0, 23, TRUE, 70, FALSE, TRUE, 20, 30, 50, TRUE, 24, TRUE, TRUE, 'Certificate of completion', 'Languages in Lisbon, in class and online', NULL, NULL, 'classroom', NULL, NULL, NULL);
 
 INSERT INTO learning_platform_staff ("id", "created_at", "name", "email", "user_id", "kind", "active", "bio", "photo", "tax_data_at", "payout_note") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 'Inês Carvalho', 'ines.carvalho@example.com', 'ines', 'head', TRUE, NULL, NULL, NULL, NULL),
@@ -21,64 +21,64 @@ INSERT INTO learning_platform_staff ("id", "created_at", "name", "email", "user_
   (8, '2026-10-13T08:20:00.000Z'::timestamptz, 'Leonor Dias', 'leonor.dias@example.com', 'leonor', 'assistant', TRUE, NULL, NULL, NULL, NULL),
   (9, '2026-10-13T08:20:00.000Z'::timestamptz, 'Kofi Mensah', 'kofi.mensah@example.com', 'kofi', 'instructor', TRUE, 'Phonetics teacher; records short pronunciation courses.', NULL, '2026-09-01T09:00:00.000Z'::timestamptz, NULL);
 
-INSERT INTO learning_platform_people ("id", "created_at", "client_key", "name", "email", "language", "age_confirmed", "birth_date", "minor", "state", "invited_at", "bounced_at", "certificate_name", "note") VALUES
-  (1, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Aylin Demir', 'aylin.demir@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'full', NULL),
-  (2, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Leo Santos', 'leo.santos@example.com', 'en', FALSE, '2010-03-14', TRUE, 'active', NULL, NULL, 'initials', NULL),
-  (3, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Maya Costa', 'maya.costa@example.com', 'en', FALSE, '2009-05-02', TRUE, 'active', NULL, NULL, 'initials', NULL),
-  (4, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Joana Pires', 'joana.pires@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (5, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Priyanka Rao', 'priyanka.rao@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (6, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Tom Becker', 'tom.becker@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (7, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Hugo Martins', 'hugo.martins@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (8, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Grace Kim', 'grace.kim@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (9, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Samir Haddad', 'samir.haddad@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (10, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Bruno Teixeira', 'bruno.teixeira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (11, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Nuno Alves', 'nuno.alves@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (12, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Carla Santos', 'carla.santos@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (13, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Rita Costa', 'rita.costa@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (14, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Paulo Pires', 'paulo.pires@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (15, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'André Pires', 'andre.pires@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (16, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Ella Fischer', 'ella.fischer@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (17, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Clara Santos', 'clara.santos@example.com', 'en', FALSE, '2009-11-20', TRUE, 'active', NULL, NULL, 'initials', NULL),
-  (18, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Rafael Gomes', 'rafael.gomes@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (19, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mei Lin', 'mei.lin@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (20, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lucas Ferreira', 'lucas.ferreira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (21, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Amara Okeke', 'amara.okeke@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (22, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Sven Larsson', 'sven.larsson@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (23, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Chiara Bianchi', 'chiara.bianchi@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (24, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Omar Benali', 'omar.benali@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (25, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Elif Kaya', 'elif.kaya@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (26, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Tiago Almeida', 'tiago.almeida@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (27, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Nadia Petrova', 'nadia.petrova@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (28, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Kenji Sato', 'kenji.sato@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (29, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Fatima Zahra', 'fatima.zahra@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (30, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Duarte Sousa', 'duarte.sousa@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (31, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Matilde Rocha', 'matilde.rocha@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (32, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Gonçalo Pinto', 'goncalo.pinto@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (33, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Carolina Nunes', 'carolina.nunes@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (34, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Rodrigo Vieira', 'rodrigo.vieira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (35, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lara Mendes', 'lara.mendes@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (36, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Afonso Correia', 'afonso.correia@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (37, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mariana Silva', 'mariana.silva@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (38, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Salvador Moreira', 'salvador.moreira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (39, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Yasmin Aziz', 'yasmin.aziz@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (40, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Henrique Faria', 'henrique.faria@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (41, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Vasco Ribeiro', 'vasco.ribeiro@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (42, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Alice Cardoso', 'alice.cardoso@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (43, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Miguel Barros', 'miguel.barros@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (44, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Benedita Ramos', 'benedita.ramos@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (45, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Santiago Cruz', 'santiago.cruz@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (46, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Aisha Diallo', 'aisha.diallo@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (47, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Noah Weber', 'noah.weber@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (48, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lucía Romero', 'lucia.romero@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL),
-  (49, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mariana Leite', 'mariana.leite@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-08T10:00:00.000Z'::timestamptz, NULL, 'initials', NULL),
-  (50, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'João Brito', 'joao.brito@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-06T10:00:00.000Z'::timestamptz, '2026-10-06T10:02:00.000Z'::timestamptz, 'initials', NULL);
+INSERT INTO learning_platform_people ("id", "created_at", "client_key", "name", "email", "language", "age_confirmed", "birth_date", "minor", "state", "invited_at", "bounced_at", "certificate_name", "note", "short_name") VALUES
+  (1, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Aylin Demir', 'aylin.demir@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'full', NULL, NULL),
+  (2, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Leo Santos', 'leo.santos@example.com', 'en', FALSE, '2010-03-14', TRUE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (3, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Maya Costa', 'maya.costa@example.com', 'en', FALSE, '2009-05-02', TRUE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (4, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Joana Pires', 'joana.pires@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (5, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Priyanka Rao', 'priyanka.rao@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (6, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Tom Becker', 'tom.becker@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (7, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Hugo Martins', 'hugo.martins@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (8, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Grace Kim', 'grace.kim@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (9, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Samir Haddad', 'samir.haddad@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (10, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Bruno Teixeira', 'bruno.teixeira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (11, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Nuno Alves', 'nuno.alves@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (12, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Carla Santos', 'carla.santos@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (13, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Rita Costa', 'rita.costa@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (14, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Paulo Pires', 'paulo.pires@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (15, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'André Pires', 'andre.pires@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (16, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Ella Fischer', 'ella.fischer@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (17, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Clara Santos', 'clara.santos@example.com', 'en', FALSE, '2009-11-20', TRUE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (18, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Rafael Gomes', 'rafael.gomes@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (19, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mei Lin', 'mei.lin@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (20, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lucas Ferreira', 'lucas.ferreira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (21, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Amara Okeke', 'amara.okeke@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (22, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Sven Larsson', 'sven.larsson@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (23, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Chiara Bianchi', 'chiara.bianchi@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (24, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Omar Benali', 'omar.benali@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (25, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Elif Kaya', 'elif.kaya@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (26, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Tiago Almeida', 'tiago.almeida@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (27, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Nadia Petrova', 'nadia.petrova@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (28, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Kenji Sato', 'kenji.sato@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (29, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Fatima Zahra', 'fatima.zahra@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (30, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Duarte Sousa', 'duarte.sousa@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (31, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Matilde Rocha', 'matilde.rocha@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (32, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Gonçalo Pinto', 'goncalo.pinto@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (33, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Carolina Nunes', 'carolina.nunes@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (34, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Rodrigo Vieira', 'rodrigo.vieira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (35, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lara Mendes', 'lara.mendes@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (36, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Afonso Correia', 'afonso.correia@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (37, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mariana Silva', 'mariana.silva@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (38, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Salvador Moreira', 'salvador.moreira@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (39, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Yasmin Aziz', 'yasmin.aziz@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (40, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Henrique Faria', 'henrique.faria@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (41, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Vasco Ribeiro', 'vasco.ribeiro@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (42, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Alice Cardoso', 'alice.cardoso@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (43, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Miguel Barros', 'miguel.barros@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (44, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Benedita Ramos', 'benedita.ramos@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (45, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Santiago Cruz', 'santiago.cruz@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (46, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Aisha Diallo', 'aisha.diallo@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (47, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Noah Weber', 'noah.weber@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (48, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Lucía Romero', 'lucia.romero@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'initials', NULL, NULL),
+  (49, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mariana Leite', 'mariana.leite@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-08T10:00:00.000Z'::timestamptz, NULL, 'initials', NULL, NULL),
+  (50, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'João Brito', 'joao.brito@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-06T10:00:00.000Z'::timestamptz, '2026-10-06T10:02:00.000Z'::timestamptz, 'initials', NULL, NULL);
 
-INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id", "student_id", "guardian_name", "state", "started_by", "guardian_proved_at", "student_accepted_at", "office_confirmed_at", "office_confirmed_by", "office_check", "ended_at", "ended_by") VALUES
-  (1, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 2, NULL, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),
-  (2, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 17, NULL, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),
-  (3, '2026-10-08T17:00:00.000Z'::timestamptz, 13, 3, NULL, 'invited', 'guardian', '2026-10-09T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL),
-  (4, '2026-10-10T17:00:00.000Z'::timestamptz, 14, 4, NULL, 'invited', 'guardian', '2026-10-10T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL),
-  (5, '2026-09-03T17:00:00.000Z'::timestamptz, 15, 4, NULL, 'ended', 'guardian', '2026-09-03T17:30:00.000Z'::timestamptz, '2026-09-04T11:00:00.000Z'::timestamptz, NULL, NULL, NULL, '2026-09-20T16:00:00.000Z'::timestamptz, 'student');
+INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id", "student_id", "guardian_name", "state", "started_by", "guardian_proved_at", "student_accepted_at", "office_confirmed_at", "office_confirmed_by", "office_check", "ended_at", "invite_ends_at", "ended_by") VALUES
+  (1, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 2, NULL, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL, NULL),
+  (2, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 17, NULL, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL, NULL),
+  (3, '2026-10-08T17:00:00.000Z'::timestamptz, 13, 3, NULL, 'invited', 'guardian', '2026-10-09T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (4, '2026-10-10T17:00:00.000Z'::timestamptz, 14, 4, NULL, 'invited', 'guardian', '2026-10-10T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (5, '2026-09-03T17:00:00.000Z'::timestamptz, 15, 4, NULL, 'ended', 'guardian', '2026-09-03T17:30:00.000Z'::timestamptz, '2026-09-04T11:00:00.000Z'::timestamptz, NULL, NULL, NULL, '2026-09-20T16:00:00.000Z'::timestamptz, NULL, 'student');
 
 INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code", "state", "rate", "tax_data_at", "payout_note") VALUES
   (1, '2026-09-15T09:00:00.000Z'::timestamptz, 16, 'AF-00000001', 'active', 20, NULL, NULL);
@@ -86,23 +86,23 @@ INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code
 INSERT INTO learning_platform_consents ("id", "created_at", "person_id", "purpose", "given_at", "withdrawn_at", "text_version") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 1, 'certificate_name', '2026-09-28T17:10:00.000Z'::timestamptz, NULL, '2');
 
-INSERT INTO learning_platform_courses ("id", "created_at", "client_key", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "owner", "instructor_id", "state", "published_at", "change_notice_at", "retires_on", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "grade_scale", "pass_mark", "places", "waiting_list_on", "reviews_on", "records_sessions", "self_study") VALUES
-  (1, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Portuguese for Newcomers (A1)', NULL, '', NULL, 'A1', 'Portuguese', 'book-open', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
+INSERT INTO learning_platform_courses ("id", "created_at", "client_key", "title", "subtitle", "description", "cover", "level", "subject", "icon", "kind", "open", "free_signup", "credit_able", "owner", "instructor_id", "state", "published_at", "change_notice_at", "retires_on", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "grade_scale", "pass_mark", "places", "waiting_list_on", "reviews_on", "records_sessions", "self_study", "reminder_hours", "questions_waiting", "has_questions", "to_grade", "has_to_grade") VALUES
+  (1, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Portuguese for Newcomers (A1)', NULL, '', NULL, 'A1', 'Portuguese', 'book-open', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
   (2, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Business English Emails', 'Write e-mails at work that are short, polite and clear. 12 lessons, about 4 hours in all.', '## What you''ll learn
 - Subject lines that get read
 - Asking for things politely
 - Saying no, and complaining, without offence
 
 ## What this offer contains
-Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.', NULL, 'B1', 'English', 'mail', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
-  (3, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Meetings in English', 'Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.', '', NULL, 'B1', 'English', 'presentation', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
-  (4, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Pronunciation Lab: English sounds', NULL, '', NULL, 'A2–B2', 'English', 'mic', 'recorded', FALSE, FALSE, TRUE, 'instructor', 9, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
-  (5, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Café Portuguese', 'Six short lessons for ordering in a café. Open to everyone.', '', NULL, 'A1', 'Portuguese', 'message-circle', 'recorded', TRUE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
-  (6, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Spanish Starter', NULL, '', NULL, 'A1', 'Spanish', 'languages', 'recorded', FALSE, TRUE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, 7, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
-  (7, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'B1 Evenings — Term 1', NULL, '', NULL, 'B1', 'English', 'video', 'live_online', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, TRUE, FALSE),
-  (8, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B1 — 2026/27', NULL, '', NULL, 'B1', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'twenty', 10, NULL, FALSE, TRUE, FALSE, FALSE),
-  (9, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B2 — 2026/27', NULL, '', NULL, 'B2', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE),
-  (10, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'German A2 Intensive', NULL, '', NULL, 'A2', 'German', 'languages', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'percent', 60, 12, TRUE, TRUE, FALSE, FALSE);
+Recorded video lessons with captions and transcripts, downloadable exercises, a quiz per module, a certificate of completion. No live classes, no marked work.', NULL, 'B1', 'English', 'mail', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (3, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Meetings in English', 'Run and join meetings in English: agendas, interrupting politely, summing up. 10 lessons.', '', NULL, 'B1', 'English', 'presentation', 'recorded', FALSE, FALSE, TRUE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (4, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Pronunciation Lab: English sounds', NULL, '', NULL, 'A2–B2', 'English', 'mic', 'recorded', FALSE, FALSE, TRUE, 'instructor', 9, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (5, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Café Portuguese', 'Six short lessons for ordering in a café. Open to everyone.', '', NULL, 'A1', 'Portuguese', 'message-circle', 'recorded', TRUE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (6, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Spanish Starter', NULL, '', NULL, 'A1', 'Spanish', 'languages', 'recorded', FALSE, TRUE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, 7, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (7, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'B1 Evenings — Term 1', NULL, '', NULL, 'B1', 'English', 'video', 'live_online', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, TRUE, NULL, 'percent', 60, NULL, FALSE, TRUE, TRUE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (8, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B1 — 2026/27', NULL, '', NULL, 'B1', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'twenty', 10, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (9, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'Teen B2 — 2026/27', NULL, '', NULL, 'B2', 'English', 'school', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'percent', 60, NULL, FALSE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL),
+  (10, '2026-05-04T09:00:00.000Z'::timestamptz, NULL, 'German A2 Intensive', NULL, '', NULL, 'A2', 'German', 'languages', 'in_person', FALSE, FALSE, FALSE, 'school', NULL, 'published', '2026-05-18T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, FALSE, NULL, 'percent', 60, 12, TRUE, TRUE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL);
 
 INSERT INTO learning_platform_course_staff ("id", "course_id", "staff_id", "role", "grades") VALUES
   (1, 1, 5, 'teacher', TRUE),
@@ -875,16 +875,16 @@ INSERT INTO learning_platform_assignments ("id", "created_at", "course_id", "cou
   (3, '2026-10-06T09:00:00.000Z'::timestamptz, 7, NULL, NULL, 'work', 'A complaint e-mail', 'Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.', NULL, '2026-10-15T22:59:00.000Z'::timestamptz, NULL, 20, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, NULL, NULL, FALSE),
   (4, '2026-10-01T09:00:00.000Z'::timestamptz, 7, NULL, NULL, 'peer', 'Unit 3 opinion paragraph', NULL, NULL, '2026-10-08T22:59:00.000Z'::timestamptz, NULL, NULL, 1, 1, NULL, NULL, 'after_close', NULL, FALSE, 2, '2026-10-14T22:59:00.000Z'::timestamptz, FALSE);
 
-INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "course_id", "person_id", "n", "started_at", "ends_at", "extra_time", "handed_in_at", "state", "score", "score_of", "essay_waiting", "copy_hash", "response_id") VALUES
-  (1, '2026-10-11T20:20:00.000Z'::timestamptz, 1, 7, 1, 1, '2026-10-11T20:20:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T20:40:00.000Z'::timestamptz, 'scored', 14, 18, TRUE, NULL, NULL),
-  (2, '2026-10-11T21:10:00.000Z'::timestamptz, 1, 7, 18, 1, '2026-10-10T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T21:10:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL),
-  (3, '2026-10-12T18:30:00.000Z'::timestamptz, 1, 7, 22, 1, '2026-10-11T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-12T18:30:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL);
+INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "course_id", "person_id", "student_name", "n", "started_at", "ends_at", "extra_time", "handed_in_at", "state", "score", "score_of", "essay_waiting", "copy_hash", "response_id") VALUES
+  (1, '2026-10-11T20:20:00.000Z'::timestamptz, 1, 7, 1, NULL, 1, '2026-10-11T20:20:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T20:40:00.000Z'::timestamptz, 'scored', 14, 18, TRUE, NULL, NULL),
+  (2, '2026-10-11T21:10:00.000Z'::timestamptz, 1, 7, 18, NULL, 1, '2026-10-10T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T21:10:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL),
+  (3, '2026-10-12T18:30:00.000Z'::timestamptz, 1, 7, 22, NULL, 1, '2026-10-11T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-12T18:30:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL);
 
-INSERT INTO learning_platform_submissions ("id", "created_at", "assignment_id", "course_id", "person_id", "state", "body", "files", "saved_at", "handed_in_at", "late") VALUES
-  (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, 'draft', 'Dear Sir or Madam,
+INSERT INTO learning_platform_submissions ("id", "created_at", "assignment_id", "course_id", "person_id", "student_name", "state", "body", "files", "saved_at", "handed_in_at", "late") VALUES
+  (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, NULL, 'draft', 'Dear Sir or Madam,
 I am writing to complain about order 4471, which arrived nine days late…', NULL, '2026-10-12T21:05:00.000Z'::timestamptz, NULL, FALSE),
-  (2, '2026-10-12T06:55:00.000Z'::timestamptz, 4, 7, 25, 'handed_in', 'In my opinion, working from home suits some jobs better than others…', NULL, NULL, '2026-10-12T06:55:00.000Z'::timestamptz, FALSE),
-  (3, '2026-10-08T20:15:00.000Z'::timestamptz, 4, 7, 26, 'handed_in', 'In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.', NULL, NULL, '2026-10-08T20:15:00.000Z'::timestamptz, FALSE);
+  (2, '2026-10-12T06:55:00.000Z'::timestamptz, 4, 7, 25, NULL, 'handed_in', 'In my opinion, working from home suits some jobs better than others…', NULL, NULL, '2026-10-12T06:55:00.000Z'::timestamptz, FALSE),
+  (3, '2026-10-08T20:15:00.000Z'::timestamptz, 4, 7, 26, NULL, 'handed_in', 'In my opinion, working from home is better for most people. First, you save time… Second, it is quieter… However, some people feel lonely.', NULL, NULL, '2026-10-08T20:15:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_peer_assignments ("id", "assignment_id", "course_id", "submission_id", "reviewer_id", "due_at") VALUES
   (1, 4, 7, 2, 1, '2026-10-14T22:59:00.000Z'::timestamptz),
@@ -1007,16 +1007,16 @@ INSERT INTO learning_platform_room_members ("id", "room_id", "person_id") VALUES
   (6, 1, 25),
   (7, 1, 28);
 
-INSERT INTO learning_platform_posts ("id", "created_at", "course_id", "lesson_id", "room_id", "parent_id", "person_id", "staff_author", "body", "hidden", "answered_at") VALUES
-  (1, '2026-10-10T17:02:00.000Z'::timestamptz, 7, 86, NULL, NULL, 1, NULL, 'Is "Could you possibly…" too formal for a colleague?', FALSE, '2026-10-10T18:15:00.000Z'::timestamptz),
-  (2, '2026-10-12T07:40:00.000Z'::timestamptz, 7, 86, NULL, NULL, 19, NULL, 'When do we use "would you mind" + -ing?', FALSE, NULL),
-  (3, '2026-10-12T12:12:00.000Z'::timestamptz, 7, 87, NULL, NULL, 28, NULL, 'Can a complaint e-mail start with "Dear team"?', FALSE, NULL),
-  (4, '2026-10-12T20:30:00.000Z'::timestamptz, 7, 83, NULL, NULL, 26, NULL, 'Is "In my humble opinion" OK in an essay?', FALSE, NULL),
-  (5, '2026-10-11T10:05:00.000Z'::timestamptz, 7, NULL, NULL, NULL, 24, NULL, 'Anyone selling a used bike?', TRUE, NULL),
-  (6, '2026-10-10T18:15:00.000Z'::timestamptz, 7, 86, NULL, 1, NULL, 'leonor', 'It is fine for a request that asks a lot. For small things, "Could you…" is enough.', FALSE, NULL),
-  (7, '2026-10-12T08:12:00.000Z'::timestamptz, 7, NULL, 1, NULL, 19, NULL, 'Anyone free Wednesday 18:00 to practise the meeting phrases?', FALSE, NULL),
-  (8, '2026-10-12T09:40:00.000Z'::timestamptz, 7, NULL, 1, NULL, 28, NULL, 'Yes! I can do 18:00.', FALSE, NULL),
-  (9, '2026-10-12T10:02:00.000Z'::timestamptz, 7, NULL, 1, NULL, 1, NULL, 'Me too. I''ll bring the Unit 4 list.', FALSE, NULL);
+INSERT INTO learning_platform_posts ("id", "created_at", "course_id", "lesson_id", "room_id", "parent_id", "person_id", "author_name", "staff_author", "body", "hidden", "answered_at", "waiting") VALUES
+  (1, '2026-10-10T17:02:00.000Z'::timestamptz, 7, 86, NULL, NULL, 1, NULL, NULL, 'Is "Could you possibly…" too formal for a colleague?', FALSE, '2026-10-10T18:15:00.000Z'::timestamptz, NULL),
+  (2, '2026-10-12T07:40:00.000Z'::timestamptz, 7, 86, NULL, NULL, 19, NULL, NULL, 'When do we use "would you mind" + -ing?', FALSE, NULL, NULL),
+  (3, '2026-10-12T12:12:00.000Z'::timestamptz, 7, 87, NULL, NULL, 28, NULL, NULL, 'Can a complaint e-mail start with "Dear team"?', FALSE, NULL, NULL),
+  (4, '2026-10-12T20:30:00.000Z'::timestamptz, 7, 83, NULL, NULL, 26, NULL, NULL, 'Is "In my humble opinion" OK in an essay?', FALSE, NULL, NULL),
+  (5, '2026-10-11T10:05:00.000Z'::timestamptz, 7, NULL, NULL, NULL, 24, NULL, NULL, 'Anyone selling a used bike?', TRUE, NULL, NULL),
+  (6, '2026-10-10T18:15:00.000Z'::timestamptz, 7, 86, NULL, 1, NULL, NULL, 'leonor', 'It is fine for a request that asks a lot. For small things, "Could you…" is enough.', FALSE, NULL, NULL),
+  (7, '2026-10-12T08:12:00.000Z'::timestamptz, 7, NULL, 1, NULL, 19, NULL, NULL, 'Anyone free Wednesday 18:00 to practise the meeting phrases?', FALSE, NULL, NULL),
+  (8, '2026-10-12T09:40:00.000Z'::timestamptz, 7, NULL, 1, NULL, 28, NULL, NULL, 'Yes! I can do 18:00.', FALSE, NULL, NULL),
+  (9, '2026-10-12T10:02:00.000Z'::timestamptz, 7, NULL, 1, NULL, 1, NULL, NULL, 'Me too. I''ll bring the Unit 4 list.', FALSE, NULL, NULL);
 
 INSERT INTO learning_platform_reports ("id", "created_at", "post_id", "reporter_id", "reason", "note", "state") VALUES
   (1, '2026-10-11T11:30:00.000Z'::timestamptz, 5, 23, 'off_topic', NULL, 'decided');
@@ -1024,9 +1024,9 @@ INSERT INTO learning_platform_reports ("id", "created_at", "post_id", "reporter_
 INSERT INTO learning_platform_report_decisions ("id", "created_at", "report_id", "post_id", "decision", "reason", "decided_by") VALUES
   (1, '2026-10-11T13:00:00.000Z'::timestamptz, 1, NULL, 'hidden', 'Off-topic', 'daniel');
 
-INSERT INTO learning_platform_conversations ("id", "created_at", "person_id", "course_id", "subject", "copies_guardian", "state") VALUES
-  (1, '2026-10-12T16:50:00.000Z'::timestamptz, 2, 8, 'Room 4 on Wednesday', TRUE, 'open'),
-  (2, '2026-10-12T09:05:00.000Z'::timestamptz, 2, NULL, 'Your term 1 invoice', TRUE, 'closed');
+INSERT INTO learning_platform_conversations ("id", "created_at", "person_id", "student_name", "course_id", "subject", "copies_guardian", "state") VALUES
+  (1, '2026-10-12T16:50:00.000Z'::timestamptz, 2, NULL, 8, 'Room 4 on Wednesday', TRUE, 'open'),
+  (2, '2026-10-12T09:05:00.000Z'::timestamptz, 2, NULL, NULL, 'Your term 1 invoice', TRUE, 'closed');
 
 INSERT INTO learning_platform_conversation_messages ("id", "created_at", "conversation_id", "from", "staff_author", "body", "read_at") VALUES
   (1, '2026-10-12T09:05:00.000Z'::timestamptz, 2, 'staff', 'rui', 'Your term 1 invoice is paid. Thank you.', '2026-10-12T15:40:00.000Z'::timestamptz),
