@@ -228,9 +228,9 @@ CREATE TABLE learning_platform_courses (
   "records_sessions" BOOLEAN NOT NULL DEFAULT FALSE,
   "self_study" BOOLEAN NOT NULL DEFAULT FALSE,
   "reminder_hours" INTEGER,
-  "questions_waiting" INTEGER NOT NULL,
+  "questions_waiting" INTEGER NOT NULL DEFAULT 0,
   "has_questions" INTEGER NOT NULL,
-  "to_grade" INTEGER NOT NULL,
+  "to_grade" INTEGER NOT NULL DEFAULT 0,
   "has_to_grade" INTEGER NOT NULL
 );
 
@@ -879,7 +879,8 @@ CREATE TABLE learning_platform_rooms (
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "name" VARCHAR(80) NOT NULL,
   "open" BOOLEAN NOT NULL DEFAULT TRUE,
-  "meeting_link" VARCHAR(500)
+  "meeting_link" VARCHAR(500),
+  "members" INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE learning_platform_room_members (
