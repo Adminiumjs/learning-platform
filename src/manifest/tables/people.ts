@@ -65,6 +65,8 @@ export const SETTINGS: Table = table(
     decimal("instructor_share", "Instructors' part of membership money (%)", 2, { default: 50 }),
     // Teen-safe and community switches (D17, Q13).
     bool("peer_review_on", "Peer review", true),
+    // How long before a class or a due date a reminder goes (L2, L6; LA41), unless the course says.
+    int("reminder_hours", "Reminders before a class or a due date (hours)", { default: 24, rules: { validation: { min: 1, max: 72 } } }),
     bool("study_rooms_on", "Study rooms", true),
     bool("reviews_on", "Course reviews", true),
     // The certificate's words (D20): "Certificate of completion" unless the school is entitled to more.
@@ -109,6 +111,8 @@ export const PEOPLE_TABLE: Table = table(
     choice("certificate_name", "Name on a public certificate check", { initials: "Initials", full: "Full name" }, { default: "initials" }),
     // The office's own words about the person (T19b A4): personal, so a role without read_pii sees it masked.
     text("note", 500, "Office note", { ...opt, rules: { personal: true } }),
+    // "Ana S." (LA39): what a row about the person shows to someone who reads no people (an instructor, a classmate).
+    text("short_name", 80, "Short name", { ...opt, rules: { formula: { shortName: "name" } } }),
   ],
   { keyField: "name" },
 );
@@ -141,6 +145,8 @@ export const GUARDIAN_LINKS: Table = table(
     // How the office checked (a code on a letter, handed over in person): what, never the code itself.
     text("office_check", 200, "How the office checked", opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
+    // An invitation not yet active is proved by nobody once this has passed (LA43); the office sets it (O3).
+    at("invite_ends_at", "Invitation ends", opt),
     choice("ended_by", "Ended by", { student: "The student", guardian: "The guardian", office: "The office", age: "Came of age" }, opt),
   ],
   {

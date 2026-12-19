@@ -1,6 +1,7 @@
 /**
  * T17'S MAILS ON A BUILT ADMINIUM, ON EVERY ENGINE: each write a screen makes queues the school's mail to the people it
- * reaches (`src/manifest/mail.ts`), through the engine's producers and `each` (LA19). Nothing is sent: the sample's
+ * reaches (`src/manifest/mail.ts`), through the engine's producers, `each` (LA19) and `staff` (LA42). The mails by the
+ * clock (LA41) are `mail.test.ts`'s: the clock is the engine's own proof. Nothing is sent: the sample's
  * addresses are on `example.com`, which Adminium never sends to; the rows in the outbox are what is checked.
  *
  * A sample row sends no mail (the engine's rule), so every row here is a new one written as the role that makes it.
@@ -43,20 +44,66 @@ describe.skipIf(why !== null)(`T17's mails on a built Adminium${why === null ? `
         await at?.server.stop();
       });
 
-      // Until LA44 a mail's link would stop its row being removed, so these tables queue none (`mail.ts` DELETABLE).
-      it.todo("a timetable change tells Teen B1's members, and Leo's guardian gets a copy (L3; LA44)");
-      it.todo("a teacher's announcement to a class reaches each member, once (L10; LA44)");
-      it.todo("a guardian link the office starts invites the guardian (K3; LA44)");
-      it.todo("marking a student absent tells their guardian, not the student (K2; LA44)");
-
-      it("a timetable change made and taken back leaves no mail behind it (the undo works until LA44 lets a link go)", async () => {
+      it("a timetable change tells Teen B1's members, and Leo's guardian gets a copy (L3)", async () => {
         const office = await at.port("office");
         const teen = (await office.rows("classes")).find((c) => c["name"] === "Teen B1")!;
+        const members = (await office.rows("class_members")).filter((m) => m["class_id"] === teen["id"] && m["left_on"] == null);
         const change = await office.create("timetable_changes", { class_id: teen["id"], on_date: "2026-10-21", kind: "room", room: "Room 4", note: `contract ${engine}` });
-        await new Promise((r) => setTimeout(r, 1000));
-        expect((await (await at.port("owner")).rows("outbox")).filter((r) => String(r["change_id"]) === String(change["id"]))).toEqual([]);
+        const rows = await queued("class_changed", "change_id", change["id"], members.length + 1);
+        expect(rows.length).toBeGreaterThan(members.length);
+        expect(to(rows)).toContain("Leo Santos");
+        expect(to(rows)).toContain("Carla Santos");
+        expect(new Set(rows.map((r) => r["status"]))).toEqual(new Set(["queued"]));
+      });
+
+      it("a timetable change taken back is removed, its mail and all: the mail lets go of the row (LA44)", async () => {
+        const office = await at.port("office");
+        const teen = (await office.rows("classes")).find((c) => c["name"] === "Teen B1")!;
+        const change = await office.create("timetable_changes", { class_id: teen["id"], on_date: "2026-10-22", kind: "room", room: "Room 5", note: `undo ${engine}` });
+        const rows = await queued("class_changed", "change_id", change["id"]);
+        expect(rows.length).toBeGreaterThan(0);
         await office.remove("timetable_changes", change["id"]);
         expect((await office.rows("timetable_changes")).some((c) => c["id"] === change["id"])).toBe(false);
+        const after = (await (await at.port("owner")).rows("outbox")).filter((r) => rows.some((x) => String(x["id"]) === String(r["id"])));
+        expect(after.every((r) => r["change_id"] == null)).toBe(true);
+      });
+
+      it("a teacher's announcement to a class reaches each member once, and their guardians a copy (L10, LA40)", async () => {
+        const teacher = await at.port("teacher");
+        const teen = (await teacher.rows("classes")).find((c) => c["name"] === "Teen B1")!;
+        const members = (await teacher.rows("class_members")).filter((m) => m["class_id"] === teen["id"] && m["left_on"] == null);
+        const a = await teacher.create("announcements", { audience: "class", class_id: teen["id"], course_id: teen["course_id"], title: `Bring your log ${engine}`, body: "Bring your reading log.", sent_at: new Date().toISOString() });
+        const rows = await queued("announcement", "announcement_id", a["id"], members.length + 1);
+        const students = new Set(members.map((m) => String(m["person_id"])));
+        expect(rows.filter((r) => students.has(String(r["person_id"])))).toHaveLength(members.length);
+        expect(to(rows)).toContain("Carla Santos");
+      });
+
+      it("a guardian link the office starts invites the guardian (K3)", async () => {
+        const office = await at.port("office");
+        const guardian = await office.create("people", { name: `Rosa Lima ${engine}`, email: `rosa.${engine}@example.com`, state: "invited" });
+        const link = await office.create("guardian_links", { guardian_id: guardian["id"], student_id: named("Leo Santos")["id"], state: "invited", started_by: "office", invite_ends_at: new Date(Date.now() + 14 * 86_400_000).toISOString() });
+        people = await (await at.port("owner")).rows("people");
+        const rows = await queued("guardian_invite", "guardian_link_id", link["id"]);
+        expect(to(rows)).toEqual([`Rosa Lima ${engine}`]);
+      });
+
+      it("marking a student absent tells their guardian, not the student (K2)", async () => {
+        const teacher = await at.port("teacher");
+        const teen = (await teacher.rows("classes")).find((c) => c["name"] === "Teen B1")!;
+        const session = (await teacher.rows("sessions")).find((s) => s["class_id"] === teen["id"] && s["state"] === "planned")!;
+        const mark = await teacher.create("attendance", { session_id: session["id"], class_id: teen["id"], person_id: named("Leo Santos")["id"], session_at: session["starts_at"], mark: "absent" });
+        const rows = await queued("absence", "attendance_id", mark["id"]);
+        expect(to(rows)).toEqual(["Carla Santos"]);
+      });
+
+      it("a post reported tells the course's teachers, at their own sign-in (T3, LA42)", async () => {
+        const owner = await at.port("owner");
+        const teen = (await owner.rows("courses")).find((c) => c["title"] === "Teen B1 — 2026/27")!;
+        const post = await owner.create("posts", { course_id: teen["id"], person_id: named("Leo Santos")["id"], body: `A question ${engine}` });
+        const report = await owner.create("reports", { post_id: post["id"], reporter_id: named("Aylin Demir")["id"], reason: "rude" });
+        const rows = await queued("post_reported", "report_id", report["id"]);
+        expect(rows.map((r) => r["to_address"])).toContain(`teacher.${engine}@tessera-staff.dev`);
       });
 
       it("a certificate issued tells its holder (L11), and revoking it tells them the reason (T18's revoke)", async () => {

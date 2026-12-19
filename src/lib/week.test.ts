@@ -61,5 +61,9 @@ describe("the weekly summary on a live install (LA10)", () => {
     expect([week.from, week.to, week.present, week.classes, week.grades.map((g) => g.mark)]).toEqual(["2026-10-05", "2026-10-09", 1, 2, [16]]);
     expect(asked.filter((a) => a.includes("records"))).toEqual(["/public/records/learning_platform_attendance_verified?limit=200 for 7", "/public/records/learning_platform_grades_verified?limit=200 for 7"]);
   });
-  it.todo("the Monday mail goes to each active guardian link, and none for an empty week (a mail by the clock to each person: LA41)");
+  it("the Monday mail goes to the guardian of each active link (K4: a mail by the week, LA41)", async () => {
+    const { ALL_PRODUCERS } = await import("../manifest/mail.ts");
+    const monday = ALL_PRODUCERS.filter((p) => p.kind === "guardian_week");
+    expect(monday).toMatchObject([{ every: { table: "guardian_links", day: "monday", where: { column: "state", eq: "active" } }, each: { from: "id", through: [{ table: "guardian_links", to: "guardian_id" }] } }]);
+  });
 });

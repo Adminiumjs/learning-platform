@@ -138,6 +138,7 @@ export const PUBLIC_ACCESS = [
       proofs: { guardian: "guardian_proved_at", student: "student_accepted_at", office: "office_confirmed_at" },
       ended: "ended_at",
       endedBy: "ended_by",
+      expires: "invite_ends_at",
       minor: "minor",
     },
     // S15's private calendar link (LA7): the sessions of the classes the person is in, by class name and time.
@@ -170,6 +171,21 @@ export const PUBLIC_ACCESS = [
     methods: ["GET"],
     select: ["id", "course_id", "class_id", "way", "starts_at", "ends_at", "state", "lessons_done", "lessons_of", "completed_at"],
     ...mine,
+    // S5's free and credit ways (LA36): Adminium writes the enrolment (and the credit), never the browser (D43). A
+    // credit is the learner's own current membership's, within its month; one already there is answered, not doubled.
+    enrol: {
+      target: { column: "course_id", where: [{ column: "state", in: ["published"] }] },
+      values: { state: "active" },
+      at: "starts_at",
+      free: { where: [{ column: "free_signup", in: [true] }], values: { way: "free", written_by: "engine" } },
+      credit: {
+        where: [{ column: "credit_able", in: [true] }],
+        membership: { table: "memberships" },
+        plan: { table: "membership_plans", credits: "credits" },
+        unlocks: { table: "course_unlocks", by: "person_id", target: "course_id", membership: "membership_id", period: "period", where: [{ column: "recalled_at", empty: true }] },
+        values: { way: "credit", written_by: "membership" },
+      },
+    },
   },
   { table: "submissions", methods: ["GET"], select: ["id", "assignment_id", "course_id", "state", "body", "saved_at", "handed_in_at", "late"], ...mine },
   { table: "attempts", methods: ["GET"], select: ["id", "assignment_id", "course_id", "n", "started_at", "ends_at", "handed_in_at", "state", "score", "score_of"], ...mine },

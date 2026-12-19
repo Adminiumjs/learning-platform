@@ -51,17 +51,29 @@ const MARKS: Record<MailKind, Marks> = {
   certificate_revoked: { "{COURSE}": "{{course.title}}", "{CODE}": "{{certificate.code}}", "{REASON}": "{{certificate.revoked_reason}}" },
   report_card: { "{STUDENT}": "{{report_card.person.name}}", "{TERM}": "{{report_card.title}}" },
   absence: { "{STUDENT}": "{{attendance.person.name}}", "{CLASS}": "{{attendance.class.name}}", "{WHEN}": "{{attendance.session_at.date}}, {{attendance.session_at.time}}" },
-  guardian_invite: { "{STUDENT}": "{{guardian_link.student.name}}" },
+  guardian_invite: { "{STUDENT}": "{{guardian_link.student.name}}", "{UNTIL}": "{{guardian_link.invite_ends_at.date}}" },
   approval_asked: { "{STUDENT}": "{{approval.student.name}}", "{COURSE}": "{{course.title}}" },
   seat_invite: { "{COMPANY}": "{{seat_holder.seat.company}}" },
   waiting_place: { "{COURSE}": "{{course.title}}", "{UNTIL}": "{{waiting.offer_ends_at.date}}, {{waiting.offer_ends_at.time}}" },
   application_received: { "{PROGRAMME}": "{{application.programme.title}}" },
   application_decided: { "{PROGRAMME}": "{{application.programme.title}}" },
   post_hidden: { "{COURSE}": "{{course.title}}" },
+  class_tomorrow: { "{CLASS}": "{{session.class.name}}", "{WHEN}": "{{session.starts_at.date}}, {{session.starts_at.time}}" },
+  saved_class_opens: { "{COURSE}": "{{class.course.title}}", "{CLASS}": "{{class.name}}" },
+  work_due: { "{WORK}": "{{assignment.title}}", "{COURSE}": "{{assignment.course.title}}", "{WHEN}": "{{assignment.due_at.date}}, {{assignment.due_at.time}}" },
+  peer_feedback: { "{COURSE}": "{{peer_review.course.title}}" },
+  guardian_week: { "{STUDENT}": "{{guardian_link.student.name}}" },
+  questions_waiting: { "{COURSE}": "{{course.title}}", "{COUNT}": "{{course.questions_waiting}}" },
+  to_grade: { "{COURSE}": "{{course.title}}", "{COUNT}": "{{course.to_grade}}" },
+  post_reported: { "{COURSE}": "{{report.post.course.title}}", "{REASON}": "{{report.reason}}" },
+  course_reviewed: { "{COURSE}": "{{course.title}}" },
 };
 
+/** The kinds that go to staff (LA42): their footer says they teach here. */
+const TO_STAFF = new Set<MailKind>(["questions_waiting", "to_grade", "post_reported", "course_reviewed"]);
+
 /** The kinds a guardian reads about a student (their footer says why). */
-const ABOUT_A_STUDENT: Partial<Record<MailKind, string>> = { absence: "{{attendance.person.name}}", approval_asked: "{{approval.student.name}}" };
+const ABOUT_A_STUDENT: Partial<Record<MailKind, string>> = { absence: "{{attendance.person.name}}", approval_asked: "{{approval.student.name}}", guardian_week: "{{guardian_link.student.name}}" };
 
 export function fillMarks(text: string, kind: MailKind): string {
   return text.replace(/\{[A-Z]+\}/g, (mark) => MARKS[kind][mark] ?? COMMON[mark] ?? mark);
@@ -163,7 +175,14 @@ function blocks(kind: MailKind, w: MailWords): Block[] {
     case "absence":
       return [heading(w.absence.heading), para("body", w.absence.body), button(w.absence.button, page("students"))];
     case "guardian_invite":
-      return [heading(w.guardian_invite.heading), para("body", w.guardian_invite.body), button(w.guardian_invite.button, "{{signInLink}}"), note("note", w.guardian_invite.note)];
+      return [
+        heading(w.guardian_invite.heading),
+        para("body", w.guardian_invite.body),
+        button(w.guardian_invite.button, "{{signInLink}}"),
+        // LA43: an invitation the office gave an end says when it ends.
+        when("guardian_link.invite_ends_at", note("ends", w.guardian_invite.ends)),
+        note("note", w.guardian_invite.note),
+      ];
     case "approval_asked":
       return [heading(w.approval_asked.heading), para("body", w.approval_asked.body), button(w.approval_asked.button, page("students"))];
     case "seat_invite":
@@ -176,6 +195,28 @@ function blocks(kind: MailKind, w: MailWords): Block[] {
       return [heading(w.application_decided.heading), para("body", w.application_decided.body), button(w.application_decided.button, page("account"))];
     case "post_hidden":
       return [heading(w.post_hidden.heading), para("body", w.post_hidden.body)];
+    case "class_tomorrow": {
+      const k = w.class_tomorrow;
+      // D19: a recorded class says so before it meets.
+      return [heading(k.heading), para("body", k.body), when("session.recorded", note("recorded", k.recorded)), button(k.button, page("class"))];
+    }
+    case "saved_class_opens":
+      return [heading(w.saved_class_opens.heading), para("body", w.saved_class_opens.body), button(w.saved_class_opens.button, page("courses/{{class.course_id}}"))];
+    case "work_due":
+      return [heading(w.work_due.heading), para("body", w.work_due.body), button(w.work_due.button, page("work"))];
+    case "peer_feedback":
+      return [heading(w.peer_feedback.heading), para("body", w.peer_feedback.body), button(w.peer_feedback.button, page("work"))];
+    case "guardian_week":
+      return [heading(w.guardian_week.heading), para("body", w.guardian_week.body), button(w.guardian_week.button, page("students"))];
+    // To staff: what waits, and where; they open it on the staff side, which the mail does not link.
+    case "questions_waiting":
+      return [heading(w.questions_waiting.heading), para("body", w.questions_waiting.body)];
+    case "to_grade":
+      return [heading(w.to_grade.heading), para("body", w.to_grade.body)];
+    case "post_reported":
+      return [heading(w.post_reported.heading), para("body", w.post_reported.body)];
+    case "course_reviewed":
+      return [heading(w.course_reviewed.heading), para("body", w.course_reviewed.body)];
   }
 }
 
@@ -184,7 +225,9 @@ function footer(kind: MailKind, w: MailWords): string {
   const why =
     kind === "guardian_invite"
       ? w.whyInvited
-      : kind === "seat_invite"
+      : TO_STAFF.has(kind)
+        ? w.whyStaff
+        : kind === "seat_invite"
         ? w.whySeat
         : ABOUT_A_STUDENT[kind] !== undefined
           ? w.whyGuardian.replace("{STUDENT}", ABOUT_A_STUDENT[kind])

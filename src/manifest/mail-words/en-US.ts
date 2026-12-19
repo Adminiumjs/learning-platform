@@ -18,6 +18,7 @@ export const EN_US = {
   whyGuardian: "Why you got this: you follow {STUDENT} at {SCHOOL} as their guardian.",
   whyInvited: "Why you got this: {SCHOOL} invited you as a guardian.",
   whySeat: "Why you got this: your company gave you a seat.",
+  whyStaff: "Why you got this: you teach at {SCHOOL}.",
   enrolled: {
     subject: "You’re in: {COURSE}",
     preview: "Your place in {COURSE} has begun.",
@@ -186,6 +187,7 @@ export const EN_US = {
     body: "{SCHOOL} invited you as {STUDENT}’s guardian. Prove this is your e-mail with the button; then the school checks with you outside the app before you see anything.",
     button: "Prove my e-mail",
     note: "If you don’t know this student, ignore this e-mail: nothing is shared.",
+    ends: "This invitation ends on {UNTIL}.",
   },
   approval_asked: {
     subject: "{STUDENT} asked to buy {COURSE}",
@@ -226,6 +228,66 @@ export const EN_US = {
     preview: "In {COURSE}.",
     heading: "Your post was hidden",
     body: "The class’s teachers hid your post in {COURSE}. You can edit it and ask again.",
+  },
+  class_tomorrow: {
+    subject: "Tomorrow: {CLASS}",
+    preview: "{WHEN}.",
+    heading: "{CLASS} meets tomorrow",
+    body: "{WHEN}. See you there.",
+    recorded: "This class is recorded. The recording is for the class only.",
+    button: "Open the class",
+  },
+  saved_class_opens: {
+    subject: "A new class of {COURSE}",
+    preview: "{CLASS} is open to join.",
+    heading: "A new class of {COURSE}",
+    body: "You saved {COURSE}. {CLASS} is open to join now.",
+    button: "See the course",
+  },
+  work_due: {
+    subject: "Due tomorrow: {WORK}",
+    preview: "{COURSE}, {WHEN}.",
+    heading: "{WORK} is due tomorrow",
+    body: "{COURSE}. Due {WHEN}. If you have handed it in, there is nothing to do.",
+    button: "Open your work",
+  },
+  peer_feedback: {
+    subject: "A classmate sent you feedback",
+    preview: "{COURSE}.",
+    heading: "You have feedback",
+    body: "A classmate read your work in {COURSE} and sent feedback. Their name is not shown.",
+    button: "Read the feedback",
+  },
+  guardian_week: {
+    subject: "{STUDENT}’s week at {SCHOOL}",
+    preview: "Classes, work due and marks.",
+    heading: "{STUDENT}’s week",
+    body: "Open My students to see {STUDENT}’s classes this week, the work due and the latest marks.",
+    button: "Open My students",
+  },
+  questions_waiting: {
+    subject: "Questions waiting in {COURSE}",
+    preview: "Waiting for an answer: {COUNT}.",
+    heading: "Questions waiting",
+    body: "{COURSE}. Questions waiting for an answer: {COUNT}.",
+  },
+  to_grade: {
+    subject: "Work to mark in {COURSE}",
+    preview: "Handed in, not marked: {COUNT}.",
+    heading: "Work to mark",
+    body: "{COURSE}. Handed in and not marked yet: {COUNT}.",
+  },
+  post_reported: {
+    subject: "A post was reported in {COURSE}",
+    preview: "Reason: {REASON}.",
+    heading: "A post was reported",
+    body: "Someone reported a post in {COURSE}. Reason: {REASON}. Look at it and decide whether it stays.",
+  },
+  course_reviewed: {
+    subject: "{COURSE} was reviewed",
+    preview: "The school looked at your course.",
+    heading: "{COURSE} was reviewed",
+    body: "The school looked at {COURSE}. Open it to see whether it is published or back with you for changes.",
   },
 };
 

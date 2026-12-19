@@ -112,6 +112,13 @@ export const COURSES: Table = table(
     bool("records_sessions", "Live sessions are recorded", false),
     // FernUSG (Q19 A, §4.7; E2): one switch turns off every way to ask or be marked on this course, so it stays self-study.
     bool("self_study", "Self-study only: no questions, no marking", false),
+    // How long before a class or a due date its reminder goes (L2, L6); empty: the school's (LA41).
+    int("reminder_hours", "Reminders before a class or a due date (hours)", { ...opt, rules: { validation: { min: 1, max: 72 } } }),
+    // The morning mails to its teachers (T1, T2; LA42): what waits, counted by Adminium, and whether anything does.
+    int("questions_waiting", "Questions waiting", { rules: { rollup: { from: "posts", via: "course_id", count: true, where: { column: "waiting", eq: 1 } } } }),
+    int("has_questions", "Has questions waiting", { rules: { formula: { if: [{ gt: [{ coalesce: ["questions_waiting", 0] }, 0] }, 1, 0] } } }),
+    int("to_grade", "Work to mark", { rules: { rollup: { from: "submissions", via: "course_id", count: true, where: { column: "state", eq: "handed_in" } } } }),
+    int("has_to_grade", "Has work to mark", { rules: { formula: { if: [{ gt: [{ coalesce: ["to_grade", 0] }, 0] }, 1, 0] } } }),
   ],
   { keyField: "title" },
 );
@@ -330,6 +337,8 @@ export const ATTEMPTS: Table = table(
     fk("assignment_id", "assignments", "Quiz"),
     fk("course_id", "courses", "Course"),
     fk("person_id", "people", "Student"),
+    // The student's short name, kept in step with theirs (LA39): an instructor reads it, never the person (D50).
+    text("student_name", 80, "Student's short name", { ...opt, rules: { copy: { via: "person_id", from: "short_name", mode: "always", follow: true } } }),
     int("n", "Attempt"),
     at("started_at", "Started"),
     // The limit with the student's extra time, fixed at start; the server clock refuses a later hand-in.
@@ -362,6 +371,8 @@ export const SUBMISSIONS: Table = table(
     fk("assignment_id", "assignments", "Assignment"),
     fk("course_id", "courses", "Course"),
     fk("person_id", "people", "Student"),
+    // The student's short name, kept in step with theirs (LA39): an instructor reads it, never the person (D50).
+    text("student_name", 80, "Student's short name", { ...opt, rules: { copy: { via: "person_id", from: "short_name", mode: "always", follow: true } } }),
     choice("state", "Status", { draft: "Draft", handed_in: "Handed in", returned: "Returned", graded: "Graded" }, {
       default: "draft",
       tones: { draft: "neutral", handed_in: "info", returned: "warn", graded: "pos" },

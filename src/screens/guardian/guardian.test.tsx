@@ -101,9 +101,8 @@ describe("P2 A: becoming a guardian", () => {
 });
 
 describe("guardian doors", () => {
-  it("G1, G2 and the week are served on a connected build (LA10); the invitation's page waits on its mail (LA44)", () => {
-    for (const v of ["students", "student", "week"] as const) expect([v, offered(v, "public"), offered(v, "sample")]).toEqual([v, true, true]);
-    expect([offered("invite", "public"), offered("invite", "sample")]).toEqual([false, true]);
+  it("G1, G2, the week and the invitation's page are served on a connected build (LA10; the invitation's mail, LA44)", () => {
+    for (const v of ["students", "student", "week", "invite"] as const) expect([v, offered(v, "public"), offered(v, "sample")]).toEqual([v, true, true]);
     expect(partOffered("student", "absence", "public")).toBe(true);
   });
   it("the invitation's page names no student until the guardian has proved the address", async () => {

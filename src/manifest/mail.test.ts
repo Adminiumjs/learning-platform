@@ -1,6 +1,6 @@
 /**
  * The school's e-mails (P6): every kind has its template in every language the words are written in, the producers fit
- * the engine's 32, every mark a translator writes is expanded, and the mails the comps draw are sent or named as
+ * the engine's 64 (LA40), every mark a translator writes is expanded, and the mails the comps draw are sent or named as
  * waiting.
  */
 import { describe, expect, it } from "vitest";
@@ -19,20 +19,20 @@ describe("the outbox (P6)", () => {
     expect(templates.map((t) => t.key).sort()).toEqual(KINDS.map(templateKey).sort());
     expect(Object.keys(outbox().kinds).sort()).toEqual([...KINDS].sort());
   });
-  it("queues every kind, within the engine's 32 producers", () => {
-    expect(ALL_PRODUCERS.length).toBeLessThanOrEqual(32);
+  it("queues every kind, within the engine's 64 producers and 64 templates (LA40)", () => {
+    expect(ALL_PRODUCERS.length).toBeLessThanOrEqual(64);
+    expect(templates.length).toBeLessThanOrEqual(64);
     expect(new Set(ALL_PRODUCERS.map((p) => p.kind))).toEqual(new Set(KINDS));
   });
-  it("ships only the producers whose rows no role deletes, until LA44 lets a mail's link go of a removed row", () => {
+  it("ships every producer, those on rows staff may delete too: a mail lets go of a removed row (LA44)", () => {
     const deleted = new Set<string>();
     for (const role of (manifest as { roles: { permissions?: string[] }[] }).roles) for (const p of JSON.stringify(role).matchAll(/table:@([a-z_]+):delete/g)) deleted.add(p[1]!);
     // A course with a change notice has learners whose places keep it: it is never removed while a mail names it.
     deleted.delete("courses");
     const heard = new Set(ALL_PRODUCERS.map(sourceOf));
     expect([...DELETABLE].sort()).toEqual([...heard].filter((t) => deleted.has(t)).sort());
-    expect(PRODUCERS.every((p) => !DELETABLE.has(sourceOf(p)))).toBe(true);
-    expect(MAIL_WAITS.LA44).toContain("class_changed");
-    expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(["withdrawal_received", "withdrawal_outcome", "course_changes", "member_welcome", "member_failed", "member_ending", "member_ended", "member_lapsed", "member_trial_soon", "member_price", "certificate", "certificate_revoked"]));
+    expect(PRODUCERS).toEqual(ALL_PRODUCERS);
+    expect(PRODUCERS.some((p) => DELETABLE.has(sourceOf(p)) && p.kind === "class_changed")).toBe(true);
   });
   it("is service mail: a class change reaches a student on the do-not-email list", () => {
     expect(new Set(Object.values(outbox().classes))).toEqual(new Set(["service"]));
@@ -82,7 +82,27 @@ describe("who each mail reaches", () => {
   it("a seat: the address the buyer typed, capped a day", () => {
     expect(of("seat_invite")).toMatchObject([{ recipient: { column: "email" }, dailyCap: 200 }]);
   });
-  it("names the mails that wait on the engine, each by its ask", () => {
-    expect(Object.keys(MAIL_WAITS)).toEqual(["LA44", "LA40", "LA41", "LA42"]);
+  it("names the one mail that still waits: the office's digest (T7)", () => {
+    expect(Object.keys(MAIL_WAITS)).toEqual(["T7"]);
+  });
+  it("past 32 producers (LA40): a classmate's feedback to the work's author (L8), a saved course's new class (L5), guardians' copies of an announcement (L10)", () => {
+    expect(of("peer_feedback").map(path)).toEqual(["peer_assignment_id>peer_assignments.submission_id>submissions.person_id"]);
+    expect(of("saved_class_opens").map(path)).toEqual(["course_id>saved_courses.person_id"]);
+    expect(of("announcement").map(path)).toContain("class_id>class_members.person_id>guardian_links.guardian_id");
+    expect(of("announcement").map(path)).toContain("course_id>enrolments.person_id>guardian_links.guardian_id");
+  });
+  it("by the clock (LA41): a class the day before (L2), work the day before it is due (L6), the guardian's Monday (K4)", () => {
+    expect(of("class_tomorrow")).toMatchObject([{ before: { table: "sessions", at: "starts_at", lead: { at: "17:00" } } }]);
+    expect(of("class_tomorrow").map(path)).toEqual(["class_id>class_members.person_id"]);
+    expect(of("work_due")).toMatchObject([{ before: { table: "assignments", at: "due_at" } }]);
+    expect(of("work_due").map(path)).toEqual(["course_id>enrolments.person_id"]);
+    expect(of("guardian_week")).toMatchObject([{ every: { table: "guardian_links", day: "monday", at: "07:00", where: { column: "state", eq: "active" } } }]);
+  });
+  it("to staff (LA42): each morning a course's teachers and instructor hear what waits (T1, T2); a report its teachers (T3); a review the instructor (T4)", () => {
+    const to = (kind: string) => of(kind).map((p) => ("staff" in p ? JSON.stringify(p.staff) : "none"));
+    for (const kind of ["questions_waiting", "to_grade", "post_reported", "course_reviewed"]) expect(to(kind).every((s) => s !== "none" && s.includes('"column":"user_id"')), kind).toBe(true);
+    expect(to("questions_waiting").some((s) => s.includes("course_staff"))).toBe(true);
+    expect(to("questions_waiting").some((s) => s.includes("instructor_id"))).toBe(true);
+    expect(to("post_reported")[0]).toContain('"from":"post_id"');
   });
 });

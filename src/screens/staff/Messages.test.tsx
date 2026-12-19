@@ -113,10 +113,9 @@ describe("E10 Announcements", () => {
     expect(out).toContain("Teen B1 — 2026/27");
     expect(out).toContain("Mon 12 Oct, 17:50");
   });
-  it("the announcement's e-mail goes to each member of its class, course or year (`each`, LA19; T17; ships with LA44)", () => {
+  it("the announcement's e-mail goes to each member of its class, course or year, and the guardians of a class or course a copy (`each`, LA19; LA40, LA44)", () => {
     const hops = ALL_PRODUCERS.filter((x) => x.kind === "announcement").map((x) => ("each" in x ? x.each.through.map((h) => h.table).join(">") : ""));
-    expect(hops).toEqual(["class_members", "enrolments", "classes>class_members"]);
+    expect(hops).toEqual(["class_members", "enrolments", "class_members>guardian_links", "enrolments>guardian_links", "classes>class_members"]);
   });
-  it.todo("the guardians of the students an announcement reaches get a copy (a 33rd producer: LA40)");
   it.todo("students and guardians read announcements on their side (a public entry for announcements: T14's S7 notices)");
 });

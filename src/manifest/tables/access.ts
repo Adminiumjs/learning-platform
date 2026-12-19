@@ -312,10 +312,16 @@ export const POSTS: Table = table(
     fk("room_id", "rooms", "Room", true),
     fk("parent_id", "posts", "Answer to", true),
     fk("person_id", "people", "Written by", true),
+    // The author's short name (LA39): a classmate (S9) and an instructor read it, never the person.
+    text("author_name", 80, "Author's short name", { ...opt, rules: { copy: { via: "person_id", from: "short_name", mode: "always", follow: true } } }),
     staffColumn("staff_author", "Written by staff"),
     longText("body", "Text", false),
     bool("hidden", "Hidden", false),
     at("answered_at", "Answered", opt),
+    // A learner's question still waiting for its answer (T1): a thread's first post in the course's talk, not hidden.
+    int("waiting", "Waiting for an answer", {
+      rules: { formula: { if: [{ and: [{ isNull: "parent_id" }, { isNull: "room_id" }, { isNull: "answered_at" }, { isNull: "staff_author" }, { eq: ["hidden", false] }] }, 1, 0] } },
+    }),
   ],
 );
 
@@ -379,6 +385,8 @@ export const CONVERSATIONS: Table = table(
     id,
     createdAt,
     fk("person_id", "people", "With"),
+    // The student's short name, kept in step with theirs (LA39): an instructor reads it, never the person (D50).
+    text("student_name", 80, "Student's short name", { ...opt, rules: { copy: { via: "person_id", from: "short_name", mode: "always", follow: true } } }),
     fk("course_id", "courses", "Course", true),
     text("subject", 140, "Subject"),
     // A staff message to a minor copies the guardian or the office (D17, SP15).

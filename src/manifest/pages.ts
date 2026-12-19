@@ -95,7 +95,7 @@ const SPECS: PageSpec[] = [
   },
   page("enrolments", "Enrolments", "office", "user-check", 2, "enrolments", [ref("person_id"), ref("course_id"), ref("class_id"), sel("way"), when("starts_at"), when("ends_at"), sel("state")]),
   page("applications", "Applications", "office", "file-input", 3, "applications", [ref("person_id"), ref("programme_id"), ref("term_id"), sel("state")]),
-  page("guardians", "Guardian links", "office", "shield", 4, "guardian_links", [ref("guardian_id"), ref("student_id"), sel("state"), sel("started_by"), when("guardian_proved_at"), when("student_accepted_at"), when("office_confirmed_at"), f("office_check")], { module: "school" }),
+  page("guardians", "Guardian links", "office", "shield", 4, "guardian_links", [ref("guardian_id"), ref("student_id"), sel("state"), sel("started_by"), when("guardian_proved_at"), when("student_accepted_at"), when("office_confirmed_at"), f("office_check"), when("invite_ends_at")], { module: "school" }),
   page("terms", "Terms", "office", "calendar-range", 5, "terms", [title("name"), f("school_year"), day("starts_on"), day("ends_on")]),
   page("timetable", "Timetable", "office", "table", 6, "timetable_slots", [ref("class_id"), sel("weekday"), f("starts"), f("ends"), f("room")]),
   page("absences", "Absence notes", "office", "calendar-x", 7, "absence_notes", [ref("person_id"), ref("guardian_id"), day("from_on"), day("to_on"), sel("reason"), f("note")], { module: "school" }),
