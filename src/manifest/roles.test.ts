@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROLES } from "./roles.ts";
+import { TABLES } from "./tables.ts";
 
 type Role = { key: string; permissions: string[]; limits?: Record<string, { rows?: Record<string, unknown> }> };
 const role = (key: string) => ROLES.find((r) => r.key === key) as unknown as Role;
@@ -60,6 +61,20 @@ describe("what no role may do", () => {
       for (const t of ["settings", "staff"]) {
         for (const a of ["create", "update", "delete"]) expect(r.permissions, `${r.key} ${a} ${t}`).not.toContain(`table:@${t}:${a}`);
       }
+    }
+  });
+});
+
+describe("what Adminium works out, nobody writes", () => {
+  // A copy kept in step is not a lock (`copy.mode: "always"`): a copied short name (LA39) or a course's state on its
+  // lessons (T19b A6) stays Adminium's only if no role may write it.
+  it("every role that updates a table with a copy names what it writes, and never a copy, formula, rollup or stamp", () => {
+    const workedOut = (table: string, column: string) =>
+      Object.keys((TABLES.find((t) => t.ref === table)?.columns.find((c) => c.ref === column)?.rules ?? {}) as Record<string, unknown>).some((r) => ["copy", "formula", "rollup", "stamp"].includes(r));
+    const copied = TABLES.filter((t) => t.columns.some((c) => ((c.rules ?? {}) as Record<string, unknown>)["copy"] !== undefined)).map((t) => t.ref);
+    for (const r of ROLES as unknown as { key: string; permissions: string[]; limits?: Record<string, { writable?: string[] }> }[]) {
+      for (const t of copied) if (r.permissions.includes(`table:@${t}:update`)) expect(r.limits?.[t]?.writable, `${r.key} ${t}`).toBeDefined();
+      for (const [t, l] of Object.entries(r.limits ?? {})) for (const c of l.writable ?? []) expect(workedOut(t, c), `${r.key} writes ${t}.${c}`).toBe(false);
     }
   });
 });

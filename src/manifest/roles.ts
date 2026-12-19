@@ -236,7 +236,7 @@ const ASSISTANT_PERMISSIONS = [
   ...pages("classes", "sessions", "submissions", "grades", "attendance", "posts"),
 ];
 
-export const ROLES = [
+const WRITTEN_ROLES = [
   {
     key: "teacher",
     // Every staff role signs in with a second factor (Q24, LA23): Adminium sends the person to enrol one.
@@ -355,3 +355,27 @@ export const ROLES = [
     limits: MEMBER_LIMITS,
   },
 ];
+
+/**
+ * The columns Adminium works out (a copy, a formula, a rollup, a stamp) are nobody's to write: a copy kept in step is
+ * not a lock (`copy.mode: "always"` copies again only when its source moves), so a role that updates a table whole
+ * writes everything but those (a copied short name stays the copied name, LA39; a course's state on its lessons stays
+ * the course's, T19b A6). A role that names its own `writable` is held to that list.
+ */
+const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp"]);
+const WRITABLE = new Map(
+  TABLES.map((t) => [
+    t.ref,
+    t.columns.filter((c) => c.role !== "pk" && c.role !== "created_at" && !Object.keys((c.rules ?? {}) as Record<string, unknown>).some((r) => WORKED_OUT.has(r))).map((c) => c.ref),
+  ]),
+);
+const COPIED = new Set(TABLES.filter((t) => t.columns.some((c) => ((c.rules ?? {}) as Record<string, unknown>)["copy"] !== undefined)).map((t) => t.ref));
+
+export const ROLES = WRITTEN_ROLES.map((role) => {
+  const limits: Record<string, Record<string, unknown>> = { ...((role as { limits?: Record<string, Record<string, unknown>> }).limits ?? {}) };
+  for (const table of COPIED) {
+    if (!role.permissions.includes(`table:@${table}:update`) || limits[table]?.["writable"] !== undefined) continue;
+    limits[table] = { ...limits[table], writable: WRITABLE.get(table)! };
+  }
+  return { ...role, limits };
+});
