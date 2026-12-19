@@ -74,7 +74,8 @@ describe("the sample's enrolments (S5s)", () => {
 describe("S5 Enrol", () => {
   it("a recorded course asks the digital start-now question, unticked, and says the VAT", () => {
     const out = enrol("Business English Emails", { kind: "offer", offerId: offerOf("Business English Emails") });
-    expect(out).toContain("I want to start now. I understand that I lose my right to withdraw once I start.");
+    // The legal kit's words (rc.19): the consent to start, and the knowing loss of the right, both said.
+    expect(out).toContain("I agree that you start giving me the digital content before my 14-day withdrawal period ends. I know that I lose my right of withdrawal once you start.");
     expect(out).not.toMatch(/type="checkbox"[^>]*checked/);
     expect(out).toContain("Total, VAT 23% included");
   });
