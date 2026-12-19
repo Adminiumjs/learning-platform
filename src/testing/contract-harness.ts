@@ -189,6 +189,11 @@ export class Caller {
     return secret;
   }
 
+  /** What a browser signed in as this caller sends with a request: its session cookie, and its CSRF token on a write. */
+  sessionHeaders(method = "GET"): Record<string, string> {
+    return { ...(this.cookie === "" ? {} : { cookie: this.cookie }), ...(this.csrf === "" || method.toUpperCase() === "GET" ? {} : { "x-adminium-csrf": this.csrf }) };
+  }
+
   /** A `fetch` that goes to this server as this caller, for a same-origin client (the staff port's session transport). */
   fetcher(): typeof fetch {
     return (async (input: RequestInfo | URL, init: RequestInit = {}) => {

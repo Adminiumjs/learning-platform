@@ -30,6 +30,17 @@ describe("O6's reading", () => {
   });
 });
 
+describe("O6's monthly check on the sample (the demo)", () => {
+  it("ticks every month the sample took money in: Earnings heard each payment", async () => {
+    const port = sampleStaff("beatriz");
+    const e = earningsOf(port)!;
+    const months = new Set((await port.rows("payments")).filter((p) => p["voided"] !== true).map((p) => String(p["paid_at"]).slice(0, 7)));
+    expect(months.size).toBeGreaterThan(1);
+    for (const month of months) expect(e.checked, month).toContain(month);
+    expect(e.differs ?? {}).toEqual({});
+  });
+});
+
 describe("O6's writes, on the sample", () => {
   it("issues October's statement, pays it in two steps, then refuses a second payout", () => {
     const port = sampleStaff("beatriz");

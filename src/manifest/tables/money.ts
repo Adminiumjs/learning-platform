@@ -112,9 +112,10 @@ export const PAYMENTS: Table = table(
     // Recorded by the office (D4).
     text("recorded_by", 120, "Recorded by", { ...opt, rules: stampWho }),
     bool("voided", "Voided", false),
-    // What the payment hands the Earnings ledger (D48), copied from its purchase: the course, its name, the referrer's
-    // code, and the VAT in this payment by the rate frozen at sale.
+    // What the payment hands the Earnings ledger (D48), copied from its purchase: the course (or, for a bundle, the
+    // offer), its name, the referrer's code, and the VAT in this payment by the rate frozen at sale.
     fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "purchase_id", from: "course_id" } } }),
+    fk("offer_id", "offers", "Offer sold", true, { rules: { copy: { via: "purchase_id", from: "offer_id" } } }),
     text("label", 140, "Sold", { ...opt, rules: { copy: { via: "purchase_id", from: "offer_title" } } }),
     text("referral_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "purchase_id", from: "affiliate_code" } } }),
     // The rate frozen at the sale: the purchase's; a membership's month takes the school's rate when it is paid.
@@ -146,6 +147,16 @@ export const PAYMENTS: Table = table(
         post: { on: { create: true } },
         only: { column: "course_id", set: true },
         map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "course_id", label: "label", code: "referral_code" },
+      },
+      {
+        // A bundle's (an offer of no one course): a sale of the offer, so a month's lines still equal its payments.
+        id: "bundle-sale",
+        into: { addOn: "earnings", ledger: "earnings", action: "sale" },
+        needs: EARNINGS,
+        post: { on: { create: true } },
+        only: { column: "offer_id", set: true },
+        unlessSet: "course_id",
+        map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "offer_id", label: "label", code: "referral_code" },
       },
       {
         id: "membership-sale",

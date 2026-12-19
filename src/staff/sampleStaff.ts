@@ -99,7 +99,9 @@ function sampleEarnings(): SampleExtra["earnings"] {
     lines,
     shares: (D.LEDGER.shares as S[]).map((s) => ({ member: s.member, month: s.month, gross: s.gross / 100, part: s.part / 100, total: s.total, lessons: { kofi: s.kofiLessons }, amounts: { kofi: s.kofiAmount / 100 } })),
     statements: (D.STATEMENTS as { no: string; payee: string; month: string; issued: string; kind: string; amount: number }[]).map((s) => ({ ...s, amount: s.amount / 100 })),
-    checked: ["2026-09"],
+    // The sample stands for an install where Earnings heard every payment (each a sale of its course, bundle or plan):
+    // every month the sample took money in reads checked.
+    checked: [...new Set(["2026-09", ...(sampleRows()["payments"] ?? []).filter((p) => p["voided"] !== true && typeof p["paid_at"] === "string").map((p) => String(p["paid_at"]).slice(0, 7))])].sort(),
     rule: "50% of the member's payment, net of VAT and the provider fee, shared by completed lessons.",
   };
 }

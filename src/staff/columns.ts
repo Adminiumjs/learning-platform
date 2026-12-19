@@ -69,7 +69,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   conversation_messages: {id:"n",created_at:"t",conversation_id:"n",read_at:"t"},
   reviews_seen: {id:"n",course_id:"n",created_at:"t"},
   purchases: {id:"n",created_at:"t",buyer_id:"n",learner_id:"n",offer_id:"n",price:"n",net:"n",vat:"n",vat_rate:"n",parts:"n",parts_paid:"n",start_now_at:"t",affiliate_id:"n",approval_id:"n",course_id:"n"},
-  payments: {id:"n",created_at:"t",purchase_id:"n",period_id:"n",amount:"n",part:"n",paid_at:"t",fee:"n",refunded:"n",voided:"b",course_id:"n",vat_rate:"n",vat:"n",plan_id:"n"},
+  payments: {id:"n",created_at:"t",purchase_id:"n",period_id:"n",amount:"n",part:"n",paid_at:"t",fee:"n",refunded:"n",voided:"b",course_id:"n",vat_rate:"n",vat:"n",plan_id:"n",offer_id:"n"},
   money_events: {id:"n",created_at:"t",payment_id:"n",amount:"n",at:"t"},
   withdrawals: {id:"n",created_at:"t",purchase_id:"n",person_id:"n",received_at:"t",refund_by:"t",sessions_had:"n",sessions_of:"n",kept:"n",refund:"n",refunded_at:"t"},
   referrals: {id:"n",created_at:"t",affiliate_id:"n",person_id:"n",purchase_id:"n",payable_at:"t"},

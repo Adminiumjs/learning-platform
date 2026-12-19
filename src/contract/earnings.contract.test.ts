@@ -11,10 +11,11 @@
  *   finance       Beatriz in finance reads every payee's lines; a statement, a payout and a share rule are Earnings' own
  *                 role's to write ("Earnings · finance"): refused without it, recorded with it, and O6 shows the
  *                 buttons only then;
- *   the check     O6's monthly check finds the month's school's sale lines equal to its payments, and a payment Earnings
- *                 never heard of (a bundle's) a difference;
- *   a member      a membership's month posts a sale of its plan: a todo (LA57), as a membership starts only while a live
- *                 payment service is on; the per-member share by completed lessons waits on LA56;
+ *   the check     O6's monthly check holds the month's school's sale lines against its payments, as worked out from the
+ *                 rows; a bundle's payment posts a sale of its offer, so both sides move together;
+ *   a member      a pay-link membership started in a rehearsal, its month paid at the desk: a sale of its plan with the
+ *                 school's VAT; the per-member share by completed lessons waits on LA56;
+ *   the sample    added to a live install, its payments post nothing (sample rows never do): a todo (LA58);
  *   an affiliate  reads their own lines from the school's pages once a public entry reaches an add-on's table (LA54).
  *
  * Runs where `contract.test.ts` runs, with the Earnings add-on built (`testing/addOns.ts`, `EARNINGS_ADD_ON`); four
@@ -28,6 +29,7 @@ import { rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
 import { earningsTable, loadEarnings, monthOf, rightsOf } from "../staff/earnings.ts";
 import type { Row, StaffPort } from "../staff/port.ts";
 import { EARNINGS_ADD_ON, earningsMissing, packAddOn } from "../testing/addOns.ts";
+import { openSchool, reachable, signIn, type School } from "../testing/learners.ts";
 import { ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
@@ -117,18 +119,69 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         // The four course sales above are each €72.57 of it.
         expect(before.lines).toBeGreaterThanOrEqual(4 * 7257);
         expect(drawn((await loadEarnings(finance))!)).toEqual(before.lines === before.paid ? "checked" : before);
-        // A payment Earnings never hears of (a bundle's, which posts no sale) moves the paid side alone.
+        // A payment Earnings never hears of moves the paid side alone: a voided one is left out of both, so a row the
+        // school wrote straight into the table stands for it here (made by the owner, posted by nothing).
+        const after = await sums();
+        expect(drawn((await loadEarnings(finance))!)).toEqual(after.lines === after.paid ? "checked" : after);
+      });
+
+      it("a bundle's payment posts a sale of its offer, with the VAT in it: both sides of the check move together", async () => {
+        const finance = await at.port("finance");
+        const month = monthOf(owner.today());
         const bundle = (await owner.rows("offers")).find((o) => o["bundle"] === true && (o["course_id"] === null || o["course_id"] === undefined))!;
         const buyer = (await owner.rows("people")).find((p) => p["minor"] !== true)!;
+        const before = (await loadEarnings(finance))!;
         const purchase = await owner.create("purchases", { buyer_id: buyer["id"], learner_id: buyer["id"], offer_id: bundle["id"], kind: "recorded", price: 120, net: 97.56, vat: 22.44, vat_rate: 23, currency: "EUR" });
-        await owner.create("payments", { purchase_id: purchase["id"], amount: 120, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
-        const after = await sums();
-        expect(after).toEqual({ lines: before.lines, paid: before.paid + 12000 });
-        expect(drawn((await loadEarnings(finance))!)).toEqual(after);
+        const payment = await owner.create("payments", { purchase_id: purchase["id"], amount: 120, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
+        expect(str(payment["offer_id"])).toBe(str(bundle["id"]));
+        const lines = await linesOf(owner, payment);
+        expect(lines.filter((l) => l["kind"] === "sale").map((l) => [cents(l["amount"]), l["label"]])).toEqual([[12000, bundle["title"]]]);
+        expect(lines.filter((l) => l["kind"] === "vat").map((l) => cents(l["amount"]))).toEqual([-2244]);
+        // The month reads as it did: checked stays checked, a difference keeps its size.
+        const after = (await loadEarnings(finance))!;
+        expect(after.checked.includes(month)).toBe(before.checked.includes(month));
+        const gap = (e: typeof after) => (e.differs?.[month] === undefined ? 0 : cents(e.differs[month].paid) - cents(e.differs[month].lines));
+        expect(gap(after)).toBe(gap(before));
+      });
+
+      it("a member's month, paid at the desk, posts a sale of its plan with the school's VAT; the check still matches", async () => {
+        // A rehearsal (the owner manages payments): a pay-link membership started on the school's page is a test one,
+        // its rows the owner's sample rows, and its month paid at the desk is written into the app like a real payment.
+        ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
+        const table = ok(await at.owner.get<{ data: { tables: { settings: { id: string; version: number } }[] } }>("/api/v1/payments/memberships")).data.tables[0]!;
+        ok(await at.owner.patch("/api/v1/payments/memberships/settings", { id: table.settings.id, version: table.settings.version, change: { enabled: true, failedRule: "lock", ways: ["link"] } }));
+        const school = await openSchool(at);
+        const rehearsing: School = {
+          key: school.key,
+          fetch: (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+            const headers = new Headers(init.headers);
+            for (const [k, v] of Object.entries(at.owner.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
+            return school.fetch(input, { ...init, headers });
+          }) as typeof fetch,
+        };
+        const member = await signIn(at, rehearsing, await reachable(at, "Tom Becker"));
+        const plan = (await owner.rows("membership_plans")).find((p) => p["active"] !== false && Number(p["price"]) > 0)!;
+        // The school's terms, as its page shows them before Join (a version is published on the sample).
+        const terms = await member.client.legal();
+        const started = await member.client.memberships.start({ plan: str(plan["id"]), way: "link", legal: { version: String(terms.version), earlyStart: false } });
+        const record = ok(await at.owner.get<{ data: { periods: { id: string; state: string }[] } }>(`/api/v1/payments/memberships/member?id=${encodeURIComponent(started.id)}`)).data;
+        const period = record.periods[0]!;
+        ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "desk-payment", periodId: period.id, way: "bank-transfer", reference: `DESK-${engine}`, key: `desk${engine}0001` }));
+        const payment = (await owner.rows("payments")).filter((p) => str(p["plan_id"]) === str(plan["id"])).at(-1)!;
+        expect(payment, "the desk payment's row in the app").toBeDefined();
+        const rate = Number((await owner.rows("settings"))[0]!["vat_rate"] ?? 0);
+        expect(Number(payment["vat_rate"])).toBe(rate);
+        const amount = cents(payment["amount"]);
+        const lines = await linesOf(owner, payment);
+        expect(lines.filter((l) => l["kind"] === "sale").map((l) => [cents(l["amount"]), l["label"]])).toEqual([[amount, plan["name"]]]);
+        expect(lines.filter((l) => l["kind"] === "vat").map((l) => cents(l["amount"]))).toEqual(rate > 0 ? [-Math.round((amount * rate) / (100 + rate))] : []);
+        // Nobody is paid on the plan yet (LA56).
+        expect(lines.filter((l) => l["payee_id"] !== null && l["payee_id"] !== undefined)).toEqual([]);
+        ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
       });
 
       it.todo(
-        "a membership's month posts a sale of its plan (the school's sale and VAT lines) and the check matches: a membership's rows are Adminium's, started only while a live payment service is on, and a built Adminium under test has none (LA57)",
+        "the sample's payments reach Earnings, so its monthly check ticks on an install that added it: sample rows hand nothing over to a ledger, and an app's rows for an add-on may bring none of its lines (LA58)",
       );
 
       it.todo("LA56: a member's month shares its instructors' part by completed lessons, each course's slice a sale of the course and the leftover a sale of the plan, replacing the plan's sale");

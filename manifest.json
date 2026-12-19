@@ -16643,6 +16643,28 @@
             }
           },
           {
+            "ref": "offer_id",
+            "type": "fk",
+            "references": "offers",
+            "label": {
+              "en-US": "Offer sold",
+              "de-DE": "Verkauftes Angebot",
+              "fr-FR": "Offre vendue",
+              "da-DK": "Solgt tilbud",
+              "cs-CZ": "Prodaná nabídka",
+              "ar-EG": "العرض المباع",
+              "zh-CN": "售出的商品",
+              "zh-TW": "售出的商品"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "offer_id"
+              }
+            }
+          },
+          {
             "ref": "label",
             "type": "text",
             "maxLength": 140,
@@ -16831,6 +16853,35 @@
               "currency": "currency",
               "on": "paid_at",
               "what": "course_id",
+              "label": "label",
+              "code": "referral_code"
+            }
+          },
+          {
+            "id": "bundle-sale",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "sale"
+            },
+            "needs": "earnings",
+            "post": {
+              "on": {
+                "create": true
+              }
+            },
+            "only": {
+              "column": "offer_id",
+              "set": true
+            },
+            "unlessSet": "course_id",
+            "map": {
+              "amount": "amount",
+              "vat": "vat",
+              "fee": "fee",
+              "currency": "currency",
+              "on": "paid_at",
+              "what": "offer_id",
               "label": "label",
               "code": "referral_code"
             }
