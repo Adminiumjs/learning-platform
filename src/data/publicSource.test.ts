@@ -196,7 +196,10 @@ describe("the public source's lesson and talk (slice 4)", () => {
         { id: 1, course_id: 3, lesson_id: null, room_id: null, parent_id: null, person_id: 9, author_name: "Hugo M.", body: "When is the test?", created_at: "2026-10-12T10:00:00Z" },
         { id: 2, course_id: 3, lesson_id: null, room_id: null, parent_id: 1, person_id: null, staff_author: "u1", body: "Friday.", created_at: "2026-10-12T11:00:00Z" },
         { id: 3, course_id: 3, lesson_id: null, room_id: 5, parent_id: null, person_id: 7, author_name: "Aylin D.", body: "Hi room", created_at: "2026-10-12T12:00:00Z" },
+        // Her own, hidden: a fake client has no config, so `posts#mine` reads this same list.
+        { id: 4, course_id: 3, lesson_id: null, room_id: null, parent_id: null, author_name: "Aylin D.", body: "Off topic", hidden: true, created_at: "2026-10-12T13:00:00Z" },
       ],
+      report_decisions: [{ id: 1, post_id: 4, decision: "hidden", reason: "Off-topic" }],
       rooms: [{ id: 5, course_id: 3, name: "Room A", open: true, meeting_link: null, members: 4 }],
       room_members: [{ id: 1, room_id: 5, person_id: 7 }],
     };
@@ -205,6 +208,7 @@ describe("the public source's lesson and talk (slice 4)", () => {
     const port = publicSource(fakeClient({ list, create }));
     const [q] = await port.posts("3", "class");
     expect(q).toMatchObject({ id: "1", by: "Hugo M.", mine: false, body: "When is the test?", answer: { by: "", role: "teacher", body: "Friday." } });
+    expect((await port.posts("3", "class")).find((p) => p.id === "4")).toMatchObject({ mine: true, hidden: { reason: "Off-topic" } });
     expect(await port.rooms()).toMatchObject([{ id: "5", name: "Room A", members: 4, posts: [{ id: "3", by: "Aylin D.", mine: true }] }]);
     await port.ask("3", null, "?");
     await port.reply("1", "Thanks");

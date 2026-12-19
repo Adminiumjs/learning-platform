@@ -366,6 +366,16 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await refusal(priyanka.port.report(other.id, "rude", ""))).not.toBe("allowed");
         }, 180_000);
 
+        it("a hidden post is read by its author alone, with the reason the teachers gave (D18)", async () => {
+          const b1 = str(course("B1 Evenings — Term 1")["id"]);
+          const omar = await as("Omar Benali");
+          const hidden = (await omar.port.posts(b1, "class")).filter((p) => p.mine && p.hidden !== null);
+          expect(hidden.map((p) => p.hidden)).toEqual([{ reason: "Off-topic" }]);
+          const aylin = await as("Aylin Demir");
+          expect((await aylin.port.posts(b1, "class")).some((p) => p.id === hidden[0]!.id)).toBe(false);
+          expect(await refusal(aylin.client.get("report_decisions", "1"))).not.toBe("allowed");
+        }, 180_000);
+
         it("a holder's study room: its members counted, never named, and the learner's own post", async () => {
           const aylin = await as("Aylin Demir");
           const [room] = await aylin.port.rooms();

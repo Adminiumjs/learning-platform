@@ -4,7 +4,7 @@
  * "held"`). What the session reads is what the server lets it: a course the learner does not hold has no rows here.
  *
  * People are named by the short name a row keeps (`author_name`, LA39), never read from their own row; the school
- * answers as the school. A hidden post is read by nobody through these doors.
+ * answers as the school. A hidden post is read only by its author, with the decision's reason (`posts#mine`).
  */
 import type { PublicClient } from "@adminiumjs/public-client";
 
@@ -85,7 +85,16 @@ export function liveTalk(client: PublicClient, now: () => number = Date.now): Ta
     workItems,
     posts: async (courseId, kind): Promise<Post[]> => {
       const who = await me();
-      const [talk, lessons, modules] = await Promise.all([rows(client, "posts"), rows(client, "lessons").catch(() => [] as Row[]), rows(client, "modules").catch(() => [] as Row[])]);
+      const [shown, own, decisions, lessons, modules] = await Promise.all([
+        rows(client, "posts"),
+        rows(client, "posts#mine").catch(() => [] as Row[]),
+        rows(client, "report_decisions").catch(() => [] as Row[]),
+        rows(client, "lessons").catch(() => [] as Row[]),
+        rows(client, "modules").catch(() => [] as Row[]),
+      ]);
+      // The learner's own hidden posts, which only they read, beside everything the talk shows.
+      const hiddenMine = own.filter((p) => p["hidden"] === true).map((p): Row => ({ ...p, person_id: who }));
+      const talk = [...shown.filter((x) => !hiddenMine.some((p) => id(p["id"]) === id(x["id"]))), ...hiddenMine];
       return talk
         .filter((p) => id(p["course_id"]) === courseId && p["parent_id"] == null && p["room_id"] == null && (kind === "lesson" ? p["lesson_id"] != null : p["lesson_id"] == null))
         .sort(byTime)
@@ -101,19 +110,19 @@ export function liveTalk(client: PublicClient, now: () => number = Date.now): Ta
             lessonId: lesson === undefined ? null : id(lesson["id"]),
             lesson: lesson === undefined ? null : `${(str(unit?.["title"]) ?? "").split(" · ")[0]!} · ${str(lesson["title"]) ?? ""}`,
             body: str(p["body"]) ?? "",
-            hidden: null,
+            hidden: p["hidden"] === true ? { reason: str(decisions.find((d) => id(d["post_id"]) === id(p["id"]) && d["decision"] !== "kept")?.["reason"]) } : null,
             // The school answers as the school: a member of staff is not named on the learner's side.
             answer: answer === undefined ? null : { by: named(answer), role: str(answer["staff_author"]) !== null ? "teacher" : null, body: str(answer["body"]) ?? "", at: String(answer["created_at"]) },
           };
         });
     },
     ask: async (courseId, lessonId, body) => {
-      await client.create("posts", { course_id: courseId, ...(lessonId === null ? {} : { lesson_id: lessonId }), body });
+      await client.create("posts#mine", { course_id: courseId, ...(lessonId === null ? {} : { lesson_id: lessonId }), body });
     },
     reply: async (postId, body) => {
       const p = (await rows(client, "posts")).find((x) => id(x["id"]) === postId);
       if (p === undefined) throw new SignInError("other");
-      await client.create("posts", { course_id: p["course_id"], parent_id: postId, ...(p["lesson_id"] == null ? {} : { lesson_id: p["lesson_id"] }), ...(p["room_id"] == null ? {} : { room_id: p["room_id"] }), body });
+      await client.create("posts#mine", { course_id: p["course_id"], parent_id: postId, ...(p["lesson_id"] == null ? {} : { lesson_id: p["lesson_id"] }), ...(p["room_id"] == null ? {} : { room_id: p["room_id"] }), body });
     },
     report: async (postId, reason, note) => {
       await client.create("reports", { post_id: postId, reason, ...(note.trim() === "" ? {} : { note: note.trim().slice(0, 500) }) });
@@ -138,12 +147,12 @@ export function liveTalk(client: PublicClient, now: () => number = Date.now): Ta
     postToRoom: async (roomId, body) => {
       const room = (await rows(client, "rooms")).find((r) => id(r["id"]) === roomId);
       if (room === undefined) throw new SignInError("other");
-      await client.create("posts", { course_id: room["course_id"], room_id: roomId, body });
+      await client.create("posts#mine", { course_id: room["course_id"], room_id: roomId, body });
     },
     // S16: asking the teacher during a class is a question in the course's talk.
     askLive: async (sessionId, text) => {
       const s = await client.get<Row>("sessions", sessionId);
-      await client.create("posts", { course_id: s["course_id"], body: text });
+      await client.create("posts#mine", { course_id: s["course_id"], body: text });
     },
     workList: workItems,
     work: async (assignmentId): Promise<WorkView> => {

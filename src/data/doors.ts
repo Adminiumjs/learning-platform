@@ -37,6 +37,9 @@ export const VARIANTS: Record<string, Variant> = {
   // The identity entry signs in; the second is the person's own details to write.
   people: { has: ["minor"] },
   "people#details": { lacks: ["minor"] },
+  // A held course's talk, and the learner's own posts with the hidden ones (LA35).
+  posts: { lacks: ["hidden"] },
+  "posts#mine": { has: ["hidden"] },
   // The catalogue anyone reads, and the courses the learner holds (LA35).
   courses: { has: ["description"] },
   "courses#held": { lacks: ["description"] },

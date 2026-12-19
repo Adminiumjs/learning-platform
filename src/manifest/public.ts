@@ -337,8 +337,19 @@ export const PUBLIC_ACCESS = [
     filters: [{ column: "hidden", op: "eq", value: false }],
     ...heldBy(),
   },
-  // A learner's own question, reply or room post, on a course they hold.
-  { table: "posts", methods: ["POST"], select: ["id", "course_id", "body"], writable: ["course_id", "lesson_id", "room_id", "parent_id", "body"], ...mine, ...heldBy() },
+  // A learner's own question, reply or room post, on a course they hold; and their own posts read back, a hidden one
+  // with it (S9: only its author sees it, with the reason).
+  {
+    table: "posts",
+    name: "mine",
+    methods: ["GET", "POST"],
+    select: ["id", "course_id", "lesson_id", "room_id", "parent_id", "author_name", "body", "hidden", "created_at"],
+    writable: ["course_id", "lesson_id", "room_id", "parent_id", "body"],
+    ...mine,
+    ...heldBy(),
+  },
+  // Why a post of the learner's own was hidden (D18): the decision's reason, never who reported it.
+  { table: "report_decisions", methods: ["GET"], select: ["id", "post_id", "decision", "reason"], level: "verified", visibleWith: { table: "posts", via: "post_id", entry: "mine" } },
   // "Report a post" (D18): the reporter is never named to the author; one post read through the course's talk.
   {
     table: "reports",
