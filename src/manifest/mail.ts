@@ -37,8 +37,8 @@
  *   course_reviewed       an instructor's course is approved or sent back: the instructor (T4)
  *
  * Not this app's to send: the sign-in code (Adminium's, A1), a payment's receipt (Adminium's payable receipt, B2),
- * invoices and credit notes (the Invoices add-on's, B6, K7), a payout (the Earnings add-on's, T6). Waiting
- * (`MAIL_WAITS`): the office's daily digest (T7), whose counts cross tables and have no row to sit on.
+ * invoices and credit notes (the Invoices add-on's, B6, K7), a payout (the Earnings add-on's, T6). The office's daily
+ * summary (T7) is not the outbox's: it is a digest rule by the clock (`digest.ts`, LA51).
  */
 import { setting } from "./columns.ts";
 
@@ -271,11 +271,8 @@ export const DELETABLE = new Set([
 /** The producers this release ships: every one (LA40: past 32; LA44: a mail lets go of a removed row). */
 export const PRODUCERS = ALL_PRODUCERS;
 
-/** Mails that wait, by what they wait on. */
-export const MAIL_WAITS = {
-  /** The office's daily digest (T7): its counts cross tables, and no row holds them to be read by the clock. */
-  T7: ["office_digest (T7)"],
-} as const;
+/** Mails that wait, by what they wait on: none. The office's daily summary (T7) is a digest rule (`digest.ts`, LA51). */
+export const MAIL_WAITS = {} as const;
 
 /** The outbox section of the manifest. */
 export function outbox() {

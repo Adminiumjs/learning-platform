@@ -15,7 +15,7 @@ const templates = emailTemplates();
 const texts = (value: unknown): string[] => (typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(texts) : typeof value === "object" && value !== null ? Object.values(value).flatMap(texts) : []);
 
 describe("the outbox (P6)", () => {
-  it("has a template for every kind, and a kind for every template", () => {
+  it("has a template for every kind, and a kind for every template (the office's summary is its rule's)", () => {
     expect(templates.map((t) => t.key).sort()).toEqual(KINDS.map(templateKey).sort());
     expect(Object.keys(outbox().kinds).sort()).toEqual([...KINDS].sort());
   });
@@ -82,8 +82,8 @@ describe("who each mail reaches", () => {
   it("a seat: the address the buyer typed, capped a day", () => {
     expect(of("seat_invite")).toMatchObject([{ recipient: { column: "email" }, dailyCap: 200 }]);
   });
-  it("names the one mail that still waits: the office's digest (T7)", () => {
-    expect(Object.keys(MAIL_WAITS)).toEqual(["T7"]);
+  it("names no mail that waits: the office's summary (T7) is a digest rule (LA51)", () => {
+    expect(Object.keys(MAIL_WAITS)).toEqual([]);
   });
   it("past 32 producers (LA40): a classmate's feedback to the work's author (L8), a saved course's new class (L5), guardians' copies of an announcement (L10)", () => {
     expect(of("peer_feedback").map(path)).toEqual(["peer_assignment_id>peer_assignments.submission_id>submissions.person_id"]);
