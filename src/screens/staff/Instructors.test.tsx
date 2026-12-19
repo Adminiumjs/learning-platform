@@ -19,8 +19,8 @@ describe("O4's reading", () => {
   });
   it("keeps only the share rules in force", async () => {
     const d = await loadInstructors(sampleStaff("head"));
-    expect(rulesInForce(d.shareRules, "2026-10-13T12:00:00.000Z")).toHaveLength(1);
-    expect(rulesInForce([{ ...d.shareRules[0]!, until_at: "2026-10-01T00:00:00.000Z" }], "2026-10-13T12:00:00.000Z")).toHaveLength(0);
+    expect(rulesInForce(d.rules, "2026-10-13")).toHaveLength(1);
+    expect(rulesInForce([{ ...d.rules[0]!, to_on: "2026-10-01" }], "2026-10-13")).toHaveLength(0);
   });
   it("plans a hand-over, leaving what the receiver already teaches", async () => {
     const d = await loadInstructors(sampleStaff("rui"));
@@ -41,15 +41,18 @@ describe("O4's writes", () => {
     expect(await review(port, c!, true)).toMatchObject({ state: "published" });
     await expect(review(sampleStaff("rui"), c!, true)).rejects.toThrow();
   });
-  it("a share changes from now: the old rule ends, a new one starts", async () => {
-    const port = sampleStaff("head");
-    const [rule] = await port.rows("share_rules");
+  it("a share changes from today in Earnings: the old rule ends yesterday, a new one starts", async () => {
+    // Earnings' rules are written by its own "Earnings · finance" role: the owner (who installed it) and Beatriz hold it.
+    const port = sampleStaff("ines");
+    const [rule] = await port.rows("earnings/rules");
     await expect(setShare(port, rule!, "120", t)).rejects.toThrow("A share is a percent from 0 to 100.");
     const next = await setShare(port, rule!, "55", t);
-    expect(next).toMatchObject({ percent: 55, course_id: rule!["course_id"], staff_id: rule!["staff_id"] });
-    const rows = await port.rows("share_rules");
-    expect(rows.find((r) => r["id"] === rule!["id"])!["until_at"]).not.toBeNull();
-    expect(rulesInForce(rows, new Date(Date.now() + 1000).toISOString()).map((r) => Number(r["percent"]))).toEqual([55]);
+    expect(next).toMatchObject({ percent: 55, payee_id: rule!["payee_id"], applies_table: rule!["applies_table"], applies_row: rule!["applies_row"], from_on: port.today() });
+    const rows = await port.rows("earnings/rules");
+    expect(rows.find((r) => r["id"] === rule!["id"])!["to_on"]).toBe("2026-10-12");
+    expect(rulesInForce(rows, port.today()).map((r) => Number(r["percent"]))).toEqual([55]);
+    // The head reads the rules and writes none of them.
+    await expect(setShare(sampleStaff("head"), rule!, "40", t)).rejects.toThrow();
   });
   it("hands Marta's class to Tomás", async () => {
     const port = sampleStaff("rui");

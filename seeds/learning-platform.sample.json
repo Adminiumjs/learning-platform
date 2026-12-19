@@ -10786,26 +10786,6 @@
       ]
     },
     {
-      "ref": "share_rules",
-      "rows": [
-        {
-          "course_id": {
-            "@ref": "course:c4"
-          },
-          "staff_id": {
-            "@ref": "staff:kofi"
-          },
-          "percent": 50,
-          "basis": "net",
-          "from_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "00:00"
-          }
-        }
-      ]
-    },
-    {
       "ref": "referrals",
       "rows": [
         {

@@ -1528,5 +1528,6 @@
   "e10.guardianMany": "zákonní zástupci ({n})",
   "e8.course": "Kurz",
   "e8.allCourses": "Všechny moje kurzy",
-  "o3.addressNote": "Nová e-mailová adresa u kteréhokoli z nich vrátí propojení do stavu pozváno: zákonný zástupce ověří novou adresu a vy to znovu zkontrolujete."
+  "o3.addressNote": "Nová e-mailová adresa u kteréhokoli z nich vrátí propojení do stavu pozváno: zákonný zástupce ověří novou adresu a vy to znovu zkontrolujete.",
+  "o6.byEarningsRole": "Vyúčtování, výplaty, opravy a pravidla podílů zapisuje v Odměnách ten, kdo má jejich roli „Earnings · finance“."
 }

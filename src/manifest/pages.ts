@@ -106,7 +106,6 @@ const SPECS: PageSpec[] = [
   page("purchases", "Purchases", "money", "shopping-bag", 1, "purchases", [f("ref"), ref("buyer_id"), ref("learner_id"), ref("offer_id"), sel("kind"), cash("price"), sel("state")]),
   page("payments", "Payments", "money", "credit-card", 2, "payments", [ref("purchase_id"), cash("amount"), sel("method"), when("paid_at"), f("payment_ref")]),
   page("withdrawals", "Withdrawals", "money", "undo-2", 3, "withdrawals", [ref("purchase_id"), ref("person_id"), when("received_at"), when("refund_by"), sel("kind"), cash("kept"), cash("refund"), sel("state")]),
-  page("shares", "Share rules", "money", "percent", 4, "share_rules", [ref("course_id"), ref("staff_id"), num("percent"), when("from_at"), when("until_at")]),
   page("affiliates", "Affiliates", "money", "link", 5, "affiliates", [ref("person_id"), f("code"), sel("state"), num("rate")]),
   // Memberships (O10): what a plan opens, and the members Adminium keeps in step.
   page("membership-plans", "Membership plans", "money", "badge-percent", 6, "membership_plans", [title("name"), cash("price"), sel("period"), num("period_count"), sel("covers"), num("credits"), sel("content_kind"), num("trial_days"), toggle("active")]),

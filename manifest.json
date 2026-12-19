@@ -246,6 +246,21 @@
           "zh-CN": "折扣码和礼品卡",
           "zh-TW": "折扣碼與禮品卡"
         }
+      },
+      {
+        "key": "earnings",
+        "range": "^1.0.49",
+        "checked": false,
+        "reason": {
+          "en-US": "Instructors' and affiliates' shares, statements and payouts",
+          "de-DE": "Anteile, Abrechnungen und Auszahlungen für Lehrende und Affiliates",
+          "fr-FR": "Parts, relevés et versements des formateurs et des affiliés",
+          "da-DK": "Underviseres og affiliates andele, opgørelser og udbetalinger",
+          "cs-CZ": "Podíly, vyúčtování a výplaty lektorů a affiliate partnerů",
+          "ar-EG": "حصص المدرّبين والمسوّقين بالعمولة وكشوفهم ومدفوعاتهم",
+          "zh-CN": "讲师和推广者的分成、结算单与付款",
+          "zh-TW": "講師與推廣者的分成、結算單與付款"
+        }
       }
     ],
     "features": [
@@ -279,6 +294,22 @@
         },
         "requires": [
           "forms"
+        ]
+      },
+      {
+        "id": "earnings",
+        "label": {
+          "en-US": "Shares and payouts",
+          "de-DE": "Anteile und Auszahlungen",
+          "fr-FR": "Parts et versements",
+          "da-DK": "Andele og udbetalinger",
+          "cs-CZ": "Podíly a výplaty",
+          "ar-EG": "الحصص والمدفوعات",
+          "zh-CN": "分成与付款",
+          "zh-TW": "分成與付款"
+        },
+        "requires": [
+          "earnings"
         ]
       }
     ]
@@ -2350,6 +2381,27 @@
               "zh-TW": "付款方式"
             },
             "nullable": true
+          },
+          {
+            "ref": "payee_id",
+            "type": "int",
+            "label": {
+              "en-US": "Earnings payee",
+              "de-DE": "Empfänger in Einnahmen Dritter",
+              "fr-FR": "Bénéficiaire dans Rémunérations",
+              "da-DK": "Modtager i Honorarer",
+              "cs-CZ": "Příjemce v Odměnách",
+              "ar-EG": "المستفيد في المستحقات",
+              "zh-CN": "收益分成收款人",
+              "zh-TW": "收益分成收款人"
+            },
+            "nullable": true,
+            "rules": {
+              "addOnLink": {
+                "addOn": "earnings",
+                "table": "payees"
+              }
+            }
           }
         ],
         "states": {
@@ -2809,9 +2861,35 @@
               "zh-TW": "付款方式"
             },
             "nullable": true
+          },
+          {
+            "ref": "payee_id",
+            "type": "int",
+            "label": {
+              "en-US": "Earnings payee",
+              "de-DE": "Empfänger in Einnahmen Dritter",
+              "fr-FR": "Bénéficiaire dans Rémunérations",
+              "da-DK": "Modtager i Honorarer",
+              "cs-CZ": "Příjemce v Odměnách",
+              "ar-EG": "المستفيد في المستحقات",
+              "zh-CN": "收益分成收款人",
+              "zh-TW": "收益分成收款人"
+            },
+            "nullable": true,
+            "rules": {
+              "addOnLink": {
+                "addOn": "earnings",
+                "table": "payees"
+              }
+            }
           }
         ],
-        "keyField": "name"
+        "keyField": "name",
+        "belongs": [
+          {
+            "column": "user_id"
+          }
+        ]
       },
       {
         "ref": "courses",
@@ -15972,6 +16050,72 @@
             "nullable": true
           },
           {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course sold",
+              "de-DE": "Verkaufter Kurs",
+              "fr-FR": "Cours vendu",
+              "da-DK": "Solgt kursus",
+              "cs-CZ": "Prodaný kurz",
+              "ar-EG": "الدورة المباعة",
+              "zh-CN": "售出的课程",
+              "zh-TW": "售出的課程"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "offer_id",
+                "from": "course_id"
+              }
+            }
+          },
+          {
+            "ref": "offer_title",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Offer at sale",
+              "de-DE": "Angebot beim Kauf",
+              "fr-FR": "Offre à la vente",
+              "da-DK": "Tilbud ved køb",
+              "cs-CZ": "Nabídka při prodeji",
+              "ar-EG": "العرض عند البيع",
+              "zh-CN": "售出时的方案",
+              "zh-TW": "售出時的方案"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "offer_id",
+                "from": "title"
+              }
+            }
+          },
+          {
+            "ref": "affiliate_code",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Affiliate's code",
+              "de-DE": "Code des Affiliates",
+              "fr-FR": "Code de l’affilié",
+              "da-DK": "Affiliatens kode",
+              "cs-CZ": "Kód affiliate partnera",
+              "ar-EG": "كود المسوّق بالعمولة",
+              "zh-CN": "推广者代码",
+              "zh-TW": "推廣者代碼"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "affiliate_id",
+                "from": "code"
+              }
+            }
+          },
+          {
             "ref": "state",
             "type": "enum",
             "enum": [
@@ -16475,12 +16619,173 @@
               "zh-CN": "已作废",
               "zh-TW": "已作廢"
             }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course sold",
+              "de-DE": "Verkaufter Kurs",
+              "fr-FR": "Cours vendu",
+              "da-DK": "Solgt kursus",
+              "cs-CZ": "Prodaný kurz",
+              "ar-EG": "الدورة المباعة",
+              "zh-CN": "售出的课程",
+              "zh-TW": "售出的課程"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "course_id"
+              }
+            }
+          },
+          {
+            "ref": "label",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Sold",
+              "de-DE": "Verkauft",
+              "fr-FR": "Vendu",
+              "da-DK": "Solgt",
+              "cs-CZ": "Prodáno",
+              "ar-EG": "المُباع",
+              "zh-CN": "售出内容",
+              "zh-TW": "售出內容"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "offer_title"
+              }
+            }
+          },
+          {
+            "ref": "referral_code",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Affiliate's code",
+              "de-DE": "Code des Affiliates",
+              "fr-FR": "Code de l’affilié",
+              "da-DK": "Affiliatens kode",
+              "cs-CZ": "Kód affiliate partnera",
+              "ar-EG": "كود المسوّق بالعمولة",
+              "zh-CN": "推广者代码",
+              "zh-TW": "推廣者代碼"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "affiliate_code"
+              }
+            }
+          },
+          {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT rate (%)",
+              "de-DE": "MwSt.-Satz (%)",
+              "fr-FR": "Taux de TVA (%)",
+              "da-DK": "Momssats (%)",
+              "cs-CZ": "Sazba DPH (%)",
+              "ar-EG": "نسبة ضريبة القيمة المضافة (%)",
+              "zh-CN": "增值税税率（%）",
+              "zh-TW": "增值稅率（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "vat_rate"
+              }
+            }
+          },
+          {
+            "ref": "vat",
+            "type": "money",
+            "label": {
+              "en-US": "VAT in it",
+              "de-DE": "Enthaltene MwSt.",
+              "fr-FR": "TVA incluse",
+              "da-DK": "Moms heraf",
+              "cs-CZ": "DPH v tom",
+              "ar-EG": "الضريبة المضمّنة",
+              "zh-CN": "其中增值税",
+              "zh-TW": "其中營業稅"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  {
+                    "mul": [
+                      "amount",
+                      {
+                        "coalesce": [
+                          "vat_rate",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      100,
+                      {
+                        "coalesce": [
+                          "vat_rate",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
           }
         ],
         "keyField": "ref",
         "keep": {
           "law": "tax"
-        }
+        },
+        "postings": [
+          {
+            "id": "sale",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "sale"
+            },
+            "needs": "earnings",
+            "post": {
+              "on": {
+                "create": true
+              }
+            },
+            "only": {
+              "column": "course_id",
+              "set": true
+            },
+            "map": {
+              "amount": "amount",
+              "vat": "vat",
+              "fee": "fee",
+              "currency": "currency",
+              "on": "paid_at",
+              "what": "course_id",
+              "label": "label",
+              "code": "referral_code"
+            }
+          }
+        ]
       },
       {
         "ref": "money_events",
@@ -16777,7 +17082,29 @@
         ],
         "keep": {
           "law": "tax"
-        }
+        },
+        "postings": [
+          {
+            "id": "event",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "event"
+            },
+            "needs": "earnings",
+            "post": {
+              "on": {
+                "create": true
+              }
+            },
+            "map": {
+              "kind": "kind",
+              "amount": "amount",
+              "at": "at",
+              "payment": "payment_id"
+            }
+          }
+        ]
       },
       {
         "ref": "withdrawals",
@@ -17098,165 +17425,6 @@
             "refused": []
           }
         }
-      },
-      {
-        "ref": "share_rules",
-        "label": {
-          "en-US": "Share rule",
-          "de-DE": "Anteilsregel",
-          "fr-FR": "Règle de partage",
-          "da-DK": "Andelsregel",
-          "cs-CZ": "Pravidlo podílu",
-          "ar-EG": "قاعدة الحصة",
-          "zh-CN": "分成规则",
-          "zh-TW": "分潤規則"
-        },
-        "labelPlural": {
-          "en-US": "Share rules",
-          "de-DE": "Anteilsregeln",
-          "fr-FR": "Règles de partage",
-          "da-DK": "Andelsregler",
-          "cs-CZ": "Pravidla podílů",
-          "ar-EG": "قواعد الحصص",
-          "zh-CN": "分成规则",
-          "zh-TW": "分潤規則"
-        },
-        "columns": [
-          {
-            "ref": "id",
-            "type": "int",
-            "role": "pk"
-          },
-          {
-            "ref": "created_at",
-            "type": "timestamptz",
-            "role": "created_at",
-            "default": "now",
-            "label": {
-              "en-US": "Created",
-              "de-DE": "Erstellt",
-              "fr-FR": "Créé",
-              "da-DK": "Oprettet",
-              "cs-CZ": "Vytvořeno",
-              "ar-EG": "تاريخ الإنشاء",
-              "zh-CN": "创建时间",
-              "zh-TW": "建立時間"
-            }
-          },
-          {
-            "ref": "course_id",
-            "type": "fk",
-            "references": "courses",
-            "label": {
-              "en-US": "Course",
-              "de-DE": "Kurs",
-              "fr-FR": "Cours",
-              "da-DK": "Kursus",
-              "cs-CZ": "Kurz",
-              "ar-EG": "الدورة",
-              "zh-CN": "课程",
-              "zh-TW": "課程"
-            }
-          },
-          {
-            "ref": "staff_id",
-            "type": "fk",
-            "references": "staff",
-            "label": {
-              "en-US": "Paid to",
-              "de-DE": "Bezahlt an",
-              "fr-FR": "Payé à",
-              "da-DK": "Betalt til",
-              "cs-CZ": "Vyplaceno komu",
-              "ar-EG": "مدفوع إلى",
-              "zh-CN": "收款人",
-              "zh-TW": "收款人"
-            }
-          },
-          {
-            "ref": "percent",
-            "type": "decimal",
-            "scale": 2,
-            "label": {
-              "en-US": "Share (%)",
-              "de-DE": "Anteil (%)",
-              "fr-FR": "Part (%)",
-              "da-DK": "Andel (%)",
-              "cs-CZ": "Podíl (%)",
-              "ar-EG": "الحصة (%)",
-              "zh-CN": "分成比例（%）",
-              "zh-TW": "分潤（%）"
-            }
-          },
-          {
-            "ref": "basis",
-            "type": "enum",
-            "enum": [
-              "net"
-            ],
-            "label": {
-              "en-US": "Share of",
-              "de-DE": "Anteil von",
-              "fr-FR": "Part de",
-              "da-DK": "Andel af",
-              "cs-CZ": "Podíl z",
-              "ar-EG": "حصة من",
-              "zh-CN": "分成对象",
-              "zh-TW": "分潤對象"
-            },
-            "default": "net",
-            "rules": {
-              "enumLabels": {
-                "labels": {
-                  "net": {
-                    "en-US": "Net of VAT and the provider's fee",
-                    "de-DE": "Netto ohne MwSt. und Anbietergebühr",
-                    "fr-FR": "Net de TVA et des frais du prestataire",
-                    "da-DK": "Efter moms og udbyderens gebyr",
-                    "cs-CZ": "Bez DPH a poplatku poskytovatele",
-                    "ar-EG": "الصافي بعد ضريبة القيمة المضافة ورسوم مزوّد الخدمة",
-                    "zh-CN": "扣除增值税和服务商手续费后的净额",
-                    "zh-TW": "扣除增值稅與金流服務手續費後的淨額"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "ref": "from_at",
-            "type": "timestamptz",
-            "label": {
-              "en-US": "From",
-              "de-DE": "Von",
-              "fr-FR": "De",
-              "da-DK": "Fra",
-              "cs-CZ": "Od",
-              "ar-EG": "من",
-              "zh-CN": "开始",
-              "zh-TW": "開始"
-            }
-          },
-          {
-            "ref": "until_at",
-            "type": "timestamptz",
-            "label": {
-              "en-US": "Until",
-              "de-DE": "Bis",
-              "fr-FR": "Jusqu'au",
-              "da-DK": "Indtil",
-              "cs-CZ": "Do",
-              "ar-EG": "حتى",
-              "zh-CN": "至",
-              "zh-TW": "直到"
-            },
-            "nullable": true
-          }
-        ],
-        "belongs": [
-          {
-            "via": "course_id"
-          }
-        ]
       },
       {
         "ref": "referrals",
@@ -21536,63 +21704,6 @@
       }
     },
     {
-      "ref": "lp-shares",
-      "template": "page-crud",
-      "title": {
-        "key": "mft.lp.shares",
-        "fallback": "Share rules"
-      },
-      "titles": {
-        "de-DE": "Anteilsregeln",
-        "fr-FR": "Règles de partage",
-        "da-DK": "Andelsregler",
-        "cs-CZ": "Pravidla podílů",
-        "ar-EG": "قواعد الحصص",
-        "zh-CN": "分成规则",
-        "zh-TW": "分潤規則"
-      },
-      "nav": {
-        "group": "money",
-        "icon": "percent",
-        "order": 4
-      },
-      "bindings": {
-        "rows": "share_rules"
-      },
-      "config": {
-        "form": {
-          "v": 2,
-          "sections": [
-            {
-              "id": "s1",
-              "fields": [
-                {
-                  "column": "course_id",
-                  "control": "reference"
-                },
-                {
-                  "column": "staff_id",
-                  "control": "reference"
-                },
-                {
-                  "column": "percent",
-                  "control": "number"
-                },
-                {
-                  "column": "from_at",
-                  "control": "datetime"
-                },
-                {
-                  "column": "until_at",
-                  "control": "datetime"
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
       "ref": "lp-affiliates",
       "template": "page-crud",
       "title": {
@@ -22775,7 +22886,6 @@
         "table:@course_staff:read",
         "table:@enrolments:read",
         "table:@progress:read",
-        "table:@share_rules:read",
         "table:@modules:read",
         "table:@modules:create",
         "table:@modules:update",
@@ -22825,6 +22935,121 @@
         "page:@lp-assignments:view",
         "page:@lp-posts:view",
         "page:@forms:view"
+      ],
+      "tables": [
+        {
+          "addOn": "earnings",
+          "table": "payees",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "staff",
+                  "column": "payee_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "earnings",
+          "table": "rules",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "staff",
+                  "column": "payee_id",
+                  "via": "payee_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "earnings",
+          "table": "lines",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "staff",
+                  "column": "payee_id",
+                  "via": "payee_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "earnings",
+          "table": "statements",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "staff",
+                  "column": "payee_id",
+                  "via": "payee_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "earnings",
+          "table": "payouts",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "staff",
+                  "column": "payee_id",
+                  "via": "payee_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "earnings",
+          "table": "corrections",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "staff",
+                  "column": "payee_id",
+                  "via": "payee_id"
+                }
+              }
+            }
+          }
+        }
       ],
       "limits": {
         "courses": {
@@ -23131,13 +23356,6 @@
           }
         },
         "progress": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            }
-          }
-        },
-        "share_rules": {
           "rows": {
             "read": {
               "reach": "own"
@@ -23501,7 +23719,6 @@
         "table:@payments:read",
         "table:@money_events:read",
         "table:@withdrawals:read",
-        "table:@share_rules:read",
         "table:@referrals:read",
         "table:@outbox:read",
         "table:@membership_plans:read",
@@ -23612,6 +23829,22 @@
         "page:@lp-outbox:view",
         "page:@lp-memberships:view"
       ],
+      "tables": [
+        {
+          "addOn": "earnings",
+          "table": "payees",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "rules",
+          "actions": [
+            "read"
+          ]
+        }
+      ],
       "limits": {
         "memberships": {
           "writable": [
@@ -23715,7 +23948,6 @@
         "table:@payments:read",
         "table:@money_events:read",
         "table:@withdrawals:read",
-        "table:@share_rules:read",
         "table:@referrals:read",
         "table:@outbox:read",
         "table:@membership_plans:read",
@@ -23728,9 +23960,6 @@
         "table:@payments:update",
         "table:@withdrawals:create",
         "table:@withdrawals:update",
-        "table:@share_rules:create",
-        "table:@share_rules:update",
-        "table:@share_rules:delete",
         "table:@referrals:create",
         "table:@referrals:update",
         "table:@affiliates:create",
@@ -23751,7 +23980,6 @@
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
-        "page:@lp-shares:view",
         "page:@lp-affiliates:view",
         "page:@lp-seats:view",
         "page:@lp-people:view",
@@ -23759,10 +23987,101 @@
         "page:@lp-memberships:view",
         "page:@lp-membership-plans:view"
       ],
+      "tables": [
+        {
+          "addOn": "earnings",
+          "table": "payees",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "rules",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "lines",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "statements",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "payouts",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "corrections",
+          "actions": [
+            "read"
+          ]
+        }
+      ],
       "limits": {
         "memberships": {
           "writable": [
             "staff_note"
+          ]
+        },
+        "purchases": {
+          "writable": [
+            "client_key",
+            "ref",
+            "buyer_id",
+            "learner_id",
+            "offer_id",
+            "kind",
+            "refund_rule",
+            "price",
+            "net",
+            "vat",
+            "vat_rate",
+            "tax_class",
+            "currency",
+            "parts",
+            "parts_paid",
+            "buyer_country",
+            "country_proofs",
+            "vat_number",
+            "start_now",
+            "start_now_at",
+            "legal_version",
+            "affiliate_id",
+            "approval_id",
+            "state"
+          ]
+        },
+        "payments": {
+          "writable": [
+            "client_key",
+            "ref",
+            "purchase_id",
+            "period_id",
+            "amount",
+            "currency",
+            "part",
+            "method",
+            "paid_at",
+            "fee",
+            "country",
+            "refunded",
+            "payment_ref",
+            "provider",
+            "voided"
           ]
         }
       }
@@ -23838,7 +24157,6 @@
         "table:@payments:read",
         "table:@money_events:read",
         "table:@withdrawals:read",
-        "table:@share_rules:read",
         "table:@referrals:read",
         "table:@outbox:read",
         "table:@membership_plans:read",
@@ -24027,9 +24345,6 @@
         "table:@payments:update",
         "table:@withdrawals:create",
         "table:@withdrawals:update",
-        "table:@share_rules:create",
-        "table:@share_rules:update",
-        "table:@share_rules:delete",
         "table:@referrals:create",
         "table:@referrals:update",
         "table:@outbox:create",
@@ -24073,7 +24388,6 @@
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
-        "page:@lp-shares:view",
         "page:@lp-affiliates:view",
         "page:@lp-membership-plans:view",
         "page:@lp-memberships:view",
@@ -24081,6 +24395,50 @@
         "page:@lp-staff:view",
         "page:@lp-settings:view",
         "page:@forms:view"
+      ],
+      "tables": [
+        {
+          "addOn": "earnings",
+          "table": "payees",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "rules",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "lines",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "statements",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "payouts",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "earnings",
+          "table": "corrections",
+          "actions": [
+            "read"
+          ]
+        }
       ],
       "limits": {
         "memberships": {
@@ -24298,6 +24656,53 @@
             "subject",
             "copies_guardian",
             "state"
+          ]
+        },
+        "purchases": {
+          "writable": [
+            "client_key",
+            "ref",
+            "buyer_id",
+            "learner_id",
+            "offer_id",
+            "kind",
+            "refund_rule",
+            "price",
+            "net",
+            "vat",
+            "vat_rate",
+            "tax_class",
+            "currency",
+            "parts",
+            "parts_paid",
+            "buyer_country",
+            "country_proofs",
+            "vat_number",
+            "start_now",
+            "start_now_at",
+            "legal_version",
+            "affiliate_id",
+            "approval_id",
+            "state"
+          ]
+        },
+        "payments": {
+          "writable": [
+            "client_key",
+            "ref",
+            "purchase_id",
+            "period_id",
+            "amount",
+            "currency",
+            "part",
+            "method",
+            "paid_at",
+            "fee",
+            "country",
+            "refunded",
+            "payment_ref",
+            "provider",
+            "voided"
           ]
         }
       }

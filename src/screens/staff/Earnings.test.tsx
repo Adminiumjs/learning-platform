@@ -1,6 +1,7 @@
 /**
  * O6 Earnings and payouts on the sample (the Earnings add-on's block as the comps draw it): Kofi's September,
- * the membership share without names, a statement, a payout in two steps, a correction line. Live waits on T12.
+ * the membership share without names, a statement, a payout in two steps, a correction line. On live, Earnings' own
+ * tables: `contract/earnings.contract.test.ts`.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -51,7 +52,6 @@ describe("O6's writes, on the sample", () => {
     expect(linesFor(e, "kofi", "2026-10")).toHaveLength(before + 1);
     expect(() => addCorrection(port, "kofi", 0, "x", t)).toThrow();
   });
-  it.todo("reads and writes the Earnings add-on's block on live (T12; the app's `money_events` table carries LA21's dated refunds and disputes for it)");
 });
 
 describe("O6 boards", () => {
@@ -69,6 +69,18 @@ describe("O6 boards", () => {
     for (const s of ["Earnings and payouts", "September 2026 · all payees", "Kofi Mensah · lines", "Append-only", "Fri 4 Sep", "TSR-P-1016", "€15.44", "refund", "-€15.44", "Member 1 · 2026-09", "Issue statement", "Record payout…", "Add a correction", "A correction adds a line; it never edits one."]) expect(out).toContain(s);
     for (const s of ["The membership share, September", "€7.46 of their €19.00 went to instructors; your course had", "→", "€2.98", "Rule:", "Lines equal payments for September ✓"]) expect(out).toContain(s);
     expect(out).not.toContain("priyanka");
+  });
+  it("the head reads the lines and records nothing: who does is said instead of a button", () => {
+    const port = sampleStaff("head");
+    staff.set({ port, school: "Tessera Languages" });
+    const out = renderToStaticMarkup(
+      <I18nProvider>
+        <Earnings port={port} />
+      </I18nProvider>,
+    );
+    expect(out).toContain("Kofi Mensah · lines");
+    for (const s of ["Issue statement", "Record payout…", "Add a correction"]) expect(out).not.toContain(s);
+    expect(out).toContain("“Earnings · finance” role");
   });
   it("Kofi: his own lines and statement, no buttons", () => {
     const out = draw("kofi");

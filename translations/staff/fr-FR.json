@@ -1528,5 +1528,6 @@
   "e10.guardianMany": "{n} responsables légaux",
   "e8.course": "Cours",
   "e8.allCourses": "Tous mes cours",
-  "o3.addressNote": "Une nouvelle adresse e-mail pour l’un des deux remet le lien à « invité » : le responsable prouve la nouvelle adresse, et vous vérifiez à nouveau."
+  "o3.addressNote": "Une nouvelle adresse e-mail pour l’un des deux remet le lien à « invité » : le responsable prouve la nouvelle adresse, et vous vérifiez à nouveau.",
+  "o6.byEarningsRole": "Les relevés, versements, corrections et règles de parts sont saisis dans Rémunérations par une personne qui a son rôle « Earnings · finance »."
 }

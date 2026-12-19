@@ -39,7 +39,6 @@ export const COURSE_ROWS = [
   "posts",
   "rooms",
   "reviews_seen",
-  "share_rules",
   "waiting_list",
 ];
 /** The tables whose rows hang off a class. */
@@ -95,4 +94,6 @@ export const BELONGS: Record<string, unknown[]> = {
   absence_notes: [{ via: "person_id" }],
   guardian_links: [{ via: "student_id" }],
   year_moves: [{ via: "person_id" }],
+  // A staff row is the person who signs in as it: an instructor's Earnings lines are reached through it (`roles.ts`).
+  staff: [{ column: "user_id" }],
 };

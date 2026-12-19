@@ -69,6 +69,8 @@ export interface StaffPort {
   currency(): string;
   today(): string;
   modules(): Record<ModuleId, boolean>;
+  /** The add-ons attached to the app and switched on, by key: their tables are read as `<key>/<table>` (`earnings/lines`). */
+  addOns(): readonly string[];
   rows(ref: string): Promise<Row[]>;
   create(ref: string, values: Row): Promise<Row>;
   update(ref: string, id: unknown, patch: Row): Promise<Row>;

@@ -65,8 +65,26 @@ function reachOf(rowsOf: (ref: string) => Row[], userId: string): (ref: string, 
     return true;
   };
 }
-export const canAs = (role: StaffRole) => (table: string, action: TableAction): boolean =>
-  role === "owner" || (granted.get(role)?.has(`table:@${table}:${action}`) ?? false);
+/** The Earnings add-on's tables a role reads through the app (`roles[].tables`), as `earnings/<table>`. */
+const addOnReads = new Map(ROLES.map((r) => [r.key, new Set(((r as { tables?: { addOn: string; table: string }[] }).tables ?? []).map((t) => `${t.addOn}/${t.table}`))]));
+/** Who holds Earnings' own "Earnings · finance" role in the sample: the owner, who installed it, and Beatriz in finance. */
+const EARNINGS_FINANCE: ReadonlySet<StaffRole> = new Set(["owner", "finance"]);
+
+export const canAs = (role: StaffRole) => (table: string, action: TableAction): boolean => {
+  if (table.startsWith("earnings/")) return (EARNINGS_FINANCE.has(role) && action !== "delete") || (action === "read" && addOnReads.get(role)?.has(table) === true);
+  return role === "owner" || (granted.get(role)?.has(`table:@${table}:${action}`) ?? false);
+};
+
+/** Earnings' payees and share rules as the sample holds them (D.SHARE_RULES): O4's shares card. */
+function sampleEarningsRows(rows: Record<string, Row[]>): Record<string, Row[]> {
+  type R = { course: string; payee: string; percent: number };
+  const staffRows = D.STAFF as { id: string; name: string }[];
+  const payeeKeys = [...new Set((D.SHARE_RULES as R[]).map((r) => r.payee))];
+  const payees = payeeKeys.map((key, i) => ({ id: i + 1, name: staffRows.find((x) => x.id === key)?.name ?? key, kind: "instructor", code: null, active: true }));
+  const courseId = (key: string) => rows["courses"]!.find((c) => c["title"] === (D.course(key) as { title: string }).title)?.["id"];
+  const rules = (D.SHARE_RULES as R[]).map((r, i) => ({ id: i + 1, payee_id: payeeKeys.indexOf(r.payee) + 1, kind: "sale", applies_table: "courses", applies_row: String(courseId(r.course)), percent: r.percent, base: "net-less-fee", hold_days: null, from_on: "2026-09-01", to_on: null }));
+  return { "earnings/payees": payees, "earnings/rules": rules };
+}
 
 /** The comps' ledger (`D.LEDGER`, cents) in units, its payees named, the membership shares per payee. */
 function sampleEarnings(): SampleExtra["earnings"] {
@@ -130,7 +148,8 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     roleName: persona === "head" ? "Head of school" : person.role,
     can: canAs(role),
   };
-  const base = sampleRows();
+  const own = sampleRows();
+  const base: Record<string, Row[]> = { ...own, ...sampleEarningsRows(own) };
   const tables = new Map<string, Row[]>();
   const rowsOf = (ref: string): Row[] => {
     let rows = tables.get(ref);
@@ -151,6 +170,8 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     currency: () => "EUR",
     today: () => TODAY,
     modules: () => ({ ...modules }),
+    // The sample draws Earnings' block (O6) and its share rules (O4).
+    addOns: () => ["earnings"],
     rows: async (ref) => {
       refuse(ref, "read");
       const own = ownReads.get(role)?.has(ref) === true ? reachOf(rowsOf, id) : null;
@@ -190,7 +211,7 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
       throw Object.assign(new Error("The sample's members aren't kept by Adminium."), { status: 404, code: "NOT_FOUND" });
     },
     reports: async (scope) => {
-      const all = Object.fromEntries(Object.keys(base).map((ref) => [ref, rowsOf(ref)]));
+      const all = Object.fromEntries(Object.keys(own).map((ref) => [ref, rowsOf(ref)]));
       return figuresFromRows({ ...scope, connectionId: "sample", table: (ref) => ref }, all, (v) => (typeof v === "string" ? (v.length === 10 ? v : dayIn(v, ZONE)) : null));
     },
     setPart: async (part, on) => {

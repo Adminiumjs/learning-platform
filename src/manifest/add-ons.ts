@@ -8,10 +8,10 @@
  *   Invoices          fees and company-seat invoices, credit notes on a refund
  *                     (CR-INV-1); linked in a later slice, on its `invoice@1`
  *                     shape.
- *   Earnings          the ledger for instructors and affiliates (Q23 A):
- *                     released in 1.0.49; its postings, payee link and O6's
- *                     live reads are a slice of their own, so it is not
- *                     offered yet and O6 waits behind `staff/earnings.ts`.
+ *   Earnings          the ledger for instructors and affiliates (Q23 A, D48):
+ *                     each payment posts its sale, each money event its
+ *                     refund or dispute; staff and affiliates link to their
+ *                     payee; the share rules are its own (`rules`).
  *   Offers, Pages     suggested: codes and gift cards; the school's site.
  *
  * Ranges are the add-ons' release beside Adminium 0.4.0 (1.0.49, 2026-12-19);
@@ -22,18 +22,23 @@ import { l } from "./labels.ts";
 export const FORMS_RANGE = "^1.0.49";
 export const INVOICES_RANGE = "^1.0.49";
 export const OFFERS_RANGE = "^1.0.49";
+export const EARNINGS_RANGE = "^1.0.49";
 
 export const QUIZZES = "quizzes";
 export const APPLICATIONS = "applications";
+/** The postings into the Earnings ledger: live only while Earnings is here. */
+export const EARNINGS = "earnings";
 
 export const ADD_ONS = {
   suggests: [
     { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Quizzes, application forms and course reviews") },
     { key: "invoices", range: INVOICES_RANGE, checked: false, reason: l("Fees, company-seat invoices and credit notes") },
     { key: "offers", range: OFFERS_RANGE, checked: false, reason: l("Discount codes and gift cards") },
+    { key: "earnings", range: EARNINGS_RANGE, checked: false, reason: l("Instructors' and affiliates' shares, statements and payouts") },
   ],
   features: [
     { id: QUIZZES, label: l("Quizzes"), requires: ["forms"] },
     { id: APPLICATIONS, label: l("Applications"), requires: ["forms"] },
+    { id: EARNINGS, label: l("Shares and payouts"), requires: ["earnings"] },
   ],
 };

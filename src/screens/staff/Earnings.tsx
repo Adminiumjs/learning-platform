@@ -2,18 +2,20 @@
  * O6 Earnings and payouts (finance and the head; an instructor sees their own; comp P5 O6 and O6s, `designs/plan-92/
  * build/p5.mjs:81–96`). The Earnings add-on's block: a payee's append-only lines for a month, the membership share
  * per member without names, statements, a payout in two steps, a correction line, and the monthly check. Everything
- * goes through `staff/earnings.ts`, the one seam onto the add-on (T12; LA21): on live it waits, and says so.
+ * goes through `staff/earnings.ts`, the one seam onto the add-on (D48; LA21): on live it reads Earnings' tables, and a
+ * statement, a payout or a correction shows only to someone holding Earnings' own "Earnings · finance" role; anyone
+ * else reads who records them. Without Earnings, the screen says so.
  * Map: `workplan/92-t16/9-o6.md`.
  */
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/messages.ts";
-import { addStatement, appendLine, earningsOf, monthOf, sumOf, type Earnings as Block, type Line, type Statement } from "../../staff/earnings.ts";
+import { addStatement, appendLine, earningsOf, fileCorrection, filePayout, fileStatement, loadEarnings, monthOf, rightsOf, sumOf, type Earnings as Block, type Line, type Statement } from "../../staff/earnings.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
-import { Btn, Card, Chip, Dialog, Field, Note, NotYet, Table, type Tone } from "../../staff/parts.tsx";
+import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table, type Tone } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
 import { AffiliatesSection, type AffData } from "./Affiliates.tsx";
@@ -31,43 +33,94 @@ export const earnedIn = (e: Block, payee: string, month: string) => sumOf(linesF
 export const paidFor = (e: Block, st: Statement) => e.lines.find((l) => l.payee === st.payee && l.kind === "payout" && (l.ref.startsWith(st.no) || (l.amount === -st.amount && l.date >= st.issued)));
 const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase() + s.slice(1);
 
-export function issueStatement(port: StaffPort, e: Block, payee: string, month: string, t: T): Statement {
+function mayIssue(e: Block, payee: string, month: string, t: T): number {
   if (statementFor(e, payee, month) !== undefined) throw new Error(t("o6.alreadyIssued"));
   const amount = earnedIn(e, payee, month);
   if (amount <= 0) throw new Error(t("o6.nothingToState"));
-  const n = e.statements.length + 9;
-  return addStatement(port, { no: `TSR-SB-${month.slice(0, 4)}-${String(n).padStart(4, "0")}`, payee, month, issued: port.today(), kind: "self-billed invoice", amount });
+  return amount;
 }
-export function recordPayout(port: StaffPort, e: Block, st: Statement, on: string, way: string, t: T): Line {
+function mayPay(port: StaffPort, e: Block, st: Statement, on: string, t: T): void {
   if (paidFor(e, st) !== undefined) throw new Error(t("o6.alreadyPaid"));
   const payee = e.payees.find((p) => p.id === st.payee);
   if (payee?.tax === null || payee?.tax === undefined || payee.tax.startsWith("Not yet")) throw new Error(t("o6.needTax", { name: payee?.name ?? st.payee }));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > port.today()) throw new Error(t("o6.payDay"));
+}
+function mayCorrect(amount: number, why: string, t: T): void {
+  if (!Number.isFinite(amount) || amount === 0) throw new Error(t("o6.needAmount"));
+  if (why.trim() === "") throw new Error(t("o6.needWhy"));
+}
+
+export function issueStatement(port: StaffPort, e: Block, payee: string, month: string, t: T): Statement {
+  const amount = mayIssue(e, payee, month, t);
+  const n = e.statements.length + 9;
+  return addStatement(port, { no: `TSR-SB-${month.slice(0, 4)}-${String(n).padStart(4, "0")}`, payee, month, issued: port.today(), kind: "self-billed invoice", amount });
+}
+export function recordPayout(port: StaffPort, e: Block, st: Statement, on: string, way: string, t: T): Line {
+  mayPay(port, e, st, on, t);
   return appendLine(port, { payee: st.payee, date: on, kind: "payout", course: null, ref: `${st.no} · ${way}`, amount: -st.amount, member: null, why: null });
 }
 export function addCorrection(port: StaffPort, payee: string, amount: number, why: string, t: T): Line {
-  if (!Number.isFinite(amount) || amount === 0) throw new Error(t("o6.needAmount"));
-  if (why.trim() === "") throw new Error(t("o6.needWhy"));
+  mayCorrect(amount, why, t);
   return appendLine(port, { payee, date: port.today(), kind: "correction", course: null, ref: why.trim().slice(0, 140), amount: Math.round(amount * 100) / 100, member: null, why: why.trim() });
+}
+
+/**
+ * The same three writes on whichever source: the sample's in memory; on live, a row of Earnings' table (Earnings
+ * numbers a statement and writes every line). Each answers what to say.
+ */
+export async function issue(port: StaffPort, e: Block, payee: string, month: string, t: T): Promise<string> {
+  if (port.source === "sample") return t("o6.issued", { no: issueStatement(port, e, payee, month, t).no });
+  mayIssue(e, payee, month, t);
+  const row = await fileStatement(port, payee, month);
+  return t("o6.issued", { no: String(row["number"] ?? "") });
+}
+export async function pay(port: StaffPort, e: Block, st: Statement, on: string, way: string, t: T): Promise<void> {
+  if (port.source === "sample") {
+    recordPayout(port, e, st, on, way, t);
+    return;
+  }
+  mayPay(port, e, st, on, t);
+  await filePayout(port, st, on, way === t("o6.cashOutside"));
+}
+export async function correct(port: StaffPort, payee: string, amount: number, why: string, t: T): Promise<void> {
+  if (port.source === "sample") {
+    addCorrection(port, payee, amount, why, t);
+    return;
+  }
+  mayCorrect(amount, why, t);
+  await fileCorrection(port, payee, Math.round(amount * 100) / 100, why.trim());
 }
 
 const monthName = (month: string, locale = "en-US") => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`));
 
-export default function Earnings({ port, payout: startPayout = 0, payee: startPayee, affiliates }: ScreenProps & { payout?: 0 | 1 | 2; payee?: string; affiliates?: AffData }) {
-  const { t, locale } = useI18n();
-  const me = port.me();
-  const e = earningsOf(port);
-  const own = me.role === "instructor";
-  const title = own ? t("o6.mine") : t("staffnav.earnings");
-  const [, setTick] = useState(0);
-  const refresh = () => setTick((n) => n + 1);
-  const months = e === null ? [] : [...new Set(e.lines.map((l) => monthOf(l.date)))].sort();
-  const [month, setMonth] = useState<string>(() => months.find((m) => m < monthOf(port.today())) ?? months.at(-1) ?? monthOf(port.today()));
-  const [payee, setPayee] = useState<string>(startPayee ?? (own ? (me.id ?? "") : (e?.payees[0]?.id ?? "")));
-  const [payout, setPayout] = useState<0 | 1 | 2>(startPayout);
-  const [correcting, setCorrecting] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+type Props = ScreenProps & { payout?: 0 | 1 | 2; payee?: string; affiliates?: AffData };
 
+export default function Earnings(props: Props) {
+  const { port, affiliates } = props;
+  const { t } = useI18n();
+  const own = port.me().role === "instructor";
+  const title = own ? t("o6.mine") : t("staffnav.earnings");
+  // The sample's block at once; Earnings' tables on live, read again after each write.
+  const [e, setE] = useState<Block | null | undefined>(() => (port.source === "sample" ? earningsOf(port) : undefined));
+  const [reads, setReads] = useState(0);
+  useEffect(() => {
+    if (port.source === "sample") return;
+    let gone = false;
+    loadEarnings(port).then(
+      (block) => !gone && setE(block),
+      () => !gone && setE(null),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [port, reads]);
+
+  if (e === undefined)
+    return (
+      <Page title={title}>
+        <Loading />
+      </Page>
+    );
   if (e === null)
     return (
       <Page title={title}>
@@ -77,6 +130,23 @@ export default function Earnings({ port, payout: startPayout = 0, payee: startPa
         {own ? null : <AffiliatesSection port={port} {...(affiliates === undefined ? {} : { preload: affiliates })} />}
       </Page>
     );
+  return <Board {...props} e={e} reload={() => setReads((n) => n + 1)} />;
+}
+
+function Board({ port, payout: startPayout = 0, payee: startPayee, affiliates, e, reload }: Props & { e: Block; reload: () => void }) {
+  const { t, locale } = useI18n();
+  const me = port.me();
+  const own = me.role === "instructor";
+  const title = own ? t("o6.mine") : t("staffnav.earnings");
+  const [, setTick] = useState(0);
+  const refresh = () => (port.source === "sample" ? setTick((n) => n + 1) : reload());
+  const months = e === null ? [] : [...new Set(e.lines.map((l) => monthOf(l.date)))].sort();
+  const [month, setMonth] = useState<string>(() => months.find((m) => m < monthOf(port.today())) ?? months.at(-1) ?? monthOf(port.today()));
+  // An instructor reads their own payee alone: the sample names it by their id, Earnings by its row.
+  const [payee, setPayee] = useState<string>(startPayee ?? (own ? (e.payees.find((p) => p.id === me.id)?.id ?? e.payees[0]?.id ?? "") : (e.payees[0]?.id ?? "")));
+  const [payout, setPayout] = useState<0 | 1 | 2>(startPayout);
+  const [correcting, setCorrecting] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const money = (n: number) => fmtMoney(n, port.currency());
   const zone = port.zone();
@@ -85,7 +155,9 @@ export default function Earnings({ port, payout: startPayout = 0, payee: startPa
   const shares = sharesFor(e, payee, month);
   const st = statementFor(e, payee, month);
   const picker = <Picker label={t("o6.month")} value={month} options={months.map((m) => ({ key: m, label: own ? monthName(m, locale) : t("o6.allPayees", { month: monthName(m, locale) }) }))} onPick={setMonth} />;
-  const canWrite = me.role === "finance" || me.role === "head" || me.role === "owner";
+  // Each write is a row of Earnings' table, its own role's to add (`staff/earnings.ts`).
+  const rights = rightsOf(port);
+  const writes = rights.issue || rights.pay || rights.correct;
   const memberNo = new Map(shares.map((s, i) => [s.member, i + 1]));
 
   const linesCard = (
@@ -123,33 +195,40 @@ export default function Earnings({ port, payout: startPayout = 0, payee: startPa
           ])}
         />
       )}
-      {canWrite ? (
+      {writes ? (
         <div className="row wrap">
-          <Btn
-            small
-            icon="file-text"
-            disabled={st !== undefined}
-            onClick={() => {
-              setProblem(null);
-              try {
-                const s = issueStatement(port, e, payee, month, t);
-                say(t("o6.issued", { no: s.no }));
-                refresh();
-              } catch (err) {
-                setProblem(err instanceof Error ? err.message : String(err));
-              }
-            }}
-          >
-            {t("o6.issue")}
-          </Btn>
-          <Btn small disabled={st === undefined || paidFor(e, st) !== undefined} onClick={() => setPayout(1)}>
-            {t("o6.recordPayout")}
-          </Btn>
-          <Btn kind="quiet" small onClick={() => setCorrecting(true)}>
-            {t("o6.addCorrection")}
-          </Btn>
+          {rights.issue ? (
+            <Btn
+              small
+              icon="file-text"
+              disabled={st !== undefined}
+              onClick={() => {
+                setProblem(null);
+                issue(port, e, payee, month, t).then(
+                  (said) => {
+                    say(said);
+                    refresh();
+                  },
+                  (err: unknown) => setProblem(err instanceof Error ? err.message : String(err)),
+                );
+              }}
+            >
+              {t("o6.issue")}
+            </Btn>
+          ) : null}
+          {rights.pay ? (
+            <Btn small disabled={st === undefined || paidFor(e, st) !== undefined} onClick={() => setPayout(1)}>
+              {t("o6.recordPayout")}
+            </Btn>
+          ) : null}
+          {rights.correct ? (
+            <Btn kind="quiet" small onClick={() => setCorrecting(true)}>
+              {t("o6.addCorrection")}
+            </Btn>
+          ) : null}
         </div>
       ) : null}
+      {!own && !(rights.issue && rights.pay && rights.correct) ? <p className="tiny">{t("o6.byEarningsRole")}</p> : null}
       <p className="tiny">{t("o6.correctionLine")}</p>
       {problem !== null ? (
         <Note tone="t-danger" icon="circle-alert">
@@ -219,7 +298,8 @@ export default function Earnings({ port, payout: startPayout = 0, payee: startPa
         <div className="s-cols r14">
           {linesCard}
           <div className="col" style={{ gap: 16 }}>
-            {shareCard}
+            {/* A member's share is not posted to Earnings yet (`membership-share`): the sample alone draws it. */}
+            {port.source === "sample" ? shareCard : null}
             {statementCard}
           </div>
         </div>
@@ -259,14 +339,14 @@ function PayoutDialog({ port, e, st, name, step: startStep, onClose, onDone }: {
               kind="primary"
               onClick={() => {
                 setProblem(null);
-                try {
-                  recordPayout(port, e, st, on, way, t);
-                  say(t("o6.paid", { name: first }));
-                  onDone();
-                  onClose();
-                } catch (err) {
-                  setProblem(err instanceof Error ? err.message : String(err));
-                }
+                pay(port, e, st, on, way, t).then(
+                  () => {
+                    say(t("o6.paid", { name: first }));
+                    onDone();
+                    onClose();
+                  },
+                  (err: unknown) => setProblem(err instanceof Error ? err.message : String(err)),
+                );
               }}
             >
               {t("o6.recordPayoutDo")}
@@ -324,14 +404,14 @@ function CorrectionDialog({ port, payee, name, onClose, onDone }: { port: StaffP
             kind="primary"
             onClick={() => {
               setProblem(null);
-              try {
-                addCorrection(port, payee, Number(amount.replace(",", ".")), why, t);
-                say(t("o6.corrected"));
-                onDone();
-                onClose();
-              } catch (err) {
-                setProblem(err instanceof Error ? err.message : String(err));
-              }
+              correct(port, payee, Number(amount.replace(",", ".")), why, t).then(
+                () => {
+                  say(t("o6.corrected"));
+                  onDone();
+                  onClose();
+                },
+                (err: unknown) => setProblem(err instanceof Error ? err.message : String(err)),
+              );
             }}
           >
             {t("o6.addLine")}

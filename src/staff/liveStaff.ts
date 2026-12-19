@@ -17,8 +17,11 @@ import type { MemberPanel, ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
 const PAGE = 500;
 
 export function liveStaff(config: StaffConfig, refreshToken: () => Promise<string | null>, fetchImpl?: typeof fetch): StaffPort {
+  // An add-on's tables, by `<key>/<table>` (`earnings/lines`): read and written as the app's own, under this person's grants.
+  const addOnTables = Object.fromEntries(Object.entries(config.addOns ?? {}).flatMap(([key, addOn]) => Object.entries(addOn.tables).map(([short, real]) => [`${key}/${short}`, real] as const)));
+  const tableOfRef: Record<string, string> = { ...config.tables, ...addOnTables };
   const transport: SessionTransport = createSessionTransport({
-    tableOfRef: config.tables,
+    tableOfRef,
     connectionId: config.connectionId ?? undefined,
     installId: config.installId,
     staff: { csrfToken: config.csrfToken, timezone: config.timezone, timezoneSource: config.timezoneSource, serverTimezone: config.serverTimezone, currency: config.currency },
@@ -33,7 +36,8 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     return transport.mutate<T>(path, method, body);
   };
   const tables = config.access?.tables ?? {};
-  const can = (table: string, action: TableAction) => tables[table]?.includes(action) ?? false;
+  // An add-on's table is listed under its real name.
+  const can = (table: string, action: TableAction) => (tables[table] ?? tables[addOnTables[table] ?? ""])?.includes(action) ?? false;
   const held = config.access?.roles ?? [];
   const role = roleOf(
     held.map((r) => r.slug),
@@ -53,7 +57,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   const zone = config.timezone ?? "UTC";
   const modules: Record<ModuleId, boolean> = { creator: true, academy: false, school: false, ...(config.modules ?? {}) } as Record<ModuleId, boolean>;
   const dataPath = async (ref: string, id?: unknown) => {
-    const name = config.tables[ref];
+    const name = tableOfRef[ref];
     if (name === undefined) throw new Error(`no table for ${ref}`);
     const conn = await transport.connection();
     return `/api/v1/data/${encodeURIComponent(conn)}/${encodeURIComponent(name)}${id === undefined ? "" : `/${encodeURIComponent(String(id))}`}`;
@@ -69,6 +73,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     currency: () => config.currency ?? "EUR",
     today,
     modules: () => ({ ...modules }),
+    addOns: () => Object.keys(config.addOns ?? {}),
     rows: async (ref) => {
       const out: Row[] = [];
       for (let offset = 0; ; offset += PAGE) {

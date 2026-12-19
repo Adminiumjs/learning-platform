@@ -59,6 +59,8 @@ export const STAFF: Table = table(
     // Payees (D58): tax details before the first payout; how they are paid, outside Adminium.
     at("tax_data_at", "Tax details received", opt),
     text("payout_note", 300, "How they are paid", opt),
+    // Their payee in the Earnings add-on (D48): the lines, statements and payouts an instructor reads as their own.
+    int("payee_id", "Earnings payee", { ...opt, rules: { addOnLink: { addOn: "earnings", table: "payees" } } }),
   ],
   { keyField: "name" },
 );

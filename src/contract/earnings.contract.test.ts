@@ -1,0 +1,162 @@
+/**
+ * THE EARNINGS ADD-ON BESIDE THE APP, ON A BUILT ADMINIUM (plan 92, D48; O4, O6).
+ *
+ * Earnings keeps the ledger and the share rules; the app posts to it. Each case runs as the person who does it:
+ *
+ *   a sale        a course's payment posts its sale: the school's lines (sale, VAT) and Kofi's share by the rule
+ *                 Earnings keeps on his course (50 % of the price less VAT and any service's fee);
+ *   a refund      a money event on a payment gives back on every line it made: a todo (LA55), as a money event is
+ *                 Adminium's to write for a payment taken online, and the server under test takes none;
+ *   own lines     Kofi, signed in as the instructor, reads his own payee, lines and statements, and nobody else's;
+ *   finance       Beatriz in finance reads every payee's lines; a statement, a payout and a share rule are Earnings' own
+ *                 role's to write ("Earnings · finance"): refused without it, recorded with it, and O6 shows the
+ *                 buttons only then;
+ *   an affiliate  reads their own lines from the school's pages once a public entry reaches an add-on's table (LA54).
+ *
+ * Runs where `contract.test.ts` runs, with the Earnings add-on built (`testing/addOns.ts`, `EARNINGS_ADD_ON`); four
+ * ports from `EARNINGS_PORT_BASE` (5211).
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { translator } from "../i18n/index.tsx";
+import { issue, pay } from "../screens/staff/Earnings.tsx";
+import { rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
+import { earningsTable, loadEarnings, monthOf, rightsOf } from "../staff/earnings.ts";
+import type { Row, StaffPort } from "../staff/port.ts";
+import { EARNINGS_ADD_ON, earningsMissing, packAddOn } from "../testing/addOns.ts";
+import { ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
+import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+
+const why = missing() ?? earningsMissing();
+if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1" && missing() !== null) throw new Error(`the contract must run here, and cannot: ${why}`);
+const PORT_BASE = Number(process.env["EARNINGS_PORT_BASE"] ?? 5211);
+const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
+const t = translator("en-US");
+
+const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+const cents = (v: unknown) => Math.round(Number(v) * 100);
+const L = (table: string) => earningsTable(table);
+
+describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adminium${why === null ? ` (${serverVersion()})` : ` — skipped: ${why}`}`, () => {
+  ENGINES.forEach(([engine, available]) => {
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      let at: Tessera;
+      let owner: StaffPort;
+      let kofi: Row;
+      let other: Row;
+      let kept: Row;
+      let courses: Row[];
+      const linesOf = async (port: StaffPort, payment: Row) => (await port.rows(L("lines"))).filter((l) => str(l["source_row"]) === str(payment["id"]) && /payments$/.test(str(l["source_table"])));
+
+      /** A purchase of the course's offer, paid outside Adminium (D4): €72.57 with 23 % VAT in it, no service's fee. */
+      const sell = async (course: Row): Promise<Row> => {
+        const offer = (await owner.rows("offers")).find((o) => str(o["course_id"]) === str(course["id"]))!;
+        const buyer = (await owner.rows("people")).find((p) => p["minor"] !== true)!;
+        const purchase = await owner.create("purchases", { buyer_id: buyer["id"], learner_id: buyer["id"], offer_id: offer["id"], kind: "recorded", price: 72.57, net: 59, vat: 13.57, vat_rate: 23, currency: "EUR" });
+        expect(str(purchase["course_id"]), "the purchase carries the course its offer sells").toBe(str(course["id"]));
+        return owner.create("payments", { purchase_id: purchase["id"], amount: 72.57, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
+      };
+
+      beforeAll(async () => {
+        at = await installTessera(engine, PORT_BASE, `lp_earnings_${engine}${SUFFIX}`, { addOns: [packAddOn(EARNINGS_ADD_ON)] });
+        owner = await at.port("owner");
+        expect(owner.addOns()).toContain("earnings");
+        courses = await owner.rows("courses");
+        // Kofi is the instructor who signs in; his staff row links to his payee, which Earnings pays by its rule on his
+        // course. A second payee is paid on another course: nothing of theirs is Kofi's to read.
+        const staff = await owner.rows("staff");
+        const kofiStaff = staff.find((s) => s["name"] === "Kofi Mensah")!;
+        const kofiCourse = courses.find((c) => str(c["instructor_id"]) === str(kofiStaff["id"]))!;
+        const otherCourse = courses.find((c) => c["id"] !== kofiCourse["id"] && (c["owner"] ?? "school") === "school")!;
+        kofi = await owner.create(L("payees"), { name: "Kofi Mensah", kind: "instructor", tax_country: "PT", tax_number: "PT123456789" });
+        other = await owner.create(L("payees"), { name: "Marta Ferreira", kind: "instructor" });
+        await owner.update("staff", kofiStaff["id"], { user_id: (await at.port("instructor")).me().id, payee_id: kofi["id"] });
+        expect(await owner.rows(L("rules"))).toEqual([]);
+        // A rule names a table as a posting hands it over (`what`): read off a first sale's own lines, which name the
+        // payments table that way, before any rule pays a share of it.
+        const probe = await sell(otherCourse);
+        const named = str((await linesOf(owner, probe))[0]?.["source_table"]);
+        expect(named).toMatch(/payments$/);
+        const appliesTo = named.replace(/payments$/, "courses");
+        await owner.create(L("rules"), { payee_id: kofi["id"], kind: "sale", applies_table: appliesTo, applies_row: str(kofiCourse["id"]), percent: 50, base: "net-less-fee" });
+        await owner.create(L("rules"), { payee_id: other["id"], kind: "sale", applies_table: appliesTo, applies_row: str(otherCourse["id"]), percent: 30, base: "net" });
+        kept = await sell(kofiCourse);
+        await sell(kofiCourse);
+        await sell(otherCourse);
+      }, 900_000);
+      afterAll(async () => {
+        await at?.server.stop();
+      });
+
+      it("a sale writes its lines: the school's sale and VAT, and Kofi's share by Earnings' rule", async () => {
+        const lines = await linesOf(owner, kept);
+        const by = (kind: string) => lines.filter((l) => l["kind"] === kind);
+        expect(by("sale").map((l) => cents(l["amount"]))).toEqual([7257]);
+        expect(by("vat").map((l) => cents(l["amount"]))).toEqual([-1357]);
+        // An outside payment carries no service's fee (Adminium alone fills it, for a payment taken online).
+        expect(by("fee")).toEqual([]);
+        // 50 % of €72.57 less €13.57 VAT.
+        expect(by("share").map((l) => [str(l["payee_id"]), cents(l["amount"])])).toEqual([[str(kofi["id"]), 2950]]);
+        expect(by("share")[0]!["label"]).toBeTruthy();
+      });
+
+      it.todo(
+        "a refund gives back the same share (Earnings' `event` on a money event): a money event is Adminium's to write, for a payment taken online through a payment service, and a built Adminium under test has none to take or refund one (LA55)",
+      );
+
+      it("Kofi reads his own payee and lines, and nobody else's", async () => {
+        const instructor = await at.port("instructor");
+        expect((await instructor.rows(L("payees"))).map((p) => str(p["id"]))).toEqual([str(kofi["id"])]);
+        const lines = await instructor.rows(L("lines"));
+        expect(lines.length).toBeGreaterThan(0);
+        expect(new Set(lines.map((l) => str(l["payee_id"])))).toEqual(new Set([str(kofi["id"])]));
+        // O6 as he sees it: his own block, his month's two shares, no buttons.
+        const e = (await loadEarnings(instructor))!;
+        expect(e.payees.map((p) => p.name)).toEqual(["Kofi Mensah"]);
+        expect(e.lines.filter((l) => l.date.startsWith(monthOf(instructor.today()))).map((l) => l.kind)).toEqual(["sale", "sale"]);
+        expect(rightsOf(instructor)).toEqual({ issue: false, pay: false, correct: false });
+        // The school's own lines are not his: finance reads them.
+        const finance = await at.port("finance");
+        expect(new Set((await finance.rows(L("lines"))).map((l) => str(l["payee_id"])))).toEqual(new Set(["", str(kofi["id"]), str(other["id"])]));
+      });
+
+      it("finance records a payout only while holding Earnings' own role; O6's buttons show only then", async () => {
+        let finance = await at.port("finance");
+        expect(rightsOf(finance)).toEqual({ issue: false, pay: false, correct: false });
+        const month = monthOf(finance.today());
+        let e = (await loadEarnings(finance))!;
+        await expect(issue(finance, e, str(kofi["id"]), month, t)).rejects.toThrow();
+        await expect(finance.create(L("payouts"), { payee_id: kofi["id"], amount: 1, paid_on: finance.today() })).rejects.toThrow();
+        // The owner gives Beatriz "Earnings · finance" beside her app role.
+        const role = ok(await at.owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles.find((r) => r.name === "Earnings · finance")!;
+        expect(role).toBeDefined();
+        ok(await at.owner.post(`/api/v1/users/${encodeURIComponent(finance.me().id!)}/roles`, { roleId: role.id }));
+        finance = await at.port("finance");
+        expect(rightsOf(finance)).toEqual({ issue: true, pay: true, correct: true });
+        e = (await loadEarnings(finance))!;
+        await issue(finance, e, str(kofi["id"]), month, t);
+        e = (await loadEarnings(finance))!;
+        const st = e.statements.find((s) => s.payee === str(kofi["id"]) && s.month === month)!;
+        // Kofi's two shares.
+        expect(cents(st.amount)).toBe(5900);
+        await pay(finance, e, st, finance.today(), t("o6.outside"), t);
+        e = (await loadEarnings(finance))!;
+        const payout = e.lines.filter((l) => l.payee === str(kofi["id"]) && l.kind === "payout");
+        expect(payout.map((l) => [cents(l.amount), l.ref])).toEqual([[-5900, st.no]]);
+        expect(cents((await finance.rows(L("payees"))).find((p) => str(p["id"]) === str(kofi["id"]))!["owed"])).toBe(0);
+      });
+
+      it("a share rule is changed from today by Earnings' own role; the head reads it and may not", async () => {
+        const head = await at.port("head");
+        const [rule] = rulesInForce((await head.rows(L("rules"))).filter((r) => str(r["payee_id"]) === str(kofi["id"])), head.today());
+        await expect(setShare(head, rule!, "55", t)).rejects.toThrow();
+        const finance = await at.port("finance");
+        await setShare(finance, rule!, "55", t);
+        const rows = (await finance.rows(L("rules"))).filter((r) => str(r["payee_id"]) === str(kofi["id"]));
+        expect(rulesInForce(rows, finance.today()).map((r) => Number(r["percent"]))).toEqual([55]);
+      });
+
+      it.todo("LA54: an affiliate reads their own lines from the school's pages (a public entry on `@earnings/lines` through `affiliates.payee_id`, held by `mine`; Earnings 1.0.50's public read)");
+    });
+  });
+});

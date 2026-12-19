@@ -1,6 +1,7 @@
 /**
- * An add-on packed from its built package, as an operator uploads it (tests only). The Forms add-on is read from a
- * checkout of the add-ons repo (`FORMS_ADD_ON`, default `~/Work/projects/add-ons/packages/forms`), built (`dist/`).
+ * An add-on packed from its built package, as an operator uploads it (tests only). Forms and Earnings are read from a
+ * checkout of the add-ons repo (`FORMS_ADD_ON`, `EARNINGS_ADD_ON`, default `~/Work/projects/add-ons/packages/<name>`),
+ * built (`dist/`).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -11,13 +12,18 @@ import { bundle } from "@adminiumjs/app-kit/testing";
 import type { PackedAddOn } from "./staffInstall.ts";
 
 export const FORMS_ADD_ON = process.env["FORMS_ADD_ON"] ?? join(homedir(), "Work", "projects", "add-ons", "packages", "forms");
+export const EARNINGS_ADD_ON = process.env["EARNINGS_ADD_ON"] ?? join(homedir(), "Work", "projects", "add-ons", "packages", "earnings");
 
-/** Why the Forms add-on can't be packed here, or null. */
-export function formsMissing(): string | null {
-  if (!existsSync(join(FORMS_ADD_ON, "manifest.json"))) return `no Forms add-on at ${FORMS_ADD_ON} (FORMS_ADD_ON)`;
-  if (!existsSync(join(FORMS_ADD_ON, "dist"))) return `the Forms add-on at ${FORMS_ADD_ON} is not built`;
+/** Why an add-on can't be packed from `root` here, or null. */
+function addOnMissing(name: string, root: string, variable: string): string | null {
+  if (!existsSync(join(root, "manifest.json"))) return `no ${name} add-on at ${root} (${variable})`;
+  if (!existsSync(join(root, "dist"))) return `the ${name} add-on at ${root} is not built`;
   return null;
 }
+/** Why the Forms add-on can't be packed here, or null. */
+export const formsMissing = (): string | null => addOnMissing("Forms", FORMS_ADD_ON, "FORMS_ADD_ON");
+/** Why the Earnings add-on can't be packed here, or null. */
+export const earningsMissing = (): string | null => addOnMissing("Earnings", EARNINGS_ADD_ON, "EARNINGS_ADD_ON");
 
 export function packAddOn(root: string): PackedAddOn {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as Record<string, unknown> & { name: string; version: string; files: string[] };

@@ -1,7 +1,8 @@
 /**
  * O4 Instructors (the head, the office, the owner; comp P4 O4, `designs/plan-92/build/p4.mjs:50–55`). The school's
  * staff with their roles and second factor (CD210; the check itself waits on LA23); the review queue of an
- * open-teaching instructor's courses (D50); share rules (D58); applications to teach (LA12); and a hand-over of one
+ * open-teaching instructor's courses (D50); share rules (D58, kept by the Earnings add-on: its `rules` on a course, read
+ * through the app's roles, changed by whoever holds its "Earnings · finance" role); applications to teach (LA12); and a hand-over of one
  * teacher's courses and classes to another. Map: `workplan/92-t16/7-o4.md`.
  */
 import { useEffect, useId, useState } from "react";
@@ -9,6 +10,7 @@ import { useEffect, useId, useState } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/messages.ts";
+import { earningsTable } from "../../staff/earnings.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { Avatar, Btn, Card, Chip, Dialog, Failed, Field, Icon, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
@@ -17,15 +19,19 @@ import { say, useStaff } from "../../staff/state.ts";
 export interface InstructorsData {
   staff: Row[];
   courses: Row[];
-  shareRules: Row[];
+  /** Earnings' share rules on the school's courses, and its payees; none without Earnings. */
+  rules: Row[];
+  payees: Row[];
   courseStaff: Row[];
   classStaff: Row[];
   classes: Row[];
 }
 
 export async function loadInstructors(port: StaffPort): Promise<InstructorsData> {
-  const [staff, courses, shareRules, courseStaff, classStaff, classes] = await Promise.all(["staff", "courses", "share_rules", "course_staff", "class_staff", "classes"].map((r) => port.rows(r)));
-  return { staff: staff!, courses: courses!, shareRules: shareRules!, courseStaff: courseStaff!, classStaff: classStaff!, classes: classes! };
+  const [staff, courses, courseStaff, classStaff, classes] = await Promise.all(["staff", "courses", "course_staff", "class_staff", "classes"].map((r) => port.rows(r)));
+  const earnings = async (table: string) => (port.addOns().includes("earnings") && port.me().can(earningsTable(table), "read") ? port.rows(earningsTable(table)) : []);
+  const [rules, payees] = await Promise.all([earnings("rules"), earnings("payees")]);
+  return { staff: staff!, courses: courses!, rules: rules.filter(onCourse), payees, courseStaff: courseStaff!, classStaff: classStaff!, classes: classes! };
 }
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
@@ -35,16 +41,30 @@ export const KINDS = ["teacher", "instructor", "assistant", "office", "finance",
 /** The role as the comp words it: the owner who also heads the school is "Owner and head". */
 export const roleLabel = (s: Row, ownerUserId: string | null, t: T) => (ownerUserId !== null && str(s["user_id"]) === ownerUserId && s["kind"] === "head" ? t("o4.ownerHead") : t(`o4.kind.${str(s["kind"])}` as MessageKey));
 
-/** Share rules in force today (D58): from on or before today, and not yet ended. */
-export const rulesInForce = (rules: Row[], now: string) => rules.filter((r) => str(r["from_at"]) <= now && (r["until_at"] === null || r["until_at"] === undefined || str(r["until_at"]) > now));
+/** An Earnings share rule on one of the school's courses (its table is named by its real name on live). */
+const onCourse = (r: Row) => r["kind"] === "sale" && /(^|[._])courses$/.test(str(r["applies_table"])) && str(r["applies_row"]) !== "";
 
-/** A new share from now: the old rule ends, a new one starts, so what was paid stays explained (D58). */
+/** Share rules in force on a day (D58): from on or before it, and not ended before it (Earnings' days, both kept). */
+export const rulesInForce = (rules: Row[], today: string) =>
+  rules.filter((r) => str(r["from_on"]).slice(0, 10) <= today && (r["to_on"] === null || r["to_on"] === undefined || str(r["to_on"]).slice(0, 10) >= today));
+
+const dayBefore = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+/** A new share from today: the old rule ends yesterday, a new one starts, so what was paid stays explained (D58). */
 export async function setShare(port: StaffPort, rule: Row, percent: string, t: T): Promise<Row> {
   const n = Number(percent);
   if (percent.trim() === "" || !Number.isFinite(n) || n < 0 || n > 100) throw new Error(t("o4.sharePercent"));
-  const now = new Date().toISOString();
-  const next = await port.create("share_rules", { course_id: rule["course_id"], staff_id: rule["staff_id"], percent: n, basis: rule["basis"] ?? "net", from_at: now });
-  await port.update("share_rules", rule["id"], { until_at: now });
+  const today = port.today();
+  const next = await port.create(earningsTable("rules"), {
+    payee_id: rule["payee_id"],
+    kind: "sale",
+    applies_table: rule["applies_table"],
+    applies_row: rule["applies_row"],
+    percent: n,
+    base: rule["base"] ?? "net-less-fee",
+    from_on: today,
+  });
+  await port.update(earningsTable("rules"), rule["id"], { to_on: dayBefore(today) });
   return next;
 }
 
@@ -176,17 +196,18 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
     </Card>
   );
 
-  const now = new Date(`${port.today()}T12:00:00Z`).toISOString();
-  const rules = rulesInForce(d.shareRules, now);
+  const rules = rulesInForce(d.rules, port.today());
+  const payeeName = (id: unknown) => str(byId(d.payees, id)?.["name"]);
+  const changesShares = me.can(earningsTable("rules"), "create") && me.can(earningsTable("rules"), "update");
   const sharesCard = (
     <Card title={t("o4.shares")}>
       {rules.length === 0 ? <p className="tiny">{t("o4.sharesEmpty")}</p> : null}
       {rules.map((r) => (
         <div key={str(r["id"])} className="row">
           <p className="grow" style={{ margin: 0 }}>
-            {t("o4.shareLine", { course: str(byId(d.courses, r["course_id"])?.["title"]), who: staffName(r["staff_id"]) })} <b className="m">{Number(r["percent"])}%</b> {t("o4.shareOf")}
+            {t("o4.shareLine", { course: str(byId(d.courses, r["applies_row"])?.["title"]), who: payeeName(r["payee_id"]) })} <b className="m">{Number(r["percent"])}%</b> {t("o4.shareOf")}
           </p>
-          {me.can("share_rules", "create") && me.can("share_rules", "update") ? (
+          {changesShares ? (
             <Btn
               kind="quiet"
               small
@@ -200,6 +221,7 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
           ) : null}
         </div>
       ))}
+      {rules.length > 0 && !changesShares ? <p className="tiny">{t("o6.byEarningsRole")}</p> : null}
     </Card>
   );
 
@@ -240,7 +262,7 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
           onDone={(row) => setD({ ...d, courses: d.courses.map((c) => (c["id"] === row["id"] ? { ...c, ...row } : c)) })}
         />
       ) : null}
-      {dialog === "share" && focus !== null ? <ShareDialog port={port} rule={focus} course={str(byId(d.courses, focus["course_id"])?.["title"])} who={staffName(focus["staff_id"])} onClose={close} onDone={load} /> : null}
+      {dialog === "share" && focus !== null ? <ShareDialog port={port} rule={focus} course={str(byId(d.courses, focus["applies_row"])?.["title"])} who={payeeName(focus["payee_id"])} onClose={close} onDone={load} /> : null}
     </Page>
   );
 }

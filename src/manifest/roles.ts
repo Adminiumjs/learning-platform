@@ -162,7 +162,7 @@ const OFFICE_WRITES = [
   "conversation_messages",
   "announcements",
 ];
-const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "share_rules", "referrals", "affiliates", "membership_plans", "plan_courses"];
+const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "referrals", "affiliates", "membership_plans", "plan_courses"];
 /**
  * A membership and its periods are Adminium's (`memberships.ts`): staff write
  * a note on a member and nothing else of either table, and do the front
@@ -210,10 +210,10 @@ const TEACHER_PERMISSIONS = [
   FORMS_PAGE,
 ];
 
-const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "share_rules", "courses", "conversations", "conversation_messages", "attempts", "submissions", "grade_items", "grades", "peer_reviews"];
+const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "courses", "conversations", "conversation_messages", "attempts", "submissions", "grade_items", "grades", "peer_reviews"];
 const INSTRUCTOR_PERMISSIONS = [
   "app:@:staff",
-  ...["settings", "courses", "course_staff", "enrolments", "progress", "share_rules"].map(read),
+  ...["settings", "courses", "course_staff", "enrolments", "progress"].map(read),
   ...["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
   /*
    * T15b: E8, E9 and E16 on the instructor's own course: they mark its work, and answer its questions and messages.
@@ -234,6 +234,24 @@ const ASSISTANT_PERMISSIONS = [
   ...["grades", "attendance", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update")]),
   ...grant("submissions", "update"),
   ...pages("classes", "sessions", "submissions", "grades", "attendance", "posts"),
+];
+
+/**
+ * The Earnings add-on's tables (D48), read through the app's roles while Earnings is here for the app: finance and the
+ * head read every payee's, the office the share rules (O4), an instructor only their own, through the staff row they
+ * sign in as (`staff.payee_id`). Earnings lets an app's role read and nothing more: a statement, a payout, a correction
+ * and a share rule are written by whoever holds Earnings' own "Earnings · finance" role (O6, O4).
+ */
+const EARNINGS_TABLES = ["payees", "rules", "lines", "statements", "payouts", "corrections"] as const;
+const earningsRead = (tables: readonly string[]) => tables.map((table) => ({ addOn: "earnings", table, actions: ["read"] }));
+const EARNINGS_OWN = [
+  { addOn: "earnings", table: "payees", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "staff", column: "payee_id" } } } } },
+  ...EARNINGS_TABLES.filter((t) => t !== "payees").map((table) => ({
+    addOn: "earnings",
+    table,
+    actions: ["read"],
+    limit: { rows: { read: { reach: "own", host: { table: "staff", column: "payee_id", via: "payee_id" } } } },
+  })),
 ];
 
 const WRITTEN_ROLES = [
@@ -272,6 +290,7 @@ const WRITTEN_ROLES = [
     name: "Open-teaching instructor",
     modules: ["creator"],
     permissions: INSTRUCTOR_PERMISSIONS,
+    tables: EARNINGS_OWN,
     limits: {
       ...withOwnRows(INSTRUCTOR_PERMISSIONS, INSTRUCTOR_OWN, {
         // An instructor sends a course to review and back to draft; publishing is the school's (D50). A published
@@ -317,6 +336,7 @@ const WRITTEN_ROLES = [
       ...CONTACT_PII.map(pii),
       ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox", "memberships"),
     ],
+    tables: earningsRead(["payees", "rules"]),
     limits: MEMBER_LIMITS,
   },
   {
@@ -332,8 +352,9 @@ const WRITTEN_ROLES = [
       pii("staff"),
       "payments:@:refund",
       ...MEMBER_WORK,
-      ...pages("purchases", "payments", "withdrawals", "shares", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
+      ...pages("purchases", "payments", "withdrawals", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
+    tables: earningsRead(EARNINGS_TABLES),
     limits: MEMBER_LIMITS,
   },
   {
@@ -352,6 +373,7 @@ const WRITTEN_ROLES = [
       ...PAGE_REFS.map(view),
       FORMS_PAGE,
     ],
+    tables: earningsRead(EARNINGS_TABLES),
     limits: MEMBER_LIMITS,
   },
 ];

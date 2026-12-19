@@ -179,7 +179,7 @@ describe.skipIf(why !== null)(`T19b: the app's attacker review on a built Admini
           const config = ok(await caller.get<{ tables: Record<string, string> }>(`/apps/${KEY}/staff/surface-config.json`));
           const data = (ref: string, rest = "") => `/api/v1/data/${encodeURIComponent(at.connectionId)}/${encodeURIComponent(config.tables[ref]!)}${rest}`;
           const seen: string[] = [];
-          for (const ref of ["enrolments", "progress", "attempts", "submissions", "grades", "grade_items", "peer_reviews", "conversations", "conversation_messages", "posts", "courses", "course_staff", "share_rules"]) {
+          for (const ref of ["enrolments", "progress", "attempts", "submissions", "grades", "grade_items", "peer_reviews", "conversations", "conversation_messages", "posts", "courses", "course_staff"]) {
             const reply = await caller.get(data(ref, "?limit=200"));
             seen.push(`${ref} ${String(reply.status)} ${JSON.stringify(reply.body)}`);
           }

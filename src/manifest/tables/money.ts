@@ -16,12 +16,14 @@
  *   - D57: a course's refund rule is frozen at sale, never below the law.
  *   - D40: a refund or withdrawal ends access, recalls credits and reverses
  *     shares; a lost dispute ends access, an open one only flags.
- *   - D48/Q23: the ledger is the Earnings add-on's: append-only dated lines.
- *     The app keeps the share rules and the referrals; Earnings keeps lines.
+ *   - D48/Q23: the ledger is the Earnings add-on's: append-only dated lines,
+ *     and the share rules too (its `rules`). The app keeps the referrals and
+ *     posts each payment and money event to it.
  *   - D49: attribution only by a click on the school's own host, kept on the
  *     server; no commission on one's own address or card.
  */
 import { at, bool, choice, clientKey, createdAt, decimal, fk, id, int, money, opt, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
+import { EARNINGS } from "../add-ons.ts";
 import { l } from "../labels.ts";
 import { MAIL_KINDS, MAIL_LINKS } from "../mail.ts";
 
@@ -64,6 +66,10 @@ export const PURCHASES: Table = table(
     text("legal_version", 40, "Legal texts", opt),
     fk("affiliate_id", "affiliates", "Came through affiliate", true),
     fk("approval_id", "approvals", "Guardian approval", true),
+    // What the Earnings ledger is handed of the sale (D48): the course sold, its name, the referrer's code.
+    fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "offer_id", from: "course_id" } } }),
+    text("offer_title", 140, "Offer at sale", { ...opt, rules: { copy: { via: "offer_id", from: "title" } } }),
+    text("affiliate_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "affiliate_id", from: "code" } } }),
     choice("state", "Status", {
       waiting: "Waiting",
       paid: "Paid",
@@ -106,8 +112,33 @@ export const PAYMENTS: Table = table(
     // Recorded by the office (D4).
     text("recorded_by", 120, "Recorded by", { ...opt, rules: stampWho }),
     bool("voided", "Voided", false),
+    // What the payment hands the Earnings ledger (D48), copied from its purchase: the course, its name, the referrer's
+    // code, and the VAT in this payment by the rate frozen at sale.
+    fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "purchase_id", from: "course_id" } } }),
+    text("label", 140, "Sold", { ...opt, rules: { copy: { via: "purchase_id", from: "offer_title" } } }),
+    text("referral_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "purchase_id", from: "affiliate_code" } } }),
+    decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { copy: { via: "purchase_id", from: "vat_rate" } } }),
+    money("vat", "VAT in it", {
+      ...opt,
+      rules: { formula: { div: [{ mul: ["amount", { coalesce: ["vat_rate", 0] }] }, { add: [100, { coalesce: ["vat_rate", 0] }] }] } },
+    }),
   ],
-  { keyField: "ref", keep: KEPT_FOR_TAX },
+  {
+    keyField: "ref",
+    keep: KEPT_FOR_TAX,
+    // A course's sale, posted once to the Earnings ledger: the school's lines, each payee's share by Earnings' rules,
+    // and the referrer's line (D48). A membership's payment is not a course's sale.
+    postings: [
+      {
+        id: "sale",
+        into: { addOn: "earnings", ledger: "earnings", action: "sale" },
+        needs: EARNINGS,
+        post: { on: { create: true } },
+        only: { column: "course_id", set: true },
+        map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "course_id", label: "label", code: "referral_code" },
+      },
+    ],
+  },
 );
 
 /**
@@ -132,7 +163,20 @@ export const MONEY_EVENTS: Table = table(
     text("currency", 3, "Currency", opt),
     choice("source", "By", { staff: "Staff", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
   ],
-  { keep: KEPT_FOR_TAX },
+  {
+    keep: KEPT_FOR_TAX,
+    // Earnings gives back in proportion on every line the payment made (a refund, a lost dispute), restores on a refund
+    // undone, and flags an open or won dispute.
+    postings: [
+      {
+        id: "event",
+        into: { addOn: "earnings", ledger: "earnings", action: "event" },
+        needs: EARNINGS,
+        post: { on: { create: true } },
+        map: { kind: "kind", amount: "amount", at: "at", payment: "payment_id" },
+      },
+    ],
+  },
 );
 
 /** A withdrawal (D55): its deadline, what is kept for a live offer, what goes back. */
@@ -165,23 +209,6 @@ export const WITHDRAWALS: Table = table(
     }),
   ],
   { keep: KEPT_FOR_CONTRACT },
-);
-
-/** How a course's money is shared with its instructor (Q22 A: membership money per member). */
-export const SHARE_RULES: Table = table(
-  "share_rules",
-  "Share rule",
-  "Share rules",
-  [
-    id,
-    createdAt,
-    fk("course_id", "courses", "Course"),
-    fk("staff_id", "staff", "Paid to"),
-    decimal("percent", "Share (%)", 2),
-    choice("basis", "Share of", { net: "Net of VAT and the provider's fee" }, { default: "net" }),
-    at("from_at", "From"),
-    at("until_at", "Until", opt),
-  ],
 );
 
 /** An affiliate's click and what came of it (D49). */
@@ -229,4 +256,4 @@ export const OUTBOX: Table = table(
   ],
 );
 
-export const MONEY_TABLES: Table[] = [PURCHASES, PAYMENTS, MONEY_EVENTS, WITHDRAWALS, SHARE_RULES, REFERRALS, OUTBOX];
+export const MONEY_TABLES: Table[] = [PURCHASES, PAYMENTS, MONEY_EVENTS, WITHDRAWALS, REFERRALS, OUTBOX];

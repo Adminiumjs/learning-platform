@@ -16,7 +16,7 @@ import { closePlan, closeYear, loadProgrammes, newProgramme } from "../screens/s
 import { cardOf, draftFromGradebook, linesOf, loadCards, publish, saveComments } from "../screens/staff/ReportCards.tsx";
 import { addChange, addHolidays, loadTimetable } from "../screens/staff/Timetable.tsx";
 import { loadMemberships, movePrice, savePlan } from "../screens/staff/Memberships.tsx";
-import { handOver, handOverPlan, inviteStaff, loadInstructors, review, rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
+import { handOver, handOverPlan, inviteStaff, loadInstructors, review } from "../screens/staff/Instructors.tsx";
 import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
@@ -206,14 +206,6 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await review(head, kofi, true);
           expect((await head.rows("courses")).find((c) => c["id"] === kofi["id"])).toMatchObject({ state: "published" });
           await expect(review(await at.port("office"), kofi, false)).rejects.toThrow();
-        });
-        it("the head changes a share from now: one rule ends, one starts", async () => {
-          const head = await at.port("head");
-          const [rule] = await head.rows("share_rules");
-          await setShare(head, rule!, "55", t);
-          const rows = await head.rows("share_rules");
-          expect(rows).toHaveLength(2);
-          expect(rulesInForce(rows, new Date(Date.now() + 5000).toISOString()).map((r) => Number(r["percent"]))).toEqual([55]);
         });
         it("the office hands Marta's class to Tomás", async () => {
           const office = await at.port("office");

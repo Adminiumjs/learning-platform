@@ -696,10 +696,7 @@ export function buildSample(): SampleBundle {
       state: "refunded",
     })),
   );
-  put(
-    "share_rules",
-    (D.SHARE_RULES as { course: string; payee: string; percent: number }[]).map((s) => ({ course_id: ref(`course:${s.course}`), staff_id: ref(`staff:${s.payee}`), percent: s.percent, basis: "net", from_at: wall("2026-09-01", "00:00") })),
-  );
+  // The share rules (D.SHARE_RULES) are Earnings' own (`rules`), not the app's: the sample adds none (LA28).
   const hugo = payments.find((p) => p.person === "hugo")!;
   const ellaOwn = payments.find((p) => p.person === "ella")!;
   put("referrals", [

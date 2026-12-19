@@ -181,6 +181,8 @@ export const AFFILIATES: Table = table(
     decimal("rate", "Commission (%)", 2, opt),
     at("tax_data_at", "Tax details received", opt),
     text("payout_note", 300, "How they are paid", opt),
+    // Their payee in the Earnings add-on (D48): the referral lines a sale through their code writes.
+    int("payee_id", "Earnings payee", { ...opt, rules: { addOnLink: { addOn: "earnings", table: "payees" } } }),
   ],
 );
 
