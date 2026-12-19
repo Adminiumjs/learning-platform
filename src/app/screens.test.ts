@@ -81,10 +81,9 @@ describe("screens and their doors", () => {
     expect(waitsOf("invite")).toEqual([]);
     expect(offered("invite", "public")).toBe(true);
   });
-  it("S14, S14r and S22 are served today (S22's name row is left out until the source reads a name)", () => {
+  it("S14, S14r and S22 are served today, S22 with its name row (D53, LA52: the certificate's copy of the shown name)", () => {
     for (const v of ["grades", "report", "check"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
   });
-  it.todo("S22's name row is drawn on a connected build once the name formula lands (D53)");
 });
 
 describe("menus by shape (A-shell)", () => {

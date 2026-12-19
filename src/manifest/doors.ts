@@ -17,7 +17,6 @@
  *   referral-click  the visitor's `/r/<code>` click kept on the server with its consent (D49);
  *   affiliate-tax   the affiliate's tax details form (D58), staff-read;
  *   invoices      the Invoices add-on's `invoice@1` tables (T12);
- *   name-formula  the check's name (D53), a formula column on certificates.
  */
 export type Door =
   | { group: string; name: string; table: string; method: "GET" | "POST" | "PATCH" }
@@ -64,7 +63,7 @@ export const DOORS: Door[] = [
   L.entry("Post to a room", "posts", "POST"),
   L.entry("Assignment (S11)", "assignments"),
   L.entry("Save draft", "submissions", "POST"),
-  // The text is handed in (LA35); files wait on the learner's own file door.
+  // The text and its files (LA35, LA50: uploaded, then the list written).
   L.entry("Hand in, with files", "submissions", "PATCH"),
   L.entry("Ask for an extension", "extensions", "POST"),
   L.entry("Peer review (S12)", "peer_assignments"),
@@ -127,7 +126,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
+export const WAIT_REASONS = ["LA26", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

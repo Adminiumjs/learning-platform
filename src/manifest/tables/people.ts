@@ -111,6 +111,8 @@ export const PEOPLE_TABLE: Table = table(
     choice("certificate_name", "Name on a public certificate check", { initials: "Initials", full: "Full name" }, { default: "initials" }),
     // The office's own words about the person (T19b A4): personal, so a role without read_pii sees it masked.
     text("note", 500, "Office note", { ...opt, rules: { personal: true } }),
+    // The name a certificate check shows (D53, LA52): the initials, unless the person chose their full name.
+    text("shown_name", 120, "Name on a certificate check", { ...opt, rules: { formula: { if: [{ eq: ["certificate_name", "full"] }, "name", { initials: "name" }] } } }),
     // "Ana S." (LA39): what a row about the person shows to someone who reads no people (an instructor, a classmate).
     text("short_name", 80, "Short name", { ...opt, rules: { formula: { shortName: "name" } } }),
   ],

@@ -372,7 +372,10 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       const c = (data as Row[])[0];
       if (c === undefined) return null;
       const course = c["course_id"] == null ? undefined : (await listAll(client, "courses")).find((x) => String(x["id"]) === String(c["course_id"]));
-      return { title: strOf(c["title"]) ?? "", courseTitle: strOf(course?.["title"]), issuedOn: String(c["issued_on"]), expiresOn: strOf(c["expires_on"]), revokedAt: strOf(c["revoked_at"]), name: null, initials: false };
+      // D53 (LA52): the holder's initials, or their full name if they chose it, as Adminium keeps it on the certificate.
+      const name = strOf(c["holder_name"]);
+      const initials = name !== null && /^(\p{Lu}\.\s?)+$/u.test(name);
+      return { title: strOf(c["title"]) ?? "", courseTitle: strOf(course?.["title"]), issuedOn: String(c["issued_on"]), expiresOn: strOf(c["expires_on"]), revokedAt: strOf(c["revoked_at"]), name, initials };
     },
     certificates: async () => {
       if ((await client.signedInAs()) === null) return [];

@@ -274,7 +274,13 @@ describe("the public source's results (slice 6)", () => {
     const [b1] = await publicSource(fakeClient({ list })).grades();
     expect(b1).toEqual({ courseId: "7", title: "B1 Evenings — Term 1", scale: "percent", passMark: 60, categories: [{ name: "Homework", weight: 30 }], items: [{ id: "11", title: "Homework 1", category: "Homework", mark: 78, outOf: 100, comment: null }], waiting: [] });
   });
-  it("checks a certificate by its code, without a name until the formula lands", async () => {
+  it("checks a certificate by its code, with the name its holder chose to show (D53, LA52)", async () => {
+    const named = (async () => ({ data: [{ code: "CRT-2", title: "B1", course_id: 7, holder_name: "L. S.", issued_on: "2026-09-28", revoked_at: null }] })) as unknown as PublicClient["list"];
+    expect(await publicSource(fakeClient({ list: named })).checkCertificate("CRT-2")).toMatchObject({ name: "L. S.", initials: true });
+    const full = (async () => ({ data: [{ code: "CRT-3", title: "B1", course_id: 7, holder_name: "Aylin Demir", issued_on: "2026-09-28", revoked_at: null }] })) as unknown as PublicClient["list"];
+    expect(await publicSource(fakeClient({ list: full })).checkCertificate("CRT-3")).toMatchObject({ name: "Aylin Demir", initials: false });
+  });
+  it("checks a certificate by its code, with no name where the certificate holds none", async () => {
     const check = await publicSource(fakeClient({ list })).checkCertificate(" crt-1 ");
     expect(asked).toContainEqual(["certificates", { code: "CRT-1", limit: 1 }]);
     expect(check).toEqual({ title: "B1", courseTitle: "B1 Evenings — Term 1", issuedOn: "2026-09-28", expiresOn: null, revokedAt: null, name: null, initials: false });

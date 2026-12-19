@@ -384,6 +384,8 @@ export const CERTIFICATES: Table = table(
     createdAt,
     text("code", 16, "Code", { unique: true, rules: { code: { prefix: "CRT-", length: 10 } } }),
     fk("person_id", "people", "Student"),
+    // What the check shows of the holder (D53, LA52): their initials, or their full name if they chose it, kept in step.
+    text("holder_name", 120, "Holder's name on the check", { ...opt, rules: { copy: { via: "person_id", from: "shown_name", mode: "always", follow: true } } }),
     fk("course_id", "courses", "Course", true),
     fk("report_card_id", "report_cards", "Report card", true),
     // The enrolment whose completion made it (LA32): one certificate per enrolment, however often it completes.
