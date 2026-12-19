@@ -75,14 +75,15 @@ export const ENROLMENTS: Table = table(
       retired: "The course was retired",
     }, opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
-    // How far the learner is (D46): counted by the school today; a rollup of `progress` waits on a progress row that
-    // names its enrolment, which a learner's own save cannot be trusted to write (new ask LA38).
-    int("lessons_done", "Lessons completed", { default: 0 }),
+    // How far the learner is (D46, LA38/LA49): Adminium counts the lessons watched enough, on the progress rows it
+    // links to this enrolment by person and course; nobody writes it.
+    int("lessons_done", "Lessons completed", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "reached", eq: 1 } } } }),
     int("lessons_of", "Lessons", { default: 0 }),
     // Complete once every lesson of a course that has lessons is done: worked out by Adminium in the write that moves
     // `lessons_done`, so the certificate is made (LA32, `issues.ts`).
+    // Announced (LA53): its settled move is heard (the certificate's issue, the stamp below) when the count moves it.
     int("complete", "Complete", {
-      rules: { formula: { if: [{ and: [{ gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] } },
+      rules: { announce: true, formula: { if: [{ and: [{ gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] } },
     }),
     at("completed_at", "Completed", { ...opt, rules: stampNow("complete", [1]) }),
   ],
@@ -187,6 +188,9 @@ export const PROGRESS: Table = table(
     // The lesson's course, copied by Adminium: a learner names the lesson, never the course.
     fk("course_id", "courses", "Course", false, { rules: { copy: { via: "lesson_id", from: "course_id" } } }),
     fk("lesson_id", "lessons", "Lesson"),
+    // The enrolment it counts for (LA38): matched by Adminium by person and course, never named by a browser. A bundle's
+    // or a seat's holder has no enrolment row: their progress stays unlinked, and is the course's still.
+    fk("enrolment_id", "enrolments", "Enrolment", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "person_id" }, { column: "course_id", equals: "course_id" }] } } }),
     int("seconds", "Time on it (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
     int("position", "Resume at (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
     // The student's own tick: counts for progress, never for money (D46).

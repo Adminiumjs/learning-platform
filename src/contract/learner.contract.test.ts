@@ -184,27 +184,43 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await aylin.port.notes(lesson)).toEqual([]);
         }, 120_000);
 
-        it("a certificate is made once when an enrolment completes, with its code and the course's title (LA32)", async () => {
-          const office = await at.port("office");
+        it("an enrolment counts its lessons watched enough (LA38, LA49); a certificate is made once when it completes (LA32)", async () => {
+          const owner = await at.port("owner");
           const spanish = course("Spanish Starter");
-          const people = await office.rows("people");
+          const people = await owner.rows("people");
           const aylinId = people.find((p) => p["name"] === "Aylin Demir")!["id"];
-          const enrolment = (await office.rows("enrolments")).find((e) => str(e["person_id"]) === str(aylinId) && str(e["course_id"]) === str(spanish["id"]))!;
-          await office.update("enrolments", enrolment["id"], { lessons_done: enrolment["lessons_of"] });
+          const enrolment = (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === str(aylinId) && str(e["course_id"]) === str(spanish["id"]))!;
+          const mine = async () => (await owner.rows("progress")).filter((p) => str(p["person_id"]) === str(aylinId) && str(p["course_id"]) === str(spanish["id"]));
+          // Time the school counts on every lesson of the course: each row is linked to the enrolment by Adminium.
+          for (const lesson of lessonsOf("Spanish Starter")) {
+            const seconds = Number(lesson["minutes"]) * 60;
+            const row = (await mine()).find((p) => str(p["lesson_id"]) === str(lesson["id"]));
+            if (row === undefined) await owner.create("progress", { person_id: aylinId, lesson_id: lesson["id"], seconds });
+            else await owner.update("progress", row["id"], { seconds });
+          }
+          expect((await mine()).every((p) => str(p["enrolment_id"]) === str(enrolment["id"]))).toBe(true);
+          const now = async () => (await owner.rows("enrolments")).find((e) => e["id"] === enrolment["id"])!;
+          expect(Number((await now())["lessons_done"])).toBe(lessonsOf("Spanish Starter").length);
+          expect([Number((await now())["complete"]), str((await now())["completed_at"]) !== ""], "complete, completed").toEqual([1, true]);
           const made = await until(async () => {
-            const found = (await office.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]));
+            const found = (await owner.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]));
             return found.length > 0 ? found : undefined;
           }, "the certificate", 60_000, 1_000);
           expect(made).toHaveLength(1);
           expect(made[0]).toMatchObject({ title: "Spanish Starter", person_id: aylinId });
           expect(str(made[0]!["code"])).toMatch(/^CRT-[A-Z0-9]{10}$/);
-          expect(str((await office.rows("enrolments")).find((e) => e["id"] === enrolment["id"])!["completed_at"])).not.toBe("");
-          // Completing again makes none.
-          await office.update("enrolments", enrolment["id"], { lessons_done: 0 });
-          await office.update("enrolments", enrolment["id"], { lessons_done: enrolment["lessons_of"] });
+          expect(str((await now())["completed_at"])).not.toBe("");
+          // Nobody writes the count: what a staff write says of it is not kept.
+          await owner.update("enrolments", enrolment["id"], { lessons_done: 0 }).catch(() => undefined);
+          expect(Number((await now())["lessons_done"])).toBe(lessonsOf("Spanish Starter").length);
+          // One lesson's time taken back, then given again: the count follows, and completing again makes none.
+          const first = (await mine())[0]!;
+          await owner.update("progress", first["id"], { seconds: 0 });
+          expect(Number((await now())["lessons_done"])).toBe(lessonsOf("Spanish Starter").length - 1);
+          await owner.update("progress", first["id"], { seconds: 3600 });
           await new Promise((r) => setTimeout(r, 3_000));
-          expect((await office.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]))).toHaveLength(1);
-        }, 180_000);
+          expect((await owner.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]))).toHaveLength(1);
+        }, 240_000);
       });
 
       describe("the catalogue and the week (LA24, LA7, LA20)", () => {
