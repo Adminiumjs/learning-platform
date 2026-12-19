@@ -838,6 +838,7 @@ CREATE TABLE learning_platform_progress (
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
+  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
   "seconds" INTEGER NOT NULL DEFAULT 0,
   "position" INTEGER NOT NULL DEFAULT 0,
   "marked_done_at" TIMESTAMPTZ,
@@ -1219,6 +1220,7 @@ CREATE INDEX idx_saved_courses_course_id ON learning_platform_saved_courses ("co
 CREATE INDEX idx_progress_person_id ON learning_platform_progress ("person_id");
 CREATE INDEX idx_progress_course_id ON learning_platform_progress ("course_id");
 CREATE INDEX idx_progress_lesson_id ON learning_platform_progress ("lesson_id");
+CREATE INDEX idx_progress_enrolment_id ON learning_platform_progress ("enrolment_id");
 CREATE INDEX idx_notes_person_id ON learning_platform_notes ("person_id");
 CREATE INDEX idx_notes_course_id ON learning_platform_notes ("course_id");
 CREATE INDEX idx_notes_lesson_id ON learning_platform_notes ("lesson_id");

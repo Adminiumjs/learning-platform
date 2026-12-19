@@ -11866,7 +11866,18 @@
               "zh-CN": "已完成课时",
               "zh-TW": "已完成單元"
             },
-            "default": 0
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "progress",
+                "via": "enrolment_id",
+                "count": true,
+                "where": {
+                  "column": "reached",
+                  "eq": 1
+                }
+              }
+            }
           },
           {
             "ref": "lessons_of",
@@ -11897,6 +11908,7 @@
               "zh-TW": "完成"
             },
             "rules": {
+              "announce": true,
               "formula": {
                 "if": [
                   {
@@ -12925,6 +12937,37 @@
             }
           },
           {
+            "ref": "enrolment_id",
+            "type": "fk",
+            "references": "enrolments",
+            "label": {
+              "en-US": "Enrolment",
+              "de-DE": "Einschreibung",
+              "fr-FR": "Inscription",
+              "da-DK": "Tilmelding",
+              "cs-CZ": "Zápis",
+              "ar-EG": "التسجيل",
+              "zh-CN": "报名",
+              "zh-TW": "報名"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "enrolments",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  },
+                  {
+                    "column": "course_id",
+                    "equals": "course_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "seconds",
             "type": "int",
             "label": {
@@ -13171,6 +13214,9 @@
         "belongs": [
           {
             "via": "course_id"
+          },
+          {
+            "via": "enrolment_id"
           }
         ]
       },
@@ -24114,6 +24160,7 @@
           "writable": [
             "person_id",
             "lesson_id",
+            "enrolment_id",
             "seconds",
             "position",
             "marked_done_at",
