@@ -79,7 +79,18 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     },
     create: async (ref, values) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {}),
     remove: async (ref, id) => {
-      await send(await dataPath(ref, id), "DELETE");
+      const path = await dataPath(ref, id);
+      try {
+        await send(path, "DELETE");
+      } catch (error) {
+        // A row the school's mails name (LA44): the mail lets go of it as it goes, so a removal held up only by the
+        // outbox goes ahead; any other row that points at it is the person's to review, and stops it.
+        const refs = (error as { details?: { references?: { table?: string; label?: string; count?: number }[] } }).details?.references;
+        const outbox = config.tables["outbox"];
+        const onlyMail = refs !== undefined && refs.length > 0 && refs.every((r) => (r.count ?? 0) === 0 || r.table === outbox || /outbox/i.test(`${r.table ?? ""} ${r.label ?? ""}`));
+        if (!onlyMail) throw error;
+        await send(`${path}?confirm=true`, "DELETE");
+      }
     },
     // LA33: the session's own file route, the CSRF token taken on the first config().
     upload: async (file, target) => {

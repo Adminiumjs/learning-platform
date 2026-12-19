@@ -53,7 +53,8 @@ describe.skipIf(why !== null)(`T17's mails on a built Adminium${why === null ? `
         expect(rows.length).toBeGreaterThan(members.length);
         expect(to(rows)).toContain("Leo Santos");
         expect(to(rows)).toContain("Carla Santos");
-        expect(new Set(rows.map((r) => r["status"]))).toEqual(new Set(["queued"]));
+        // Queued, or already passed over by the sender: the sample's addresses are on example.com, never sent to.
+        expect(rows.every((r) => r["status"] === "queued" || r["status"] === "skipped")).toBe(true);
       });
 
       it("a timetable change taken back is removed, its mail and all: the mail lets go of the row (LA44)", async () => {

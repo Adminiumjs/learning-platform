@@ -393,10 +393,13 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           const peer = (await aylin.port.workList()).find((w) => w.kind === "peer")!;
           const view = await aylin.port.peerReview(peer.id);
           expect(view.items).toHaveLength(2);
-          await aylin.port.sendFeedback(view.items[0]!.id, ["Yes"], "More examples.");
-          expect((await aylin.port.peerReview(peer.id)).items[0]!.sent).toBe(true);
-          expect(await refusal(aylin.port.sendFeedback(view.items[0]!.id, ["Yes"], "Again"))).not.toBe("allowed");
-          expect(await refusal((await as("Priyanka Rao")).client.create("peer_reviews", { peer_assignment_id: view.items[1]!.id, feedback: "x" }))).not.toBe("allowed");
+          // The sample's Aylin sent one already: the other is hers to send.
+          const sent = view.items.find((i) => i.sent)!;
+          const todo = view.items.find((i) => !i.sent)!;
+          expect(await refusal((await as("Priyanka Rao")).client.create("peer_reviews", { peer_assignment_id: todo.id, feedback: "x" }))).not.toBe("allowed");
+          await aylin.port.sendFeedback(todo.id, ["Yes"], "More examples.");
+          expect((await aylin.port.peerReview(peer.id)).items.every((i) => i.sent)).toBe(true);
+          expect(await refusal(aylin.port.sendFeedback(sent.id, ["Yes"], "Again"))).not.toBe("allowed");
         }, 180_000);
       });
 
