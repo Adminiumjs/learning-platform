@@ -189,7 +189,7 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
   const queue = queueOf(d, me).filter((q) => inCourse(course, q.assignment["course_id"]));
   const picker = <CoursePick courses={myCourses(d, me)} value={course} onPick={(k) => (setCourse(k), setOpen(null))} />;
   const piece = queue.find((q) => q.key === open) ?? queue[0];
-  const who = (id: unknown) => nameOf(d.people, id, t("e8.aStudent"));
+  const who = (id: unknown, row?: Row) => nameOf(d.people, id, t("e8.aStudent"), row);
   const when = (v: string) => `${fmtDay(v, zone)}, ${fmtTime(v, zone)}`;
 
   const queueCard = (
@@ -201,9 +201,9 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
           {queue.map((q) => (
             <li key={q.key}>
               <button type="button" className="row card pad-s" aria-current={q.key === piece?.key ? "true" : undefined} style={{ width: "100%", textAlign: "start", color: "var(--fg)", cursor: "pointer", ...(q.key === piece?.key ? { borderColor: "var(--accent)" } : {}) }} onClick={() => setOpen(q.key)}>
-                <Avatar name={who(q.personId)} size={26} />
+                <Avatar name={who(q.personId, q.row)} size={26} />
                 <span className="grow">
-                  <b>{who(q.personId)}</b>
+                  <b>{who(q.personId, q.row)}</b>
                   <br />
                   <span className="tiny">
                     {str(q.assignment["title"])}
@@ -235,7 +235,7 @@ export default function Grading({ port, preload, peer: peerPreload, open: startO
     <Page title={title} picker={picker}>
       <div className="s-cols grade">
         {queueCard}
-        <MarkCard key={piece.key} port={port} d={d} piece={piece} who={who(piece.personId)} onSaved={next} />
+        <MarkCard key={piece.key} port={port} d={d} piece={piece} who={who(piece.personId, piece.row)} onSaved={next} />
         <div className="col" style={{ gap: 16 }}>
           {piece.kind === "essay" ? (
             <Card title={t("e8.scored")} right={num(piece.row["score"]) !== null ? <Mono>{`${num(piece.row["score"])} / ${num(piece.row["score_of"]) ?? "—"}`}</Mono> : undefined}>

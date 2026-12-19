@@ -221,7 +221,7 @@ export default function Messages({ port, preload, tab: startTab = "messages", op
       {inbox.length === 0 ? <p className="tiny">{t("e16.none")}</p> : null}
       <ul className="col" style={{ gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
         {inbox.map((c) => {
-          const who = nameOf(d.people, c["person_id"], unnamed);
+          const who = nameOf(d.people, c["person_id"], unnamed, c);
           const last = threadOf(d, c["id"]).at(-1);
           const unread = last !== undefined && last["from"] === "person" && str(last["read_at"]) === "";
           return (
@@ -265,7 +265,7 @@ function Thread({ port, d, conversation, onSent }: { port: StaffPort; d: TalkDat
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const person = d.people.find((p) => same(p["id"], conversation["person_id"]));
-  const who = nameOf(d.people, conversation["person_id"], unnamed);
+  const who = nameOf(d.people, conversation["person_id"], unnamed, conversation);
   const minor = person?.["minor"] === true;
   const guardians = guardiansOf(d, conversation["person_id"]);
   const course = d.courses.find((c) => same(c["id"], conversation["course_id"]));

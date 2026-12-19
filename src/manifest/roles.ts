@@ -217,7 +217,7 @@ const INSTRUCTOR_PERMISSIONS = [
   ...["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
   /*
    * T15b: E8, E9 and E16 on the instructor's own course: they mark its work, and answer its questions and messages.
-   * They read no people (D50), so each student is unnamed there until a short name they may read exists (LA39).
+   * They read no people (D50): each student is named by the short name the row keeps (`student_name`, LA39).
    */
   ...["conversations", "conversation_messages", "grades"].flatMap((t) => [read(t), ...grant(t, "create", "update")]),
   ...["attempts", "submissions", "grade_items", "peer_reviews"].map(read),

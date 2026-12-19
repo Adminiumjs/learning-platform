@@ -7,15 +7,11 @@
  * yet, waiting on a named change (`waits`). `doors.test.ts` keeps the list
  * honest: a served door has its entry, and the entries stay under the cap.
  *
- * The waits (engine 0.4.0-rc.17 landed LA1–LA25; what is left is named here):
- *   LA44          an outbox link that lets go of a row removed through Adminium: the guardian's invitation mail
- *                 (its page and the code doors are served; `mail.ts` ships the producer with LA44);
+ * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
  *   LA35          a course's own rows held through the course (posts, rooms, work, rubrics): `holds.via` needs the
  *                 key's one gated entry of `courses`, and a second `courses` entry makes LA24's `visibleWith` of
  *                 the catalogue unclear ("more than one entry reads courses"). New ask: name the parent entry;
- *   LA36          enrolling free or by a credit: an enrolment is a gate's source (D43), so a browser never writes it.
- *                 New ask: an enrol door Adminium writes the row through, checked against the offer or the credit;
  *   CR-FORMS      the quiz door (LA4, landed) needs Forms' quiz forms (T12);
  *   checkout      a course bought online: a purchase as a payable the school's page starts (LA16 gives the sale
  *                 evidence; the purchase door is the app's next step, with the guardian's approve-and-pay);
@@ -95,8 +91,8 @@ export const DOORS: Door[] = [
   L.entry("Write or reply", "conversation_messages", "POST"),
 
   M.waits("Start checkout (S5)", "checkout"),
-  M.waits("Enrol free", "LA36"),
-  M.waits("Use a credit", "LA36"),
+  M.engine("Enrol free", "the enrol door of the enrolments entry (LA36)"),
+  M.engine("Use a credit", "the enrol door of the enrolments entry (LA36)"),
   M.entry("Join the waiting list", "waiting_list", "POST"),
   M.waits("Ask a guardian to approve", "checkout"),
   M.entry("Purchases", "purchases"),
@@ -120,7 +116,7 @@ export const DOORS: Door[] = [
   T.entry("Invite to a seat", "seat_holders", "POST"),
   T.engine("Remove or cancel an invite", "seats remove door (LA6)"),
 
-  G.waits("Invitation", "LA44"),
+  G.engine("Invitation", "the guardian_invite mail (K3, LA44) and the guardian doors (LA10)"),
   G.entry("Prove e-mail (send code)", "people"),
   G.entry("Prove e-mail (check code)", "people"),
   G.engine("My students (G1)", "guardian doors (LA10)"),
@@ -133,7 +129,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA44", "LA26", "LA35", "LA36", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
+export const WAIT_REASONS = ["LA26", "LA35", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices", "name-formula"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 
@@ -217,7 +213,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O2.t("Edit a slot", "timetable_slots", "update"),
   O2.t("A one-off change: cancel, move, substitute", "timetable_changes", "create"),
   O2.t("Meeting links per live class", "classes", "update"),
-  O2.waits("Students and guardians get an e-mail", "LA44"),
+  O2.engine("Students and guardians get an e-mail", "the outbox's class_changed, to each member and their guardians (LA44)"),
 
   O3.t("Applications", "applications"),
   O3.t("Accept, decline or ask for more", "applications", "update"),
@@ -230,7 +226,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O3.t("Confirm a link with the outside check (D45)", "guardian_links", "update"),
   O3.waits("Import students and what each owns", "import-screen"),
   O3.engine("Invitations: bounces", "the outbox stamps people.bounced_at (recipient.bounced)"),
-  O3.waits("Invitations: expiry", "LA43"),
+  O3.t("Invitations: expiry (LA43)", "guardian_links", "update"),
 
   O4.t("Staff and their roles", "staff"),
   O4.owner("Invite staff (DT16-1)", "staff", "create"),
@@ -264,7 +260,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O7.t("Edit a comment", "report_card_lines", "update"),
   O7.t("Marks from the gradebook", "grades"),
   O7.t("Attendance", "attendance"),
-  O7.waits("Students and guardians get an e-mail", "LA44"),
+  O7.engine("Students and guardians get an e-mail", "the outbox's report_card, to the student and their guardians (LA44)"),
 
   O8.engine("Each card, as a widget query", "widget-data"),
   O8.t("Sales and refunds", "payments"),
@@ -388,4 +384,4 @@ export const STAFF_DOORS: StaffDoor[] = [
  * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `LA37` (F3, rc.18) the dashboard carries
  * the address's search into an app's frame (Forms comes back with `form=<key>`; `AppSurfacePage` passes the path only).
  */
-export const STAFF_WAIT_REASONS = ["LA44", "LA43", "import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings", "LA34", "LA37"];
+export const STAFF_WAIT_REASONS = ["import-screen", "invoices", "CR-INV-1", "CR-INV-2", "Earnings", "LA34", "LA37"];

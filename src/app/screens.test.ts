@@ -48,15 +48,14 @@ describe("screens and their doors", () => {
     const identity = (buildManifest() as { publicAccess: { table: string; claim?: { remember?: { days: number; idleDays: number; setting?: unknown } } }[] }).publicAccess.find((e) => e.table === "people" && e.claim !== undefined)!;
     expect(identity.claim!.remember).toMatchObject({ days: 30, idleDays: 7, setting: { days: { table: "settings", column: "keep_signed_in_days" }, idleDays: { table: "settings", column: "idle_days" } } });
   });
-  it("S4 is served (Adminium's memberships); S5's waiting list is, with a class's places (LA24); buying, free and credit ways wait", () => {
+  it("S4 is served (Adminium's memberships); S5's waiting list (LA24), free and credit ways (LA36) are; buying waits", () => {
     expect(offered("membership", "public")).toBe(true);
-    expect(partOffered("enrol", "waiting", "public")).toBe(true);
-    for (const part of ["checkout", "free", "credit", "guardian"]) expect(partOffered("enrol", part, "public"), part).toBe(false);
+    for (const part of ["waiting", "free", "credit"]) expect(partOffered("enrol", part, "public"), part).toBe(true);
+    for (const part of ["checkout", "guardian"]) expect(partOffered("enrol", part, "public"), part).toBe(false);
     for (const part of ["checkout", "free", "credit", "guardian", "waiting"]) expect(partOffered("enrol", part, "sample"), part).toBe(true);
     expect(waitsOf("enrol")).toEqual([]);
   });
   it.todo("S5 buys, in parts or a bundle, on a connected build once the purchase door lands (`checkout`: a purchase as a payable; LA16's evidence is in)");
-  it.todo("S5 enrols free and uses a credit on a connected build once Adminium has an enrol door (LA36: an enrolment is a gate's source, D43)");
   it.todo("S5 asks a minor's guardian to approve and pay once the purchase door lands (`checkout`; LA10's approvals entry is in)");
   it("S7's week, S15 and S16 are offered on a connected build (LA1: a class's sessions; LA20: the code), and S15's calendar link (LA7)", () => {
     for (const v of ["day", "learning", "schedule", "live"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
@@ -86,8 +85,9 @@ describe("screens and their doors", () => {
     for (const v of ["account", "team", "students", "student", "week"] as const) expect(offered(v, "public"), v).toBe(true);
     for (const part of ["follow", "devices", "download"]) expect(partOffered("account", part, "public"), part).toBe(true);
     expect(partOffered("student", "absence", "public")).toBe(true);
-    // A guardian's invitation is the outbox's mail (T17), shipped with LA44; its page proves the address with the code.
-    expect(waitsOf("invite")).toEqual(["LA44"]);
+    // A guardian's invitation is the outbox's mail (T17, LA44); its page proves the address with the code.
+    expect(waitsOf("invite")).toEqual([]);
+    expect(offered("invite", "public")).toBe(true);
   });
   it("S14, S14r and S22 are served today (S22's name row is left out until the source reads a name)", () => {
     for (const v of ["grades", "report", "check"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);

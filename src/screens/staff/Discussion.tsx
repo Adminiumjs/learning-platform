@@ -87,7 +87,7 @@ export function authorOf(d: DiscussionData, post: Row, unnamed: string): { name:
     const s = d.staff.find((x) => same(x["user_id"], post["staff_author"]));
     return { name: str(s?.["name"]) || unnamed, instructor: s?.["kind"] === "instructor" };
   }
-  return { name: nameOf(d.people, post["person_id"], unnamed), instructor: false };
+  return { name: nameOf(d.people, post["person_id"], unnamed, post), instructor: false };
 }
 
 export default function Discussion({ port, preload, open: startOpen = null }: ScreenProps & { preload?: DiscussionData; open?: string | null }) {

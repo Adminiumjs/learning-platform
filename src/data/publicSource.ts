@@ -7,7 +7,7 @@ import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
 import { catalogueOf, type GradeScale, type Row } from "./catalogue.ts";
 import type { CertificateCheck, CourseGrades, PurchaseView, ReferralsView, ReportCardView, WithdrawalView } from "./port.ts";
-import { named, type RawDoors } from "./doors.ts";
+import { named, refFor, type RawDoors } from "./doors.ts";
 import { liveDoors } from "./publicLive.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
@@ -442,8 +442,14 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     saveAnswer: wait4,
     handInAttempt: wait4,
     enrol: async (req): Promise<EnrolDone> => {
-      // Buying and a guardian's approve-and-pay wait on the app's purchase door; free and credit on LA36 (`doors.ts`).
-      throw new WaitingDoor(req.way === "buy" || req.way === "guardian" ? ["checkout"] : ["LA36"]);
+      // Buying and a guardian's approve-and-pay wait on the app's purchase door (`doors.ts`).
+      if (req.way === "buy" || req.way === "guardian") throw new WaitingDoor(["checkout"]);
+      // Free, or by a credit of the learner's own membership: Adminium writes the enrolment through the enrol door of
+      // the entry that reads their enrolments (LA36), so the course opens by the gate's own source.
+      const refs = typeof bare.config === "function" ? (await bare.config().catch(() => null))?.refs : undefined;
+      const ref = (refs === undefined ? null : refFor(refs, "enrolments", "read")) ?? "enrolments";
+      await bare.enrol(ref, req.courseId, req.way === "credit" ? { way: "credit", membership: req.membershipId } : { way: "free" }).catch(rethrow);
+      return { kind: "opened", courseId: req.courseId };
     },
     ...liveDoors(client, raw, Date.now),
   };

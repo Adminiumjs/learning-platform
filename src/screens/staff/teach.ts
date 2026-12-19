@@ -63,9 +63,12 @@ export function classStudents(classId: unknown, members: readonly Row[], people:
   return people.filter((p) => ids.has(str(p["id"]))).sort(byName);
 }
 
-/** A name, or the instructor's "A student" (they read no people, D50: LA39). */
-export function nameOf(people: readonly Row[], id: unknown, unnamed: string): string {
-  return str(people.find((p) => same(p["id"], id))?.["name"]) || unnamed;
+/**
+ * A name: the person's own, or for the instructor (who reads no people, D50) the short name the row about them keeps
+ * (`student_name`, a post's `author_name`: LA39), or "A student".
+ */
+export function nameOf(people: readonly Row[], id: unknown, unnamed: string, row?: Row): string {
+  return str(people.find((p) => same(p["id"], id))?.["name"]) || str(row?.["student_name"] ?? row?.["author_name"]) || unnamed;
 }
 
 export const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));

@@ -123,7 +123,7 @@ describe("the public source's enrolments (slice 2)", () => {
     } as unknown as PublicClient["memberships"];
     expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, can: { cancel: true, undo: false, change: true, manage: true } }]);
   });
-  it("says whether a course's class is full (LA24); every way of S5 but the waiting list waits", async () => {
+  it("says whether a course's class is full (LA24); buying waits on the checkout, free and credit go through the enrol door (LA36)", async () => {
     const list = (async (ref: string) => ({
       data: ref === "classes" ? [{ id: 4, course_id: 1, places: 2, state: "running" }] : ref === "class_members" ? [{ id: 1, class_id: 4, left_on: null }, { id: 2, class_id: 4, left_on: null }] : [],
     })) as PublicClient["list"];
@@ -132,9 +132,16 @@ describe("the public source's enrolments (slice 2)", () => {
     expect(await publicSource(fakeClient()).places("1")).toBeNull();
     const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
     expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["checkout"]);
-    expect(await waits({ way: "free", courseId: "1" })).toEqual(["LA36"]);
-    expect(await waits({ way: "credit", courseId: "1", membershipId: "1" })).toEqual(["LA36"]);
     expect(await waits({ way: "guardian", offerId: "1" })).toEqual(["checkout"]);
+    const asked: unknown[] = [];
+    const enrol = (async (ref: string, id: string | number, input: unknown) => {
+      asked.push([ref, id, input]);
+      return { enrolment: {}, way: "free", created: true };
+    }) as PublicClient["enrol"];
+    const door = publicSource(fakeClient({ enrol }));
+    expect(await door.enrol({ way: "free", courseId: "1" })).toEqual({ kind: "opened", courseId: "1" });
+    expect(await door.enrol({ way: "credit", courseId: "2", membershipId: "7" })).toEqual({ kind: "opened", courseId: "2" });
+    expect(asked).toEqual([["enrolments", "1", { way: "free" }], ["enrolments", "2", { way: "credit", membership: "7" }]]);
   });
   it("joins the waiting list for the class", async () => {
     const made: unknown[] = [];
