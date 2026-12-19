@@ -182,8 +182,9 @@ export class Caller {
    * Set up a second factor for this caller's person (LA23: a role that needs one grants nothing but the app's screens
    * until it is set up), as the staff shell sends them to: enrol, then activate with a code from the secret.
    */
-  async setUpSecondFactor(): Promise<string> {
-    const { secret } = ok(await this.post<{ data: { secret: string } }>("/api/v1/auth/2fa/enroll")).data;
+  /** Set up a second factor: Adminium asks the password again first (T19a F12, rc.19). */
+  async setUpSecondFactor(password: string): Promise<string> {
+    const { secret } = ok(await this.post<{ data: { secret: string } }>("/api/v1/auth/2fa/enroll", { password })).data;
     ok(await this.post("/api/v1/auth/2fa/activate", { code: totp(secret) }));
     return secret;
   }

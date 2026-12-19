@@ -87,7 +87,7 @@ async function setUp(server: Server, engine: Engine, options: { addOns?: readonl
     await caller.signInToScreens(email, password, KEY);
     // Every staff role needs a second factor (LA23): until it is set up, the role grants nothing but the screens.
     expect((ok(await caller.get<{ secondFactorNeeded?: true }>(`/apps/${KEY}/staff/surface-config.json`)).secondFactorNeeded), key).toBe(true);
-    await caller.setUpSecondFactor();
+    await caller.setUpSecondFactor(password);
     callers[key] = caller;
   }
 

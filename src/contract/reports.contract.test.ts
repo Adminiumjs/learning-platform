@@ -91,7 +91,7 @@ describe.skipIf(why !== null)(`O8 reports on a built Adminium${why === null ? ` 
           const caller = new Caller(server.base, { origin: server.base });
           await caller.signInToScreens(email, password, KEY);
           // Every staff role needs a second factor (LA23): until it is set up the role grants nothing but the screens.
-          await caller.setUpSecondFactor();
+          await caller.setUpSecondFactor(password);
           staff[key] = caller;
         }
       }, 900_000);
