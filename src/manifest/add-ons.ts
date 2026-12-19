@@ -8,18 +8,20 @@
  *   Invoices          fees and company-seat invoices, credit notes on a refund
  *                     (CR-INV-1); linked in a later slice, on its `invoice@1`
  *                     shape.
- *   Earnings          the ledger for instructors and affiliates (Q23 A): a
- *                     new add-on, not published yet, so it is not named here.
+ *   Earnings          the ledger for instructors and affiliates (Q23 A):
+ *                     released in 1.0.49; its postings, payee link and O6's
+ *                     live reads are a slice of their own, so it is not
+ *                     offered yet and O6 waits behind `staff/earnings.ts`.
  *   Offers, Pages     suggested: codes and gift cards; the school's site.
  *
- * Ranges are the add-ons' newest releases at T13 (2026-12-16); each is raised
- * to the release that carries its change request (T12).
+ * Ranges are the add-ons' release beside Adminium 0.4.0 (1.0.49, 2026-12-19);
+ * each is raised to the release that carries its change request (T12).
  */
 import { l } from "./labels.ts";
 
-export const FORMS_RANGE = "^1.0.45";
-export const INVOICES_RANGE = "^1.0.45";
-export const OFFERS_RANGE = "^1.0.45";
+export const FORMS_RANGE = "^1.0.49";
+export const INVOICES_RANGE = "^1.0.49";
+export const OFFERS_RANGE = "^1.0.49";
 
 export const QUIZZES = "quizzes";
 export const APPLICATIONS = "applications";

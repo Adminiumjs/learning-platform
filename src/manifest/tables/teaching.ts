@@ -391,8 +391,7 @@ export const SUBMISSIONS: Table = table(
           accept: ["pdf", "office", "zip", "text", "png", "jpeg", "mp3", "wav", "ogg"],
           maxBytes: 20 * 1024 * 1024,
           maxCount: 5,
-          // Adminium takes eight upload kinds at most: a learner's audio is mp3 or wav (an ogg is the school's to add).
-          upload: { kinds: ["pdf", "office", "zip", "text", "png", "jpg", "mp3", "wav"], maxBytes: 20 * 1024 * 1024, maxCount: 5 },
+          upload: { kinds: ["pdf", "office", "zip", "text", "png", "jpg", "mp3", "wav", "ogg"], maxBytes: 20 * 1024 * 1024, maxCount: 5 },
         },
       },
     },

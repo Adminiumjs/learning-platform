@@ -21,16 +21,16 @@
     "words": "vite-node scripts/write-words.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "0.4.0-rc.19",
-    "@adminiumjs/public-client": "0.4.0-rc.19",
+    "@adminiumjs/legal-kit": "0.4.0",
+    "@adminiumjs/public-client": "0.4.0",
     "lucide-react": "^0.462.0",
     "qrcode-generator": "2.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adminiumjs/app-kit": "0.4.0-rc.19",
-    "@adminiumjs/manifest": "0.4.0-rc.19",
+    "@adminiumjs/app-kit": "0.4.0",
+    "@adminiumjs/manifest": "0.4.0",
     "@types/node": "^26.1.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

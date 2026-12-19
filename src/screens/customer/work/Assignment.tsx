@@ -40,7 +40,7 @@ export interface AssignmentProps {
 }
 
 /** What `submissions.files` takes (D51): five files, 20 MB each. */
-const ACCEPT = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ppt,.pptx,.zip,.txt,.png,.jpg,.jpeg,.mp3,.wav";
+const ACCEPT = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ppt,.pptx,.zip,.txt,.png,.jpg,.jpeg,.mp3,.wav,.ogg";
 const MAX_FILES = 5;
 const MAX_BYTES = 20 * 1024 * 1024;
 

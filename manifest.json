@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.20",
+    "minAdminiumVersion": "0.4.0",
     "engines": [
       "sqlite",
       "postgres",
@@ -204,7 +204,7 @@
     "suggests": [
       {
         "key": "forms",
-        "range": "^1.0.45",
+        "range": "^1.0.49",
         "checked": true,
         "reason": {
           "en-US": "Quizzes, application forms and course reviews",
@@ -219,7 +219,7 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.45",
+        "range": "^1.0.49",
         "checked": false,
         "reason": {
           "en-US": "Fees, company-seat invoices and credit notes",
@@ -234,7 +234,7 @@
       },
       {
         "key": "offers",
-        "range": "^1.0.45",
+        "range": "^1.0.49",
         "checked": false,
         "reason": {
           "en-US": "Discount codes and gift cards",
@@ -6682,7 +6682,8 @@
                     "png",
                     "jpg",
                     "mp3",
-                    "wav"
+                    "wav",
+                    "ogg"
                   ],
                   "maxBytes": 20971520,
                   "maxCount": 5
