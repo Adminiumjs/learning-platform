@@ -144,6 +144,7 @@ CREATE TABLE learning_platform_guardian_links (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "guardian_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
   "student_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "guardian_name" VARCHAR(120),
   "state" TEXT NOT NULL DEFAULT 'invited' CHECK ("state" IN ('invited', 'active', 'ended')),
   "started_by" TEXT NOT NULL CHECK ("started_by" IN ('guardian', 'student', 'office')),
   "guardian_proved_at" TIMESTAMPTZ,
@@ -648,6 +649,7 @@ CREATE TABLE learning_platform_approvals (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "student_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "asked_guardian_id" INTEGER REFERENCES learning_platform_people (id),
   "guardian_id" INTEGER REFERENCES learning_platform_people (id),
   "offer_id" INTEGER REFERENCES learning_platform_offers (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
@@ -834,6 +836,7 @@ CREATE TABLE learning_platform_progress (
   "completed_at" TIMESTAMPTZ,
   "completed_by" TEXT CHECK ("completed_by" IN ('time', 'check')),
   "seen_at" TIMESTAMPTZ,
+  "counted_at" TIMESTAMPTZ,
   UNIQUE ("person_id", "lesson_id")
 );
 
@@ -1161,6 +1164,7 @@ CREATE INDEX idx_report_cards_term_id ON learning_platform_report_cards ("term_i
 CREATE INDEX idx_report_card_lines_report_card_id ON learning_platform_report_card_lines ("report_card_id");
 CREATE INDEX idx_report_card_lines_class_id ON learning_platform_report_card_lines ("class_id");
 CREATE INDEX idx_approvals_student_id ON learning_platform_approvals ("student_id");
+CREATE INDEX idx_approvals_asked_guardian_id ON learning_platform_approvals ("asked_guardian_id");
 CREATE INDEX idx_approvals_guardian_id ON learning_platform_approvals ("guardian_id");
 CREATE INDEX idx_approvals_offer_id ON learning_platform_approvals ("offer_id");
 CREATE INDEX idx_approvals_course_id ON learning_platform_approvals ("course_id");

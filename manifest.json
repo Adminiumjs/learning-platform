@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.17",
+    "minAdminiumVersion": "0.4.0-rc.19",
     "engines": [
       "sqlite",
       "postgres",
@@ -1612,10 +1612,40 @@
               "zh-CN": "教务处备注",
               "zh-TW": "辦公室備註"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
           }
         ],
-        "keyField": "name"
+        "keyField": "name",
+        "belongs": [
+          {
+            "through": {
+              "table": "class_members",
+              "link": "person_id",
+              "via": "class_id",
+              "while": {
+                "column": "left_on",
+                "isNull": true
+              }
+            }
+          },
+          {
+            "through": {
+              "table": "enrolments",
+              "link": "person_id",
+              "via": "course_id",
+              "while": {
+                "column": "state",
+                "in": [
+                  "active",
+                  "paused"
+                ]
+              }
+            }
+          }
+        ]
       },
       {
         "ref": "guardian_links",
@@ -1689,6 +1719,31 @@
               "ar-EG": "الطالب",
               "zh-CN": "学生",
               "zh-TW": "學生"
+            }
+          },
+          {
+            "ref": "guardian_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Guardian's name",
+              "de-DE": "Name des Erziehungsberechtigten",
+              "fr-FR": "Nom du responsable légal",
+              "da-DK": "Værgens navn",
+              "cs-CZ": "Jméno zákonného zástupce",
+              "ar-EG": "اسم ولي الأمر",
+              "zh-CN": "监护人姓名",
+              "zh-TW": "監護人姓名"
+            },
+            "nullable": true,
+            "semantic": "name",
+            "rules": {
+              "copy": {
+                "via": "guardian_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              }
             }
           },
           {
@@ -1998,7 +2053,12 @@
             ],
             "ended": []
           }
-        }
+        },
+        "belongs": [
+          {
+            "via": "student_id"
+          }
+        ]
       },
       {
         "ref": "affiliates",
@@ -10030,7 +10090,12 @@
             "nullable": true
           }
         ],
-        "module": "school"
+        "module": "school",
+        "belongs": [
+          {
+            "via": "person_id"
+          }
+        ]
       },
       {
         "ref": "applications",
@@ -12818,6 +12883,21 @@
               "zh-TW": "最後上線"
             },
             "nullable": true
+          },
+          {
+            "ref": "counted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Time counted at",
+              "de-DE": "Zeit gezählt um",
+              "fr-FR": "Temps compté à",
+              "da-DK": "Tid talt kl.",
+              "cs-CZ": "Čas započítán v",
+              "ar-EG": "وقت احتساب المدة",
+              "zh-CN": "计时时间",
+              "zh-TW": "計時時間"
+            },
+            "nullable": true
           }
         ],
         "unique": [
@@ -13036,6 +13116,22 @@
               "zh-CN": "学生",
               "zh-TW": "學生"
             }
+          },
+          {
+            "ref": "asked_guardian_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Asked of",
+              "de-DE": "Angefragt bei",
+              "fr-FR": "Demandé à",
+              "da-DK": "Spurgt",
+              "cs-CZ": "Dotázán(a)",
+              "ar-EG": "طُلب من",
+              "zh-CN": "询问对象",
+              "zh-TW": "詢問對象"
+            },
+            "nullable": true
           },
           {
             "ref": "guardian_id",
@@ -13398,7 +13494,12 @@
             }
           }
         ],
-        "module": "school"
+        "module": "school",
+        "belongs": [
+          {
+            "via": "person_id"
+          }
+        ]
       },
       {
         "ref": "rooms",
@@ -21368,6 +21469,22 @@
             "user_id"
           ]
         },
+        "people": {
+          "readable": [
+            "id",
+            "created_at",
+            "name",
+            "language",
+            "minor",
+            "state",
+            "certificate_name"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
         "class_members": {
           "writable": [
             "extra_time"
@@ -21385,7 +21502,15 @@
           "writable": [
             "seen_by",
             "seen_at"
-          ]
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
         },
         "submissions": {
           "writable": [
@@ -21834,6 +21959,20 @@
             }
           }
         },
+        "guardian_links": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "year_moves": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
         "classes": {
           "rows": {
             "read": {
@@ -22269,6 +22408,22 @@
             "photo",
             "user_id"
           ]
+        },
+        "people": {
+          "readable": [
+            "id",
+            "created_at",
+            "name",
+            "language",
+            "minor",
+            "state",
+            "certificate_name"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
         },
         "submissions": {
           "writable": [
@@ -23575,6 +23730,10 @@
         "marked_done_at",
         "seen_at"
       ],
+      "measured": {
+        "column": "seconds",
+        "at": "counted_at"
+      },
       "claimedBy": {
         "table": "people",
         "column": "person_id"
@@ -24107,7 +24266,8 @@
         "state": {
           "column": "state",
           "active": "active",
-          "ended": "ended"
+          "ended": "ended",
+          "invited": "invited"
         },
         "proofs": {
           "guardian": "guardian_proved_at",
@@ -24652,7 +24812,8 @@
         "writes": [
           "PATCH"
         ],
-        "stamp": "guardian_id"
+        "stamp": "guardian_id",
+        "only": true
       }
     },
     {

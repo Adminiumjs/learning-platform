@@ -73,12 +73,12 @@ INSERT INTO learning_platform_people ("id", "created_at", "client_key", "name", 
   (49, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Mariana Leite', 'mariana.leite@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-08T10:00:00.000Z'::timestamptz, NULL, 'initials', NULL),
   (50, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'João Brito', 'joao.brito@example.com', 'en', FALSE, NULL, FALSE, 'invited', '2026-10-06T10:00:00.000Z'::timestamptz, '2026-10-06T10:02:00.000Z'::timestamptz, 'initials', NULL);
 
-INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id", "student_id", "state", "started_by", "guardian_proved_at", "student_accepted_at", "office_confirmed_at", "office_confirmed_by", "office_check", "ended_at", "ended_by") VALUES
-  (1, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 2, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),
-  (2, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 17, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),
-  (3, '2026-10-08T17:00:00.000Z'::timestamptz, 13, 3, 'invited', 'guardian', '2026-10-09T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL),
-  (4, '2026-10-10T17:00:00.000Z'::timestamptz, 14, 4, 'invited', 'guardian', '2026-10-10T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL),
-  (5, '2026-09-03T17:00:00.000Z'::timestamptz, 15, 4, 'ended', 'guardian', '2026-09-03T17:30:00.000Z'::timestamptz, '2026-09-04T11:00:00.000Z'::timestamptz, NULL, NULL, NULL, '2026-09-20T16:00:00.000Z'::timestamptz, 'student');
+INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id", "student_id", "guardian_name", "state", "started_by", "guardian_proved_at", "student_accepted_at", "office_confirmed_at", "office_confirmed_by", "office_check", "ended_at", "ended_by") VALUES
+  (1, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 2, NULL, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),
+  (2, '2026-09-01T17:00:00.000Z'::timestamptz, 12, 17, NULL, 'active', 'office', '2026-09-01T17:30:00.000Z'::timestamptz, NULL, '2026-09-02T10:00:00.000Z'::timestamptz, 'rui', 'code on a letter', NULL, NULL),
+  (3, '2026-10-08T17:00:00.000Z'::timestamptz, 13, 3, NULL, 'invited', 'guardian', '2026-10-09T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL),
+  (4, '2026-10-10T17:00:00.000Z'::timestamptz, 14, 4, NULL, 'invited', 'guardian', '2026-10-10T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL),
+  (5, '2026-09-03T17:00:00.000Z'::timestamptz, 15, 4, NULL, 'ended', 'guardian', '2026-09-03T17:30:00.000Z'::timestamptz, '2026-09-04T11:00:00.000Z'::timestamptz, NULL, NULL, NULL, '2026-09-20T16:00:00.000Z'::timestamptz, 'student');
 
 INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code", "state", "rate", "tax_data_at", "payout_note") VALUES
   (1, '2026-09-15T09:00:00.000Z'::timestamptz, 16, 'AF-00000001', 'active', 20, NULL, NULL);
@@ -814,54 +814,54 @@ INSERT INTO learning_platform_waiting_list ("id", "created_at", "course_id", "cl
   (2, '2026-09-20T10:00:00.000Z'::timestamptz, 10, 4, 22, 'waiting', NULL, NULL),
   (3, '2026-09-20T11:00:00.000Z'::timestamptz, 10, 4, 25, 'waiting', NULL, NULL);
 
-INSERT INTO learning_platform_progress ("id", "person_id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "minutes", "reached", "completed_at", "completed_by", "seen_at") VALUES
-  (1, 1, 7, 86, 402, 402, NULL, NULL, NULL, NULL, NULL, '2026-10-12T20:30:00.000Z'::timestamptz),
-  (2, 1, 7, 77, 720, 0, NULL, NULL, NULL, '2026-09-14T20:00:00.000Z'::timestamptz, 'time', '2026-09-14T20:00:00.000Z'::timestamptz),
-  (3, 1, 7, 78, 720, 0, NULL, NULL, NULL, '2026-09-15T20:00:00.000Z'::timestamptz, 'time', '2026-09-15T20:00:00.000Z'::timestamptz),
-  (4, 1, 7, 79, 720, 0, NULL, NULL, NULL, '2026-09-16T20:00:00.000Z'::timestamptz, 'time', '2026-09-16T20:00:00.000Z'::timestamptz),
-  (5, 1, 7, 80, 720, 0, NULL, NULL, NULL, '2026-09-17T20:00:00.000Z'::timestamptz, 'time', '2026-09-17T20:00:00.000Z'::timestamptz),
-  (6, 1, 7, 81, 720, 0, NULL, NULL, NULL, '2026-09-18T20:00:00.000Z'::timestamptz, 'time', '2026-09-18T20:00:00.000Z'::timestamptz),
-  (7, 1, 7, 82, 720, 0, NULL, NULL, NULL, '2026-09-19T20:00:00.000Z'::timestamptz, 'time', '2026-09-19T20:00:00.000Z'::timestamptz),
-  (8, 1, 7, 83, 720, 0, NULL, NULL, NULL, '2026-09-20T20:00:00.000Z'::timestamptz, 'time', '2026-09-20T20:00:00.000Z'::timestamptz),
-  (9, 1, 7, 84, 720, 0, NULL, NULL, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz),
-  (10, 1, 7, 85, 720, 0, NULL, NULL, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz),
-  (11, 1, 1, 1, 720, 0, NULL, NULL, NULL, '2026-06-03T20:00:00.000Z'::timestamptz, 'time', '2026-06-03T20:00:00.000Z'::timestamptz),
-  (12, 1, 1, 2, 720, 0, NULL, NULL, NULL, '2026-06-04T20:00:00.000Z'::timestamptz, 'time', '2026-06-04T20:00:00.000Z'::timestamptz),
-  (13, 1, 1, 3, 720, 0, NULL, NULL, NULL, '2026-06-05T20:00:00.000Z'::timestamptz, 'time', '2026-06-05T20:00:00.000Z'::timestamptz),
-  (14, 1, 1, 4, 720, 0, NULL, NULL, NULL, '2026-06-06T20:00:00.000Z'::timestamptz, 'time', '2026-06-06T20:00:00.000Z'::timestamptz),
-  (15, 1, 1, 5, 720, 0, NULL, NULL, NULL, '2026-06-07T20:00:00.000Z'::timestamptz, 'time', '2026-06-07T20:00:00.000Z'::timestamptz),
-  (16, 1, 1, 6, 720, 0, NULL, NULL, NULL, '2026-06-08T20:00:00.000Z'::timestamptz, 'time', '2026-06-08T20:00:00.000Z'::timestamptz),
-  (17, 1, 1, 7, 720, 0, NULL, NULL, NULL, '2026-06-09T20:00:00.000Z'::timestamptz, 'time', '2026-06-09T20:00:00.000Z'::timestamptz),
-  (18, 1, 1, 8, 720, 0, NULL, NULL, NULL, '2026-06-10T20:00:00.000Z'::timestamptz, 'time', '2026-06-10T20:00:00.000Z'::timestamptz),
-  (19, 1, 1, 9, 720, 0, NULL, NULL, NULL, '2026-06-11T20:00:00.000Z'::timestamptz, 'time', '2026-06-11T20:00:00.000Z'::timestamptz),
-  (20, 1, 1, 10, 720, 0, NULL, NULL, NULL, '2026-06-12T20:00:00.000Z'::timestamptz, 'time', '2026-06-12T20:00:00.000Z'::timestamptz),
-  (21, 1, 1, 11, 720, 0, NULL, NULL, NULL, '2026-06-13T20:00:00.000Z'::timestamptz, 'time', '2026-06-13T20:00:00.000Z'::timestamptz),
-  (22, 1, 1, 12, 720, 0, NULL, NULL, NULL, '2026-06-14T20:00:00.000Z'::timestamptz, 'time', '2026-06-14T20:00:00.000Z'::timestamptz),
-  (23, 1, 1, 13, 720, 0, NULL, NULL, NULL, '2026-06-15T20:00:00.000Z'::timestamptz, 'time', '2026-06-15T20:00:00.000Z'::timestamptz),
-  (24, 1, 1, 14, 720, 0, NULL, NULL, NULL, '2026-06-16T20:00:00.000Z'::timestamptz, 'time', '2026-06-16T20:00:00.000Z'::timestamptz),
-  (25, 1, 1, 15, 720, 0, NULL, NULL, NULL, '2026-06-17T20:00:00.000Z'::timestamptz, 'time', '2026-06-17T20:00:00.000Z'::timestamptz),
-  (26, 1, 1, 16, 720, 0, NULL, NULL, NULL, '2026-06-18T20:00:00.000Z'::timestamptz, 'time', '2026-06-18T20:00:00.000Z'::timestamptz),
-  (27, 1, 1, 17, 720, 0, NULL, NULL, NULL, '2026-06-19T20:00:00.000Z'::timestamptz, 'time', '2026-06-19T20:00:00.000Z'::timestamptz),
-  (28, 1, 1, 18, 720, 0, NULL, NULL, NULL, '2026-06-20T20:00:00.000Z'::timestamptz, 'time', '2026-06-20T20:00:00.000Z'::timestamptz),
-  (29, 1, 1, 19, 720, 0, NULL, NULL, NULL, '2026-06-21T20:00:00.000Z'::timestamptz, 'time', '2026-06-21T20:00:00.000Z'::timestamptz),
-  (30, 1, 1, 20, 720, 0, NULL, NULL, NULL, '2026-06-22T20:00:00.000Z'::timestamptz, 'time', '2026-06-22T20:00:00.000Z'::timestamptz),
-  (31, 1, 1, 21, 720, 0, NULL, NULL, NULL, '2026-06-23T20:00:00.000Z'::timestamptz, 'time', '2026-06-23T20:00:00.000Z'::timestamptz),
-  (32, 1, 1, 22, 720, 0, NULL, NULL, NULL, '2026-06-24T20:00:00.000Z'::timestamptz, 'time', '2026-06-24T20:00:00.000Z'::timestamptz),
-  (33, 1, 1, 23, 720, 0, NULL, NULL, NULL, '2026-06-25T20:00:00.000Z'::timestamptz, 'time', '2026-06-25T20:00:00.000Z'::timestamptz),
-  (34, 1, 1, 24, 720, 0, NULL, NULL, NULL, '2026-06-26T20:00:00.000Z'::timestamptz, 'time', '2026-06-26T20:00:00.000Z'::timestamptz),
-  (35, 1, 2, 25, 720, 0, NULL, NULL, NULL, '2026-10-03T20:00:00.000Z'::timestamptz, 'time', '2026-10-03T20:00:00.000Z'::timestamptz),
-  (36, 1, 2, 26, 720, 0, NULL, NULL, NULL, '2026-10-04T20:00:00.000Z'::timestamptz, 'time', '2026-10-04T20:00:00.000Z'::timestamptz),
-  (37, 1, 2, 27, 720, 0, NULL, NULL, NULL, '2026-10-05T20:00:00.000Z'::timestamptz, 'time', '2026-10-05T20:00:00.000Z'::timestamptz),
-  (38, 1, 6, 69, 720, 0, NULL, NULL, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz),
-  (39, 1, 6, 70, 720, 0, NULL, NULL, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz),
-  (40, 1, 6, 71, 720, 0, NULL, NULL, NULL, '2026-09-23T20:00:00.000Z'::timestamptz, 'time', '2026-09-23T20:00:00.000Z'::timestamptz),
-  (41, 6, 3, 37, 720, 0, NULL, NULL, NULL, '2026-09-04T20:00:00.000Z'::timestamptz, 'time', '2026-09-04T20:00:00.000Z'::timestamptz),
-  (42, 6, 3, 38, 720, 0, NULL, NULL, NULL, '2026-09-05T20:00:00.000Z'::timestamptz, 'time', '2026-09-05T20:00:00.000Z'::timestamptz),
-  (43, 6, 3, 39, 720, 0, NULL, NULL, NULL, '2026-09-06T20:00:00.000Z'::timestamptz, 'time', '2026-09-06T20:00:00.000Z'::timestamptz),
-  (44, 6, 3, 40, 720, 0, NULL, NULL, NULL, '2026-09-07T20:00:00.000Z'::timestamptz, 'time', '2026-09-07T20:00:00.000Z'::timestamptz);
+INSERT INTO learning_platform_progress ("id", "person_id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "minutes", "reached", "completed_at", "completed_by", "seen_at", "counted_at") VALUES
+  (1, 1, 7, 86, 402, 402, NULL, NULL, NULL, NULL, NULL, '2026-10-12T20:30:00.000Z'::timestamptz, NULL),
+  (2, 1, 7, 77, 720, 0, NULL, NULL, NULL, '2026-09-14T20:00:00.000Z'::timestamptz, 'time', '2026-09-14T20:00:00.000Z'::timestamptz, NULL),
+  (3, 1, 7, 78, 720, 0, NULL, NULL, NULL, '2026-09-15T20:00:00.000Z'::timestamptz, 'time', '2026-09-15T20:00:00.000Z'::timestamptz, NULL),
+  (4, 1, 7, 79, 720, 0, NULL, NULL, NULL, '2026-09-16T20:00:00.000Z'::timestamptz, 'time', '2026-09-16T20:00:00.000Z'::timestamptz, NULL),
+  (5, 1, 7, 80, 720, 0, NULL, NULL, NULL, '2026-09-17T20:00:00.000Z'::timestamptz, 'time', '2026-09-17T20:00:00.000Z'::timestamptz, NULL),
+  (6, 1, 7, 81, 720, 0, NULL, NULL, NULL, '2026-09-18T20:00:00.000Z'::timestamptz, 'time', '2026-09-18T20:00:00.000Z'::timestamptz, NULL),
+  (7, 1, 7, 82, 720, 0, NULL, NULL, NULL, '2026-09-19T20:00:00.000Z'::timestamptz, 'time', '2026-09-19T20:00:00.000Z'::timestamptz, NULL),
+  (8, 1, 7, 83, 720, 0, NULL, NULL, NULL, '2026-09-20T20:00:00.000Z'::timestamptz, 'time', '2026-09-20T20:00:00.000Z'::timestamptz, NULL),
+  (9, 1, 7, 84, 720, 0, NULL, NULL, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz, NULL),
+  (10, 1, 7, 85, 720, 0, NULL, NULL, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz, NULL),
+  (11, 1, 1, 1, 720, 0, NULL, NULL, NULL, '2026-06-03T20:00:00.000Z'::timestamptz, 'time', '2026-06-03T20:00:00.000Z'::timestamptz, NULL),
+  (12, 1, 1, 2, 720, 0, NULL, NULL, NULL, '2026-06-04T20:00:00.000Z'::timestamptz, 'time', '2026-06-04T20:00:00.000Z'::timestamptz, NULL),
+  (13, 1, 1, 3, 720, 0, NULL, NULL, NULL, '2026-06-05T20:00:00.000Z'::timestamptz, 'time', '2026-06-05T20:00:00.000Z'::timestamptz, NULL),
+  (14, 1, 1, 4, 720, 0, NULL, NULL, NULL, '2026-06-06T20:00:00.000Z'::timestamptz, 'time', '2026-06-06T20:00:00.000Z'::timestamptz, NULL),
+  (15, 1, 1, 5, 720, 0, NULL, NULL, NULL, '2026-06-07T20:00:00.000Z'::timestamptz, 'time', '2026-06-07T20:00:00.000Z'::timestamptz, NULL),
+  (16, 1, 1, 6, 720, 0, NULL, NULL, NULL, '2026-06-08T20:00:00.000Z'::timestamptz, 'time', '2026-06-08T20:00:00.000Z'::timestamptz, NULL),
+  (17, 1, 1, 7, 720, 0, NULL, NULL, NULL, '2026-06-09T20:00:00.000Z'::timestamptz, 'time', '2026-06-09T20:00:00.000Z'::timestamptz, NULL),
+  (18, 1, 1, 8, 720, 0, NULL, NULL, NULL, '2026-06-10T20:00:00.000Z'::timestamptz, 'time', '2026-06-10T20:00:00.000Z'::timestamptz, NULL),
+  (19, 1, 1, 9, 720, 0, NULL, NULL, NULL, '2026-06-11T20:00:00.000Z'::timestamptz, 'time', '2026-06-11T20:00:00.000Z'::timestamptz, NULL),
+  (20, 1, 1, 10, 720, 0, NULL, NULL, NULL, '2026-06-12T20:00:00.000Z'::timestamptz, 'time', '2026-06-12T20:00:00.000Z'::timestamptz, NULL),
+  (21, 1, 1, 11, 720, 0, NULL, NULL, NULL, '2026-06-13T20:00:00.000Z'::timestamptz, 'time', '2026-06-13T20:00:00.000Z'::timestamptz, NULL),
+  (22, 1, 1, 12, 720, 0, NULL, NULL, NULL, '2026-06-14T20:00:00.000Z'::timestamptz, 'time', '2026-06-14T20:00:00.000Z'::timestamptz, NULL),
+  (23, 1, 1, 13, 720, 0, NULL, NULL, NULL, '2026-06-15T20:00:00.000Z'::timestamptz, 'time', '2026-06-15T20:00:00.000Z'::timestamptz, NULL),
+  (24, 1, 1, 14, 720, 0, NULL, NULL, NULL, '2026-06-16T20:00:00.000Z'::timestamptz, 'time', '2026-06-16T20:00:00.000Z'::timestamptz, NULL),
+  (25, 1, 1, 15, 720, 0, NULL, NULL, NULL, '2026-06-17T20:00:00.000Z'::timestamptz, 'time', '2026-06-17T20:00:00.000Z'::timestamptz, NULL),
+  (26, 1, 1, 16, 720, 0, NULL, NULL, NULL, '2026-06-18T20:00:00.000Z'::timestamptz, 'time', '2026-06-18T20:00:00.000Z'::timestamptz, NULL),
+  (27, 1, 1, 17, 720, 0, NULL, NULL, NULL, '2026-06-19T20:00:00.000Z'::timestamptz, 'time', '2026-06-19T20:00:00.000Z'::timestamptz, NULL),
+  (28, 1, 1, 18, 720, 0, NULL, NULL, NULL, '2026-06-20T20:00:00.000Z'::timestamptz, 'time', '2026-06-20T20:00:00.000Z'::timestamptz, NULL),
+  (29, 1, 1, 19, 720, 0, NULL, NULL, NULL, '2026-06-21T20:00:00.000Z'::timestamptz, 'time', '2026-06-21T20:00:00.000Z'::timestamptz, NULL),
+  (30, 1, 1, 20, 720, 0, NULL, NULL, NULL, '2026-06-22T20:00:00.000Z'::timestamptz, 'time', '2026-06-22T20:00:00.000Z'::timestamptz, NULL),
+  (31, 1, 1, 21, 720, 0, NULL, NULL, NULL, '2026-06-23T20:00:00.000Z'::timestamptz, 'time', '2026-06-23T20:00:00.000Z'::timestamptz, NULL),
+  (32, 1, 1, 22, 720, 0, NULL, NULL, NULL, '2026-06-24T20:00:00.000Z'::timestamptz, 'time', '2026-06-24T20:00:00.000Z'::timestamptz, NULL),
+  (33, 1, 1, 23, 720, 0, NULL, NULL, NULL, '2026-06-25T20:00:00.000Z'::timestamptz, 'time', '2026-06-25T20:00:00.000Z'::timestamptz, NULL),
+  (34, 1, 1, 24, 720, 0, NULL, NULL, NULL, '2026-06-26T20:00:00.000Z'::timestamptz, 'time', '2026-06-26T20:00:00.000Z'::timestamptz, NULL),
+  (35, 1, 2, 25, 720, 0, NULL, NULL, NULL, '2026-10-03T20:00:00.000Z'::timestamptz, 'time', '2026-10-03T20:00:00.000Z'::timestamptz, NULL),
+  (36, 1, 2, 26, 720, 0, NULL, NULL, NULL, '2026-10-04T20:00:00.000Z'::timestamptz, 'time', '2026-10-04T20:00:00.000Z'::timestamptz, NULL),
+  (37, 1, 2, 27, 720, 0, NULL, NULL, NULL, '2026-10-05T20:00:00.000Z'::timestamptz, 'time', '2026-10-05T20:00:00.000Z'::timestamptz, NULL),
+  (38, 1, 6, 69, 720, 0, NULL, NULL, NULL, '2026-09-21T20:00:00.000Z'::timestamptz, 'time', '2026-09-21T20:00:00.000Z'::timestamptz, NULL),
+  (39, 1, 6, 70, 720, 0, NULL, NULL, NULL, '2026-09-22T20:00:00.000Z'::timestamptz, 'time', '2026-09-22T20:00:00.000Z'::timestamptz, NULL),
+  (40, 1, 6, 71, 720, 0, NULL, NULL, NULL, '2026-09-23T20:00:00.000Z'::timestamptz, 'time', '2026-09-23T20:00:00.000Z'::timestamptz, NULL),
+  (41, 6, 3, 37, 720, 0, NULL, NULL, NULL, '2026-09-04T20:00:00.000Z'::timestamptz, 'time', '2026-09-04T20:00:00.000Z'::timestamptz, NULL),
+  (42, 6, 3, 38, 720, 0, NULL, NULL, NULL, '2026-09-05T20:00:00.000Z'::timestamptz, 'time', '2026-09-05T20:00:00.000Z'::timestamptz, NULL),
+  (43, 6, 3, 39, 720, 0, NULL, NULL, NULL, '2026-09-06T20:00:00.000Z'::timestamptz, 'time', '2026-09-06T20:00:00.000Z'::timestamptz, NULL),
+  (44, 6, 3, 40, 720, 0, NULL, NULL, NULL, '2026-09-07T20:00:00.000Z'::timestamptz, 'time', '2026-09-07T20:00:00.000Z'::timestamptz, NULL);
 
-INSERT INTO learning_platform_approvals ("id", "created_at", "student_id", "guardian_id", "offer_id", "course_id", "state", "decided_at", "start_now_at") VALUES
-  (1, '2026-10-12T19:14:00.000Z'::timestamptz, 2, 12, 4, 4, 'waiting', NULL, NULL);
+INSERT INTO learning_platform_approvals ("id", "created_at", "student_id", "asked_guardian_id", "guardian_id", "offer_id", "course_id", "state", "decided_at", "start_now_at") VALUES
+  (1, '2026-10-12T19:14:00.000Z'::timestamptz, 2, 12, NULL, 4, 4, 'waiting', NULL, NULL);
 
 INSERT INTO learning_platform_year_moves ("id", "created_at", "person_id", "from_year_id", "to_year_id", "school_year", "kind", "decided_by") VALUES
   (1, '2026-07-10T11:00:00.000Z'::timestamptz, 2, 1, 2, '2025/26', 'promoted', 'ines');
