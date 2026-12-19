@@ -224,6 +224,20 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
       });
 
       describe("the catalogue and the week (LA24, LA7, LA20)", () => {
+        it("the certificate check shows the holder's initials, or their full name once they chose it (D53, LA52)", async () => {
+          const owner = await at.port("owner");
+          const aylinId = (await owner.rows("people")).find((p) => p["name"] === "Aylin Demir")!["id"];
+          const cert = (await owner.rows("certificates")).find((c) => str(c["person_id"]) === str(aylinId) && str(c["code"]) !== "")!;
+          const { createPublicClient } = await import("@adminiumjs/public-client");
+          const { publicSource } = await import("../data/publicSource.ts");
+          const visitor = publicSource(createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!);
+          await owner.update("people", aylinId, { certificate_name: "initials" });
+          expect(await visitor.checkCertificate(str(cert["code"]))).toMatchObject({ name: "A. D.", initials: true });
+          const aylin = await as("Aylin Demir");
+          await aylin.client.update("people#details", str(aylinId), { certificate_name: "full" });
+          expect(await visitor.checkCertificate(str(cert["code"]))).toMatchObject({ name: "Aylin Demir", initials: false });
+        }, 180_000);
+
         it("a visitor reads a published course's outline, never a lesson body but a preview's", async () => {
           const { createPublicClient } = await import("@adminiumjs/public-client");
           const { publicSource } = await import("../data/publicSource.ts");
@@ -412,6 +426,22 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(mine).toMatchObject({ state: "handed_in" });
           expect(str(mine["course_id"])).toBe(str(course("B1 Evenings — Term 1")["id"]));
           expect(await refusal((await as("Priyanka Rao")).port.work(item.id))).not.toBe("allowed");
+        }, 180_000);
+
+        it("a hand-in's files: uploaded, kept beside new ones, read back by their owner alone (LA50)", async () => {
+          const aylin = await as("Aylin Demir");
+          const item = (await aylin.port.workList()).find((w) => w.kind === "work" && w.title === "A complaint e-mail")!;
+          const pdf = (name: string) => new File([`%PDF-1.4\n% ${name}\n`], name, { type: "application/pdf" });
+          // One file with the hand-in, a second with the next: the first stays with it.
+          const mine = async () => (await aylin.client.list<Row>("submissions", { limit: 50 })).data.find((x) => str(x["assignment_id"]) === item.id)!;
+          await aylin.port.handIn(item.id, "Dear Sir or Madam, I write to complain.", [pdf("letter.pdf")]);
+          expect(((await mine())["files"] as unknown[]).length).toBe(1);
+          await aylin.port.handIn(item.id, "Dear Sir or Madam, I write to complain. Attached: my notes.", [pdf("notes.pdf")]);
+          const files = (await mine())["files"] as { id: string; name?: string }[];
+          expect(files).toHaveLength(2);
+          expect((await aylin.port.work(item.id)).submission!.files).toHaveLength(2);
+          const priyanka = await as("Priyanka Rao");
+          expect(await refusal(priyanka.client.update("submissions", str((await mine())["id"]), { files: [files[0]!.id] }))).not.toBe("allowed");
         }, 180_000);
 
         it("peer review: feedback on the work given, once, never on someone else's review", async () => {

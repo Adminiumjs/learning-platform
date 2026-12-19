@@ -22,7 +22,7 @@ import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { dayIn } from "../staff/format.ts";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
-import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
+import { ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
 import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights } from "../screens/staff/Gradebook.tsx";
 import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate } from "../screens/staff/Certificates.tsx";
 import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/staff/Peer.tsx";
@@ -127,6 +127,15 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
             const [row] = await port.rows("settings");
             await expect(port.update("settings", row!["id"], { grace_days: 9 })).rejects.toThrow();
           }
+        });
+      });
+
+      describe("T7, the office's morning summary (LA51)", () => {
+        it("installs as a rule by the clock, its digest of every row the office reaches, owned by nobody", async () => {
+          const all = JSON.stringify(ok(await at.owner.get<unknown>("/api/v1/automations")));
+          expect(all).toContain("learning-platform-office-day");
+          expect(all).toContain('"reach":"readable"');
+          expect(all).not.toMatch(/"reach":"readable"[^}]*"owner"/);
         });
       });
 
