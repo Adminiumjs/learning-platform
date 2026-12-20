@@ -6477,6 +6477,36 @@
                 "table": "answers"
               }
             }
+          },
+          {
+            "ref": "passed",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Passed",
+              "de-DE": "Bestanden",
+              "fr-FR": "Réussi",
+              "da-DK": "Bestået",
+              "cs-CZ": "Splněno",
+              "ar-EG": "ناجح",
+              "zh-CN": "通过",
+              "zh-TW": "通過"
+            }
+          },
+          {
+            "ref": "answers",
+            "type": "json",
+            "nullable": true,
+            "label": {
+              "en-US": "Answers handed in",
+              "de-DE": "Abgegebene Antworten",
+              "fr-FR": "Réponses remises",
+              "da-DK": "Afleverede svar",
+              "cs-CZ": "Odevzdané odpovědi",
+              "ar-EG": "الإجابات المسلَّمة",
+              "zh-CN": "已提交的答案",
+              "zh-TW": "已繳交的答案"
+            }
           }
         ],
         "unique": [
@@ -6486,6 +6516,67 @@
             "n"
           ]
         ],
+        "quiz": {
+          "by": {
+            "addOn": "forms"
+          },
+          "needs": "quizzes",
+          "host": "assignment_id",
+          "form": "form_id",
+          "person": "person_id",
+          "number": "n",
+          "state": "state",
+          "started": "started_at",
+          "ends": "ends_at",
+          "handedIn": "handed_in_at",
+          "score": "score",
+          "scoreOf": "score_of",
+          "copyHash": "copy_hash",
+          "answers": "response_id",
+          "essayWaiting": "essay_waiting",
+          "extraTime": "extra_time",
+          "kept": "answers",
+          "passed": "passed",
+          "fill": {
+            "course_id": "course_id"
+          },
+          "rules": {
+            "attempts": "attempts",
+            "minutes": "minutes",
+            "opens": "opens_at",
+            "closes": "due_at",
+            "openedLive": "opened_live_at",
+            "draw": "pool_draw",
+            "reveal": "reveal",
+            "locked": "locked"
+          },
+          "extraTimeFrom": {
+            "table": "class_members",
+            "person": "person_id",
+            "column": "extra_time",
+            "via": [
+              "class_id",
+              "course_id"
+            ],
+            "equals": "course_id"
+          },
+          "extension": {
+            "table": "extensions",
+            "person": "person_id",
+            "host": "assignment_id",
+            "until": "until",
+            "while": {
+              "column": "state",
+              "in": [
+                "granted"
+              ]
+            }
+          },
+          "staffMoves": [
+            "graded",
+            "void"
+          ]
+        },
         "states": {
           "column": "state",
           "initial": "open",
@@ -24409,7 +24500,46 @@
             }
           }
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "forms",
+          "table": "forms",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "assignments",
+                  "column": "form_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "forms",
+          "table": "answers",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "assignments",
+                  "column": "form_id",
+                  "via": "form_id"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "key": "instructor",
@@ -26150,7 +26280,9 @@
             "score_of",
             "essay_waiting",
             "copy_hash",
-            "response_id"
+            "response_id",
+            "passed",
+            "answers"
           ]
         },
         "submissions": {
@@ -27774,9 +27906,7 @@
         "started_at",
         "ends_at",
         "handed_in_at",
-        "state",
-        "score",
-        "score_of"
+        "state"
       ],
       "claimedBy": {
         "table": "people",

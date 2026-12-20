@@ -373,6 +373,8 @@ CREATE TABLE learning_platform_attempts (
   "essay_waiting" BOOLEAN NOT NULL DEFAULT FALSE,
   "copy_hash" VARCHAR(64),
   "response_id" VARCHAR(36),
+  "passed" BOOLEAN,
+  "answers" JSONB,
   UNIQUE ("assignment_id", "person_id", "n")
 );
 

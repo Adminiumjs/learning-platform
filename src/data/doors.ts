@@ -114,7 +114,7 @@ export function named(client: PublicClient): PublicClient {
 
 /** A door the client has no method for, sent as the client sends its own. */
 export interface RawDoors {
-  send<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
+  send<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
   /** The key's ref for a table's entry (`refFor`), for a door that names one in its path. */
   ref(name: string, action: PublicAction): Promise<string>;
 }
@@ -136,7 +136,7 @@ export function rawDoors(options: { baseUrl: string; publishableKey: string; cli
   const go = options.fetch ?? globalThis.fetch.bind(globalThis);
   const base = options.baseUrl.replace(/\/+$/, "");
   return {
-    async send<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+    async send<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
       const session = options.client.session();
       const res = await go(`${base}/api/v1${path}`, {
         method,

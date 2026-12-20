@@ -43,6 +43,8 @@ export interface Table {
   keep?: { law: "tax" | "health" | "contract" | "safety" };
   /** Whose rows are whose, for a role's own rows (`belongs.ts`). */
   belongs?: unknown[];
+  /** A go at a quiz is the quiz door's (Adminium's `quiz` word on the attempts table, LA4). */
+  quiz?: Record<string, unknown>;
   columns: Column[];
 }
 

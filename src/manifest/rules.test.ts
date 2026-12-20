@@ -78,8 +78,13 @@ describe("D44: the answer key", () => {
     for (const file of ["manifest.json", "seeds/learning-platform.sample.json"]) expect(readFileSync(`${root}${file}`, "utf8"), file).not.toMatch(/QUIZ_KEYS|"key":\s*\{\s*"(single|multiple|short)"/);
   });
 
-  it.todo("the forms door, catalogue and answer route refuse a form of kind quiz (CR-FORMS-1, T12: the engine's LA4 door is in)");
-  it.todo("a quiz's questions leave the server only through the quiz door, after it opens (CR-FORMS, T12: the attempts table's `quiz` word needs Forms' quiz forms)");
+  it("a go is the quiz door's alone (LA4, Forms' quiz forms): the attempts table's `quiz` word, behind the quizzes feature, and no entry reads its score", () => {
+    const attempts = manifest.requiredSchema.tables.find((t) => t.ref === "attempts") as unknown as { quiz?: Record<string, unknown> };
+    expect(attempts.quiz).toMatchObject({ by: { addOn: "forms" }, needs: "quizzes", host: "assignment_id", form: "form_id", person: "person_id", score: "score", copyHash: "copy_hash", staffMoves: ["graded", "void"] });
+    const reads = manifest.publicAccess.filter((e) => e.table === "attempts").flatMap((e) => (e as { select?: string[] }).select ?? []);
+    for (const column of ["score", "score_of", "copy_hash", "answers", "passed"]) expect(reads, column).not.toContain(column);
+    // The forms door serving no quiz, and the questions leaving only through the quiz door: the quiz contract proves it.
+  });
 });
 
 describe("D45: guardian links", () => {

@@ -19,6 +19,7 @@
  *   - D7: peers give feedback, never grades.
  */
 import { at, bool, choice, clientKey, createdAt, decimal, fk, id, int, money, opt, stampNow, table, text, type Column, type Table } from "../columns.ts";
+import { QUIZZES } from "../add-ons.ts";
 import { l } from "../labels.ts";
 
 /** Markdown (D47): no raw HTML; links `https:` and `mailto:` only; images only from the school's files. */
@@ -359,8 +360,40 @@ export const ATTEMPTS: Table = table(
     // The questions drawn and the copy hash fixed at start.
     text("copy_hash", 64, "Copy", opt),
     { ref: "response_id", type: "text", maxLength: 36, nullable: true, label: l("Answers"), rules: { addOnLink: { addOn: "forms", table: "answers" } } },
+    // Passed by the key's pass mark (empty while a question waits, or with no pass mark), and the answers handed in.
+    { ref: "passed", type: "bool", nullable: true, label: l("Passed") },
+    { ref: "answers", type: "json", nullable: true, label: l("Answers handed in") },
   ],
-  { unique: [["assignment_id", "person_id", "n"]] },
+  {
+    unique: [["assignment_id", "person_id", "n"]],
+    // The quiz door (LA4, Forms' quiz forms): a go is started, saved, handed in and scored by Adminium alone; staff
+    // grade or void one. The rules are the assignment's; the questions and the key are Forms' and Adminium's.
+    quiz: {
+      by: { addOn: "forms" },
+      needs: QUIZZES,
+      host: "assignment_id",
+      form: "form_id",
+      person: "person_id",
+      number: "n",
+      state: "state",
+      started: "started_at",
+      ends: "ends_at",
+      handedIn: "handed_in_at",
+      score: "score",
+      scoreOf: "score_of",
+      copyHash: "copy_hash",
+      answers: "response_id",
+      essayWaiting: "essay_waiting",
+      extraTime: "extra_time",
+      kept: "answers",
+      passed: "passed",
+      fill: { course_id: "course_id" },
+      rules: { attempts: "attempts", minutes: "minutes", opens: "opens_at", closes: "due_at", openedLive: "opened_live_at", draw: "pool_draw", reveal: "reveal", locked: "locked" },
+      extraTimeFrom: { table: "class_members", person: "person_id", column: "extra_time", via: ["class_id", "course_id"], equals: "course_id" },
+      extension: { table: "extensions", person: "person_id", host: "assignment_id", until: "until", while: { column: "state", in: ["granted"] } },
+      staffMoves: ["graded", "void"],
+    },
+  },
 );
 
 export const SUBMISSIONS: Table = table(

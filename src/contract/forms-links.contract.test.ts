@@ -87,11 +87,11 @@ describe.skipIf(why !== null)(`links to Forms rows on a built Adminium${why === 
         expect(seen["response_id"]).toBe(review);
       });
 
-      it("an attempt names its answers (the quiz door's once CR-FORMS lands; the owner's until then)", async () => {
+      it("an attempt's answers are the quiz door's to name: not even the owner writes them (LA4, Forms' quiz forms)", async () => {
         const owner = await at.port("owner");
         const attempt = (await owner.rows("attempts"))[0]!;
-        await owner.update("attempts", attempt["id"], { response_id: answer });
-        expect((await owner.rows("attempts")).find((a: Row) => a["id"] === attempt["id"])!["response_id"]).toBe(answer);
+        await expect(owner.update("attempts", attempt["id"], { response_id: answer })).rejects.toThrow(/quiz door/);
+        expect((await owner.rows("attempts")).find((a: Row) => a["id"] === attempt["id"])!["response_id"]).not.toBe(answer);
       });
 
       it("the server knows the links (install kept them)", async () => {

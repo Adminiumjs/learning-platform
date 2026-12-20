@@ -211,7 +211,7 @@ export const PUBLIC_ACCESS = [
     ...mine,
     holds: { via: { column: "assignment_id", table: "assignments" } },
   },
-  { table: "attempts", methods: ["GET"], select: ["id", "assignment_id", "course_id", "n", "started_at", "ends_at", "handed_in_at", "state", "score", "score_of"], ...mine },
+  { table: "attempts", methods: ["GET"], select: ["id", "assignment_id", "course_id", "n", "started_at", "ends_at", "handed_in_at", "state"], ...mine },
   // A mark shows once its teacher releases it.
   {
     table: "grades",

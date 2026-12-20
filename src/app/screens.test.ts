@@ -65,12 +65,10 @@ describe("screens and their doors", () => {
   it("S8, S9, S10 and S19 are offered on a connected build (LA1–LA3: a held lesson; LA35: the course's talk and rooms)", () => {
     for (const v of ["lesson", "class", "rooms", "messages"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
   });
-  it("S11, the Work list and S12 are offered on a connected build (LA35: the course's work held through it); S13 waits on Forms' quizzes (CR-FORMS)", () => {
-    for (const v of ["work", "assignment", "peer"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
-    expect(waitsOf("quiz")).toEqual(["CR-FORMS"]);
-    expect([offered("quiz", "public"), offered("quiz", "sample")]).toEqual([false, true]);
+  it("S11, the Work list, S12 and S13 are offered on a connected build (LA35: the course's work held through it; S13 the quiz door, LA4, on Forms' quiz forms)", () => {
+    for (const v of ["work", "assignment", "peer", "quiz"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
+    expect(waitsOf("quiz")).toEqual([]);
   });
-  it.todo("S13 is offered on a connected build once Forms serves quiz forms (CR-FORMS, T12; the quiz door LA4 is in)");
   it("S20's devices, download and guardian links, S21's seats and the guardian's G1/G2 are served (LA13, LA25, LA10, LA6)", () => {
     for (const v of ["account", "team", "students", "student", "week"] as const) expect(offered(v, "public"), v).toBe(true);
     for (const part of ["follow", "devices", "download"]) expect(partOffered("account", part, "public"), part).toBe(true);

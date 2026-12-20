@@ -256,6 +256,14 @@ const EARNINGS_OWN = [
   })),
 ];
 
+/** A teacher's reach into Forms: through the assignments of their own courses that link a form (`host`). */
+const QUIZ_HOST = { table: "assignments", column: "form_id" };
+// Forms lets an app's role read its forms (eight columns, `appGrants`), never make or change one: LA34 waits on that.
+const FORMS_QUIZZES = [
+  { addOn: "forms", table: "forms", actions: ["read"], limit: { rows: { read: { reach: "own", host: QUIZ_HOST } } } },
+  { addOn: "forms", table: "answers", actions: ["read"], limit: { rows: { read: { reach: "own", host: { ...QUIZ_HOST, via: "form_id" } } } } },
+];
+
 const WRITTEN_ROLES = [
   {
     key: "teacher",
@@ -285,6 +293,8 @@ const WRITTEN_ROLES = [
       // Revoking is all a teacher writes on a certificate (E14s).
       certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
     }),
+    // E5's quizzes in Forms (LA4): a teacher reads the quizzes of their own courses' assignments, and the answers to them.
+    tables: FORMS_QUIZZES,
   },
   {
     key: "instructor",

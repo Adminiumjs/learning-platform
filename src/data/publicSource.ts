@@ -10,6 +10,7 @@ import type { CertificateCheck, CourseGrades, PurchaseView, ReferralsView, Repor
 import { named, refFor, type RawDoors } from "./doors.ts";
 import { liveDoors } from "./publicLive.ts";
 import { liveTalk } from "./publicTalk.ts";
+import { liveQuiz } from "./publicQuiz.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
@@ -127,11 +128,6 @@ export function referralLink(code: string): string {
   if (typeof location === "undefined") return `/r/${code}`;
   return `${location.origin}/r/${code}`;
 }
-
-/** A door that waits on LA4 (quiz attempts on the server's clock). */
-const wait4 = async (): Promise<never> => {
-  throw new WaitingDoor(["CR-FORMS"]);
-};
 
 /**
  * The learner's port on a live install. `raw` sends the doors the client has no method for (a guardian's links, a seat
@@ -446,10 +442,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     askExtension: async (assignmentId, until) => {
       await client.create("extensions", { assignment_id: assignmentId, until });
     },
-    quiz: wait4,
-    startAttempt: wait4,
-    saveAnswer: wait4,
-    handInAttempt: wait4,
+    ...liveQuiz(client, raw),
     enrol: async (req): Promise<EnrolDone> => {
       const config = typeof bare.config === "function" ? await bare.config().catch(() => null) : null;
       const refs = config?.refs ?? {};

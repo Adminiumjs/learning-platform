@@ -906,10 +906,10 @@ INSERT INTO learning_platform_assignments ("id", "created_at", "course_id", "cou
   (3, '2026-10-06T09:00:00.000Z'::timestamptz, 7, NULL, NULL, 'work', 'A complaint e-mail', 'Write 120–150 words to a delivery company. Say what went wrong, how it affected you, and what you want them to do. Use two phrases from Unit 4.', NULL, '2026-10-15T22:59:00.000Z'::timestamptz, NULL, 20, NULL, 1, NULL, NULL, 'after_close', NULL, FALSE, NULL, NULL, FALSE),
   (4, '2026-10-01T09:00:00.000Z'::timestamptz, 7, NULL, NULL, 'peer', 'Unit 3 opinion paragraph', NULL, NULL, '2026-10-08T22:59:00.000Z'::timestamptz, NULL, NULL, 1, 1, NULL, NULL, 'after_close', NULL, FALSE, 2, '2026-10-14T22:59:00.000Z'::timestamptz, FALSE);
 
-INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "course_id", "person_id", "student_name", "n", "started_at", "ends_at", "extra_time", "handed_in_at", "state", "score", "score_of", "essay_waiting", "copy_hash", "response_id") VALUES
-  (1, '2026-10-11T20:20:00.000Z'::timestamptz, 1, 7, 1, NULL, 1, '2026-10-11T20:20:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T20:40:00.000Z'::timestamptz, 'scored', 14, 18, TRUE, NULL, NULL),
-  (2, '2026-10-11T21:10:00.000Z'::timestamptz, 1, 7, 18, NULL, 1, '2026-10-10T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T21:10:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL),
-  (3, '2026-10-12T18:30:00.000Z'::timestamptz, 1, 7, 22, NULL, 1, '2026-10-11T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-12T18:30:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL);
+INSERT INTO learning_platform_attempts ("id", "created_at", "assignment_id", "course_id", "person_id", "student_name", "n", "started_at", "ends_at", "extra_time", "handed_in_at", "state", "score", "score_of", "essay_waiting", "copy_hash", "response_id", "passed", "answers") VALUES
+  (1, '2026-10-11T20:20:00.000Z'::timestamptz, 1, 7, 1, NULL, 1, '2026-10-11T20:20:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T20:40:00.000Z'::timestamptz, 'scored', 14, 18, TRUE, NULL, NULL, NULL, NULL),
+  (2, '2026-10-11T21:10:00.000Z'::timestamptz, 1, 7, 18, NULL, 1, '2026-10-10T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-11T21:10:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL, NULL, NULL),
+  (3, '2026-10-12T18:30:00.000Z'::timestamptz, 1, 7, 22, NULL, 1, '2026-10-11T23:00:00.000Z'::timestamptz, NULL, NULL, '2026-10-12T18:30:00.000Z'::timestamptz, 'scored', NULL, NULL, TRUE, NULL, NULL, NULL, NULL);
 
 INSERT INTO learning_platform_submissions ("id", "created_at", "assignment_id", "course_id", "person_id", "student_name", "state", "body", "files", "saved_at", "handed_in_at", "late") VALUES
   (1, '2026-10-12T21:05:00.000Z'::timestamptz, 3, 7, 1, NULL, 'draft', 'Dear Sir or Madam,

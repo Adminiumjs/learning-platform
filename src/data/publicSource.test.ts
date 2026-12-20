@@ -306,7 +306,7 @@ describe("the public source's results (slice 6)", () => {
 });
 
 describe("the public source's work (slice 5)", () => {
-  it("reads a held course's work and writes the learner's draft and hand-in, and peer feedback (LA35); the quiz waits on Forms' quizzes (CR-FORMS)", async () => {
+  it("reads a held course's work and writes the learner's draft and hand-in, and peer feedback (LA35)", async () => {
     const made: string[] = [];
     const lists: Record<string, Record<string, unknown>[]> = {
       people: [{ id: 7 }],
@@ -331,8 +331,6 @@ describe("the public source's work (slice 5)", () => {
     expect(await port.peerReview("4")).toMatchObject({ items: [{ id: "21", body: "A paragraph", sent: false }], questions: [{ text: "Clear?", levels: ["Yes", "No"] }] });
     await port.sendFeedback("21", ["Yes"], "More examples.");
     expect(made).toEqual(["update submissions 11 body,saved_at", "update submissions 11 body,state", "create peer_reviews peer_assignment_id,feedback"]);
-    const waits = (p: Promise<unknown>) => p.then(() => [], (e: WaitingDoor) => e.waits);
-    for (const p of [port.quiz("1"), port.startAttempt("1"), port.saveAnswer("9", 1, 0), port.handInAttempt("9")]) expect(await waits(p)).toEqual(["CR-FORMS"]);
   });
   it("asks for more time through the served extensions entry", async () => {
     const made: [string, unknown][] = [];

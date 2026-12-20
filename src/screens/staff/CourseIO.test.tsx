@@ -93,5 +93,7 @@ describe("a lesson's files (LA33)", () => {
     if (typeof plan === "string") throw new Error(plan);
     expect(plan.report.waiting).toEqual([{ what: "file", title: "L: fil_x", ask: "LA33" }]);
   });
-  it.todo("a quiz's questions travel in the zip once Forms exports a form (T12, CR-FORMS)");
+  it.todo(
+    "a quiz's questions travel in the zip: Forms 1.0.51 lets an app's role read none of a form's questions (`appGrants` leaves out `definition` and `published`), so the export names the quiz and waits on that (the key never travels)",
+  );
 });

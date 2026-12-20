@@ -14,12 +14,14 @@ import { linkForm, loadQuiz } from "../screens/staff/QuizSettings.tsx";
 import { FORMS_ADD_ON, formsMissing, packAddOn } from "../testing/addOns.ts";
 import { ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+import { openSchool, reachable, signIn } from "../testing/learners.ts";
 import type { Row } from "../staff/port.ts";
 
 const why = missing() ?? formsMissing();
 const PORT_BASE = Number(process.env["QUIZ_PORT_BASE"] ?? 5071);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const t = translator("en-US");
+const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ? ` (${serverVersion()})` : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available]) => {
@@ -52,8 +54,56 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         expect((await pagesOf("office")).includes('"forms"')).toBe(false);
       });
 
-      it.todo("LA34: the teacher links a quiz they just made in Forms (a forms row no host links yet)");
-      it.todo("LA37: Forms' way back (`form=<key>`) reaches the app's frame inside the dashboard");
+      it("S13: a learner who holds the course takes the quiz through the quiz door: drawn, saved, handed in, scored by Adminium's key", async () => {
+        const owner = await at.port("owner");
+        const schema = ok(await at.owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${at.connectionId}/schema`)).model.tables;
+        const forms = schema.find((x) => /(^|[._])forms_forms$/.test(x.name))!;
+        const en = (v: string) => ({ "en-US": v });
+        const definition = {
+          v: 1,
+          kind: "quiz",
+          languages: ["en-US"],
+          defaultLanguage: "en-US",
+          title: en("Unit 5 check"),
+          questions: [
+            { id: "qcap", kind: "one", label: en("Capital of Portugal?"), choices: [{ id: "lisbon", label: en("Lisbon") }, { id: "porto", label: en("Porto") }] },
+            { id: "qgo", kind: "short", label: en("Past of go?") },
+          ],
+          ending: { kind: "words", words: en("Handed in.") },
+        };
+        const formsAt = `/api/v1/data/${at.connectionId}/${encodeURIComponent(forms.id)}`;
+        const made = ok(await at.owner.post<{ data: Row }>(formsAt, { values: { name: "Unit 5 check", slug: `unit-5-check-${engine}`, kind: "quiz", definition, settings: {}, updated_at: new Date().toISOString() } }), 201).data;
+        const quizForm = String(made["id"]);
+        // Published, as Forms' builder does: the copy a go is drawn from.
+        const live = await at.owner.patch(`${formsAt}/${encodeURIComponent(quizForm)}`, { values: { state: "live", published: { definition, settings: {} } } });
+        expect(live.status, JSON.stringify(live.body).slice(0, 400)).toBe(200);
+        // The key is Adminium's, never the form's: written by staff who may change the form.
+        ok(await at.owner.put(`/api/v1/quiz-keys/${at.connectionId}/forms/${encodeURIComponent(quizForm)}`, { key: { v: 1, questions: { qcap: { kind: "one", right: "lisbon" }, qgo: { kind: "short", accepted: ["went"], points: 2 } }, pass: 50 } }));
+        // A quiz on a course a learner holds, linked to it, open now, two goes.
+        const enrolment = (await owner.rows("enrolments")).find((e) => e["state"] === "active" && e["way"] === "paid" && e["class_id"] == null)!;
+        const learnerName = str((await owner.rows("people")).find((p) => p["id"] === enrolment["person_id"])!["name"]);
+        const quiz = await owner.create("assignments", { course_id: enrolment["course_id"], kind: "quiz", title: "Unit 5 check", attempts: 2, reveal: "after_hand_in", form_id: quizForm, opens_at: new Date(Date.now() - 60_000).toISOString() });
+        const school = await openSchool(at);
+        const learner = await signIn(at, school, await reachable(at, learnerName));
+        const view = await learner.port.quiz(str(quiz["id"]));
+        expect([view.attempts, view.taken, view.reveal]).toEqual([2, [], "after_hand_in"]);
+        const go = await learner.port.startAttempt(str(quiz["id"]));
+        if ("refused" in go) throw new Error(`refused: ${go.refused}`);
+        expect(go.questions.map((q) => [q.kind, q.text])).toEqual([["single", "Capital of Portugal?"], ["short", "Past of go?"]]);
+        expect(go.questions[0]!.options).toEqual(["Lisbon", "Porto"]);
+        await learner.port.saveAnswer(go.attempt.id, 1, 0);
+        await learner.port.saveAnswer(go.attempt.id, 2, "went");
+        const scored = await learner.port.handInAttempt(go.attempt.id);
+        expect([scored.state, scored.score, scored.scoreOf]).toEqual(["scored", 3, 3]);
+        // The attempt row is the quiz door's alone; the forms door never serves the quiz.
+        await expect(owner.update("attempts", (await owner.rows("attempts")).find((a) => str(a["assignment_id"]) === str(quiz["id"]))!["id"], { score: 0 })).rejects.toThrow();
+        const formsDoor = await fetch(`${at.server.base}/api/v1/public/forms/unit-5-check-${engine}`).then((r) => r.status);
+        expect([401, 403, 404]).toContain(formsDoor);
+      }, 240_000);
+      it.todo(
+        "LA34: the teacher makes a quiz in Forms and links it: Adminium gives a quiz's maker its reach (0.4.0-rc.18), but Forms 1.0.51 lets an app's role only read its forms (`appGrants`: read, eight columns), so no teacher makes or changes one through the app",
+      );
+      it.todo("LA37: Forms' way back (`form=<key>`, Forms 1.0.48) reaches the app's frame inside the dashboard: a browser walk, not a contract");
     });
   });
 });

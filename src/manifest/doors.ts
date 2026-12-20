@@ -9,7 +9,6 @@
  *
  * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
- *   CR-FORMS      the quiz door (LA4, landed) needs Forms' quiz forms (T12);
  *   parts         a course paid online in parts: the app's own (each part due in turn, the course open between them, closed
  *                 when a part is missed); Adminium moves a purchase to paid only once nothing is due;
  *   open-lessons  an open course read with no sign-in (S2 open): an open lessons entry and its media (LA3 serves
@@ -68,11 +67,11 @@ export const DOORS: Door[] = [
   L.entry("Ask for an extension", "extensions", "POST"),
   L.entry("Peer review (S12)", "peer_assignments"),
   L.entry("Send feedback", "peer_reviews", "POST"),
-  L.waits("Quiz rules (S13)", "CR-FORMS"),
-  L.waits("Start attempt", "CR-FORMS"),
-  L.waits("Fetch a question", "CR-FORMS"),
-  L.waits("Save an answer", "CR-FORMS"),
-  L.waits("Hand in attempt", "CR-FORMS"),
+  L.engine("Quiz rules (S13)", "the quiz door on the assignment (LA4, Forms' quiz forms)"),
+  L.engine("Start attempt", "the quiz door (LA4)"),
+  L.engine("Fetch a question", "the quiz door (LA4)"),
+  L.engine("Save an answer", "the quiz door (LA4)"),
+  L.engine("Hand in attempt", "the quiz door (LA4)"),
   L.entry("Quiz result", "attempts"),
   L.entry("Grades and certificates (S14)", "grades"),
   L.entry("Report card (print)", "report_cards"),
@@ -128,7 +127,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "CR-FORMS", "parts", "open-lessons", "referral-click", "affiliate-tax", "invoices"];
+export const WAIT_REASONS = ["LA26", "parts", "open-lessons", "referral-click", "affiliate-tax", "invoices"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

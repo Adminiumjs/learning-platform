@@ -21,7 +21,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DoorError, refFor } from "../data/doors.ts";
-import { WaitingDoor } from "../data/port.ts";
 import { loadRecordings, uploadRecording } from "../screens/staff/Recordings.tsx";
 import { translator } from "../i18n/index.tsx";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
@@ -675,9 +674,10 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 300_000);
       });
 
-      it("a door that still waits says what on (the quiz: CR-FORMS)", async () => {
+      it("a quiz with no Forms here is unavailable through the quiz door, never served another way", async () => {
         const aylin = await as("Aylin Demir");
-        expect(await aylin.port.quiz("1").catch((e: WaitingDoor) => e.waits)).toEqual(["CR-FORMS"]);
+        const quiz = (await (await at.port("owner")).rows("assignments")).find((a) => a["kind"] === "quiz")!;
+        expect(await refusal(aylin.port.startAttempt(str(quiz["id"])))).not.toBe("allowed");
       });
     });
   });
