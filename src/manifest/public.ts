@@ -129,7 +129,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "membership_plans",
     methods: ["GET"],
-    select: ["id", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "sort"],
+    select: ["id", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "sort", "max_periods", "parts_course_id"],
     filters: [{ column: "active", op: "eq", value: true }],
   },
   { table: "plan_courses", methods: ["GET"], select: ["id", "plan_id", "course_id"] },

@@ -134,7 +134,7 @@ describe("the public source's enrolments (slice 2)", () => {
     expect(await publicSource(fakeClient()).places("1")).toBeNull();
     const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
     // The purchase door (S5): a purchase of the offer, the page's start-now box, the texts the install keeps a version
-    // for, and its payment started: the payment service's page. Parts wait on the app's own parts; a minor asks.
+    // for, and its payment started: the payment service's page. Parts with no plan of the course in parts wait; a minor asks.
     const made: unknown[] = [];
     const buying = fakeClient({
       list: (async (ref: string) => ({ data: ref === "offers" ? [{ id: 1, kind: "recorded" }] : [] })) as PublicClient["list"],

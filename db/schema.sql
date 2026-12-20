@@ -785,6 +785,7 @@ CREATE TABLE learning_platform_membership_plans (
   "trial_notice_hours" INTEGER NOT NULL DEFAULT 72,
   "joining_fee" NUMERIC(12, 2),
   "max_periods" INTEGER,
+  "parts_course_id" INTEGER REFERENCES learning_platform_courses (id),
   "minimum_periods" INTEGER,
   "active" BOOLEAN NOT NULL DEFAULT TRUE,
   "sort" INTEGER NOT NULL DEFAULT 0
@@ -1425,6 +1426,7 @@ CREATE INDEX idx_seats_buyer_id ON learning_platform_seats ("buyer_id");
 CREATE INDEX idx_seats_offer_id ON learning_platform_seats ("offer_id");
 CREATE INDEX idx_seat_holders_seat_id ON learning_platform_seat_holders ("seat_id");
 CREATE INDEX idx_seat_holders_person_id ON learning_platform_seat_holders ("person_id");
+CREATE INDEX idx_membership_plans_parts_course_id ON learning_platform_membership_plans ("parts_course_id");
 CREATE INDEX idx_memberships_person_id ON learning_platform_memberships ("person_id");
 CREATE INDEX idx_memberships_plan_id ON learning_platform_memberships ("plan_id");
 CREATE INDEX idx_memberships_next_plan_id ON learning_platform_memberships ("next_plan_id");

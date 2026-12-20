@@ -748,7 +748,7 @@ export interface Places {
 }
 
 export type EnrolRequest =
-  | { way: "buy"; offerId: string; parts: boolean; startNow: boolean }
+  | { way: "buy"; offerId: string; parts: boolean; startNow: boolean; lang?: string }
   | { way: "free"; courseId: string }
   | { way: "credit"; courseId: string; membershipId: string }
   | { way: "membership"; courseId: string; membershipId: string }

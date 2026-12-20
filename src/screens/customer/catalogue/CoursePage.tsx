@@ -81,7 +81,7 @@ const NONE = { checkout: false, free: false, credit: false, waiting: false };
 export default function CoursePage({ cat, school, course, signedIn, holding, saved, outline, onSave, onCompare, member, places = null, can = NONE, onEnrol, onPlan, onStart, picked, now = new Date().toISOString() }: CoursePageProps) {
   const { t, locale } = useI18n();
   const m = useMoney(school);
-  const ways = waysInto(cat, course);
+  const ways = waysInto(cat, course, member?.current === true ? member.planId : null);
   const sections = mdSections(course.description);
   const free = course.open || course.freeSignup;
 

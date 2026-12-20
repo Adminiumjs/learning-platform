@@ -170,7 +170,7 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
               <bdi>{m(offer.price)}</bdi>
             </b>
           </div>
-          <Btn kind="primary" icon="external-link" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && inParts !== null, startNow })}>
+          <Btn kind="primary" icon="external-link" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && inParts !== null, startNow, lang: locale })}>
             {t("enrol.pay")}
           </Btn>
           <PrivacyLine>{t("legal.buyLine", { school: school.name })}</PrivacyLine>

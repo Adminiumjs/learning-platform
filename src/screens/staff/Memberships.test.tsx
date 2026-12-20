@@ -26,6 +26,8 @@ describe("O10's reading", () => {
       ["Library", 3],
       ["Work collection", 0],
       ["Pick 3", 1],
+      // A course sold in parts is a plan of its own (D36), with no member in the sample's comps.
+      ["B1 Evenings — Term 1 in 3 parts", 0],
     ]);
   });
 });

@@ -7,6 +7,7 @@
  * Join is pressed only with the terms ticked (Adminium refuses a start without them), and, on a plan that opens
  * recorded courses, the legal kit's digital start-now line beside it, unticked (D13): what was ticked goes with Join.
  */
+import { partsPlan } from "../../../data/catalogue.ts";
 import { useState } from "react";
 
 import { Btn, Check, Chip, Icon, Mono, Note } from "../../../components/ui.tsx";
@@ -55,8 +56,10 @@ function Join({ plan, school, digital, primary, sending, onJoin }: { plan: Plan;
 
 const PERIOD: Record<Plan["period"], MessageKey> = { day: "plans.aDay", week: "plans.aWeek", month: "plans.aMonth", year: "plans.aYear" };
 
-export default function Plans({ cat, school, memberships, online, sending, onJoin, picked = null }: PlansProps) {
+export default function Plans({ cat: all, school, memberships, online, sending, onJoin, picked = null }: PlansProps) {
   const { t, locale } = useI18n();
+  // A course in parts is its own page's offer (D36), never a plan to pick here.
+  const cat = { ...all, plans: all.plans.filter((p) => !partsPlan(p)) };
   const m = useMoney(school);
   const monthly = cat.plans.length > 0 && cat.plans.every((p) => p.period === "month" && p.periodCount === 1);
   const mine = (p: Plan) => memberships.find((x) => x.planId === p.id && x.current);

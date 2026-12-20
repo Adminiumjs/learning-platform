@@ -720,7 +720,8 @@ export function buildSample(): SampleBundle {
   const plans = D.PLANS as Plan[];
   put(
     "membership_plans",
-    plans.map((p, i) => ({
+    [
+    ...plans.map((p, i) => ({
       "@label": `plan:${p.id}`,
       created_at: wall("2026-07-01", "10:00"),
       name: p.name,
@@ -734,11 +735,29 @@ export function buildSample(): SampleBundle {
       active: true,
       sort: i + 1,
     })),
+    // Each course sold in parts (D36): a plan of that one course in as many monthly parts, never on the plans page.
+    ...COURSES.filter((c) => c.parts !== undefined).map((c, i) => ({
+      "@label": `plan:parts:${c.id}`,
+      created_at: wall("2026-07-01", "10:00"),
+      name: `${c.title} in ${String(c.parts!.n)} parts`,
+      description: `${c.title}, paid in ${String(c.parts!.n)} monthly parts`,
+      price: euros(c.parts!.each),
+      period: "month",
+      period_count: 1,
+      covers: "collection",
+      credits: null,
+      content_kind: KIND[c.kind] === "recorded" ? "recorded" : "live",
+      max_periods: c.parts!.n,
+      parts_course_id: ref(`course:${c.id}`),
+      active: true,
+      sort: 100 + i,
+    })),
+    ],
   );
-  put(
-    "plan_courses",
-    plans.flatMap((p) => (p.covers ?? []).map((c) => ({ plan_id: ref(`plan:${p.id}`), course_id: ref(`course:${c}`) }))),
-  );
+  put("plan_courses", [
+    ...plans.flatMap((p) => (p.covers ?? []).map((c) => ({ plan_id: ref(`plan:${p.id}`), course_id: ref(`course:${c}`) }))),
+    ...COURSES.filter((c) => c.parts !== undefined).map((c) => ({ plan_id: ref(`plan:parts:${c.id}`), course_id: ref(`course:${c.id}`) })),
+  ]);
 
   // ── the members, their periods and credits (LA28: recorded as Adminium's own test memberships) ──
   // Rafael and Mei are named on O10 by their names: the students of B1 Evenings and German on Saturdays.

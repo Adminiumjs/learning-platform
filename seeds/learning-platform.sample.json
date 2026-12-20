@@ -10973,6 +10973,28 @@
           "content_kind": "recorded",
           "active": true,
           "sort": 3
+        },
+        {
+          "@label": "plan:parts:c7",
+          "created_at": {
+            "@day": -104,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "name": "B1 Evenings — Term 1 in 3 parts",
+          "description": "B1 Evenings — Term 1, paid in 3 monthly parts",
+          "price": 140,
+          "period": "month",
+          "period_count": 1,
+          "covers": "collection",
+          "credits": null,
+          "content_kind": "live",
+          "max_periods": 3,
+          "parts_course_id": {
+            "@ref": "course:c7"
+          },
+          "active": true,
+          "sort": 100
         }
       ]
     },
@@ -11009,6 +11031,14 @@
           },
           "course_id": {
             "@ref": "course:c3"
+          }
+        },
+        {
+          "plan_id": {
+            "@ref": "plan:parts:c7"
+          },
+          "course_id": {
+            "@ref": "course:c7"
           }
         }
       ]

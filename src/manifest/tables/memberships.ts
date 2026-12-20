@@ -61,6 +61,10 @@ export const MEMBERSHIP_PLANS: Table = table(
     int("trial_notice_hours", "Trial ending notice (hours)", { default: 72, rules: { validation: { min: 1, max: 72 } } }),
     money("joining_fee", "Joining fee", { ...opt, rules: { validation: { min: 0.01 } } }),
     int("max_periods", "Ends after (periods)", { ...opt, rules: { validation: { min: 1, max: 120 } } }),
+    // Paying in parts (D36): the plan is one course in `max_periods` parts, each part a period; it opens the course
+    // (its collection holds it) while the membership is current, so a missed part pauses access. Offered on that
+    // course's page as its offer in parts, never on the plans page.
+    fk("parts_course_id", "courses", "A course paid in parts", true),
     int("minimum_periods", "Minimum term (periods)", { ...opt, rules: { validation: { min: 1, max: 60 } } }),
     bool("active", "On sale", true),
     int("sort", "Position", { default: 0 }),

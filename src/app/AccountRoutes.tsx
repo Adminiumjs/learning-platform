@@ -4,6 +4,7 @@
  * and S23 Referrals (`referrals`). A part whose read waits on an engine
  * change is left out (`waiting` → null).
  */
+import { partsPlan } from "../data/catalogue.ts";
 import { useState, type ReactNode } from "react";
 
 import { CantReach, Loading, NothingYet } from "../components/States.tsx";
@@ -161,7 +162,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
           opened: (mine?.holdings ?? [])
             .filter((h) => h.way === "credit" && h.state !== "ended")
             .map((h) => ({ title: catalogue?.courses.find((c) => c.id === h.courseId)?.title ?? "", done: h.lessonsDone, of: h.lessonsOf })),
-          plans: (catalogue?.plans ?? []).filter((p) => p.id !== m.planId).map((p) => ({ id: p.id, name: p.name, price: p.price })),
+          plans: (catalogue?.plans ?? []).filter((p) => p.id !== m.planId && !partsPlan(p)).map((p) => ({ id: p.id, name: p.name, price: p.price })),
         };
   const act = (run: () => Promise<string | null>, ok: string, params?: Record<string, string>) => {
     setSending(true);

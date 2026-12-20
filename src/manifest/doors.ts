@@ -9,8 +9,6 @@
  *
  * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
- *   parts         a course paid online in parts: the app's own (each part due in turn, the course open between them, closed
- *                 when a part is missed); Adminium moves a purchase to paid only once nothing is due;
  *   affiliate-tax   the affiliate's tax details form (D58), staff-read;
  */
 export type Door =
@@ -83,7 +81,7 @@ export const DOORS: Door[] = [
   L.entry("Write or reply", "conversation_messages", "POST"),
 
   M.entry("Start checkout (S5)", "purchases", "POST"),
-  M.waits("Pay in parts", "parts"),
+  M.engine("Pay in parts", "memberships.join: a plan of one course in maxPeriods parts (D36)"),
   M.engine("Enrol free", "the enrol door of the enrolments entry (LA36)"),
   M.engine("Use a credit", "the enrol door of the enrolments entry (LA36)"),
   M.engine("Start with a membership", "the enrol door of the enrolments entry (LA60)"),
@@ -123,7 +121,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "parts", "affiliate-tax"];
+export const WAIT_REASONS = ["LA26", "affiliate-tax"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

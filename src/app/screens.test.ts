@@ -48,10 +48,10 @@ describe("screens and their doors", () => {
     const identity = (buildManifest() as { publicAccess: { table: string; claim?: { remember?: { days: number; idleDays: number; setting?: unknown } } }[] }).publicAccess.find((e) => e.table === "people" && e.claim !== undefined)!;
     expect(identity.claim!.remember).toMatchObject({ days: 30, idleDays: 7, setting: { days: { table: "settings", column: "keep_signed_in_days" }, idleDays: { table: "settings", column: "idle_days" } } });
   });
-  it("S4 is served (Adminium's memberships); S5 buys online (the purchase door), asks a guardian, the waiting list (LA24), free, credit (LA36) and membership (LA60) ways; parts wait", () => {
+  it("S4 is served (Adminium's memberships); S5 buys online (the purchase door), asks a guardian, the waiting list (LA24), free, credit (LA36) and membership (LA60) ways, and parts (D36: a plan of the course in parts)", () => {
     expect(offered("membership", "public")).toBe(true);
     for (const part of ["checkout", "guardian", "waiting", "free", "credit", "membership"]) expect(partOffered("enrol", part, "public"), part).toBe(true);
-    expect(partOffered("enrol", "parts", "public")).toBe(false);
+    expect(partOffered("enrol", "parts", "public")).toBe(true);
     for (const part of ["checkout", "parts", "free", "credit", "guardian", "waiting", "membership"]) expect(partOffered("enrol", part, "sample"), part).toBe(true);
     expect(waitsOf("enrol")).toEqual([]);
   });

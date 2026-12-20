@@ -20457,6 +20457,22 @@
             }
           },
           {
+            "ref": "parts_course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "A course paid in parts",
+              "de-DE": "Ein Kurs in Raten",
+              "fr-FR": "Un cours payé en plusieurs fois",
+              "da-DK": "Et kursus betalt i rater",
+              "cs-CZ": "Kurz placený po částech",
+              "ar-EG": "دورة تُدفع على أقساط",
+              "zh-CN": "分期付款的课程",
+              "zh-TW": "分期付款的課程"
+            },
+            "nullable": true
+          },
+          {
             "ref": "minimum_periods",
             "type": "int",
             "label": {
@@ -30070,7 +30086,9 @@
         "covers",
         "credits",
         "content_kind",
-        "sort"
+        "sort",
+        "max_periods",
+        "parts_course_id"
       ],
       "filters": [
         {

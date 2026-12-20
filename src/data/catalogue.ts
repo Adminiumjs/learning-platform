@@ -70,6 +70,9 @@ export interface Plan {
   credits: number | null;
   /** The courses a collection opens (empty for `all` and `credits`). */
   courseIds: string[];
+  /** Paying in parts (D36): the course this plan sells in `maxPeriods` parts; such a plan is no plan to pick. */
+  partsOf?: string | null;
+  maxPeriods?: number | null;
 }
 
 export interface YearLevel {
@@ -212,6 +215,8 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
       covers: r["covers"] === "collection" || r["covers"] === "credits" ? r["covers"] : "all",
       credits: int(r["credits"]),
       courseIds: planCourses.get(id(r["id"])) ?? [],
+      partsOf: r["parts_course_id"] === null || r["parts_course_id"] === undefined ? null : id(r["parts_course_id"]),
+      maxPeriods: int(r["max_periods"]),
     }));
 
   const progCourses = new Map<string, Programme["courses"]>();
@@ -275,9 +280,16 @@ export type Way =
 /** A rough monthly figure, only to put recurring ways before one-off ones in the same order the comps draw. */
 const monthly = (p: Plan) => p.price / ({ day: 1 / 30, week: 1 / 4, month: 1, year: 12 }[p.period] * p.periodCount);
 
-export function waysInto(cat: Catalogue, course: Course): Way[] {
+/** A plan that sells one course in parts (D36): the course's offer in parts, not a plan anyone picks. */
+export const partsPlan = (p: Plan) => p.partsOf !== null && p.partsOf !== undefined;
+/** The plan that sells a course in so many parts. */
+export const partsPlanFor = (cat: Catalogue, courseId: string, parts: number) => cat.plans.find((p) => p.partsOf === courseId && (p.maxPeriods ?? parts) === parts);
+
+/** The ways into a course; a plan in parts only for its own current member (`memberPlanId`), who starts with it. */
+export function waysInto(cat: Catalogue, course: Course, memberPlanId: string | null = null): Way[] {
   const plans: Extract<Way, { plan: Plan }>[] = [];
   for (const p of cat.plans) {
+    if (partsPlan(p) && p.id !== memberPlanId) continue;
     if (p.covers === "credits" && course.creditAble) plans.push({ kind: "credit", plan: p });
     else if (p.covers === "collection" && p.courseIds.includes(course.id)) plans.push({ kind: "plan", plan: p, courseIds: p.courseIds });
     else if (p.covers === "all" && course.kind === "recorded" && !course.open) plans.push({ kind: "plan", plan: p, courseIds: [] });

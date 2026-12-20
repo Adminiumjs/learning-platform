@@ -484,10 +484,19 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       const refs = config?.refs ?? {};
       const createOf = (table: string) => Object.entries(refs).find(([ref, r]) => new RegExp(`${table}(_[a-z0-9]+)*$`).test(ref) && r.actions.includes("create"))?.[0] ?? table;
       // The purchase door (S5): the purchase is made at the offer's price and paid on the pay page; paid, it opens.
-      // Paying in parts online waits on the app's own parts (a pay link per part, the course open between them).
+      // In parts (D36) the course is a membership of as many periods as parts: the plan that sells it so, joined on
+      // Adminium's page; each part is a period paid as its own, the course opens with the first and pauses on a missed one.
       if (req.way === "buy") {
-        if (req.parts) throw new WaitingDoor(["parts"]);
         const offer = (await listAll(client, "offers")).find((o) => String(o["id"]) === req.offerId);
+        if (req.parts) {
+          const parts = Number(offer?.["parts"] ?? 1);
+          const plan = (await listAll(client, "membership_plans")).find((p) => String(p["parts_course_id"] ?? "") === String(offer?.["course_id"] ?? "-") && Number(p["max_periods"] ?? parts) === parts);
+          if (plan === undefined) throw new WaitingDoor(["parts"]);
+          const { version } = await client.legal();
+          const started = await client.memberships.start({ plan: String(plan["id"]), way: "provider", locale: req.lang ?? "en-US", legal: { version: String(version), earlyStart: req.startNow } }).catch(rethrow);
+          if (started.next !== "page" || started.url === null) throw new WaitingDoor(["parts"]);
+          return { kind: "page", url: started.url };
+        }
         const buy = createOf("purchases");
         // The legal texts the page showed, where the install keeps a version for this ref (none published: none sent).
         const legal = config?.legal;
