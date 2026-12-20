@@ -13,7 +13,7 @@ import { useState } from "react";
 
 import { Btn, Check, Icon, Mono, Note, Radio } from "../../../components/ui.tsx";
 import { courseIcon } from "../../../components/icons.ts";
-import { alsoIn, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
+import { alsoIn, planOpens, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
 import type { EnrolDone, EnrolRequest, Me, MyMembership, Places, School } from "../../../data/port.ts";
 import { dayOf, timeOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -243,6 +243,30 @@ export default function Enrol(props: EnrolProps) {
                   </p>
                   <Btn kind="primary" icon="ticket" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "credit", courseId: course.id, membershipId: member.id })}>
                     {t("enrol.useCredit")}
+                  </Btn>
+                </>
+              ))}
+          </Card>
+        );
+      }
+      case "membership": {
+        // A plan that opens the course (LA60): the member starts it; it stays open while the membership is current.
+        const plan = cat.plans.find((p) => p.id === member?.planId);
+        return (
+          <Card title={course.title}>
+            {opened ??
+              (member === undefined || !member.current || plan === undefined || !planOpens(plan, course.id) ? (
+                <>
+                  <Note tone="t-n" icon="repeat">
+                    {t("enrol.notCovered")}
+                  </Note>
+                  <Btn onClick={onPlans}>{t("enrol.seePlans")}</Btn>
+                </>
+              ) : (
+                <>
+                  <p className="sub">{t("enrol.member", { plan: plan.name })}</p>
+                  <Btn kind="primary" icon="circle-play" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "membership", courseId: course.id, membershipId: member.id })}>
+                    {t("enrol.memberStart")}
                   </Btn>
                 </>
               ))}

@@ -967,5 +967,9 @@
   "demo.shape.academy": "أكاديمية",
   "demo.shape.school": "مدرسة",
   "demo.clock.week": "قدّم الساعة أسبوعًا",
-  "demo.clock.reset": "العودة إلى صباح الثلاثاء"
+  "demo.clock.reset": "العودة إلى صباح الثلاثاء",
+  "way.start": "ابدأ",
+  "enrol.member": "عضويتك في {plan} تفتح هذه الدورة. تبقى مفتوحة ما دامت عضويتك سارية؛ وإذا انتهت تُغلق الدورة ويُحفظ تقدمك.",
+  "enrol.memberStart": "ابدأ الدورة",
+  "enrol.notCovered": "عضويتك لا تفتح هذه الدورة."
 }

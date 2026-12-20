@@ -1250,6 +1250,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         case "credit":
           open(req.courseId, "credit");
           return { kind: "opened", courseId: req.courseId };
+        case "membership":
+          open(req.courseId, "membership");
+          return { kind: "opened", courseId: req.courseId };
         case "guardian": {
           const g = await port.guardian();
           if (g === null) throw new SignInError("other");

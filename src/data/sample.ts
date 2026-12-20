@@ -32,6 +32,8 @@ import * as D from "./school-data.js";
 
 export const SAMPLE_FORMAT = "adminium.sample/1";
 export const SAMPLE_FILE = "seeds/learning-platform.sample.json";
+/** The sample's rows for the Earnings add-on (LA58): its payees and their share rules, added with the sample. */
+export const EARNINGS_SAMPLE_FILE = "seeds/learning-platform.earnings.sample.json";
 
 type Value = string | number | boolean | null | Record<string, unknown> | unknown[];
 export type SampleRow = Record<string, Value>;
@@ -704,6 +706,82 @@ export function buildSample(): SampleBundle {
     { created_at: wall(ellaOwn.date, "09:40"), affiliate_id: ref("affiliate:ella"), person_id: personRef("ella"), purchase_id: ref(purchaseLabel("ella", ellaOwn.what)), state: "refused", refused_why: "No commission on your own purchase" },
   ]);
 
+  // ── memberships: the plans and what they open (the members wait: see the header) ──
+  interface Plan { id: string; name: string; price: number; covers?: string[]; credits?: number; text: string }
+  const plans = D.PLANS as Plan[];
+  put(
+    "membership_plans",
+    plans.map((p, i) => ({
+      "@label": `plan:${p.id}`,
+      created_at: wall("2026-07-01", "10:00"),
+      name: p.name,
+      description: p.text,
+      price: euros(p.price),
+      period: "month",
+      period_count: 1,
+      covers: p.credits === undefined ? "collection" : "credits",
+      credits: p.credits ?? null,
+      content_kind: "recorded",
+      active: true,
+      sort: i + 1,
+    })),
+  );
+  put(
+    "plan_courses",
+    plans.flatMap((p) => (p.covers ?? []).map((c) => ({ plan_id: ref(`plan:${p.id}`), course_id: ref(`course:${c}`) }))),
+  );
+
+  // ── the members, their periods and credits (LA28: recorded as Adminium's own test memberships) ──
+  // Rafael and Mei are named on O10 by their names: the students of B1 Evenings and German on Saturdays.
+  interface Member { person: string; name?: string; plan: string; status: string; since: string; paidThrough: string; periods: string[] }
+  const members = D.MEMBERSHIPS as Member[];
+  const monthEnd = (start: string) => D.addDays(`${start.slice(0, 7) === "2026-12" ? "2027-01" : `2026-${String(Number(start.slice(5, 7)) + 1).padStart(2, "0")}`}-01`, -1) as string;
+  put(
+    "memberships",
+    members.map((m) => ({
+      "@label": `member:${m.person}`,
+      joined_at: wall(m.since, "10:00"),
+      person_id: personRef(m.name ?? m.person),
+      email: emailOf(m.name ?? (D.person(m.person) as { name: string }).name),
+      plan_id: ref(`plan:${m.plan}`),
+      status: m.status === "current" ? "active" : m.status,
+      paid_through: day(m.paidThrough),
+      renews_at: m.status === "current" ? wall(D.addDays(m.paidThrough, 1) as string, "00:00") : null,
+      way: "provider",
+    })),
+  );
+  put(
+    "membership_periods",
+    members.flatMap((m) =>
+      m.periods.map((start) => ({
+        created_at: wall(start, "00:05"),
+        membership_id: ref(`member:${m.person}`),
+        plan_id: ref(`plan:${m.plan}`),
+        kind: "period",
+        starts_on: day(start),
+        ends_on: day(monthEnd(start)),
+        amount: euros(plans.find((p) => p.id === m.plan)!.price),
+        due: 0,
+        state: "paid",
+      })),
+    ),
+  );
+  interface Credit { person: string; period: string; used: { course: string; on: string }[]; closedOn?: string }
+  put(
+    "course_unlocks",
+    (D.CREDITS as Credit[]).flatMap((c) =>
+      c.used.map((u) => ({
+        created_at: wall(u.on, "10:00"),
+        person_id: personRef(c.person),
+        course_id: ref(`course:${u.course}`),
+        membership_id: ref(`member:${c.person}`),
+        period: c.period,
+        // A credit's course closes with its membership (D35): Tom's, recalled when his lapsed.
+        recalled_at: c.closedOn === undefined ? null : wall(c.closedOn, "23:59"),
+      })),
+    ),
+  );
+
   // ── access ──
   const WAY: Record<string, string> = {
     "Paid once": "paid",
@@ -727,6 +805,8 @@ export function buildSample(): SampleBundle {
       class_id: CLASSED.includes(e.course) ? ref(`class:${e.course}`) : null,
       way: WAY[e.way]!,
       purchase_id: purchases.has(`${e.person}:${e.course}`) ? ref(purchaseLabel(e.person, e.course)) : null,
+      // A plan's course names the membership whose plan opened it (LA60): open only while that membership is current.
+      membership_id: WAY[e.way] === "membership" ? ref(`member:${e.person}`) : null,
       written_by: e.writtenBy.startsWith("staff:") ? "staff" : e.writtenBy,
       starts_at: wall(e.from, "10:00"),
       ends_at: e.to === undefined ? null : wall(e.to, "23:59"),
@@ -1030,81 +1110,47 @@ export function buildSample(): SampleBundle {
     })),
   );
 
-  // ── memberships: the plans and what they open (the members wait: see the header) ──
-  interface Plan { id: string; name: string; price: number; covers?: string[]; credits?: number; text: string }
-  const plans = D.PLANS as Plan[];
-  put(
-    "membership_plans",
-    plans.map((p, i) => ({
-      "@label": `plan:${p.id}`,
-      created_at: wall("2026-07-01", "10:00"),
-      name: p.name,
-      description: p.text,
-      price: euros(p.price),
-      period: "month",
-      period_count: 1,
-      covers: p.credits === undefined ? "collection" : "credits",
-      credits: p.credits ?? null,
-      content_kind: "recorded",
-      active: true,
-      sort: i + 1,
-    })),
-  );
-  put(
-    "plan_courses",
-    plans.flatMap((p) => (p.covers ?? []).map((c) => ({ plan_id: ref(`plan:${p.id}`), course_id: ref(`course:${c}`) }))),
-  );
-
-  // ── the members, their periods and credits (LA28: recorded as Adminium's own test memberships) ──
-  // Rafael and Mei are named on O10 by their names: the students of B1 Evenings and German on Saturdays.
-  interface Member { person: string; name?: string; plan: string; status: string; since: string; paidThrough: string; periods: string[] }
-  const members = D.MEMBERSHIPS as Member[];
-  const monthEnd = (start: string) => D.addDays(`${start.slice(0, 7) === "2026-12" ? "2027-01" : `2026-${String(Number(start.slice(5, 7)) + 1).padStart(2, "0")}`}-01`, -1) as string;
-  put(
-    "memberships",
-    members.map((m) => ({
-      "@label": `member:${m.person}`,
-      joined_at: wall(m.since, "10:00"),
-      person_id: personRef(m.name ?? m.person),
-      email: emailOf(m.name ?? (D.person(m.person) as { name: string }).name),
-      plan_id: ref(`plan:${m.plan}`),
-      status: m.status === "current" ? "active" : m.status,
-      paid_through: day(m.paidThrough),
-      renews_at: m.status === "current" ? wall(D.addDays(m.paidThrough, 1) as string, "00:00") : null,
-      way: "provider",
-    })),
-  );
-  put(
-    "membership_periods",
-    members.flatMap((m) =>
-      m.periods.map((start) => ({
-        created_at: wall(start, "00:05"),
-        membership_id: ref(`member:${m.person}`),
-        plan_id: ref(`plan:${m.plan}`),
-        kind: "period",
-        starts_on: day(start),
-        ends_on: day(monthEnd(start)),
-        amount: euros(plans.find((p) => p.id === m.plan)!.price),
-        due: 0,
-        state: "paid",
-      })),
-    ),
-  );
-  interface Credit { person: string; period: string; used: { course: string; on: string }[]; closedOn?: string }
-  put(
-    "course_unlocks",
-    (D.CREDITS as Credit[]).flatMap((c) =>
-      c.used.map((u) => ({
-        created_at: wall(u.on, "10:00"),
-        person_id: personRef(c.person),
-        course_id: ref(`course:${u.course}`),
-        membership_id: ref(`member:${c.person}`),
-        period: c.period,
-        // A credit's course closes with its membership (D35): Tom's, recalled when his lapsed.
-        recalled_at: c.closedOn === undefined ? null : wall(c.closedOn, "23:59"),
-      })),
-    ),
-  );
-
   return { format: SAMPLE_FORMAT, app: "learning-platform", weekAnchor: "tue", assets: {}, tables };
+}
+
+/**
+ * The sample's rows for Earnings (LA58, Adminium 0.4.2's `ledger.sample`): the instructors the school shares sales with,
+ * as Earnings' payees, and their rules (`D.SHARE_RULES`), which name the sample's courses. With these in, each of the
+ * sample's payments posts through Earnings' own rules as a real one would: the school's sale and VAT lines, and the
+ * instructor's share, so O6's monthly check ticks on an install that added the sample too.
+ */
+export function buildEarningsSample(): { format: string; app: string; addOn: string; tables: SampleTable[] } {
+  type R = { course: string; payee: string; percent: number };
+  const staffRows = D.STAFF as { id: string; name: string }[];
+  const rules = D.SHARE_RULES as R[];
+  const payees = [...new Set(rules.map((r) => r.payee))];
+  const tax = D.PAYEE_TAX as Record<string, string>;
+  return {
+    format: "adminium.sample/1",
+    app: "learning-platform",
+    addOn: "earnings",
+    tables: [
+      {
+        ref: "payees",
+        rows: payees.map((key) => ({
+          "@label": `payee:${key}`,
+          name: staffRows.find((x) => x.id === key)?.name ?? key,
+          kind: "instructor",
+          // "On file (Portugal, self-employed)": the details a payout needs (a sample's own number).
+          ...(tax[key]?.startsWith("On file (Portugal") === true ? { tax_country: "PT", tax_number: "PT123456789" } : {}),
+        })),
+      },
+      {
+        ref: "rules",
+        rows: rules.map((r) => ({
+          payee_id: { "@ref": `payee:${r.payee}` },
+          kind: "sale",
+          applies_table: { "@table": "courses" },
+          applies_row: { "@ref": `course:${r.course}` },
+          percent: r.percent,
+          base: "net-less-fee",
+        })),
+      },
+    ],
+  };
 }

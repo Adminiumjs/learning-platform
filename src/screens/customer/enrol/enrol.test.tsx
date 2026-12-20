@@ -26,7 +26,7 @@ const enrol = (title: string, way: EnrolProps["way"], over: Partial<EnrolProps> 
 
 describe("S5's address", () => {
   it("is one segment: the course, then the way", () => {
-    for (const way of [{ kind: "offer", offerId: "7" }, { kind: "free" }, { kind: "credit" }, { kind: "wait" }] as const) {
+    for (const way of [{ kind: "offer", offerId: "7" }, { kind: "free" }, { kind: "credit" }, { kind: "membership" }, { kind: "wait" }] as const) {
       expect(parseEnrol(enrolRest("12", way))).toEqual({ courseId: "12", way });
     }
     expect(parseEnrol("12_x")).toBeNull();
@@ -116,6 +116,23 @@ describe("S2's ways lead somewhere this build serves", () => {
     );
     expect(out).toContain("Join the waiting list");
     expect(out).not.toContain(">Buy<");
+  });
+});
+
+describe("S5 with a membership (LA60)", () => {
+  const planOf = (name: string) => cat.plans.find((p) => p.name === name)!;
+  const memberOf = (name: string, current = true) => ({ id: "m", planId: planOf(name).id, current, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, ...MEMBER_REST });
+  it("a member whose plan opens the course starts it; it stays open while the membership is current", () => {
+    const out = enrol("Meetings in English", { kind: "membership" }, { member: memberOf("Work collection") });
+    expect(out).toContain("Your Work collection membership opens this course.");
+    expect(out).toContain("Start the course");
+  });
+  it("a plan that does not open it, a credit plan, or no current membership: the plans instead", () => {
+    for (const member of [memberOf("Library"), memberOf("Pick 3"), memberOf("Work collection", false), undefined]) {
+      const out = enrol("Meetings in English", { kind: "membership" }, { member });
+      expect(out).toContain("Your membership does not open this course.");
+      expect(out).not.toContain("Start the course");
+    }
   });
 });
 

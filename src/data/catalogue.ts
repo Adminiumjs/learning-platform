@@ -292,6 +292,9 @@ export function waysInto(cat: Catalogue, course: Course): Way[] {
 }
 
 /** The courses a way holds beside this one (a collection's or a bundle's), by title. */
+/** Whether a plan opens a course of its own (LA60): every course, or one of its collection. A credit plan opens none. */
+export const planOpens = (plan: Plan, courseId: string): boolean => plan.covers === "all" || (plan.covers === "collection" && plan.courseIds.includes(courseId));
+
 export function alsoIn(cat: Catalogue, way: Way, courseId: string): Course[] {
   const ids = way.kind === "bundle" ? way.offer.courseIds : way.kind === "plan" ? way.courseIds : [];
   return ids.filter((c) => c !== courseId).flatMap((c) => cat.courses.filter((x) => x.id === c));

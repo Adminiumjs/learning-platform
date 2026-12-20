@@ -11,7 +11,7 @@
  */
 import { Avatar, Btn, Chip, Icon, IconBtn, Mono, Note } from "../../../components/ui.tsx";
 import { MdBlocks, mdSections } from "../../../components/Md.tsx";
-import { waysInto, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
+import { planOpens, waysInto, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
 import type { Holding, MyMembership, OutlineModule, Places, School } from "../../../data/port.ts";
 import { dayOf } from "../../../i18n/format.ts";
 import type { EnrolWay } from "../enrol/route.ts";
@@ -36,7 +36,7 @@ export interface CoursePageProps {
   /** Whether the course's class is full, where the source can say (LA24): the waiting list replaces the ways. */
   places?: Places | null;
   /** Which of S5's ways this build serves (`SCREEN_PARTS.enrol`): a way it doesn't draws no button. */
-  can?: { checkout: boolean; free: boolean; credit: boolean; waiting: boolean };
+  can?: { checkout: boolean; free: boolean; credit: boolean; membership?: boolean; waiting: boolean };
   /** A way's button: S5 with that way. */
   onEnrol?: ((way: EnrolWay) => void) | undefined;
   /** A plan's button: S4. */
@@ -163,6 +163,10 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
     if (w.kind === "credit" && member?.planId === w.plan.id) {
       const left = member.creditsLeft;
       return left !== null && left > 0 && can.credit && onEnrol !== undefined ? { label: t("way.useCredit"), go: () => onEnrol({ kind: "credit" }) } : null;
+    }
+    // A member of the plan that opens it (LA60) starts the course with their membership.
+    if (w.kind === "plan" && member?.current === true && member.planId === w.plan.id && planOpens(w.plan, course.id)) {
+      return can.membership === true && onEnrol !== undefined ? { label: t("way.start"), go: () => onEnrol({ kind: "membership" }) } : null;
     }
     return onPlan !== undefined ? { label: t("way.choose"), go: () => onPlan(w.plan.id) } : null;
   };

@@ -10831,6 +10831,533 @@
       ]
     },
     {
+      "ref": "membership_plans",
+      "rows": [
+        {
+          "@label": "plan:library",
+          "created_at": {
+            "@day": -104,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "name": "Library",
+          "description": "All recorded courses",
+          "price": 19,
+          "period": "month",
+          "period_count": 1,
+          "covers": "collection",
+          "credits": null,
+          "content_kind": "recorded",
+          "active": true,
+          "sort": 1
+        },
+        {
+          "@label": "plan:work",
+          "created_at": {
+            "@day": -104,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "name": "Work collection",
+          "description": "Business English Emails and Meetings in English",
+          "price": 14,
+          "period": "month",
+          "period_count": 1,
+          "covers": "collection",
+          "credits": null,
+          "content_kind": "recorded",
+          "active": true,
+          "sort": 2
+        },
+        {
+          "@label": "plan:pick3",
+          "created_at": {
+            "@day": -104,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "name": "Pick 3",
+          "description": "3 credits a month for any credit-able course",
+          "price": 12,
+          "period": "month",
+          "period_count": 1,
+          "covers": "credits",
+          "credits": 3,
+          "content_kind": "recorded",
+          "active": true,
+          "sort": 3
+        }
+      ]
+    },
+    {
+      "ref": "plan_courses",
+      "rows": [
+        {
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "course_id": {
+            "@ref": "course:c1"
+          }
+        },
+        {
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "course_id": {
+            "@ref": "course:c4"
+          }
+        },
+        {
+          "plan_id": {
+            "@ref": "plan:work"
+          },
+          "course_id": {
+            "@ref": "course:c2"
+          }
+        },
+        {
+          "plan_id": {
+            "@ref": "plan:work"
+          },
+          "course_id": {
+            "@ref": "course:c3"
+          }
+        }
+      ]
+    },
+    {
+      "ref": "memberships",
+      "rows": [
+        {
+          "@label": "member:aylin",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "email": "aylin.demir@example.com",
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        },
+        {
+          "@label": "member:priyanka",
+          "joined_at": {
+            "@day": -73,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:priyanka"
+          },
+          "email": "priyanka.rao@example.com",
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        },
+        {
+          "@label": "member:tom",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:tom"
+          },
+          "email": "tom.becker@example.com",
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "status": "lapsed",
+          "paid_through": {
+            "@day": -13,
+            "@week": true
+          },
+          "renews_at": null,
+          "way": "provider"
+        },
+        {
+          "@label": "member:rafael",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:rafael-gomes"
+          },
+          "email": "rafael.gomes@example.com",
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        },
+        {
+          "@label": "member:mei",
+          "joined_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:mei-lin"
+          },
+          "email": "mei.lin@example.com",
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "status": "active",
+          "paid_through": {
+            "@day": 18,
+            "@week": true
+          },
+          "renews_at": {
+            "@day": 19,
+            "@week": true,
+            "@time": "00:00"
+          },
+          "way": "provider"
+        }
+      ]
+    },
+    {
+      "ref": "membership_periods",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:aylin"
+          },
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 12,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:aylin"
+          },
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 12,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -73,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -73,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -43,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:tom"
+          },
+          "plan_id": {
+            "@ref": "plan:pick3"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 12,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:rafael"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:rafael"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:mei"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -42,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": -13,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        },
+        {
+          "created_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "00:05"
+          },
+          "membership_id": {
+            "@ref": "member:mei"
+          },
+          "plan_id": {
+            "@ref": "plan:library"
+          },
+          "kind": "period",
+          "starts_on": {
+            "@day": -12,
+            "@week": true
+          },
+          "ends_on": {
+            "@day": 18,
+            "@week": true
+          },
+          "amount": 19,
+          "due": 0,
+          "state": "paid"
+        }
+      ]
+    },
+    {
+      "ref": "course_unlocks",
+      "rows": [
+        {
+          "created_at": {
+            "@day": -11,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:aylin"
+          },
+          "course_id": {
+            "@ref": "course:c2"
+          },
+          "membership_id": {
+            "@ref": "member:aylin"
+          },
+          "period": "2026-10",
+          "recalled_at": null
+        },
+        {
+          "created_at": {
+            "@day": -40,
+            "@week": true,
+            "@time": "10:00"
+          },
+          "person_id": {
+            "@ref": "person:tom"
+          },
+          "course_id": {
+            "@ref": "course:c3"
+          },
+          "membership_id": {
+            "@ref": "member:tom"
+          },
+          "period": "2026-09",
+          "recalled_at": {
+            "@day": -13,
+            "@week": true,
+            "@time": "23:59"
+          }
+        }
+      ]
+    },
+    {
       "ref": "enrolments",
       "rows": [
         {
@@ -10851,6 +11378,7 @@
           "purchase_id": {
             "@ref": "purchase:aylin:c1"
           },
+          "membership_id": null,
           "written_by": "payments",
           "starts_at": {
             "@day": -133,
@@ -10885,6 +11413,7 @@
           "class_id": null,
           "way": "credit",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "membership",
           "starts_at": {
             "@day": -11,
@@ -10919,6 +11448,7 @@
           "purchase_id": {
             "@ref": "purchase:aylin:c7"
           },
+          "membership_id": null,
           "written_by": "payments",
           "starts_at": {
             "@day": -30,
@@ -10949,6 +11479,7 @@
           "class_id": null,
           "way": "free",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "engine",
           "starts_at": {
             "@day": -23,
@@ -10983,6 +11514,7 @@
           "purchase_id": {
             "@ref": "purchase:joana:c7"
           },
+          "membership_id": null,
           "written_by": "payments",
           "starts_at": {
             "@day": -42,
@@ -11015,6 +11547,7 @@
           },
           "way": "office",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "staff",
           "starts_at": {
             "@day": -41,
@@ -11047,6 +11580,7 @@
           },
           "way": "office",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "staff",
           "starts_at": {
             "@day": -41,
@@ -11079,6 +11613,7 @@
           },
           "way": "office",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "staff",
           "starts_at": {
             "@day": -15,
@@ -11109,6 +11644,9 @@
           "class_id": null,
           "way": "membership",
           "purchase_id": null,
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
           "written_by": "membership",
           "starts_at": {
             "@day": -73,
@@ -11139,6 +11677,9 @@
           "class_id": null,
           "way": "membership",
           "purchase_id": null,
+          "membership_id": {
+            "@ref": "member:priyanka"
+          },
           "written_by": "membership",
           "starts_at": {
             "@day": -73,
@@ -11169,6 +11710,7 @@
           "class_id": null,
           "way": "credit",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "membership",
           "starts_at": {
             "@day": -40,
@@ -11209,6 +11751,7 @@
           "purchase_id": {
             "@ref": "purchase:hugo:c2"
           },
+          "membership_id": null,
           "written_by": "payments",
           "starts_at": {
             "@day": -6,
@@ -11241,6 +11784,7 @@
           "purchase_id": {
             "@ref": "purchase:grace:c3"
           },
+          "membership_id": null,
           "written_by": "payments",
           "starts_at": {
             "@day": -4,
@@ -11279,6 +11823,7 @@
           "class_id": null,
           "way": "seat",
           "purchase_id": null,
+          "membership_id": null,
           "written_by": "payments",
           "starts_at": {
             "@day": -11,
@@ -16288,533 +16833,6 @@
           },
           "sent_by": {
             "@person": "marta"
-          }
-        }
-      ]
-    },
-    {
-      "ref": "membership_plans",
-      "rows": [
-        {
-          "@label": "plan:library",
-          "created_at": {
-            "@day": -104,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "name": "Library",
-          "description": "All recorded courses",
-          "price": 19,
-          "period": "month",
-          "period_count": 1,
-          "covers": "collection",
-          "credits": null,
-          "content_kind": "recorded",
-          "active": true,
-          "sort": 1
-        },
-        {
-          "@label": "plan:work",
-          "created_at": {
-            "@day": -104,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "name": "Work collection",
-          "description": "Business English Emails and Meetings in English",
-          "price": 14,
-          "period": "month",
-          "period_count": 1,
-          "covers": "collection",
-          "credits": null,
-          "content_kind": "recorded",
-          "active": true,
-          "sort": 2
-        },
-        {
-          "@label": "plan:pick3",
-          "created_at": {
-            "@day": -104,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "name": "Pick 3",
-          "description": "3 credits a month for any credit-able course",
-          "price": 12,
-          "period": "month",
-          "period_count": 1,
-          "covers": "credits",
-          "credits": 3,
-          "content_kind": "recorded",
-          "active": true,
-          "sort": 3
-        }
-      ]
-    },
-    {
-      "ref": "plan_courses",
-      "rows": [
-        {
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "course_id": {
-            "@ref": "course:c1"
-          }
-        },
-        {
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "course_id": {
-            "@ref": "course:c4"
-          }
-        },
-        {
-          "plan_id": {
-            "@ref": "plan:work"
-          },
-          "course_id": {
-            "@ref": "course:c2"
-          }
-        },
-        {
-          "plan_id": {
-            "@ref": "plan:work"
-          },
-          "course_id": {
-            "@ref": "course:c3"
-          }
-        }
-      ]
-    },
-    {
-      "ref": "memberships",
-      "rows": [
-        {
-          "@label": "member:aylin",
-          "joined_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:aylin"
-          },
-          "email": "aylin.demir@example.com",
-          "plan_id": {
-            "@ref": "plan:pick3"
-          },
-          "status": "active",
-          "paid_through": {
-            "@day": 18,
-            "@week": true
-          },
-          "renews_at": {
-            "@day": 19,
-            "@week": true,
-            "@time": "00:00"
-          },
-          "way": "provider"
-        },
-        {
-          "@label": "member:priyanka",
-          "joined_at": {
-            "@day": -73,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:priyanka"
-          },
-          "email": "priyanka.rao@example.com",
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "status": "active",
-          "paid_through": {
-            "@day": 18,
-            "@week": true
-          },
-          "renews_at": {
-            "@day": 19,
-            "@week": true,
-            "@time": "00:00"
-          },
-          "way": "provider"
-        },
-        {
-          "@label": "member:tom",
-          "joined_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:tom"
-          },
-          "email": "tom.becker@example.com",
-          "plan_id": {
-            "@ref": "plan:pick3"
-          },
-          "status": "lapsed",
-          "paid_through": {
-            "@day": -13,
-            "@week": true
-          },
-          "renews_at": null,
-          "way": "provider"
-        },
-        {
-          "@label": "member:rafael",
-          "joined_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:rafael-gomes"
-          },
-          "email": "rafael.gomes@example.com",
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "status": "active",
-          "paid_through": {
-            "@day": 18,
-            "@week": true
-          },
-          "renews_at": {
-            "@day": 19,
-            "@week": true,
-            "@time": "00:00"
-          },
-          "way": "provider"
-        },
-        {
-          "@label": "member:mei",
-          "joined_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:mei-lin"
-          },
-          "email": "mei.lin@example.com",
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "status": "active",
-          "paid_through": {
-            "@day": 18,
-            "@week": true
-          },
-          "renews_at": {
-            "@day": 19,
-            "@week": true,
-            "@time": "00:00"
-          },
-          "way": "provider"
-        }
-      ]
-    },
-    {
-      "ref": "membership_periods",
-      "rows": [
-        {
-          "created_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:aylin"
-          },
-          "plan_id": {
-            "@ref": "plan:pick3"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -42,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": -13,
-            "@week": true
-          },
-          "amount": 12,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -12,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:aylin"
-          },
-          "plan_id": {
-            "@ref": "plan:pick3"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -12,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": 18,
-            "@week": true
-          },
-          "amount": 12,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -73,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:priyanka"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -73,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": -43,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:priyanka"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -42,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": -13,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -12,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:priyanka"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -12,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": 18,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:tom"
-          },
-          "plan_id": {
-            "@ref": "plan:pick3"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -42,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": -13,
-            "@week": true
-          },
-          "amount": 12,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:rafael"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -42,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": -13,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -12,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:rafael"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -12,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": 18,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -42,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:mei"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -42,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": -13,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        },
-        {
-          "created_at": {
-            "@day": -12,
-            "@week": true,
-            "@time": "00:05"
-          },
-          "membership_id": {
-            "@ref": "member:mei"
-          },
-          "plan_id": {
-            "@ref": "plan:library"
-          },
-          "kind": "period",
-          "starts_on": {
-            "@day": -12,
-            "@week": true
-          },
-          "ends_on": {
-            "@day": 18,
-            "@week": true
-          },
-          "amount": 19,
-          "due": 0,
-          "state": "paid"
-        }
-      ]
-    },
-    {
-      "ref": "course_unlocks",
-      "rows": [
-        {
-          "created_at": {
-            "@day": -11,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:aylin"
-          },
-          "course_id": {
-            "@ref": "course:c2"
-          },
-          "membership_id": {
-            "@ref": "member:aylin"
-          },
-          "period": "2026-10",
-          "recalled_at": null
-        },
-        {
-          "created_at": {
-            "@day": -40,
-            "@week": true,
-            "@time": "10:00"
-          },
-          "person_id": {
-            "@ref": "person:tom"
-          },
-          "course_id": {
-            "@ref": "course:c3"
-          },
-          "membership_id": {
-            "@ref": "member:tom"
-          },
-          "period": "2026-09",
-          "recalled_at": {
-            "@day": -13,
-            "@week": true,
-            "@time": "23:59"
           }
         }
       ]

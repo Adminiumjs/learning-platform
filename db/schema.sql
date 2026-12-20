@@ -30,10 +30,10 @@ DROP TABLE IF EXISTS learning_platform_progress CASCADE;
 DROP TABLE IF EXISTS learning_platform_saved_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_waiting_list CASCADE;
 DROP TABLE IF EXISTS learning_platform_course_unlocks CASCADE;
-DROP TABLE IF EXISTS learning_platform_memberships CASCADE;
-DROP TABLE IF EXISTS learning_platform_membership_plans CASCADE;
 DROP TABLE IF EXISTS learning_platform_certificates CASCADE;
 DROP TABLE IF EXISTS learning_platform_enrolments CASCADE;
+DROP TABLE IF EXISTS learning_platform_memberships CASCADE;
+DROP TABLE IF EXISTS learning_platform_membership_plans CASCADE;
 DROP TABLE IF EXISTS learning_platform_seat_holders CASCADE;
 DROP TABLE IF EXISTS learning_platform_seats CASCADE;
 DROP TABLE IF EXISTS learning_platform_purchases CASCADE;
@@ -731,45 +731,6 @@ CREATE TABLE learning_platform_seat_holders (
   "moved_at" TIMESTAMPTZ
 );
 
-CREATE TABLE learning_platform_enrolments (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "class_id" INTEGER REFERENCES learning_platform_classes (id),
-  "way" TEXT NOT NULL CHECK ("way" IN ('free', 'paid', 'parts', 'bundle', 'membership', 'credit', 'programme', 'seat', 'office', 'import')),
-  "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
-  "seat_holder_id" INTEGER REFERENCES learning_platform_seat_holders (id),
-  "written_by" TEXT NOT NULL DEFAULT 'staff' CHECK ("written_by" IN ('engine', 'payments', 'membership', 'staff')),
-  "starts_at" TIMESTAMPTZ NOT NULL,
-  "ends_at" TIMESTAMPTZ,
-  "state" TEXT NOT NULL DEFAULT 'active' CHECK ("state" IN ('active', 'paused', 'ended')),
-  "ended_why" TEXT CHECK ("ended_why" IN ('refunded', 'withdrawn', 'membership_ended', 'dispute_lost', 'removed', 'retired')),
-  "ended_at" TIMESTAMPTZ,
-  "lessons_done" INTEGER NOT NULL DEFAULT 0,
-  "lessons_of" INTEGER NOT NULL DEFAULT 0,
-  "complete" INTEGER NOT NULL,
-  "completed_at" TIMESTAMPTZ,
-  UNIQUE ("person_id", "course_id")
-);
-
-CREATE TABLE learning_platform_certificates (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "code" VARCHAR(16) NOT NULL UNIQUE,
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "holder_name" VARCHAR(120),
-  "course_id" INTEGER REFERENCES learning_platform_courses (id),
-  "report_card_id" INTEGER REFERENCES learning_platform_report_cards (id),
-  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
-  "title" VARCHAR(140) NOT NULL,
-  "issued_on" DATE NOT NULL,
-  "expires_on" DATE,
-  "revoked_at" TIMESTAMPTZ,
-  "revoked_reason" VARCHAR(500),
-  "revoked_by" VARCHAR(120)
-);
-
 CREATE TABLE learning_platform_membership_plans (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -808,6 +769,46 @@ CREATE TABLE learning_platform_memberships (
   "early_start" BOOLEAN NOT NULL DEFAULT FALSE,
   "staff_note" VARCHAR(500),
   "joined_at" TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE learning_platform_enrolments (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "class_id" INTEGER REFERENCES learning_platform_classes (id),
+  "way" TEXT NOT NULL CHECK ("way" IN ('free', 'paid', 'parts', 'bundle', 'membership', 'credit', 'programme', 'seat', 'office', 'import')),
+  "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
+  "seat_holder_id" INTEGER REFERENCES learning_platform_seat_holders (id),
+  "membership_id" INTEGER REFERENCES learning_platform_memberships (id),
+  "written_by" TEXT NOT NULL DEFAULT 'staff' CHECK ("written_by" IN ('engine', 'payments', 'membership', 'staff')),
+  "starts_at" TIMESTAMPTZ NOT NULL,
+  "ends_at" TIMESTAMPTZ,
+  "state" TEXT NOT NULL DEFAULT 'active' CHECK ("state" IN ('active', 'paused', 'ended')),
+  "ended_why" TEXT CHECK ("ended_why" IN ('refunded', 'withdrawn', 'membership_ended', 'dispute_lost', 'removed', 'retired')),
+  "ended_at" TIMESTAMPTZ,
+  "lessons_done" INTEGER NOT NULL DEFAULT 0,
+  "lessons_of" INTEGER NOT NULL DEFAULT 0,
+  "complete" INTEGER NOT NULL,
+  "completed_at" TIMESTAMPTZ,
+  UNIQUE ("person_id", "course_id")
+);
+
+CREATE TABLE learning_platform_certificates (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "code" VARCHAR(16) NOT NULL UNIQUE,
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "holder_name" VARCHAR(120),
+  "course_id" INTEGER REFERENCES learning_platform_courses (id),
+  "report_card_id" INTEGER REFERENCES learning_platform_report_cards (id),
+  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
+  "title" VARCHAR(140) NOT NULL,
+  "issued_on" DATE NOT NULL,
+  "expires_on" DATE,
+  "revoked_at" TIMESTAMPTZ,
+  "revoked_reason" VARCHAR(500),
+  "revoked_by" VARCHAR(120)
 );
 
 CREATE TABLE learning_platform_course_unlocks (
@@ -1252,18 +1253,19 @@ CREATE INDEX idx_seats_buyer_id ON learning_platform_seats ("buyer_id");
 CREATE INDEX idx_seats_offer_id ON learning_platform_seats ("offer_id");
 CREATE INDEX idx_seat_holders_seat_id ON learning_platform_seat_holders ("seat_id");
 CREATE INDEX idx_seat_holders_person_id ON learning_platform_seat_holders ("person_id");
+CREATE INDEX idx_memberships_person_id ON learning_platform_memberships ("person_id");
+CREATE INDEX idx_memberships_plan_id ON learning_platform_memberships ("plan_id");
+CREATE INDEX idx_memberships_next_plan_id ON learning_platform_memberships ("next_plan_id");
 CREATE INDEX idx_enrolments_person_id ON learning_platform_enrolments ("person_id");
 CREATE INDEX idx_enrolments_course_id ON learning_platform_enrolments ("course_id");
 CREATE INDEX idx_enrolments_class_id ON learning_platform_enrolments ("class_id");
 CREATE INDEX idx_enrolments_purchase_id ON learning_platform_enrolments ("purchase_id");
 CREATE INDEX idx_enrolments_seat_holder_id ON learning_platform_enrolments ("seat_holder_id");
+CREATE INDEX idx_enrolments_membership_id ON learning_platform_enrolments ("membership_id");
 CREATE INDEX idx_certificates_person_id ON learning_platform_certificates ("person_id");
 CREATE INDEX idx_certificates_course_id ON learning_platform_certificates ("course_id");
 CREATE INDEX idx_certificates_report_card_id ON learning_platform_certificates ("report_card_id");
 CREATE INDEX idx_certificates_enrolment_id ON learning_platform_certificates ("enrolment_id");
-CREATE INDEX idx_memberships_person_id ON learning_platform_memberships ("person_id");
-CREATE INDEX idx_memberships_plan_id ON learning_platform_memberships ("plan_id");
-CREATE INDEX idx_memberships_next_plan_id ON learning_platform_memberships ("next_plan_id");
 CREATE INDEX idx_course_unlocks_person_id ON learning_platform_course_unlocks ("person_id");
 CREATE INDEX idx_course_unlocks_course_id ON learning_platform_course_unlocks ("course_id");
 CREATE INDEX idx_course_unlocks_membership_id ON learning_platform_course_unlocks ("membership_id");

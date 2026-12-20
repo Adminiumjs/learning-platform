@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.1",
+    "minAdminiumVersion": "0.4.2",
     "engines": [
       "sqlite",
       "postgres",
@@ -249,7 +249,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.50",
+        "range": "^1.0.51",
         "checked": false,
         "reason": {
           "en-US": "Instructors' and affiliates' shares, statements and payouts",
@@ -11727,6 +11727,22 @@
               "ar-EG": "المقعد",
               "zh-CN": "席位",
               "zh-TW": "名額"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "membership_id",
+            "type": "fk",
+            "references": "memberships",
+            "label": {
+              "en-US": "Membership",
+              "de-DE": "Mitgliedschaft",
+              "fr-FR": "Abonnement",
+              "da-DK": "Medlemskab",
+              "cs-CZ": "Členství",
+              "ar-EG": "العضوية",
+              "zh-CN": "会员",
+              "zh-TW": "會員方案"
             },
             "nullable": true
           },
@@ -26109,7 +26125,6 @@
                   "free",
                   "paid",
                   "parts",
-                  "membership",
                   "programme",
                   "office",
                   "import"
@@ -26123,6 +26138,34 @@
                 "column": "ends_at",
                 "notBefore": "now",
                 "orEmpty": true
+              }
+            ],
+            "match": {
+              "column": "course_id",
+              "row": "course_id"
+            }
+          },
+          {
+            "table": "enrolments",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "active"
+                ]
+              },
+              {
+                "column": "way",
+                "in": [
+                  "membership"
+                ]
+              },
+              {
+                "column": "membership_id",
+                "member": {
+                  "table": "memberships"
+                }
               }
             ],
             "match": {
@@ -27055,6 +27098,39 @@
             "way": "credit",
             "written_by": "membership"
           }
+        },
+        "membership": {
+          "membership": {
+            "table": "memberships",
+            "column": "membership_id"
+          },
+          "plan": {
+            "table": "membership_plans",
+            "where": [
+              {
+                "column": "covers",
+                "in": [
+                  "all",
+                  "collection"
+                ]
+              }
+            ]
+          },
+          "cover": {
+            "table": "plan_courses",
+            "plan": "plan_id",
+            "column": "course_id"
+          },
+          "everything": {
+            "column": "covers",
+            "in": [
+              "all"
+            ]
+          },
+          "values": {
+            "way": "membership",
+            "written_by": "membership"
+          }
         }
       }
     },
@@ -27727,7 +27803,6 @@
                   "free",
                   "paid",
                   "parts",
-                  "membership",
                   "programme",
                   "office",
                   "import"
@@ -27741,6 +27816,34 @@
                 "column": "ends_at",
                 "notBefore": "now",
                 "orEmpty": true
+              }
+            ],
+            "match": {
+              "column": "course_id",
+              "row": "id"
+            }
+          },
+          {
+            "table": "enrolments",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "active"
+                ]
+              },
+              {
+                "column": "way",
+                "in": [
+                  "membership"
+                ]
+              },
+              {
+                "column": "membership_id",
+                "member": {
+                  "table": "memberships"
+                }
               }
             ],
             "match": {
@@ -41525,6 +41628,11 @@
         "role": "instructor"
       }
     ],
-    "memberships": true
+    "memberships": true,
+    "addOns": {
+      "earnings": {
+        "file": "seeds/learning-platform.earnings.sample.json"
+      }
+    }
   }
 }

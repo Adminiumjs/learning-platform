@@ -187,6 +187,15 @@ export const PUBLIC_ACCESS = [
         unlocks: { table: "course_unlocks", by: "person_id", target: "course_id", membership: "membership_id", period: "period", where: [{ column: "recalled_at", empty: true }] },
         values: { way: "credit", written_by: "membership" },
       },
+      // A plan that opens every course, or its collection (LA60): Adminium writes the enrolment, naming the
+      // membership; a plan that gives credits opens nothing this way.
+      membership: {
+        membership: { table: "memberships", column: "membership_id" },
+        plan: { table: "membership_plans", where: [{ column: "covers", in: ["all", "collection"] }] },
+        cover: { table: "plan_courses", plan: "plan_id", column: "course_id" },
+        everything: { column: "covers", in: ["all"] },
+        values: { way: "membership", written_by: "membership" },
+      },
     },
   },
   // S11 (LA35): the learner's own work, written on work of a course they hold; handed in is the last word (the teacher

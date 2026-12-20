@@ -65,6 +65,7 @@ async function setUp(server: Server, engine: Engine, options: { addOns?: readonl
   const body = { key: app.key, version: app.version, connectionId };
   const plan = ok(await owner.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", { ...body, ...(choices.length === 0 ? {} : { addOns: choices.map((c) => c.key) }) })).plan;
   ok(await owner.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, modules: { academy: true, school: true }, ...(choices.length === 0 ? {} : { addOns: choices }) }));
+  // The sample, with its rows for each add-on installed beside it (Earnings' payees and rules, LA58).
   const { jobId } = ok(await owner.post<{ jobId: string }>(`/api/v1/apps/${KEY}/sample-data`));
   const job = await until(async () => {
     const found = ok(await owner.get<{ data: { status: string; lastError?: string } }>(`/api/v1/jobs/${jobId}`)).data;

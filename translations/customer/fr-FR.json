@@ -967,5 +967,9 @@
   "demo.shape.academy": "Académie",
   "demo.shape.school": "École",
   "demo.clock.week": "Avancer l'horloge d'une semaine",
-  "demo.clock.reset": "Retour au mardi matin"
+  "demo.clock.reset": "Retour au mardi matin",
+  "way.start": "Commencer",
+  "enrol.member": "Votre abonnement {plan} ouvre ce cours. Il reste ouvert tant que votre abonnement est en cours ; s'il prend fin, le cours se ferme et votre progression est conservée.",
+  "enrol.memberStart": "Commencer le cours",
+  "enrol.notCovered": "Votre abonnement n'ouvre pas ce cours."
 }

@@ -9,6 +9,8 @@
  *     programme's: the office enrols an accepted applicant, since an application is the learner's own write);
  *   - a bundle they bought, paid or being paid in parts, through the bundle's courses;
  *   - a membership credit spent, not recalled, while the membership it came from is their own and current (M9);
+ *   - a plan's course (all courses, or its collection) opened through the enrol door, while that membership is
+ *     their own and current (LA60);
  *   - a place in a class they have not left: each lesson once the class's own release has come;
  *   - a company seat they took and still hold, while the purchase is open.
  *
@@ -21,7 +23,7 @@
 import { WAYS } from "./tables/access.ts";
 
 /** The ways in whose own row opens the course (a credit, a bundle's purchase, a seat): never their enrolment row. */
-const HELD_ELSEWHERE = new Set(["credit", "bundle", "seat"]);
+const HELD_ELSEWHERE = new Set(["credit", "bundle", "seat", "membership"]);
 
 const held = () => ({ claimedBy: { table: "people", column: "person_id" }, level: "verified", holds: { via: { column: "lesson_id", table: "lessons" }, changes: true } }) as const;
 
@@ -39,6 +41,18 @@ export function courseSources(row: "course_id" | "id") {
         { column: "way", in: Object.keys(WAYS).filter((way) => !HELD_ELSEWHERE.has(way)) },
         { column: "class_id", empty: true },
         { column: "ends_at", notBefore: "now", orEmpty: true },
+      ],
+      match: { column: "course_id", row },
+    },
+    // A plan's course (LA60): the enrolment the enrol door wrote for a membership whose plan opens it, while that
+    // membership is the person's own and current. A member who stops paying loses the course at once; progress stays.
+    {
+      table: "enrolments",
+      by: "person_id",
+      where: [
+        { column: "state", in: ["active"] },
+        { column: "way", in: ["membership"] },
+        { column: "membership_id", member: { table: "memberships" } },
       ],
       match: { column: "course_id", row },
     },

@@ -458,7 +458,9 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       // the entry that reads their enrolments (LA36), so the course opens by the gate's own source.
       const refs = typeof bare.config === "function" ? (await bare.config().catch(() => null))?.refs : undefined;
       const ref = (refs === undefined ? null : refFor(refs, "enrolments", "read")) ?? "enrolments";
-      await bare.enrol(ref, req.courseId, req.way === "credit" ? { way: "credit", membership: req.membershipId } : { way: "free" }).catch(rethrow);
+      // A plan that opens the course (LA60) writes it as the membership's, which keeps it open only while it is current.
+      const input = req.way === "credit" ? { way: "credit" as const, membership: req.membershipId } : req.way === "membership" ? { way: "membership" as const, membership: req.membershipId } : { way: "free" as const };
+      await bare.enrol(ref, req.courseId, input).catch(rethrow);
       return { kind: "opened", courseId: req.courseId };
     },
     ...doors,

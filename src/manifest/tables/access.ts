@@ -60,6 +60,9 @@ export const ENROLMENTS: Table = table(
     // The purchase, seat or approval the enrolment came from, when it came from one.
     fk("purchase_id", "purchases", "Purchase", true),
     fk("seat_holder_id", "seat_holders", "Seat", true),
+    // The membership whose plan opened it (LA60): written by Adminium's enrol door, never by a browser; the course
+    // stays open only while that membership is current, and ending it closes the course (progress kept).
+    fk("membership_id", "memberships", "Membership", true),
     // Who wrote the row (D43): the server sets it; a student never writes a gate's source.
     choice("written_by", "Written by", { engine: "Adminium", payments: "A payment", membership: "A membership", staff: "Staff" }, { default: "staff" }),
     at("starts_at", "From"),

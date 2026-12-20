@@ -12,7 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildSample, SAMPLE_FILE } from "../src/data/sample.ts";
+import { buildEarningsSample, buildSample, EARNINGS_SAMPLE_FILE, SAMPLE_FILE } from "../src/data/sample.ts";
 import { schemaSql, seedSql, type ManifestTables } from "../src/data/sample-sql.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,6 +21,7 @@ const bundle = buildSample();
 
 mkdirSync(join(root, "seeds"), { recursive: true });
 writeFileSync(join(root, SAMPLE_FILE), `${JSON.stringify(bundle, null, 2)}\n`);
+writeFileSync(join(root, EARNINGS_SAMPLE_FILE), `${JSON.stringify(buildEarningsSample(), null, 2)}\n`);
 writeFileSync(join(root, "db", "schema.sql"), schemaSql(manifest));
 writeFileSync(join(root, "db", "seed.sql"), seedSql(bundle, manifest));
 

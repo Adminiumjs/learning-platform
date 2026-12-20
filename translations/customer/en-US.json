@@ -967,5 +967,9 @@
   "demo.shape.academy": "Academy",
   "demo.shape.school": "School",
   "demo.clock.week": "Move the clock a week",
-  "demo.clock.reset": "Back to Tuesday morning"
+  "demo.clock.reset": "Back to Tuesday morning",
+  "way.start": "Start",
+  "enrol.member": "Your {plan} membership opens this course. It stays open while your membership is current; if it ends, the course closes and your progress is kept.",
+  "enrol.memberStart": "Start the course",
+  "enrol.notCovered": "Your membership does not open this course."
 }

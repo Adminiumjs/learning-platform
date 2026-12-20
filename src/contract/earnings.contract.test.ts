@@ -16,7 +16,8 @@
  *   a member      a pay-link membership started in a rehearsal, its month paid at the desk: nothing posted while the month
  *                 is open; at finance's close each course the member completed lessons in takes its slice by lessons
  *                 (a sale of the course, a line of the payment), a month with none a sale of its plan (LA56);
- *   the sample    added to a live install, its payments post nothing (sample rows never do): a todo (LA58);
+ *   the sample    added with Earnings' rows (Kofi and his rule), its payments post through Earnings' rules (LA58): each
+ *                 its sale, Kofi's course his share, and O6's check ticks every month the demo took money in;
  *   an affiliate  reads their own lines from the school's pages, through their affiliate row (`publicReads`, LA54).
  *
  * Runs where `contract.test.ts` runs, with the Earnings add-on built (`testing/addOns.ts`, `EARNINGS_ADD_ON`); four
@@ -27,7 +28,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { translator } from "../i18n/index.tsx";
 import { issue, pay } from "../screens/staff/Earnings.tsx";
 import { rulesInForce, setShare } from "../screens/staff/Instructors.tsx";
-import { closeMonth, earningsTable, loadEarnings, monthOf, rightsOf, splitCents } from "../staff/earnings.ts";
+import { closeMonth, earningsTable, loadEarnings, monthEnd, monthOf, rightsOf, splitCents } from "../staff/earnings.ts";
 import { zonedDay } from "../i18n/format.ts";
 import type { Row, StaffPort } from "../staff/port.ts";
 import type { Earnings } from "../staff/earnings.ts";
@@ -54,6 +55,9 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
       let kofi: Row;
       let other: Row;
       let kept: Row;
+      let kofiBefore: Set<string>;
+      /** The payments this file made (the rest are the sample's). */
+      const fileMade = new Set<string>();
       let courses: Row[];
       const linesOf = async (port: StaffPort, payment: Row) => (await port.rows(L("lines"))).filter((l) => str(l["source_row"]) === str(payment["id"]) && /payments$/.test(str(l["source_table"])));
 
@@ -63,7 +67,9 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const buyer = (await owner.rows("people")).find((p) => p["minor"] !== true)!;
         const purchase = await owner.create("purchases", { buyer_id: buyer["id"], learner_id: buyer["id"], offer_id: offer["id"], kind: "recorded", price: 72.57, net: 59, vat: 13.57, vat_rate: 23, currency: "EUR" });
         expect(str(purchase["course_id"]), "the purchase carries the course its offer sells").toBe(str(course["id"]));
-        return owner.create("payments", { purchase_id: purchase["id"], amount: 72.57, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
+        const paid = await owner.create("payments", { purchase_id: purchase["id"], amount: 72.57, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
+        fileMade.add(str(paid["id"]));
+        return paid;
       };
 
       beforeAll(async () => {
@@ -71,30 +77,47 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         owner = await at.port("owner");
         expect(owner.addOns()).toContain("earnings");
         courses = await owner.rows("courses");
-        // Kofi is the instructor who signs in; his staff row links to his payee, which Earnings pays by its rule on his
-        // course. A second payee is paid on another course: nothing of theirs is Kofi's to read.
+        // The sample brings Earnings' rows (LA58): Kofi as a payee and his rule, 50 % of his course less VAT and the fee.
+        // Kofi is the instructor who signs in; his staff row links to that payee. A second payee is paid on another
+        // course: nothing of theirs is Kofi's to read.
         const staff = await owner.rows("staff");
         const kofiStaff = staff.find((s) => s["name"] === "Kofi Mensah")!;
-        const kofiCourse = courses.find((c) => str(c["instructor_id"]) === str(kofiStaff["id"]))!;
+        kofi = (await owner.rows(L("payees"))).find((p) => p["name"] === "Kofi Mensah")!;
+        expect(kofi, "the sample's payee").toBeDefined();
+        const sampleRules = await owner.rows(L("rules"));
+        expect(sampleRules.map((r) => [str(r["payee_id"]), r["kind"], Number(r["percent"]), r["base"]])).toEqual([[str(kofi["id"]), "sale", 50, "net-less-fee"]]);
+        const kofiCourse = courses.find((c) => str(c["id"]) === str(sampleRules[0]!["applies_row"]))!;
         const otherCourse = courses.find((c) => c["id"] !== kofiCourse["id"] && (c["owner"] ?? "school") === "school")!;
-        kofi = await owner.create(L("payees"), { name: "Kofi Mensah", kind: "instructor", tax_country: "PT", tax_number: "PT123456789" });
         other = await owner.create(L("payees"), { name: "Marta Ferreira", kind: "instructor" });
         await owner.update("staff", kofiStaff["id"], { user_id: (await at.port("instructor")).me().id, payee_id: kofi["id"] });
-        expect(await owner.rows(L("rules"))).toEqual([]);
-        // A rule names a table as a posting hands it over (`what`): read off a first sale's own lines, which name the
-        // payments table that way, before any rule pays a share of it.
-        const probe = await sell(otherCourse);
-        const named = str((await linesOf(owner, probe))[0]?.["source_table"]);
-        expect(named).toMatch(/payments$/);
-        const appliesTo = named.replace(/payments$/, "courses");
-        await owner.create(L("rules"), { payee_id: kofi["id"], kind: "sale", applies_table: appliesTo, applies_row: str(kofiCourse["id"]), percent: 50, base: "net-less-fee" });
-        await owner.create(L("rules"), { payee_id: other["id"], kind: "sale", applies_table: appliesTo, applies_row: str(otherCourse["id"]), percent: 30, base: "net" });
+        await owner.create(L("rules"), { payee_id: other["id"], kind: "sale", applies_table: str(sampleRules[0]!["applies_table"]), applies_row: str(otherCourse["id"]), percent: 30, base: "net" });
+        // What Kofi had from the sample before this file's sales: his own lines are measured past it.
+        kofiBefore = new Set((await owner.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(kofi["id"])).map((l) => str(l["id"])));
         kept = await sell(kofiCourse);
         await sell(kofiCourse);
         await sell(otherCourse);
       }, 900_000);
       afterAll(async () => {
         await at?.server.stop();
+      });
+
+      it("the sample's payments post through Earnings' own rules: each its sale, Kofi's course his share, and every month checked (LA58)", async () => {
+        const sample = (await owner.rows("payments")).filter((p) => p["voided"] !== true && !fileMade.has(str(p["id"])));
+        expect(sample.length).toBeGreaterThan(0);
+        const lines = await owner.rows(L("lines"));
+        const of = (p: Row) => lines.filter((l) => str(l["source_row"]) === str(p["id"]) && /payments$/.test(str(l["source_table"])));
+        for (const p of sample) {
+          const sale = of(p).filter((l) => l["kind"] === "sale" && (l["payee_id"] === null || l["payee_id"] === undefined));
+          expect(sale.map((l) => cents(l["amount"])), `the sample's payment ${str(p["ref"])}`).toEqual([cents(p["amount"])]);
+        }
+        const rule = (await owner.rows(L("rules"))).find((r) => str(r["payee_id"]) === str(kofi["id"]))!;
+        const his = sample.filter((p) => str(p["course_id"]) === str(rule["applies_row"]));
+        expect(his.length, "the sample sells Kofi's course").toBeGreaterThan(0);
+        for (const p of his) expect(of(p).filter((l) => l["kind"] === "share").map((l) => str(l["payee_id"]))).toEqual([str(kofi["id"])]);
+        // O6's check on the install: every month the sample took money in ticks, with no difference that is not there.
+        const e = (await loadEarnings(await at.port("finance")))!;
+        expect(e.differs ?? {}).toEqual({});
+        for (const m of new Set(sample.map((p) => monthOf(str(p["paid_at"]).slice(0, 10))))) expect(e.checked, `the check of ${m}`).toContain(m);
       });
 
       it("a sale writes its lines: the school's sale and VAT, and Kofi's share by Earnings' rule", async () => {
@@ -152,7 +175,7 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
        * the school's page is a test one, its rows the owner's sample rows, and its month paid at the desk is written into
        * the app like a real payment, by hand (no service took it).
        */
-      const memberMonth = async (name: string, n: number) => {
+      const memberMonth = async (name: string, n: number, transfer?: string) => {
         ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
         const table = ok(await at.owner.get<{ data: { tables: { settings: { id: string; version: number; enabled?: boolean } }[] } }>("/api/v1/payments/memberships")).data.tables[0]!;
         if (table.settings.enabled !== true) ok(await at.owner.patch("/api/v1/payments/memberships/settings", { id: table.settings.id, version: table.settings.version, change: { enabled: true, failedRule: "lock", ways: ["link"] } }));
@@ -172,8 +195,9 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const started = await member.client.memberships.start({ plan: str(plan["id"]), way: "link", legal: { version: String(terms.version), earlyStart: false } });
         const record = ok(await at.owner.get<{ data: { periods: { id: string; state: string }[] } }>(`/api/v1/payments/memberships/member?id=${encodeURIComponent(started.id)}`)).data;
         const period = record.periods[0]!;
-        // Paid in cash at the desk, with no reference: a payment recorded by hand (a reference is an online attempt's).
-        ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "desk-payment", periodId: period.id, way: "cash", reference: "", key: `desk${engine}000${String(n)}` }));
+        // Paid at the desk: in cash with no reference, or by bank transfer with its reference (LA59, 0.4.2).
+        const way = transfer === undefined ? { way: "cash", reference: "" } : { way: "bank-transfer", reference: transfer };
+        ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "desk-payment", periodId: period.id, ...way, key: `desk${engine}000${String(n)}` }));
         const payment = (await owner.rows("payments")).filter((p) => str(p["plan_id"]) === str(plan["id"])).at(-1)!;
         expect(payment, "the desk payment's row in the app").toBeDefined();
         return { plan, payment };
@@ -201,10 +225,11 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const lines = await instructor.rows(L("lines"));
         expect(lines.length).toBeGreaterThan(0);
         expect(new Set(lines.map((l) => str(l["payee_id"])))).toEqual(new Set([str(kofi["id"])]));
-        // O6 as he sees it: his own block, his month's two shares, no buttons.
+        // O6 as he sees it: his own block, every line of his (the sample's shares and this file's two), no buttons.
         const e = (await loadEarnings(instructor))!;
         expect(e.payees.map((p) => p.name)).toEqual(["Kofi Mensah"]);
-        expect(e.lines.filter((l) => l.date.startsWith(monthOf(instructor.today()))).map((l) => l.kind)).toEqual(["sale", "sale"]);
+        expect(new Set(e.lines.map((l) => l.id))).toEqual(new Set(lines.map((l) => `L${str(l["id"])}`)));
+        expect(lines.filter((l) => !kofiBefore.has(str(l["id"]))).map((l) => [l["kind"], cents(l["amount"])])).toEqual([["share", 2950], ["share", 2950]]);
         expect(rightsOf(instructor)).toEqual({ issue: false, pay: false, correct: false });
         // The school's own lines are not his: finance reads them.
         const finance = await at.port("finance");
@@ -225,15 +250,18 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         finance = await at.port("finance");
         expect(rightsOf(finance)).toEqual({ issue: true, pay: true, correct: true });
         e = (await loadEarnings(finance))!;
+        // What the statement files: every open line of Kofi's up to the month's end (the sample's shares and this file's).
+        const open = (await finance.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(kofi["id"]) && (l["statement_id"] === null || l["statement_id"] === undefined) && str(l["on"]).slice(0, 10) <= monthEnd(month));
+        const due = open.reduce((a, l) => a + cents(l["amount"]), 0);
+        expect(due).toBeGreaterThanOrEqual(5900);
         await issue(finance, e, str(kofi["id"]), month, t);
         e = (await loadEarnings(finance))!;
         const st = e.statements.find((s) => s.payee === str(kofi["id"]) && s.month === month)!;
-        // Kofi's two shares.
-        expect(cents(st.amount)).toBe(5900);
+        expect(cents(st.amount)).toBe(due);
         await pay(finance, e, st, finance.today(), t("o6.outside"), t);
         e = (await loadEarnings(finance))!;
         const payout = e.lines.filter((l) => l.payee === str(kofi["id"]) && l.kind === "payout");
-        expect(payout.map((l) => [cents(l.amount), l.ref])).toEqual([[-5900, st.no]]);
+        expect(payout.map((l) => [cents(l.amount), l.ref])).toEqual([[-due, st.no]]);
         expect(cents((await finance.rows(L("payees"))).find((p) => str(p["id"]) === str(kofi["id"]))!["owed"])).toBe(0);
       });
 
@@ -325,9 +353,6 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
       });
 
-      it.todo(
-        "the sample's payments reach Earnings, so its monthly check ticks on an install that added it: sample rows hand nothing over to a ledger, an app's rows for an add-on may bring none of its lines, and which rows are the sample's is kept in Adminium's own ledger, never served to the app (LA58)",
-      );
 
       it("a refund given outside of a payment recorded by hand gives back the same share, dated the day it was given (LA55)", async () => {
         // Kofi is paid half of the plan's net (a rule on the plan, as on a course), so the closed month has a share.
@@ -358,13 +383,26 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         expect(back.every((l) => str(l["on"]).slice(0, 10) === yesterday), "dated the day it was given").toBe(true);
       });
 
-      it.todo(
-        "a refund given outside of a desk payment recorded with a reference (a bank transfer's) is recorded through record-refund: a payment staff recorded at the desk stays outside whatever its reference (LA59, Adminium 0.4.2)",
-      );
+      it("a desk payment recorded with a bank transfer's reference is still refunded outside, through record-refund (LA59)", async () => {
+        const { payment } = await memberMonth("Bruno Teixeira", 5, `TRF-${engine}-0005`);
+        expect(str(payment["payment_ref"])).toBe(`TRF-${engine}-0005`);
+        const mm = await monthOfPayment(payment);
+        await closeMonth(await financeWithRole(), monthOf(str(mm["month"])));
+        const amount = cents(payment["amount"]);
+        const before = new Set((await owner.rows(L("lines"))).map((l) => str(l["id"])));
+        const given = await refund(payment, (amount / 200).toFixed(2), new Date().toISOString().slice(0, 10));
+        expect(cents(given.left)).toBe(amount - Math.round(amount / 2));
+        const events = (await owner.rows("money_events")).filter((e) => str(e["payment_id"]) === str(payment["id"]));
+        expect(events.map((e) => [e["kind"], e["source"]])).toEqual([["refund", "staff"]]);
+        // Its member month's sale is given back by half (the refund's own lines, sourced by its money event).
+        const back = (await owner.rows(L("lines"))).filter((l) => !before.has(str(l["id"])) && l["kind"] === "refund" && (l["payee_id"] === null || l["payee_id"] === undefined));
+        expect(back.map((l) => cents(l["amount"]))).toEqual([-Math.round(amount / 2)]);
+        ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
+      });
 
       it("a member's month is shared by the lessons the membership opened, at the close: each course's slice a sale of it, once, none to a course bought apart; a late lesson and a part refund keep it exact (LA56)", async () => {
-        const kofiStaff = (await owner.rows("staff")).find((st) => st["name"] === "Kofi Mensah")!;
-        const kofiCourse = courses.find((c) => str(c["instructor_id"]) === str(kofiStaff["id"]))!;
+        const kofiRule = (await owner.rows(L("rules"))).find((r) => str(r["payee_id"]) === str(kofi["id"]) && r["kind"] === "sale" && /courses$/.test(str(r["applies_table"])))!;
+        const kofiCourse = courses.find((c) => str(c["id"]) === str(kofiRule["applies_row"]))!;
         const lessons = await owner.rows("lessons");
         const timed = (course: Row) => lessons.filter((l) => str(l["course_id"]) === str(course["id"]) && Number(l["minutes"]) > 0);
         const otherRule = (await owner.rows(L("rules"))).find((r) => str(r["payee_id"]) === str(other["id"]) && r["kind"] === "sale")!;

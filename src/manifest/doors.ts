@@ -1,6 +1,6 @@
 /**
  * Every door the comps draw on the customer side (`designs/plan-92/build/
- * entries.mjs`, 85 of them), and how each is served today: by a public entry
+ * entries.mjs`, 85 of them, and LA60's membership start), and how each is served today: by a public entry
  * of `public.ts` (`table` and `method`), by Adminium itself (`engine`: the legal pages, sign-out
  * and, since rc.13, the membership door the public client reads through
  * `memberships.*`), or not
@@ -90,6 +90,7 @@ export const DOORS: Door[] = [
   M.waits("Start checkout (S5)", "checkout"),
   M.engine("Enrol free", "the enrol door of the enrolments entry (LA36)"),
   M.engine("Use a credit", "the enrol door of the enrolments entry (LA36)"),
+  M.engine("Start with a membership", "the enrol door of the enrolments entry (LA60)"),
   M.entry("Join the waiting list", "waiting_list", "POST"),
   M.waits("Ask a guardian to approve", "checkout"),
   M.entry("Purchases", "purchases"),

@@ -1,0 +1,38 @@
+{
+  "format": "adminium.sample/1",
+  "app": "learning-platform",
+  "addOn": "earnings",
+  "tables": [
+    {
+      "ref": "payees",
+      "rows": [
+        {
+          "@label": "payee:kofi",
+          "name": "Kofi Mensah",
+          "kind": "instructor",
+          "tax_country": "PT",
+          "tax_number": "PT123456789"
+        }
+      ]
+    },
+    {
+      "ref": "rules",
+      "rows": [
+        {
+          "payee_id": {
+            "@ref": "payee:kofi"
+          },
+          "kind": "sale",
+          "applies_table": {
+            "@table": "courses"
+          },
+          "applies_row": {
+            "@ref": "course:c4"
+          },
+          "percent": 50,
+          "base": "net-less-fee"
+        }
+      ]
+    }
+  ]
+}

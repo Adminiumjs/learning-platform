@@ -743,6 +743,7 @@ export type EnrolRequest =
   | { way: "buy"; offerId: string; parts: boolean; startNow: boolean }
   | { way: "free"; courseId: string }
   | { way: "credit"; courseId: string; membershipId: string }
+  | { way: "membership"; courseId: string; membershipId: string }
   | { way: "guardian"; offerId: string };
 
 /** What an enrolment left: a purchase's record (S5 Confirmed), a course opened, or a guardian asked. */

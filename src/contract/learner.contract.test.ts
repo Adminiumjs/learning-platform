@@ -20,7 +20,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { DoorError } from "../data/doors.ts";
+import { DoorError, refFor } from "../data/doors.ts";
 import { WaitingDoor } from "../data/port.ts";
 import { loadRecordings, uploadRecording } from "../screens/staff/Recordings.tsx";
 import { translator } from "../i18n/index.tsx";
@@ -509,6 +509,71 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect([true, 1, "1"]).toContain(joined!["early_start"]);
           ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
         }, 180_000);
+      });
+
+      describe("LA60: a plan opens its courses through the enrol door", () => {
+        it("an all-courses plan opens any course, a collection only its own, a credit plan none; a member who stops paying loses them, progress kept", async () => {
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
+          const table = ok(await at.owner.get<{ data: { tables: { settings: { id: string; version: number; enabled?: boolean } }[] } }>("/api/v1/payments/memberships")).data.tables[0]!;
+          if (table.settings.enabled !== true) ok(await at.owner.patch("/api/v1/payments/memberships/settings", { id: table.settings.id, version: table.settings.version, change: { enabled: true, failedRule: "lock", ways: ["link"] } }));
+          const rehearsing: School = {
+            key: school.key,
+            fetch: (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+              const headers = new Headers(init.headers);
+              for (const [k, v] of Object.entries(at.owner.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
+              return school.fetch(input, { ...init, headers });
+            }) as typeof fetch,
+          };
+          const owner = await at.port("owner");
+          const everything = await owner.create("membership_plans", { name: "Everything", price: 25, period: "month", period_count: 1, covers: "all", content_kind: "recorded", active: true });
+          const plans = await owner.rows("membership_plans");
+          const work = plans.find((p) => p["name"] === "Work collection")!;
+          const pick3 = plans.find((p) => p["name"] === "Pick 3")!;
+          // A member of a plan, its first month paid at the desk.
+          const join = async (name: string, plan: Row, n: number) => {
+            const learner = await signIn(at, rehearsing, await reachable(at, name));
+            const terms = await learner.client.legal();
+            const started = await learner.client.memberships.start({ plan: str(plan["id"]), way: "link", legal: { version: String(terms.version), earlyStart: false } });
+            const record = ok(await at.owner.get<{ data: { periods: { id: string }[] } }>(`/api/v1/payments/memberships/member?id=${encodeURIComponent(started.id)}`)).data;
+            ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "desk-payment", periodId: record.periods[0]!.id, way: "cash", reference: "", key: `la60${engine}000${String(n)}` }));
+            const person = str((await owner.rows("people")).find((p) => p["name"] === name)!["id"]);
+            const row = (await owner.rows("memberships")).filter((m) => str(m["person_id"]) === person).at(-1)!;
+            return { learner, started, row, person };
+          };
+          const enrolRef = async (learner: Learner) => refFor((await learner.client.config()).refs, "enrolments", "read")!;
+          const reason = async (learner: Learner, courseId: string) =>
+            learner.client.enrol(await enrolRef(learner), courseId, { way: "membership" }).then(
+              () => "allowed",
+              (e: unknown) => `${String((e as { status?: number }).status)} ${String((e as { params?: { reason?: string } }).params?.reason)}`,
+            );
+          const lessonsOf = async (learner: Learner, courseId: string) => (await learner.client.list<Row>("lessons", { limit: 200 })).data.filter((l) => str(l["course_id"]) === courseId);
+          const cafe = str(course("Café Portuguese")["id"]);
+          const meetings = str(course("Meetings in English")["id"]);
+          // All courses: Joana opens Café Portuguese with her membership, and reads its lessons.
+          const a = await join("Joana Pires", everything, 1);
+          expect(await a.learner.port.enrol({ way: "membership", courseId: cafe, membershipId: str(a.row["id"]) })).toEqual({ kind: "opened", courseId: cafe });
+          const mine = (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === a.person && str(e["course_id"]) === cafe)!;
+          expect([mine["way"], mine["written_by"], str(mine["membership_id"])]).toEqual(["membership", "membership", str(a.row["id"])]);
+          const cafeLessons = await lessonsOf(a.learner, cafe);
+          expect(cafeLessons.length).toBeGreaterThan(0);
+          // A collection: Nuno opens Meetings in English, which his plan names, and is refused Café Portuguese.
+          const b = await join("Nuno Alves", work, 2);
+          expect(await b.learner.port.enrol({ way: "membership", courseId: meetings, membershipId: str(b.row["id"]) })).toEqual({ kind: "opened", courseId: meetings });
+          expect(await reason(b.learner, cafe)).toBe("409 plan");
+          expect(await lessonsOf(b.learner, cafe)).toEqual([]);
+          // A credit plan opens nothing this way: its credits do.
+          const c = await join("Carla Santos", pick3, 3);
+          expect(await reason(c.learner, meetings)).toBe("409 plan");
+          // Joana stops paying (her membership ended at the desk): Café Portuguese closes at once, her progress stays,
+          // and the door refuses her until she is a member again.
+          const lesson = cafeLessons[0]!;
+          await owner.create("progress", { person_id: a.person, lesson_id: lesson["id"], seconds: 60 });
+          ok(await at.owner.post("/api/v1/payments/memberships/action", { id: a.started.id, action: "cancel-now", refund: null }));
+          expect(await lessonsOf(a.learner, cafe)).toEqual([]);
+          expect((await owner.rows("progress")).some((p) => str(p["person_id"]) === a.person && str(p["lesson_id"]) === str(lesson["id"]))).toBe(true);
+          expect(await reason(a.learner, cafe)).toBe("409 membership");
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
+        }, 240_000);
       });
 
       it("a door that still waits says what on (the quiz: CR-FORMS)", async () => {

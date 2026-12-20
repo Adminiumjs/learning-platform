@@ -967,5 +967,9 @@
   "demo.shape.academy": "學院",
   "demo.shape.school": "學校",
   "demo.clock.week": "將時間往後撥一週",
-  "demo.clock.reset": "回到星期二早上"
+  "demo.clock.reset": "回到星期二早上",
+  "way.start": "開始",
+  "enrol.member": "您的 {plan} 會員資格可開啟此課程。會員有效期間課程保持開放；會員結束後課程關閉，學習進度會保留。",
+  "enrol.memberStart": "開始課程",
+  "enrol.notCovered": "您的會員資格無法開啟此課程。"
 }

@@ -49,7 +49,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   report_cards: {id:"n",created_at:"t",person_id:"n",class_id:"n",term_id:"n",pass_mark:"n",attendance:"n",published_at:"t",due_on:"d"},
   report_card_lines: {id:"n",report_card_id:"n",class_id:"n",mark:"n",position:"n"},
   certificates: {id:"n",created_at:"t",person_id:"n",course_id:"n",report_card_id:"n",enrolment_id:"n",issued_on:"d",expires_on:"d",revoked_at:"t"},
-  enrolments: {id:"n",created_at:"t",person_id:"n",course_id:"n",class_id:"n",purchase_id:"n",seat_holder_id:"n",starts_at:"t",ends_at:"t",ended_at:"t",lessons_done:"n",lessons_of:"n",complete:"n",completed_at:"t"},
+  enrolments: {id:"n",created_at:"t",person_id:"n",course_id:"n",class_id:"n",purchase_id:"n",seat_holder_id:"n",membership_id:"n",starts_at:"t",ends_at:"t",ended_at:"t",lessons_done:"n",lessons_of:"n",complete:"n",completed_at:"t"},
   course_unlocks: {id:"n",created_at:"t",person_id:"n",course_id:"n",membership_id:"n",recalled_at:"t"},
   seats: {id:"n",created_at:"t",buyer_id:"n",offer_id:"n",count:"n",invoice_id:"n",opened_at:"t"},
   seat_holders: {id:"n",created_at:"t",seat_id:"n",person_id:"n",invited_at:"t",accepted_at:"t",removed_at:"t",moved_at:"t"},

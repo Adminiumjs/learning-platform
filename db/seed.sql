@@ -734,64 +734,98 @@ INSERT INTO learning_platform_referrals ("id", "created_at", "affiliate_id", "pe
   (1, '2026-10-07T08:40:00.000Z'::timestamptz, 1, 7, 13, 'bought', NULL, '2026-11-06T00:00:00.000Z'::timestamptz),
   (2, '2026-10-05T08:40:00.000Z'::timestamptz, 1, 16, 14, 'refused', 'No commission on your own purchase', NULL);
 
-INSERT INTO learning_platform_enrolments ("id", "created_at", "person_id", "course_id", "class_id", "way", "purchase_id", "seat_holder_id", "written_by", "starts_at", "ends_at", "state", "ended_why", "ended_at", "lessons_done", "lessons_of", "complete", "completed_at") VALUES
-  (1, '2026-06-02T09:00:00.000Z'::timestamptz, 1, 1, NULL, 'paid', 1, NULL, 'payments', '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 24, 24, NULL, '2026-09-28T17:05:00.000Z'::timestamptz),
-  (2, '2026-10-02T09:00:00.000Z'::timestamptz, 1, 2, NULL, 'credit', NULL, NULL, 'membership', '2026-10-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 3, 12, NULL, NULL),
-  (3, '2026-09-13T09:00:00.000Z'::timestamptz, 1, 7, 1, 'parts', 2, NULL, 'payments', '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 9, 26, NULL, NULL),
-  (4, '2026-09-20T09:00:00.000Z'::timestamptz, 1, 6, NULL, 'free', NULL, NULL, 'engine', '2026-09-20T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 3, 8, NULL, NULL),
-  (5, '2026-09-01T09:00:00.000Z'::timestamptz, 4, 7, 1, 'paid', 3, NULL, 'payments', '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (6, '2026-09-02T09:00:00.000Z'::timestamptz, 2, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (7, '2026-09-02T09:00:00.000Z'::timestamptz, 17, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (8, '2026-09-28T09:00:00.000Z'::timestamptz, 3, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-28T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (9, '2026-08-01T09:00:00.000Z'::timestamptz, 5, 1, NULL, 'membership', NULL, NULL, 'membership', '2026-08-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 24, NULL, NULL),
-  (10, '2026-08-01T09:00:00.000Z'::timestamptz, 5, 4, NULL, 'membership', NULL, NULL, 'membership', '2026-08-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 16, NULL, NULL),
-  (11, '2026-09-03T09:00:00.000Z'::timestamptz, 6, 3, NULL, 'credit', NULL, NULL, 'membership', '2026-09-03T09:00:00.000Z'::timestamptz, '2026-09-30T22:59:00.000Z'::timestamptz, 'ended', 'membership_ended', '2026-09-30T22:59:00.000Z'::timestamptz, 4, 10, NULL, NULL),
-  (12, '2026-10-07T09:00:00.000Z'::timestamptz, 7, 2, NULL, 'paid', 13, NULL, 'payments', '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 12, NULL, NULL),
-  (13, '2026-10-09T09:00:00.000Z'::timestamptz, 8, 3, NULL, 'paid', 15, NULL, 'payments', '2026-10-09T09:00:00.000Z'::timestamptz, '2026-10-11T22:59:00.000Z'::timestamptz, 'ended', 'withdrawn', '2026-10-11T22:59:00.000Z'::timestamptz, 0, 10, NULL, NULL),
-  (14, '2026-10-02T09:00:00.000Z'::timestamptz, 11, 2, NULL, 'seat', NULL, NULL, 'payments', '2026-10-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 12, NULL, NULL),
-  (15, '2026-09-02T09:00:00.000Z'::timestamptz, 18, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (16, '2026-09-02T09:00:00.000Z'::timestamptz, 19, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (17, '2026-09-02T09:00:00.000Z'::timestamptz, 20, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (18, '2026-09-02T09:00:00.000Z'::timestamptz, 21, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (19, '2026-09-02T09:00:00.000Z'::timestamptz, 22, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (20, '2026-09-02T09:00:00.000Z'::timestamptz, 23, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (21, '2026-09-02T09:00:00.000Z'::timestamptz, 24, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (22, '2026-09-02T09:00:00.000Z'::timestamptz, 25, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (23, '2026-09-02T09:00:00.000Z'::timestamptz, 26, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (24, '2026-09-02T09:00:00.000Z'::timestamptz, 27, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (25, '2026-09-02T09:00:00.000Z'::timestamptz, 28, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (26, '2026-09-02T09:00:00.000Z'::timestamptz, 29, 7, 1, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
-  (27, '2026-09-02T09:00:00.000Z'::timestamptz, 30, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (28, '2026-09-02T09:00:00.000Z'::timestamptz, 31, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (29, '2026-09-02T09:00:00.000Z'::timestamptz, 32, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (30, '2026-09-02T09:00:00.000Z'::timestamptz, 33, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (31, '2026-09-02T09:00:00.000Z'::timestamptz, 34, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (32, '2026-09-02T09:00:00.000Z'::timestamptz, 35, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (33, '2026-09-02T09:00:00.000Z'::timestamptz, 36, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (34, '2026-09-02T09:00:00.000Z'::timestamptz, 37, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (35, '2026-09-02T09:00:00.000Z'::timestamptz, 38, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (36, '2026-09-02T09:00:00.000Z'::timestamptz, 39, 8, 2, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (37, '2026-09-02T09:00:00.000Z'::timestamptz, 40, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (38, '2026-09-02T09:00:00.000Z'::timestamptz, 41, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (39, '2026-09-02T09:00:00.000Z'::timestamptz, 42, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (40, '2026-09-02T09:00:00.000Z'::timestamptz, 43, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (41, '2026-09-02T09:00:00.000Z'::timestamptz, 44, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (42, '2026-09-02T09:00:00.000Z'::timestamptz, 45, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (43, '2026-09-02T09:00:00.000Z'::timestamptz, 46, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (44, '2026-09-02T09:00:00.000Z'::timestamptz, 47, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (45, '2026-09-02T09:00:00.000Z'::timestamptz, 48, 9, 3, 'office', NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (46, '2026-09-02T09:00:00.000Z'::timestamptz, 18, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (47, '2026-09-02T09:00:00.000Z'::timestamptz, 21, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (48, '2026-09-02T09:00:00.000Z'::timestamptz, 28, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (49, '2026-09-02T09:00:00.000Z'::timestamptz, 23, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (50, '2026-09-02T09:00:00.000Z'::timestamptz, 26, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (51, '2026-09-02T09:00:00.000Z'::timestamptz, 29, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (52, '2026-09-02T09:00:00.000Z'::timestamptz, 20, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (53, '2026-09-02T09:00:00.000Z'::timestamptz, 19, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (54, '2026-09-02T09:00:00.000Z'::timestamptz, 24, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (55, '2026-09-02T09:00:00.000Z'::timestamptz, 5, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (56, '2026-09-02T09:00:00.000Z'::timestamptz, 7, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
-  (57, '2026-09-02T09:00:00.000Z'::timestamptz, 8, 10, 4, 'paid', NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL);
+INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "trial_notice_hours", "joining_fee", "max_periods", "minimum_periods", "active", "sort") VALUES
+  (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 1),
+  (2, '2026-07-01T09:00:00.000Z'::timestamptz, 'Work collection', 'Business English Emails and Meetings in English', 14, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 2),
+  (3, '2026-07-01T09:00:00.000Z'::timestamptz, 'Pick 3', '3 credits a month for any credit-able course', 12, 'month', 1, 'credits', 3, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 3);
+
+INSERT INTO learning_platform_plan_courses ("id", "plan_id", "course_id") VALUES
+  (1, 1, 1),
+  (2, 1, 4),
+  (3, 2, 2),
+  (4, 2, 3);
+
+INSERT INTO learning_platform_memberships ("id", "person_id", "email", "plan_id", "next_plan_id", "status", "paid_through", "renews_at", "trial_ends_at", "pauses_at", "price_moves_at", "way", "legal_version", "terms_accepted_at", "early_start", "staff_note", "joined_at") VALUES
+  (1, 1, 'aylin.demir@example.com', 3, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
+  (2, 5, 'priyanka.rao@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-08-01T09:00:00.000Z'::timestamptz),
+  (3, 6, 'tom.becker@example.com', 3, NULL, 'lapsed', '2026-09-30', NULL, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
+  (4, 18, 'rafael.gomes@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
+  (5, 19, 'mei.lin@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz);
+
+INSERT INTO learning_platform_membership_periods ("id", "ref", "membership_id", "person_id", "plan_id", "plan_name", "kind", "starts_on", "ends_on", "amount", "due", "state", "holder_email", "created_at") VALUES
+  (1, 'MP-000001', 1, NULL, 3, NULL, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (2, 'MP-000002', 1, NULL, 3, NULL, 'period', '2026-10-01', '2026-10-31', 12, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
+  (3, 'MP-000003', 2, NULL, 1, NULL, 'period', '2026-08-01', '2026-08-31', 19, 0, 'paid', NULL, '2026-07-31T23:05:00.000Z'::timestamptz),
+  (4, 'MP-000004', 2, NULL, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (5, 'MP-000005', 2, NULL, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
+  (6, 'MP-000006', 3, NULL, 3, NULL, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (7, 'MP-000007', 4, NULL, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (8, 'MP-000008', 4, NULL, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
+  (9, 'MP-000009', 5, NULL, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
+  (10, 'MP-000010', 5, NULL, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz);
+
+INSERT INTO learning_platform_course_unlocks ("id", "created_at", "person_id", "course_id", "membership_id", "period", "recalled_at") VALUES
+  (1, '2026-10-02T09:00:00.000Z'::timestamptz, 1, 2, 1, '2026-10', NULL),
+  (2, '2026-09-03T09:00:00.000Z'::timestamptz, 6, 3, 3, '2026-09', '2026-09-30T22:59:00.000Z'::timestamptz);
+
+INSERT INTO learning_platform_enrolments ("id", "created_at", "person_id", "course_id", "class_id", "way", "purchase_id", "seat_holder_id", "membership_id", "written_by", "starts_at", "ends_at", "state", "ended_why", "ended_at", "lessons_done", "lessons_of", "complete", "completed_at") VALUES
+  (1, '2026-06-02T09:00:00.000Z'::timestamptz, 1, 1, NULL, 'paid', 1, NULL, NULL, 'payments', '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 24, 24, NULL, '2026-09-28T17:05:00.000Z'::timestamptz),
+  (2, '2026-10-02T09:00:00.000Z'::timestamptz, 1, 2, NULL, 'credit', NULL, NULL, NULL, 'membership', '2026-10-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 3, 12, NULL, NULL),
+  (3, '2026-09-13T09:00:00.000Z'::timestamptz, 1, 7, 1, 'parts', 2, NULL, NULL, 'payments', '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 9, 26, NULL, NULL),
+  (4, '2026-09-20T09:00:00.000Z'::timestamptz, 1, 6, NULL, 'free', NULL, NULL, NULL, 'engine', '2026-09-20T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 3, 8, NULL, NULL),
+  (5, '2026-09-01T09:00:00.000Z'::timestamptz, 4, 7, 1, 'paid', 3, NULL, NULL, 'payments', '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (6, '2026-09-02T09:00:00.000Z'::timestamptz, 2, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (7, '2026-09-02T09:00:00.000Z'::timestamptz, 17, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (8, '2026-09-28T09:00:00.000Z'::timestamptz, 3, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-28T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (9, '2026-08-01T09:00:00.000Z'::timestamptz, 5, 1, NULL, 'membership', NULL, NULL, 2, 'membership', '2026-08-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 24, NULL, NULL),
+  (10, '2026-08-01T09:00:00.000Z'::timestamptz, 5, 4, NULL, 'membership', NULL, NULL, 2, 'membership', '2026-08-01T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 16, NULL, NULL),
+  (11, '2026-09-03T09:00:00.000Z'::timestamptz, 6, 3, NULL, 'credit', NULL, NULL, NULL, 'membership', '2026-09-03T09:00:00.000Z'::timestamptz, '2026-09-30T22:59:00.000Z'::timestamptz, 'ended', 'membership_ended', '2026-09-30T22:59:00.000Z'::timestamptz, 4, 10, NULL, NULL),
+  (12, '2026-10-07T09:00:00.000Z'::timestamptz, 7, 2, NULL, 'paid', 13, NULL, NULL, 'payments', '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 12, NULL, NULL),
+  (13, '2026-10-09T09:00:00.000Z'::timestamptz, 8, 3, NULL, 'paid', 15, NULL, NULL, 'payments', '2026-10-09T09:00:00.000Z'::timestamptz, '2026-10-11T22:59:00.000Z'::timestamptz, 'ended', 'withdrawn', '2026-10-11T22:59:00.000Z'::timestamptz, 0, 10, NULL, NULL),
+  (14, '2026-10-02T09:00:00.000Z'::timestamptz, 11, 2, NULL, 'seat', NULL, NULL, NULL, 'payments', '2026-10-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 12, NULL, NULL),
+  (15, '2026-09-02T09:00:00.000Z'::timestamptz, 18, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (16, '2026-09-02T09:00:00.000Z'::timestamptz, 19, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (17, '2026-09-02T09:00:00.000Z'::timestamptz, 20, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (18, '2026-09-02T09:00:00.000Z'::timestamptz, 21, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (19, '2026-09-02T09:00:00.000Z'::timestamptz, 22, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (20, '2026-09-02T09:00:00.000Z'::timestamptz, 23, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (21, '2026-09-02T09:00:00.000Z'::timestamptz, 24, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (22, '2026-09-02T09:00:00.000Z'::timestamptz, 25, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (23, '2026-09-02T09:00:00.000Z'::timestamptz, 26, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (24, '2026-09-02T09:00:00.000Z'::timestamptz, 27, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (25, '2026-09-02T09:00:00.000Z'::timestamptz, 28, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (26, '2026-09-02T09:00:00.000Z'::timestamptz, 29, 7, 1, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 26, NULL, NULL),
+  (27, '2026-09-02T09:00:00.000Z'::timestamptz, 30, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (28, '2026-09-02T09:00:00.000Z'::timestamptz, 31, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (29, '2026-09-02T09:00:00.000Z'::timestamptz, 32, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (30, '2026-09-02T09:00:00.000Z'::timestamptz, 33, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (31, '2026-09-02T09:00:00.000Z'::timestamptz, 34, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (32, '2026-09-02T09:00:00.000Z'::timestamptz, 35, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (33, '2026-09-02T09:00:00.000Z'::timestamptz, 36, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (34, '2026-09-02T09:00:00.000Z'::timestamptz, 37, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (35, '2026-09-02T09:00:00.000Z'::timestamptz, 38, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (36, '2026-09-02T09:00:00.000Z'::timestamptz, 39, 8, 2, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (37, '2026-09-02T09:00:00.000Z'::timestamptz, 40, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (38, '2026-09-02T09:00:00.000Z'::timestamptz, 41, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (39, '2026-09-02T09:00:00.000Z'::timestamptz, 42, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (40, '2026-09-02T09:00:00.000Z'::timestamptz, 43, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (41, '2026-09-02T09:00:00.000Z'::timestamptz, 44, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (42, '2026-09-02T09:00:00.000Z'::timestamptz, 45, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (43, '2026-09-02T09:00:00.000Z'::timestamptz, 46, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (44, '2026-09-02T09:00:00.000Z'::timestamptz, 47, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (45, '2026-09-02T09:00:00.000Z'::timestamptz, 48, 9, 3, 'office', NULL, NULL, NULL, 'staff', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (46, '2026-09-02T09:00:00.000Z'::timestamptz, 18, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (47, '2026-09-02T09:00:00.000Z'::timestamptz, 21, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (48, '2026-09-02T09:00:00.000Z'::timestamptz, 28, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (49, '2026-09-02T09:00:00.000Z'::timestamptz, 23, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (50, '2026-09-02T09:00:00.000Z'::timestamptz, 26, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (51, '2026-09-02T09:00:00.000Z'::timestamptz, 29, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (52, '2026-09-02T09:00:00.000Z'::timestamptz, 20, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (53, '2026-09-02T09:00:00.000Z'::timestamptz, 19, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (54, '2026-09-02T09:00:00.000Z'::timestamptz, 24, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (55, '2026-09-02T09:00:00.000Z'::timestamptz, 5, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (56, '2026-09-02T09:00:00.000Z'::timestamptz, 7, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL),
+  (57, '2026-09-02T09:00:00.000Z'::timestamptz, 8, 10, 4, 'paid', NULL, NULL, NULL, 'payments', '2026-09-02T09:00:00.000Z'::timestamptz, NULL, 'active', NULL, NULL, 0, 0, NULL, NULL);
 
 INSERT INTO learning_platform_seats ("id", "created_at", "buyer_id", "offer_id", "company", "vat_number", "company_country", "count", "invoice_id", "opened_at", "state") VALUES
   (1, '2026-10-01T14:00:00.000Z'::timestamptz, 11, 8, 'Harbourline Logística S.L.', 'ESB00000000SAMPLE', 'ES', 10, NULL, '2026-10-02T10:00:00.000Z'::timestamptz, 'open');
@@ -1033,40 +1067,6 @@ INSERT INTO learning_platform_conversation_messages ("id", "created_at", "conver
 INSERT INTO learning_platform_announcements ("id", "created_at", "audience", "course_id", "class_id", "year_level_id", "title", "body", "sent_at", "sent_by") VALUES
   (1, '2026-10-12T16:50:00.000Z'::timestamptz, 'class', 8, 2, NULL, 'Room 4 on Wednesday', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T16:50:00.000Z'::timestamptz, 'marta');
 
-INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "trial_notice_hours", "joining_fee", "max_periods", "minimum_periods", "active", "sort") VALUES
-  (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 1),
-  (2, '2026-07-01T09:00:00.000Z'::timestamptz, 'Work collection', 'Business English Emails and Meetings in English', 14, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 2),
-  (3, '2026-07-01T09:00:00.000Z'::timestamptz, 'Pick 3', '3 credits a month for any credit-able course', 12, 'month', 1, 'credits', 3, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 3);
-
-INSERT INTO learning_platform_plan_courses ("id", "plan_id", "course_id") VALUES
-  (1, 1, 1),
-  (2, 1, 4),
-  (3, 2, 2),
-  (4, 2, 3);
-
-INSERT INTO learning_platform_memberships ("id", "person_id", "email", "plan_id", "next_plan_id", "status", "paid_through", "renews_at", "trial_ends_at", "pauses_at", "price_moves_at", "way", "legal_version", "terms_accepted_at", "early_start", "staff_note", "joined_at") VALUES
-  (1, 1, 'aylin.demir@example.com', 3, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
-  (2, 5, 'priyanka.rao@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-08-01T09:00:00.000Z'::timestamptz),
-  (3, 6, 'tom.becker@example.com', 3, NULL, 'lapsed', '2026-09-30', NULL, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
-  (4, 18, 'rafael.gomes@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz),
-  (5, 19, 'mei.lin@example.com', 1, NULL, 'active', '2026-10-31', '2026-11-01T00:00:00.000Z'::timestamptz, NULL, NULL, NULL, 'provider', NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz);
-
-INSERT INTO learning_platform_membership_periods ("id", "ref", "membership_id", "person_id", "plan_id", "plan_name", "kind", "starts_on", "ends_on", "amount", "due", "state", "holder_email", "created_at") VALUES
-  (1, 'MP-000001', 1, NULL, 3, NULL, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (2, 'MP-000002', 1, NULL, 3, NULL, 'period', '2026-10-01', '2026-10-31', 12, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
-  (3, 'MP-000003', 2, NULL, 1, NULL, 'period', '2026-08-01', '2026-08-31', 19, 0, 'paid', NULL, '2026-07-31T23:05:00.000Z'::timestamptz),
-  (4, 'MP-000004', 2, NULL, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (5, 'MP-000005', 2, NULL, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
-  (6, 'MP-000006', 3, NULL, 3, NULL, 'period', '2026-09-01', '2026-09-30', 12, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (7, 'MP-000007', 4, NULL, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (8, 'MP-000008', 4, NULL, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz),
-  (9, 'MP-000009', 5, NULL, 1, NULL, 'period', '2026-09-01', '2026-09-30', 19, 0, 'paid', NULL, '2026-08-31T23:05:00.000Z'::timestamptz),
-  (10, 'MP-000010', 5, NULL, 1, NULL, 'period', '2026-10-01', '2026-10-31', 19, 0, 'paid', NULL, '2026-09-30T23:05:00.000Z'::timestamptz);
-
-INSERT INTO learning_platform_course_unlocks ("id", "created_at", "person_id", "course_id", "membership_id", "period", "recalled_at") VALUES
-  (1, '2026-10-02T09:00:00.000Z'::timestamptz, 1, 2, 1, '2026-10', NULL),
-  (2, '2026-09-03T09:00:00.000Z'::timestamptz, 6, 3, 3, '2026-09', '2026-09-30T22:59:00.000Z'::timestamptz);
-
 DO $$
 BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_settings', 'id'), (SELECT MAX(id) FROM learning_platform_settings));
@@ -1102,6 +1102,11 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_payments', 'id'), (SELECT MAX(id) FROM learning_platform_payments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_withdrawals', 'id'), (SELECT MAX(id) FROM learning_platform_withdrawals));
   PERFORM setval(pg_get_serial_sequence('learning_platform_referrals', 'id'), (SELECT MAX(id) FROM learning_platform_referrals));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_membership_plans', 'id'), (SELECT MAX(id) FROM learning_platform_membership_plans));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_plan_courses', 'id'), (SELECT MAX(id) FROM learning_platform_plan_courses));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_memberships', 'id'), (SELECT MAX(id) FROM learning_platform_memberships));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_membership_periods', 'id'), (SELECT MAX(id) FROM learning_platform_membership_periods));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_course_unlocks', 'id'), (SELECT MAX(id) FROM learning_platform_course_unlocks));
   PERFORM setval(pg_get_serial_sequence('learning_platform_enrolments', 'id'), (SELECT MAX(id) FROM learning_platform_enrolments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_seats', 'id'), (SELECT MAX(id) FROM learning_platform_seats));
   PERFORM setval(pg_get_serial_sequence('learning_platform_seat_holders', 'id'), (SELECT MAX(id) FROM learning_platform_seat_holders));
@@ -1133,11 +1138,6 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_conversations', 'id'), (SELECT MAX(id) FROM learning_platform_conversations));
   PERFORM setval(pg_get_serial_sequence('learning_platform_conversation_messages', 'id'), (SELECT MAX(id) FROM learning_platform_conversation_messages));
   PERFORM setval(pg_get_serial_sequence('learning_platform_announcements', 'id'), (SELECT MAX(id) FROM learning_platform_announcements));
-  PERFORM setval(pg_get_serial_sequence('learning_platform_membership_plans', 'id'), (SELECT MAX(id) FROM learning_platform_membership_plans));
-  PERFORM setval(pg_get_serial_sequence('learning_platform_plan_courses', 'id'), (SELECT MAX(id) FROM learning_platform_plan_courses));
-  PERFORM setval(pg_get_serial_sequence('learning_platform_memberships', 'id'), (SELECT MAX(id) FROM learning_platform_memberships));
-  PERFORM setval(pg_get_serial_sequence('learning_platform_membership_periods', 'id'), (SELECT MAX(id) FROM learning_platform_membership_periods));
-  PERFORM setval(pg_get_serial_sequence('learning_platform_course_unlocks', 'id'), (SELECT MAX(id) FROM learning_platform_course_unlocks));
 END
 $$;
 

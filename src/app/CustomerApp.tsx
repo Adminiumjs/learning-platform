@@ -174,7 +174,7 @@ export function CustomerApp() {
     const today = zonedDay(new Date(port.now()).toISOString(), school.zone);
     const course = courseId === null ? undefined : catalogue.courses.find((c) => c.id === courseId);
     const src = port.source;
-    const can = { checkout: partOffered("enrol", "checkout", src), free: partOffered("enrol", "free", src), credit: partOffered("enrol", "credit", src), waiting: partOffered("enrol", "waiting", src) };
+    const can = { checkout: partOffered("enrol", "checkout", src), free: partOffered("enrol", "free", src), credit: partOffered("enrol", "credit", src), membership: partOffered("enrol", "membership", src), waiting: partOffered("enrol", "waiting", src) };
     const member = (mine?.memberships ?? []).find((x) => x.current);
     const value = <T,>(a: { status: string; value?: T }): T | null => (a.status === "ready" ? (a.value ?? null) : null);
     const toEnrol = (c: string, way: EnrolWay) => (me === null ? signInThen("enrol", enrolRest(c, way)) : go("enrol", enrolRest(c, way)));

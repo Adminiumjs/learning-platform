@@ -11,7 +11,7 @@
  * what the engine has not built yet (LA1–LA21): a word the engine does not know
  * stays out of this file until the rc that carries it.
  */
-import { SAMPLE_FILE, samplePeople } from "../data/sample.ts";
+import { EARNINGS_SAMPLE_FILE, SAMPLE_FILE, samplePeople } from "../data/sample.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
@@ -35,7 +35,7 @@ export const VERSION = "0.2.0";
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.1";
+export const MIN_ADMINIUM = "0.4.2";
 
 /**
  * The school's legal texts, kept by Adminium and written by the owner in Studio (P8 C): the band links only those
@@ -98,7 +98,8 @@ export function buildManifest(): Record<string, unknown> {
     automations: AUTOMATIONS,
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
     // Its members are recorded as Adminium's own test memberships, so O10's actions work on them (LA28).
-    sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },
+    // Earnings' rows for the sample (LA58): its payees and rules, so the sample's payments post through them.
+    sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true, addOns: { earnings: { file: EARNINGS_SAMPLE_FILE } } },
   };
 }
 
