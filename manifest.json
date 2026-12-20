@@ -28458,6 +28458,15 @@
           1
         ]
       },
+      "where": [
+        {
+          "column": "enrolment_id.way",
+          "in": [
+            "membership",
+            "credit"
+          ]
+        }
+      ],
       "make": "course_months",
       "link": "first_progress_id",
       "per": [
@@ -28486,6 +28495,15 @@
           1
         ]
       },
+      "where": [
+        {
+          "column": "enrolment_id.way",
+          "in": [
+            "membership",
+            "credit"
+          ]
+        }
+      ],
       "make": "lesson_months",
       "link": "progress_id",
       "values": {

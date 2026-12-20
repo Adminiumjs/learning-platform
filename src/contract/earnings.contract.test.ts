@@ -358,7 +358,11 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         expect(back.every((l) => str(l["on"]).slice(0, 10) === yesterday), "dated the day it was given").toBe(true);
       });
 
-      it("a member's month is shared by completed lessons at the close: each course's slice a sale of it, once; a late lesson and a part refund keep it exact (LA56)", async () => {
+      it.todo(
+        "a refund given outside of a desk payment recorded with a reference (a bank transfer's) is recorded through record-refund: a payment staff recorded at the desk stays outside whatever its reference (LA59, Adminium 0.4.2)",
+      );
+
+      it("a member's month is shared by the lessons the membership opened, at the close: each course's slice a sale of it, once, none to a course bought apart; a late lesson and a part refund keep it exact (LA56)", async () => {
         const kofiStaff = (await owner.rows("staff")).find((st) => st["name"] === "Kofi Mensah")!;
         const kofiCourse = courses.find((c) => str(c["instructor_id"]) === str(kofiStaff["id"]))!;
         const lessons = await owner.rows("lessons");
@@ -374,8 +378,19 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         expect(member).not.toBe("");
         const mm = await monthOfPayment(payment);
         const watch = async (lesson: Row) => owner.create("progress", { person_id: member, lesson_id: lesson["id"], seconds: Number(lesson["minutes"]) * 60 });
-        // Two lessons of Kofi's course and one of another, completed this month.
-        for (const lesson of [...timed(kofiCourse).slice(0, 2), timed(otherCourse)[0]!]) await watch(lesson);
+        // Kofi's course opened by the plan, the other by a credit, and a third the member bought: its lesson pays its
+        // instructor through its own sale, so it never counts in the membership's split.
+        const bought = courses.find((c) => c["id"] !== kofiCourse["id"] && c["id"] !== otherCourse["id"] && (c["owner"] ?? "school") === "school" && timed(c).length > 0)!;
+        const enrol = async (course: Row, way: string) => {
+          const had = (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === member && str(e["course_id"]) === str(course["id"]));
+          if (had === undefined) await owner.create("enrolments", { person_id: member, course_id: course["id"], way, starts_at: new Date().toISOString() });
+          else await owner.update("enrolments", had["id"], { way, state: "active" });
+        };
+        await enrol(kofiCourse, "membership");
+        await enrol(otherCourse, "credit");
+        await enrol(bought, "paid");
+        // Two lessons of Kofi's course and one of the other, completed this month; and one of the bought course.
+        for (const lesson of [...timed(kofiCourse).slice(0, 2), timed(otherCourse)[0]!, timed(bought)[0]!]) await watch(lesson);
         const month = monthOf(str(mm["month"]));
         const months = async () => (await owner.rows("course_months")).filter((c) => str(c["person_id"]) === member);
         const counted = await until(async () => {
@@ -383,6 +398,8 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
           const by = (course: Row) => Number(rows.find((r) => str(r["course_id"]) === str(course["id"]))?.["lessons"] ?? 0);
           return by(kofiCourse) === 2 && by(otherCourse) === 1 ? rows : undefined;
         }, "the member's course months, counted", 60_000, 1_000);
+        // The bought course's lesson made no course month: nothing of the membership goes to it.
+        expect(counted.some((r) => str(r["course_id"]) === str(bought["id"]))).toBe(false);
         // The month is the completion's, on the school's calendar.
         const done = (await owner.rows("progress")).filter((p) => str(p["person_id"]) === member);
         const zone = finance.zone();
@@ -398,6 +415,7 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const lines = await linesOfMonth(owner, mm);
         const sales = lines.filter((l) => l["kind"] === "sale").map((l) => [cents(l["amount"]), l["label"]]);
         expect(sales.sort()).toEqual([[toKofi, kofiCourse["title"]], [toOther, otherCourse["title"]]].sort());
+        expect(sales.some(([, label]) => label === bought["title"]), "the bought course takes no slice").toBe(false);
         expect(lines.filter((l) => l["kind"] === "vat").reduce((a, l) => a + cents(l["amount"]), 0)).toBe(-vat);
         // Each course's rule in force pays its instructor on its slice, by the rule's percent of the slice less VAT (no fee).
         const today = finance.today();

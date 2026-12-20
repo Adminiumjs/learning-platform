@@ -25,10 +25,13 @@ export const ISSUES = [
   },
   // A member's course in a month (Q22 A, LA56): one per member, course and month, made by the first lesson completed
   // (watched long enough: a mark-done never counts for money, D46), the month by its moment on the school's calendar.
-  // A lesson completed after a month is closed counts in the month it was completed in, never the closed one.
+  // A lesson completed after a month is closed counts in the month it was completed in, never the closed one. Only a
+  // lesson of a course the membership opened counts (its enrolment's way: the plan's or a credit's): one the member
+  // bought pays its instructor through its own sale.
   {
     key: "course-month",
     when: { table: "progress", column: "reached", to: [1] },
+    where: [{ column: "enrolment_id.way", in: ["membership", "credit"] }],
     make: "course_months",
     link: "first_progress_id",
     per: ["person_id", "course_id", "month"],
@@ -38,6 +41,7 @@ export const ISSUES = [
   {
     key: "lesson-month",
     when: { table: "progress", column: "reached", to: [1] },
+    where: [{ column: "enrolment_id.way", in: ["membership", "credit"] }],
     make: "lesson_months",
     link: "progress_id",
     values: { person_id: { from: "person_id" }, course_id: { from: "course_id" }, month: { monthOf: "completed_at" } },
