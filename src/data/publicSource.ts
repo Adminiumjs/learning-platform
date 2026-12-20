@@ -240,13 +240,20 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     },
     holdings: async (): Promise<Holding[]> => {
       if ((await client.signedInAs()) === null) return [];
-      return (await listAll(client, "enrolments")).map((e) => ({
+      const [enrolled, unlocks] = await Promise.all([listAll(client, "enrolments"), listAll(client, "course_unlocks").catch(() => [] as Row[])]);
+      const held: Holding[] = enrolled.map((e) => ({
         courseId: String(e["course_id"]),
         way: e["way"] as Holding["way"],
         state: e["state"] as Holding["state"],
         lessonsDone: typeof e["lessons_done"] === "number" ? e["lessons_done"] : null,
         lessonsOf: typeof e["lessons_of"] === "number" ? e["lessons_of"] : null,
       }));
+      // A course a membership opens by an unlock (a credit, or a course being paid in parts) and no enrolment of its own.
+      for (const u of unlocks) {
+        if (u["recalled_at"] != null || held.some((h) => h.courseId === String(u["course_id"]))) continue;
+        held.push({ courseId: String(u["course_id"]), way: (u["kind"] === "parts" ? "parts" : "credit") as Holding["way"], state: "active" as Holding["state"], lessonsDone: null, lessonsOf: null });
+      }
+      return held;
     },
     saved: async () => {
       if ((await client.signedInAs()) === null) return [];

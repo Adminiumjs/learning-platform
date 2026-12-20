@@ -214,7 +214,8 @@ export const PUBLIC_ACCESS = [
       // membership; a plan that gives credits opens nothing this way.
       membership: {
         membership: { table: "memberships", column: "membership_id" },
-        plan: { table: "membership_plans", where: [{ column: "covers", in: ["all", "collection"] }] },
+        // A course paid in parts is opened by its own enrolment (D36, `issues.ts`), never by this door.
+        plan: { table: "membership_plans", where: [{ column: "covers", in: ["all", "collection"] }, { column: "parts_course_id", empty: true }] },
         cover: { table: "plan_courses", plan: "plan_id", column: "course_id" },
         everything: { column: "covers", in: ["all"] },
         values: { way: "membership", written_by: "membership" },
@@ -383,6 +384,8 @@ export const PUBLIC_ACCESS = [
     filters: [{ column: "voided", op: "eq", value: false }],
     ...under("purchases", "purchase_id"),
   },
+  // S7: the courses a membership opens by an unlock (a credit's, or a course being paid in parts, D36), the learner's own.
+  { table: "course_unlocks", name: "my_unlocks", methods: ["GET"], select: ["id", "course_id", "kind", "period", "recalled_at"], ...mine },
   { table: "withdrawals", methods: ["GET"], select: ["id", "purchase_id", "received_at", "refund_by", "kind", "kept", "refund", "refunded_at", "state"], ...mine },
 
   // ── a course's own rows, held through the course (S9–S12; LA35) ─────────────

@@ -4283,7 +4283,7 @@
               "cs-CZ": "Splátky",
               "ar-EG": "الأقساط",
               "zh-CN": "期数",
-              "zh-TW": "分期"
+              "zh-TW": "期數"
             },
             "default": 1
           },
@@ -11951,10 +11951,10 @@
             "label": {
               "en-US": "Way in",
               "de-DE": "Zugangsweg",
-              "fr-FR": "Formule d'accès",
-              "da-DK": "Adgangsmulighed",
+              "fr-FR": "Accès",
+              "da-DK": "Adgangsvej",
               "cs-CZ": "Způsob přístupu",
-              "ar-EG": "طريقة الالتحاق",
+              "ar-EG": "طريقة الدخول",
               "zh-CN": "加入方式",
               "zh-TW": "加入方式"
             },
@@ -12013,13 +12013,13 @@
                   },
                   "credit": {
                     "en-US": "A membership credit",
-                    "de-DE": "Ein Credit der Mitgliedschaft",
-                    "fr-FR": "Un crédit d'abonnement",
+                    "de-DE": "Ein Mitgliedschaftsguthaben",
+                    "fr-FR": "Un crédit d’abonnement",
                     "da-DK": "En medlemskredit",
-                    "cs-CZ": "Kredit z členství",
+                    "cs-CZ": "Kredit členství",
                     "ar-EG": "رصيد عضوية",
-                    "zh-CN": "会员点数",
-                    "zh-TW": "會員點數"
+                    "zh-CN": "会员额度",
+                    "zh-TW": "會員額度"
                   },
                   "programme": {
                     "en-US": "In a programme",
@@ -12189,13 +12189,13 @@
             ],
             "label": {
               "en-US": "Written by",
-              "de-DE": "Verfasst von",
-              "fr-FR": "Rédigé par",
+              "de-DE": "Geschrieben von",
+              "fr-FR": "Écrit par",
               "da-DK": "Skrevet af",
-              "cs-CZ": "Napsal(a)",
+              "cs-CZ": "Zapsal",
               "ar-EG": "كتبه",
-              "zh-CN": "撰写人",
-              "zh-TW": "撰寫者"
+              "zh-CN": "写入者",
+              "zh-TW": "寫入者"
             },
             "default": "staff",
             "rules": {
@@ -12706,6 +12706,51 @@
               "validation": {
                 "minLength": 7,
                 "maxLength": 7
+              }
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "credit",
+              "parts"
+            ],
+            "label": {
+              "en-US": "Kind",
+              "de-DE": "Art",
+              "fr-FR": "Type",
+              "da-DK": "Type",
+              "cs-CZ": "Typ",
+              "ar-EG": "النوع",
+              "zh-CN": "类型",
+              "zh-TW": "種類"
+            },
+            "default": "credit",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "credit": {
+                    "en-US": "A membership credit",
+                    "de-DE": "Ein Mitgliedschaftsguthaben",
+                    "fr-FR": "Un crédit d’abonnement",
+                    "da-DK": "En medlemskredit",
+                    "cs-CZ": "Kredit členství",
+                    "ar-EG": "رصيد عضوية",
+                    "zh-CN": "会员额度",
+                    "zh-TW": "會員額度"
+                  },
+                  "parts": {
+                    "en-US": "A course paid in parts",
+                    "de-DE": "Ein Kurs in Raten",
+                    "fr-FR": "Un cours payé en plusieurs fois",
+                    "da-DK": "Et kursus betalt i rater",
+                    "cs-CZ": "Kurz placený po částech",
+                    "ar-EG": "دورة تُدفع على أقساط",
+                    "zh-CN": "分期付款的课程",
+                    "zh-TW": "分期付款的課程"
+                  }
+                }
               }
             }
           },
@@ -14746,13 +14791,13 @@
             "references": "people",
             "label": {
               "en-US": "Written by",
-              "de-DE": "Verfasst von",
-              "fr-FR": "Rédigé par",
+              "de-DE": "Geschrieben von",
+              "fr-FR": "Écrit par",
               "da-DK": "Skrevet af",
-              "cs-CZ": "Napsal(a)",
+              "cs-CZ": "Zapsal",
               "ar-EG": "كتبه",
-              "zh-CN": "撰写人",
-              "zh-TW": "撰寫者"
+              "zh-CN": "写入者",
+              "zh-TW": "寫入者"
             },
             "nullable": true
           },
@@ -16153,6 +16198,28 @@
             }
           },
           {
+            "ref": "opens_for",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Opens for",
+              "de-DE": "Öffnet für",
+              "fr-FR": "Ouvre pour",
+              "da-DK": "Åbner for",
+              "cs-CZ": "Otevírá pro",
+              "ar-EG": "يفتح لـ",
+              "zh-CN": "为谁开通",
+              "zh-TW": "為誰開通"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "buyer_id",
+                "from": "id"
+              }
+            }
+          },
+          {
             "ref": "offer_id",
             "type": "fk",
             "references": "offers",
@@ -16479,7 +16546,7 @@
               "cs-CZ": "Splátky",
               "ar-EG": "الأقساط",
               "zh-CN": "期数",
-              "zh-TW": "分期"
+              "zh-TW": "期數"
             },
             "default": 1
           },
@@ -21166,6 +21233,193 @@
               "ar-EG": "انضم",
               "zh-CN": "加入时间",
               "zh-TW": "已加入"
+            }
+          },
+          {
+            "ref": "parts_course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course paid in parts",
+              "de-DE": "Kurs in Raten",
+              "fr-FR": "Cours payé en plusieurs fois",
+              "da-DK": "Kursus betalt i rater",
+              "cs-CZ": "Kurz placený po částech",
+              "ar-EG": "دورة تُدفع على أقساط",
+              "zh-CN": "分期付款的课程",
+              "zh-TW": "分期付款的課程"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "plan_id",
+                "from": "parts_course_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "parts_of",
+            "type": "int",
+            "label": {
+              "en-US": "Parts",
+              "de-DE": "Raten",
+              "fr-FR": "Versements",
+              "da-DK": "Rater",
+              "cs-CZ": "Splátky",
+              "ar-EG": "الأقساط",
+              "zh-CN": "期数",
+              "zh-TW": "期數"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "plan_id",
+                "from": "max_periods",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "parts_paid",
+            "type": "int",
+            "label": {
+              "en-US": "Parts paid",
+              "de-DE": "Bezahlte Raten",
+              "fr-FR": "Versements payés",
+              "da-DK": "Betalte rater",
+              "cs-CZ": "Zaplacené splátky",
+              "ar-EG": "الأقساط المدفوعة",
+              "zh-CN": "已付期数",
+              "zh-TW": "已付期數"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "count": true,
+                "where": {
+                  "column": "state",
+                  "eq": "paid"
+                }
+              }
+            }
+          },
+          {
+            "ref": "in_parts",
+            "type": "int",
+            "label": {
+              "en-US": "A course paid in parts",
+              "de-DE": "Ein Kurs in Raten",
+              "fr-FR": "Un cours payé en plusieurs fois",
+              "da-DK": "Et kursus betalt i rater",
+              "cs-CZ": "Kurz placený po částech",
+              "ar-EG": "دورة تُدفع على أقساط",
+              "zh-CN": "分期付款的课程",
+              "zh-TW": "分期付款的課程"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      "parts_of",
+                      1
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "parts_way",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Way in",
+              "de-DE": "Zugangsweg",
+              "fr-FR": "Accès",
+              "da-DK": "Adgangsvej",
+              "cs-CZ": "Způsob přístupu",
+              "ar-EG": "طريقة الدخول",
+              "zh-CN": "加入方式",
+              "zh-TW": "加入方式"
+            },
+            "default": "parts"
+          },
+          {
+            "ref": "parts_by",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Written by",
+              "de-DE": "Geschrieben von",
+              "fr-FR": "Écrit par",
+              "da-DK": "Skrevet af",
+              "cs-CZ": "Zapsal",
+              "ar-EG": "كتبه",
+              "zh-CN": "写入者",
+              "zh-TW": "寫入者"
+            },
+            "default": "membership"
+          },
+          {
+            "ref": "parts_period",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Unlock period",
+              "de-DE": "Freischaltzeitraum",
+              "fr-FR": "Période de déblocage",
+              "da-DK": "Oplåsningsperiode",
+              "cs-CZ": "Období odemčení",
+              "ar-EG": "فترة الفتح",
+              "zh-CN": "解锁期",
+              "zh-TW": "解鎖期"
+            },
+            "default": "parts-1"
+          },
+          {
+            "ref": "parts_done",
+            "type": "int",
+            "label": {
+              "en-US": "Every part paid",
+              "de-DE": "Alle Raten bezahlt",
+              "fr-FR": "Tous les versements payés",
+              "da-DK": "Alle rater betalt",
+              "cs-CZ": "Všechny splátky zaplaceny",
+              "ar-EG": "دُفعت كل الأقساط",
+              "zh-CN": "已付清所有期数",
+              "zh-TW": "已付清所有期數"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gte": [
+                          "parts_of",
+                          1
+                        ]
+                      },
+                      {
+                        "gte": [
+                          "parts_paid",
+                          "parts_of"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
             }
           }
         ],
@@ -30519,6 +30773,10 @@
                   "all",
                   "collection"
                 ]
+              },
+              {
+                "column": "parts_course_id",
+                "empty": true
               }
             ]
           },
@@ -31208,6 +31466,25 @@
       "visibleWith": {
         "table": "purchases",
         "via": "purchase_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "course_unlocks",
+      "name": "my_unlocks",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "course_id",
+        "kind",
+        "period",
+        "recalled_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
       },
       "level": "verified"
     },
@@ -32311,6 +32588,86 @@
   ],
   "issues": [
     {
+      "key": "parts-open",
+      "when": {
+        "table": "memberships",
+        "column": "status",
+        "to": [
+          "active"
+        ]
+      },
+      "where": [
+        {
+          "column": "in_parts",
+          "in": [
+            1
+          ]
+        }
+      ],
+      "make": "course_unlocks",
+      "link": "membership_id",
+      "per": [
+        "person_id",
+        "course_id",
+        "period"
+      ],
+      "values": {
+        "person_id": {
+          "from": "person_id"
+        },
+        "course_id": {
+          "from": "parts_course_id"
+        },
+        "period": {
+          "from": "parts_period"
+        },
+        "kind": {
+          "from": "parts_way"
+        }
+      }
+    },
+    {
+      "key": "parts-kept",
+      "when": {
+        "table": "memberships",
+        "column": "status",
+        "to": [
+          "ended"
+        ]
+      },
+      "where": [
+        {
+          "column": "parts_done",
+          "in": [
+            1
+          ]
+        }
+      ],
+      "make": "enrolments",
+      "link": "membership_id",
+      "per": [
+        "person_id",
+        "course_id"
+      ],
+      "values": {
+        "person_id": {
+          "from": "person_id"
+        },
+        "course_id": {
+          "from": "parts_course_id"
+        },
+        "way": {
+          "from": "parts_way"
+        },
+        "written_by": {
+          "from": "parts_by"
+        },
+        "starts_at": {
+          "from": "joined_at"
+        }
+      }
+    },
+    {
       "key": "certificate",
       "when": {
         "table": "enrolments",
@@ -32475,12 +32832,6 @@
       },
       "where": [
         {
-          "column": "for_other",
-          "in": [
-            0
-          ]
-        },
-        {
           "column": "offer_id.bundle",
           "in": [
             false
@@ -32491,50 +32842,7 @@
       "link": "purchase_id",
       "values": {
         "person_id": {
-          "from": "buyer_id"
-        },
-        "course_id": {
-          "from": "course_id"
-        },
-        "way": {
-          "from": "opens_way"
-        },
-        "written_by": {
-          "from": "opens_by"
-        },
-        "starts_at": {
-          "from": "paid_at"
-        }
-      }
-    },
-    {
-      "key": "paid-course-for",
-      "when": {
-        "table": "purchases",
-        "column": "state",
-        "to": [
-          "paid"
-        ]
-      },
-      "where": [
-        {
-          "column": "for_other",
-          "in": [
-            1
-          ]
-        },
-        {
-          "column": "offer_id.bundle",
-          "in": [
-            false
-          ]
-        }
-      ],
-      "make": "enrolments",
-      "link": "purchase_id",
-      "values": {
-        "person_id": {
-          "from": "learner_id"
+          "from": "opens_for"
         },
         "course_id": {
           "from": "course_id"
@@ -32566,6 +32874,9 @@
           "from": "guardian_id"
         },
         "learner_id": {
+          "from": "student_id"
+        },
+        "opens_for": {
           "from": "student_id"
         },
         "offer_id": {

@@ -6,6 +6,28 @@
  * (`CRT-` + 10); the title is the course's; it is valid from today for the course's months, or for ever.
  */
 export const ISSUES = [
+  // A course paid in parts (D36). While its parts are being paid it is the membership's: an unlock of the course, made
+  // when the first part is paid, open only while the membership is current (a missed part closes it, progress kept).
+  {
+    key: "parts-open",
+    when: { table: "memberships", column: "status", to: ["active"] },
+    where: [{ column: "in_parts", in: [1] }],
+    make: "course_unlocks",
+    link: "membership_id",
+    per: ["person_id", "course_id", "period"],
+    values: { person_id: { from: "person_id" }, course_id: { from: "parts_course_id" }, period: { from: "parts_period" }, kind: { from: "parts_way" } },
+  },
+  // Every part paid, the membership over: the course is the buyer's for good, an enrolment as a full purchase leaves. A
+  // membership that ends with parts unpaid makes none, and its unlock closes with it.
+  {
+    key: "parts-kept",
+    when: { table: "memberships", column: "status", to: ["ended"] },
+    where: [{ column: "parts_done", in: [1] }],
+    make: "enrolments",
+    link: "membership_id",
+    per: ["person_id", "course_id"],
+    values: { person_id: { from: "person_id" }, course_id: { from: "parts_course_id" }, way: { from: "parts_way" }, written_by: { from: "parts_by" }, starts_at: { from: "joined_at" } },
+  },
   {
     key: "certificate",
     when: { table: "enrolments", column: "complete", to: [1] },
@@ -67,26 +89,20 @@ export const ISSUES = [
   // A course bought and paid (S5, the purchase door; or a payment the office records): its enrolment, the learner's
   // (the buyer's when bought on the school's pages), made when the purchase moves to paid. A bundle opens through its
   // purchase (gates).
-  ...[
-    { key: "paid-course", for: 0, person: "buyer_id" },
-    { key: "paid-course-for", for: 1, person: "learner_id" },
-  ].map((one) => ({
-    key: one.key,
+  {
+    key: "paid-course",
     when: { table: "purchases", column: "state", to: ["paid"] },
-    where: [
-      { column: "for_other", in: [one.for] },
-      { column: "offer_id.bundle", in: [false] },
-    ],
+    where: [{ column: "offer_id.bundle", in: [false] }],
     make: "enrolments",
     link: "purchase_id",
     values: {
-      person_id: { from: one.person },
+      person_id: { from: "opens_for" },
       course_id: { from: "course_id" },
       way: { from: "opens_way" },
       written_by: { from: "opens_by" },
       starts_at: { from: "paid_at" },
     },
-  })),
+  },
   // A guardian's yes to a minor's purchase (D39, LA10): the guardian's purchase for the student, which they then pay
   // on the pay page from their own session; paid, it opens the course for the student.
   {
@@ -97,6 +113,7 @@ export const ISSUES = [
     values: {
       buyer_id: { from: "guardian_id" },
       learner_id: { from: "student_id" },
+      opens_for: { from: "student_id" },
       offer_id: { from: "offer_id" },
       start_now_at: { from: "start_now_at" },
     },

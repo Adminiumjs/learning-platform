@@ -111,7 +111,9 @@ export const COURSE_UNLOCKS: Table = table(
     fk("course_id", "courses", "Course"),
     // The membership the credit came from (Adminium's memberships, rc.13).
     fk("membership_id", "memberships", "Membership"),
+    // The credit's month; for a course paid in parts (D36) its unlock while the parts are being paid (`issues.ts`).
     text("period", 7, "Credit month", { rules: { validation: { minLength: 7, maxLength: 7 } } }),
+    choice("kind", "Kind", { credit: "A membership credit", parts: "A course paid in parts" }, { default: "credit" }),
     at("recalled_at", "Recalled", opt),
   ],
   { unique: [["person_id", "course_id", "period"]] },

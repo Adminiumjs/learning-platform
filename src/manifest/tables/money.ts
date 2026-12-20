@@ -45,6 +45,9 @@ export const PURCHASES: Table = table(
     fk("buyer_id", "people", "Bought by"),
     fk("learner_id", "people", "For", true),
     int("for_other", "For someone else", { rules: { formula: { if: [{ isNull: "learner_id" }, 0, 1] } } }),
+    // Whom a paid course opens for: the buyer, unless the purchase is for someone else (a guardian's for their student,
+    // written by the approval's rule). Adminium's, never the page's.
+    { ...fk("opens_for", "people", "Opens for", true), rules: { copy: { via: "buyer_id", from: "id" } } },
     // An offer on sale (a page names no other).
     fk("offer_id", "offers", "Offer", false, { rules: { linkable: { where: [{ column: "state", eq: "on_sale" }] } } }),
     // Frozen at sale (D12, D57), copied from the offer when the purchase is made, whatever the offer says later: its

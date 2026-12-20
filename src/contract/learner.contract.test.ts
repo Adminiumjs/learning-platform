@@ -602,7 +602,7 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
       });
 
       describe("D36: a course paid in parts", () => {
-        it("the door opens the plan of the course in parts; the first part paid opens the course; no longer current, it closes, progress kept", async () => {
+        it("the door opens the plan of the course in parts; the first part paid opens the course; ended with parts unpaid it closes (progress kept), every part paid it is kept for good", async () => {
           ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
           const table = ok(await at.owner.get<{ data: { tables: { settings: { id: string; version: number; enabled?: boolean; ways?: string[] } }[] } }>("/api/v1/payments/memberships")).data.tables[0]!;
           if (table.settings.enabled !== true || !(table.settings.ways ?? []).includes("provider"))
@@ -624,29 +624,47 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           // Somebody who holds nothing of the course and is no member.
           const [people, enrolments, members] = await Promise.all(["people", "enrolments", "memberships"].map((t) => owner.rows(t)));
           const free = (p: Row) => p["minor"] !== true && p["email"] != null && !enrolments.some((e) => str(e["person_id"]) === str(p["id"]) && str(e["course_id"]) === courseId) && !members.some((m) => str(m["person_id"]) === str(p["id"]));
-          const [one, two] = people.filter(free);
-          expect(two).toBeDefined();
+          const [one, two, third] = people.filter(free);
+          expect(third).toBeDefined();
           // The page's door: in parts, Adminium's page for the plan's first part.
           const first = await signIn(at, rehearsing, await reachable(at, str(one!["name"])));
           const page = await first.port.enrol({ way: "buy", offerId: str(offer["id"]), parts: true, startNow: false, lang: "en-US" });
           expect(page.kind).toBe("page");
-          // The first part paid (at the desk here): the course opens through the membership's enrol door.
-          const learner = await signIn(at, rehearsing, await reachable(at, str(two!["name"])));
-          const terms = await learner.client.legal();
-          const started = await learner.client.memberships.start({ plan: str(inParts["id"]), way: "link", legal: { version: String(terms.version), earlyStart: false } });
-          const record = ok(await at.owner.get<{ data: { periods: { id: string }[] } }>(`/api/v1/payments/memberships/member?id=${encodeURIComponent(started.id)}`)).data;
-          ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "desk-payment", periodId: record.periods[0]!.id, way: "cash", reference: "", key: `d36${engine}0001` }));
-          const row = (await owner.rows("memberships")).filter((m) => str(m["person_id"]) === str(two!["id"])).at(-1)!;
-          expect(await learner.port.enrol({ way: "membership", courseId, membershipId: str(row["id"]) })).toEqual({ kind: "opened", courseId });
-          const lessonsOf = async () => (await learner.client.list<Row>("lessons", { limit: 200 }).catch((e: unknown) => ((e as { status?: number }).status === 403 ? { data: [] as Row[] } : Promise.reject(e)))).data.filter((l) => str(l["course_id"]) === courseId);
-          const open = await lessonsOf();
-          expect(open.length).toBeGreaterThan(0);
+          // The first part paid (at the desk here): the course opens, an unlock of the membership's, shown on My learning.
+          const joinPaid = async (who: Row, plan: Row, n: number) => {
+            const learner = await signIn(at, rehearsing, await reachable(at, str(who["name"])));
+            const terms = await learner.client.legal();
+            const started = await learner.client.memberships.start({ plan: str(plan["id"]), way: "link", legal: { version: String(terms.version), earlyStart: false } });
+            const record = ok(await at.owner.get<{ data: { periods: { id: string }[] } }>(`/api/v1/payments/memberships/member?id=${encodeURIComponent(started.id)}`)).data;
+            ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "desk-payment", periodId: record.periods[0]!.id, way: "cash", reference: "", key: `d36${engine}000${String(n)}` }));
+            return { learner, started };
+          };
+          const lessonsOf = async (learner: Learner) =>
+            (await learner.client.list<Row>("lessons", { limit: 200 }).catch((e: unknown) => ((e as { status?: number }).status === 403 ? { data: [] as Row[] } : Promise.reject(e)))).data.filter((l) => str(l["course_id"]) === courseId);
+          const a = await joinPaid(two!, inParts, 1);
+          const open = await until(async () => {
+            const read = await lessonsOf(a.learner);
+            return read.length > 0 ? read : undefined;
+          }, "the course opened by the first part", 60_000, 1_000);
+          expect((await a.learner.port.holdings()).find((h) => h.courseId === courseId)).toMatchObject({ way: "parts", state: "active" });
           await owner.create("progress", { person_id: two!["id"], lesson_id: open[0]!["id"], seconds: 60 });
-          // A membership no longer current closes the course at once, the progress kept: a missed part makes it so (its
-          // period past due); here it is ended at the desk, as a test cannot wait for a part's day to pass.
-          ok(await at.owner.post("/api/v1/payments/memberships/action", { id: started.id, action: "cancel-now", refund: null }));
-          expect(await lessonsOf()).toEqual([]);
+          // It ends with parts unpaid (ended at the desk here; a missed part makes it no longer current the same way):
+          // the course closes, the progress stays, and nothing keeps it.
+          ok(await at.owner.post("/api/v1/payments/memberships/action", { id: a.started.id, action: "cancel-now", refund: null }));
+          await until(async () => ((await lessonsOf(a.learner)).length === 0 ? true : undefined), "the course closed", 60_000, 1_000);
           expect((await owner.rows("progress")).some((p) => str(p["person_id"]) === str(two!["id"]) && str(p["lesson_id"]) === str(open[0]!["id"]))).toBe(true);
+          expect((await owner.rows("enrolments")).some((e) => str(e["person_id"]) === str(two!["id"]) && str(e["course_id"]) === courseId && e["way"] === "parts")).toBe(false);
+          // Every part paid (a plan of the course in one part here): ended, the course is the buyer's for good, as a
+          // full purchase leaves it.
+          const whole = await owner.create("membership_plans", { name: `In one part ${engine}`, price: 10, period: "month", period_count: 1, covers: "collection", content_kind: "recorded", max_periods: 1, parts_course_id: courseId, active: true });
+          await owner.create("plan_courses", { plan_id: whole["id"], course_id: courseId });
+          const three = third!;
+          const b = await joinPaid(three, whole, 2);
+          await until(async () => ((await lessonsOf(b.learner)).length > 0 ? true : undefined), "the course opened", 60_000, 1_000);
+          ok(await at.owner.post("/api/v1/payments/memberships/action", { id: b.started.id, action: "cancel-now", refund: null }));
+          const kept = await until(async () => (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === str(three["id"]) && str(e["course_id"]) === courseId && e["way"] === "parts"), "the course kept", 60_000, 1_000);
+          expect([kept["state"], kept["written_by"]]).toEqual(["active", "membership"]);
+          expect((await lessonsOf(b.learner)).length).toBe(open.length);
           ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
         }, 240_000);
       });

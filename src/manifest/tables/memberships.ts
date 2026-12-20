@@ -108,6 +108,20 @@ export const MEMBERSHIPS: Table = table(
     bool("early_start", "Asked to start within the withdrawal period", false),
     text("staff_note", 500, "Note for the school", { ...opt, rules: { personal: true } }),
     { ...createdAt, ref: "joined_at", label: l("Joined") },
+    // A course paid in parts (D36): its plan's course and parts, the parts paid, and whether every one is. A refund
+    // of a part takes it back off the count.
+    fk("parts_course_id", "courses", "Course paid in parts", true, { rules: { copy: { via: "plan_id", from: "parts_course_id", mode: "always" } } }),
+    int("parts_of", "Parts", { ...opt, rules: { copy: { via: "plan_id", from: "max_periods", mode: "always" } } }),
+    int("parts_paid", "Parts paid", { default: 0, rules: { rollup: { from: "membership_periods", via: "membership_id", count: true, where: { column: "state", eq: "paid" } } } }),
+    int("in_parts", "A course paid in parts", { default: 0, rules: { formula: { if: [{ gte: ["parts_of", 1] }, 1, 0] } } }),
+    // What its course's unlock and enrolment are written with (`issues.ts`).
+    text("parts_way", 20, "Way in", { default: "parts" }),
+    text("parts_by", 20, "Written by", { default: "membership" }),
+    text("parts_period", 7, "Unlock period", { default: "parts-1" }),
+    int("parts_done", "Every part paid", {
+      default: 0,
+      rules: { formula: { if: [{ and: [{ gte: ["parts_of", 1] }, { gte: ["parts_paid", "parts_of"] }] }, 1, 0] } },
+    }),
   ],
   { keyField: "email" },
 );

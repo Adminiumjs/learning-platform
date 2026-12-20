@@ -714,6 +714,7 @@ CREATE TABLE learning_platform_purchases (
   "buyer_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
   "learner_id" INTEGER REFERENCES learning_platform_people (id),
   "for_other" INTEGER NOT NULL,
+  "opens_for" INTEGER REFERENCES learning_platform_people (id),
   "offer_id" INTEGER NOT NULL REFERENCES learning_platform_offers (id),
   "kind" TEXT NOT NULL CHECK ("kind" IN ('recorded', 'live_online', 'in_person', 'mixed')),
   "refund_rule" TEXT,
@@ -814,7 +815,15 @@ CREATE TABLE learning_platform_memberships (
   "terms_accepted_at" TIMESTAMPTZ,
   "early_start" BOOLEAN NOT NULL DEFAULT FALSE,
   "staff_note" VARCHAR(500),
-  "joined_at" TIMESTAMPTZ NOT NULL DEFAULT now()
+  "joined_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "parts_course_id" INTEGER REFERENCES learning_platform_courses (id),
+  "parts_of" INTEGER,
+  "parts_paid" INTEGER NOT NULL DEFAULT 0,
+  "in_parts" INTEGER NOT NULL DEFAULT 0,
+  "parts_way" VARCHAR(20) NOT NULL DEFAULT 'parts',
+  "parts_by" VARCHAR(20) NOT NULL DEFAULT 'membership',
+  "parts_period" VARCHAR(7) NOT NULL DEFAULT 'parts-1',
+  "parts_done" INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE learning_platform_enrolments (
@@ -866,6 +875,7 @@ CREATE TABLE learning_platform_course_unlocks (
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "membership_id" INTEGER NOT NULL REFERENCES learning_platform_memberships (id),
   "period" VARCHAR(7) NOT NULL,
+  "kind" TEXT NOT NULL DEFAULT 'credit' CHECK ("kind" IN ('credit', 'parts')),
   "recalled_at" TIMESTAMPTZ,
   UNIQUE ("person_id", "course_id", "period")
 );
@@ -1424,6 +1434,7 @@ CREATE INDEX idx_approvals_offer_id ON learning_platform_approvals ("offer_id");
 CREATE INDEX idx_approvals_course_id ON learning_platform_approvals ("course_id");
 CREATE INDEX idx_purchases_buyer_id ON learning_platform_purchases ("buyer_id");
 CREATE INDEX idx_purchases_learner_id ON learning_platform_purchases ("learner_id");
+CREATE INDEX idx_purchases_opens_for ON learning_platform_purchases ("opens_for");
 CREATE INDEX idx_purchases_offer_id ON learning_platform_purchases ("offer_id");
 CREATE INDEX idx_purchases_referral_id ON learning_platform_purchases ("referral_id");
 CREATE INDEX idx_purchases_affiliate_id ON learning_platform_purchases ("affiliate_id");
@@ -1437,6 +1448,7 @@ CREATE INDEX idx_membership_plans_parts_course_id ON learning_platform_membershi
 CREATE INDEX idx_memberships_person_id ON learning_platform_memberships ("person_id");
 CREATE INDEX idx_memberships_plan_id ON learning_platform_memberships ("plan_id");
 CREATE INDEX idx_memberships_next_plan_id ON learning_platform_memberships ("next_plan_id");
+CREATE INDEX idx_memberships_parts_course_id ON learning_platform_memberships ("parts_course_id");
 CREATE INDEX idx_enrolments_person_id ON learning_platform_enrolments ("person_id");
 CREATE INDEX idx_enrolments_course_id ON learning_platform_enrolments ("course_id");
 CREATE INDEX idx_enrolments_class_id ON learning_platform_enrolments ("class_id");
