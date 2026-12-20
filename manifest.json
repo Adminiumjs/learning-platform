@@ -219,7 +219,7 @@
     "suggests": [
       {
         "key": "forms",
-        "range": "^1.0.52",
+        "range": "^1.0.53",
         "checked": true,
         "reason": {
           "en-US": "Quizzes, application forms and course reviews",
@@ -234,7 +234,7 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.52",
+        "range": "^1.0.53",
         "checked": false,
         "reason": {
           "en-US": "Fees, company-seat invoices and credit notes",
@@ -249,7 +249,7 @@
       },
       {
         "key": "offers",
-        "range": "^1.0.52",
+        "range": "^1.0.53",
         "checked": false,
         "reason": {
           "en-US": "Discount codes and gift cards",
@@ -264,7 +264,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.52",
+        "range": "^1.0.53",
         "checked": false,
         "reason": {
           "en-US": "Instructors' and affiliates' shares, statements and payouts",
@@ -27238,11 +27238,19 @@
           "addOn": "forms",
           "table": "forms",
           "actions": [
-            "read"
+            "read",
+            "update"
           ],
           "limit": {
             "rows": {
               "read": {
+                "reach": "own",
+                "host": {
+                  "table": "assignments",
+                  "column": "form_id"
+                }
+              },
+              "update": {
                 "reach": "own",
                 "host": {
                   "table": "assignments",

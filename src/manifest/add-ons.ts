@@ -18,14 +18,15 @@
  * each is raised to the release that carries its change request (T12):
  * Earnings to 1.0.50, whose `lines` an affiliate reads (LA54, Adminium 0.4.1), then 1.0.51, whose actions let the
  * app's sample post (LA58, Adminium 0.4.2); then all to 1.0.52, the release beside Adminium 0.4.3, whose Forms lets an
- * app's role read a form's questions and published copy (LA34, the course export).
+ * app's role read a form's questions and published copy (LA34, the course export); then 1.0.53, whose Forms lets it
+ * write the builder's columns (a teacher publishes their own quiz, LA67).
  */
 import { l } from "./labels.ts";
 
-export const FORMS_RANGE = "^1.0.52";
-export const INVOICES_RANGE = "^1.0.52";
-export const OFFERS_RANGE = "^1.0.52";
-export const EARNINGS_RANGE = "^1.0.52";
+export const FORMS_RANGE = "^1.0.53";
+export const INVOICES_RANGE = "^1.0.53";
+export const OFFERS_RANGE = "^1.0.53";
+export const EARNINGS_RANGE = "^1.0.53";
 
 export const QUIZZES = "quizzes";
 export const FEES = "fees";

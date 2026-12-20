@@ -141,9 +141,11 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         const course = theirs.find((c) => c["title"] === "B1 Evenings — Term 1") ?? theirs[0]!;
         const quiz = await teacher.create("assignments", { course_id: course["id"], kind: "quiz", title: "Unit 6 check", attempts: 1, reveal: "after_hand_in" });
         await linkForm(teacher, quiz, formKey, t);
-        // (Publishing and keying it are Forms' builder's: see the gate note on a maker's update through the data API.)
+        // Published in Forms' builder and keyed, by the teacher (Forms 1.0.53 lets an app's role write the builder's columns).
+        await teacher.update("forms/forms", formKey, { state: "live", published: { definition, settings: {} } });
+        ok(await at.callers.teacher.put(`/api/v1/quiz-keys/${at.connectionId}/forms/${encodeURIComponent(formKey)}`, { key: { v: 1, questions: { qwent: { kind: "short", accepted: ["went"] } }, pass: 50 } }));
         const readBack = (await teacher.rows("forms/forms")).find((f) => str(f["id"]) === formKey)!;
-        expect(JSON.stringify(readBack["definition"])).toContain("Past of go?");
+        expect([readBack["state"], JSON.stringify(readBack["published"]).includes("Past of go?")]).toEqual(["live", true]);
         // The export carries the questions as published, never the key.
         const src = await loadCourseSource(teacher, course["id"]);
         const zip = exportZip(src, new Date().toISOString());
@@ -162,6 +164,51 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         const draft = (await owner.rows("forms/forms")).find((f) => str(f["id"]) === str(again["form_id"]))!;
         expect([draft["kind"], draft["state"], JSON.stringify(draft["definition"]).includes("Past of go?")]).toEqual(["quiz", "draft", true]);
       }, 240_000);
+      it("LA67: a quiz's maker publishes and keys it before and after linking it; another teacher may not, nor the maker someone else's quiz", async () => {
+        const managers = ok(await at.owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
+        const forms = managers.find((r) => /forms/i.test(r.name) && /manager/i.test(r.name))!;
+        const daniel = await at.port("teacher");
+        await at.owner.post(`/api/v1/users/${encodeURIComponent(daniel.me().id!)}/roles`, { roleId: forms.id });
+        const maker = await at.port("teacher");
+        // Another teacher who makes quizzes too, Tomás of Teen B2.
+        const other = await at.another("teacher-two", ["Teacher", forms.name]);
+        const owner = await at.port("owner");
+        const tomas = (await owner.rows("staff")).find((r) => r["name"] === "Tomás Reis")!;
+        await owner.update("staff", tomas["id"], { user_id: (await other.port()).me().id });
+        const otherPort = await other.port();
+        const en = (v: string) => ({ "en-US": v });
+        const definition = { v: 1, kind: "quiz", languages: ["en-US"], defaultLanguage: "en-US", title: en("Unit 7 check"), questions: [{ id: "qsee", kind: "short", label: en("Past of see?") }], ending: { kind: "words", words: en("Handed in.") } };
+        const key = { v: 1, questions: { qsee: { kind: "short", accepted: ["saw"] } }, pass: 50 };
+        const make = async (p: Awaited<ReturnType<typeof at.port>>, name: string) => str((await p.create("forms/forms", { name, slug: `${name.toLowerCase().replace(/\W+/g, "-")}-${engine}`, kind: "quiz", definition, settings: {}, updated_at: new Date().toISOString() }))["id"]);
+        const publish = (p: Awaited<ReturnType<typeof at.port>>, form: string, name = "Unit 7 check") => p.update("forms/forms", form, { name, state: "live", published: { definition, settings: {} } });
+        const keyAs = async (caller: typeof at.owner, form: string) => (await caller.put(`/api/v1/quiz-keys/${at.connectionId}/forms/${encodeURIComponent(form)}`, { key })).status;
+        // Made by Daniel, linked by nobody yet: his, as its maker, and no one else's.
+        const mine = await make(maker, "Unit 7 check");
+        await publish(maker, mine);
+        expect(await keyAs(at.callers.teacher, mine)).toBe(200);
+        await expect(publish(otherPort, mine, "Taken over")).rejects.toThrow();
+        expect(await keyAs(other.caller, mine)).not.toBe(200);
+        // Linked to a quiz of his own course: still his, and still no one else's.
+        const danielCourses = await maker.rows("courses");
+        const course = danielCourses.find((c) => c["title"] === "B1 Evenings — Term 1") ?? danielCourses[0]!;
+        const quiz = await maker.create("assignments", { course_id: course["id"], kind: "quiz", title: "Unit 7 check", attempts: 1, reveal: "after_hand_in" });
+        await linkForm(maker, quiz, mine, t);
+        await publish(maker, mine, "Unit 7 check, again");
+        expect(await keyAs(at.callers.teacher, mine)).toBe(200);
+        await expect(publish(otherPort, mine, "Taken over")).rejects.toThrow();
+        expect(await keyAs(other.caller, mine)).not.toBe(200);
+        expect((await owner.rows("forms/forms")).find((f) => str(f["id"]) === mine)!["name"]).toBe("Unit 7 check, again");
+        // Someone else's: Tomás's quiz on his own course is his to publish, never Daniel's.
+        const theirs = (await otherPort.rows("courses")).find((c) => !danielCourses.some((d) => d["id"] === c["id"]))!;
+        expect(theirs, "a course Daniel does not teach").toBeDefined();
+        const others = await make(otherPort, "Unit 8 check");
+        const theirQuiz = await otherPort.create("assignments", { course_id: theirs["id"], kind: "quiz", title: "Unit 8 check", attempts: 1, reveal: "after_hand_in" });
+        await linkForm(otherPort, theirQuiz, others, t);
+        await publish(otherPort, others, "Unit 8 check");
+        await expect(publish(maker, others, "Taken over")).rejects.toThrow();
+        expect(await keyAs(at.callers.teacher, others)).not.toBe(200);
+        expect((await owner.rows("forms/forms")).find((f) => str(f["id"]) === others)!["name"]).toBe("Unit 8 check");
+      }, 300_000);
       // LA37 is in Adminium 0.4.2 (the dashboard opens a framed app with its address's query, `AppFrame`'s `frameQuery`);
       // E5 reads Forms' `form=<key>` (QuizSettings.tsx): its walk is a browser's, not a contract's.
     });

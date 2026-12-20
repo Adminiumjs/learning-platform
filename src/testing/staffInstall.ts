@@ -27,6 +27,8 @@ export interface Tessera {
   callers: Record<StaffKey | "owner", Caller>;
   /** A fresh staff port for a person, from their surface config as the server serves it now. */
   port(who: StaffKey | "owner"): Promise<StaffPort>;
+  /** One more member of staff in the roles named. */
+  another(label: string, roleNames: string[]): Promise<{ caller: Caller; port: () => Promise<StaffPort> }>;
 }
 
 /** An add-on packed for upload: its bundle, key and version. */
@@ -92,6 +94,24 @@ async function setUp(server: Server, engine: Engine, options: { addOns?: readonl
     callers[key] = caller;
   }
 
+  // One more member of staff, in a role Adminium names (a second teacher, say): signed in, second factor set.
+  const another = async (label: string, roleNames: string[]): Promise<{ caller: Caller; port: () => Promise<StaffPort> }> => {
+    const all = ok(await owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
+    const email = `${label}.${engine}@tessera-staff.dev`;
+    const invited = ok(await owner.post<{ invite: { token: string } }>("/api/v1/users", { email, name: `${label} ${engine}`, roleIds: roleNames.map((n) => all.find((r) => r.name === n)!.id) }), 201);
+    const password = `${randomBytes(18).toString("base64url")}Aa1!`;
+    ok(await new Caller(server.base, { origin: server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
+    const caller = new Caller(server.base, { origin: server.base });
+    await caller.signInToScreens(email, password, KEY);
+    await caller.setUpSecondFactor(password);
+    return { caller, port: async () => portOf(caller) };
+  };
+  const portOf = async (caller: Caller): Promise<StaffPort> => {
+    const config = parseStaffConfig(ok(await caller.get(`/apps/${KEY}/staff/surface-config.json`)));
+    if (config === null) throw new Error("no staff config");
+    const refresh = async () => parseStaffConfig(ok(await caller.get(`/apps/${KEY}/staff/surface-config.json`)))?.csrfToken ?? null;
+    return liveStaff(config, refresh, caller.fetcher());
+  };
   const port = async (who: StaffKey | "owner"): Promise<StaffPort> => {
     const caller = callers[who];
     const config = parseStaffConfig(ok(await caller.get(`/apps/${KEY}/staff/surface-config.json`)));
@@ -111,5 +131,5 @@ async function setUp(server: Server, engine: Engine, options: { addOns?: readonl
   // T15a, T15b: the assistant signs in as Leonor Dias, B1 Evenings' assistant (E1r).
   const leonor = staffRows.find((s) => s["name"] === "Leonor Dias")!;
   await ownerPort.update("staff", leonor["id"], { user_id: (await port("assistant")).me().id });
-  return { server, owner, connectionId, callers, port };
+  return { server, owner, connectionId, callers, port, another };
 }
