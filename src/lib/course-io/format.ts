@@ -8,7 +8,10 @@
  *   - An import makes a NEW draft course and never touches one that exists; its text is re-sanitised (D47).
  *   - Files: a lesson's uploaded video, audio, captions or handout travel in the zip under `files/`, read through the
  *     staff session and sent again on import (LA33). A file whose bytes could not be read is listed under `waiting`.
- *   - Waiting: a quiz's questions live in Forms (T12, CR-FORMS).
+ *   - A quiz travels with its questions as Forms published them (Forms 1.0.52 lets an app's role read them, LA34),
+ *     never its answer key, pass mark or pools: Adminium keeps those apart and nothing exports them. Imported, the
+ *     questions come back as a draft quiz in Forms, which the school keys and publishes there. A quiz whose form this
+ *     person cannot read is named under `waiting`.
  */
 import { sanitiseMarkdown } from "./sanitise.ts";
 import { readZip, writeZip, ZipError } from "./zip.ts";
@@ -33,6 +36,14 @@ export interface CourseSource {
   prerequisites: Row[];
   rubrics: Row[];
   assignments: Row[];
+  /** The Forms rows the course's quizzes name, as this person reads them (Forms 1.0.52: their published questions). */
+  forms?: Row[];
+}
+
+/** A quiz's questions as Forms published them: its name and definition, never the key. */
+export interface QuizCopy {
+  name: string;
+  definition: Row;
 }
 
 export interface CourseFile {
@@ -43,7 +54,7 @@ export interface CourseFile {
   modules: (Row & { key: string })[];
   lessons: (Row & { key: string; module: string | null; links: { kind: string; link: string; position: number }[]; needs: string[]; files?: LessonFile[] })[];
   rubrics: (Row & { key: string })[];
-  assignments: (Row & { lesson: string | null; rubric: string | null })[];
+  assignments: (Row & { lesson: string | null; rubric: string | null; quiz?: QuizCopy })[];
   /** What this export could not carry, and why. */
   waiting: { what: "questions" | "file"; title: string; ask: "CR-FORMS" | "LA33" }[];
 }
@@ -66,6 +77,15 @@ export function fileContentPath(ref: string): string {
 }
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+/** A json column, as an engine answers it: an object, or its text. */
+const jsonOf = (v: unknown): unknown => {
+  if (typeof v !== "string") return v ?? null;
+  try {
+    return JSON.parse(v) as unknown;
+  } catch {
+    return null;
+  }
+};
 const pick = <K extends string>(r: Row, keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, r[k] ?? null])) as Record<K, unknown>;
 const byPos = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
 
@@ -104,8 +124,20 @@ export function courseFile(src: CourseSource, at: string): CourseFile {
     assignments: [...src.assignments]
       .sort((a, b) => Number(a["id"]) - Number(b["id"]))
       .map((a) => {
-        if (a["kind"] === "quiz" && a["form_id"] !== null && a["form_id"] !== undefined) waiting.push({ what: "questions", title: str(a["title"]), ask: "CR-FORMS" });
-        return { ...pick(a, ASSIGNMENT_FIELDS), lesson: a["lesson_id"] === null || a["lesson_id"] === undefined ? null : (lKey.get(str(a["lesson_id"])) ?? null), rubric: a["rubric_id"] === null || a["rubric_id"] === undefined ? null : (rKey.get(str(a["rubric_id"])) ?? null) };
+        let quiz: QuizCopy | undefined;
+        if (a["kind"] === "quiz" && a["form_id"] !== null && a["form_id"] !== undefined) {
+          const form = (src.forms ?? []).find((f) => str(f["id"]).toLowerCase() === str(a["form_id"]).toLowerCase());
+          const published = jsonOf(form?.["published"]) as { definition?: unknown } | null;
+          const definition = published?.definition ?? jsonOf(form?.["definition"]);
+          if (form !== undefined && definition !== null && typeof definition === "object") quiz = { name: str(form["name"]) || str(a["title"]), definition: definition as Row };
+          else waiting.push({ what: "questions", title: str(a["title"]), ask: "CR-FORMS" });
+        }
+        return {
+          ...pick(a, ASSIGNMENT_FIELDS),
+          lesson: a["lesson_id"] === null || a["lesson_id"] === undefined ? null : (lKey.get(str(a["lesson_id"])) ?? null),
+          rubric: a["rubric_id"] === null || a["rubric_id"] === undefined ? null : (rKey.get(str(a["rubric_id"])) ?? null),
+          ...(quiz === undefined ? {} : { quiz }),
+        };
       }),
     waiting,
   };
@@ -154,7 +186,7 @@ export interface ImportPlan {
   modules: { key: string; row: Row }[];
   lessons: { key: string; module: string | null; row: Row; links: string[]; needs: string[]; files: (LessonFile & { bytes: Uint8Array })[] }[];
   rubrics: { key: string; row: Row }[];
-  assignments: { lesson: string | null; rubric: string | null; row: Row }[];
+  assignments: { lesson: string | null; rubric: string | null; row: Row; quiz?: QuizCopy }[];
   /** What the import took out or could not bring, for the report. */
   report: { html: number; links: number; images: number; waiting: CourseFile["waiting"]; droppedLinks: number };
 }
@@ -267,8 +299,13 @@ export function planImport(bytes: Uint8Array): ImportPlan | ImportProblem {
     if (!t) return [];
     const lesson = key(a.lesson);
     const rubric = key(a.rubric);
+    // A quiz's questions as they were published: a Forms definition (kind quiz, its questions), at most 200 questions.
+    const q = (a as { quiz?: { name?: unknown; definition?: unknown } }).quiz;
+    const def = q?.definition as { kind?: unknown; questions?: unknown } | undefined;
+    const quiz = q !== undefined && def !== undefined && def !== null && typeof def === "object" && def.kind === "quiz" && Array.isArray(def.questions) && def.questions.length <= 200 ? { name: asText(q.name, 140) ?? t, definition: def as Row } : undefined;
     return [
       {
+        ...(quiz === undefined ? {} : { quiz }),
         lesson: lesson !== null && lessonKeys.has(lesson) ? lesson : null,
         rubric: rubric !== null && rubricKeys.has(rubric) ? rubric : null,
         row: { kind: oneOf(a["kind"], ["quiz", "work", "peer"], "work"), title: t, instructions: md(a["instructions"], 20000), points: asNum(a["points"], 0, 10000), attempts: asInt(a["attempts"], 1, 100) ?? 1, minutes: asInt(a["minutes"], 1, 1440), pool_draw: asInt(a["pool_draw"], 1, 500), reveal: oneOf(a["reveal"], ["after_close", "after_hand_in", "never"], "after_close"), peer_count: asInt(a["peer_count"], 1, 5), late_allowed: asBool(a["late_allowed"]) },
@@ -280,6 +317,8 @@ export function planImport(bytes: Uint8Array): ImportPlan | ImportProblem {
 
 export interface Writer {
   create(ref: string, values: Row): Promise<Row>;
+  /** Make a draft quiz in Forms with these questions (a Forms manager may); answers its key, or null where not allowed. */
+  quiz?(copy: QuizCopy, slug: string): Promise<string | null>;
   /** Send a file for a file column (LA33); answers the ref the row holds. */
   upload?(file: Blob, target: { table: string; column: string; filename: string }): Promise<string>;
 }
@@ -305,6 +344,11 @@ export async function writeImport(w: Writer, plan: ImportPlan, suffix: string): 
   for (const l of plan.lessons) for (const n of l.needs) await w.create("lesson_prerequisites", { course_id: cid, lesson_id: lIds.get(l.key), needs_lesson_id: lIds.get(n) });
   const rIds = new Map<string, unknown>();
   for (const r of plan.rubrics) rIds.set(r.key, (await w.create("rubrics", { ...r.row, course_id: cid }))["id"]);
-  for (const a of plan.assignments) await w.create("assignments", { ...a.row, course_id: cid, lesson_id: a.lesson === null ? null : (lIds.get(a.lesson) ?? null), rubric_id: a.rubric === null ? null : (rIds.get(a.rubric) ?? null) });
+  for (const [i, a] of plan.assignments.entries()) {
+    // A quiz's questions back in Forms as a draft (the school keys and publishes it there), linked to the new quiz.
+    const form = a.quiz === undefined || w.quiz === undefined ? null : await w.quiz(a.quiz, `${str(course["id"])}-quiz-${String(i + 1)}`).catch(() => null);
+    await w.create("assignments", { ...a.row, course_id: cid, lesson_id: a.lesson === null ? null : (lIds.get(a.lesson) ?? null), rubric_id: a.rubric === null ? null : (rIds.get(a.rubric) ?? null), ...(form === null ? {} : { form_id: form }) });
+    if (a.quiz !== undefined && form === null) plan.report.waiting.push({ what: "questions", title: str(a.row["title"]), ask: "CR-FORMS" });
+  }
   return course;
 }

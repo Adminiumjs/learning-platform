@@ -1,7 +1,7 @@
 /**
  * E5 AND THE FORMS ADD-ON ON A BUILT ADMINIUM (plan 92 T15a): a quiz's host row links a Forms row by its uuid key
  * (`assignments.form_id` is text, F1), and the teacher is given Forms' page while Forms is here (`page:@forms:view`,
- * `roles.addOnPages`). A teacher linking a quiz they just made waits on LA34 and on the dashboard carrying `form=` into
+ * `roles.addOnPages`). A teacher who makes quizzes in Forms links one and exports its questions (LA34, Forms 1.0.52); the dashboard carries `form=` into
  * the app's frame (`todo`s below).
  *
  * Runs where `contract.test.ts` runs, with the Forms add-on built (`testing/addOns.ts`); four ports from
@@ -11,6 +11,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
 import { linkForm, loadQuiz } from "../screens/staff/QuizSettings.tsx";
+import { loadCourseSource, quizWriter } from "../screens/staff/CourseIO.tsx";
+import { courseFile, exportZip, planImport, writeImport } from "../lib/course-io/format.ts";
 import { FORMS_ADD_ON, formsMissing, packAddOn } from "../testing/addOns.ts";
 import { ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -115,9 +117,51 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         const scored = await aylin.port.handInAttempt(go.attempt.id);
         expect([scored.state, scored.score, scored.scoreOf]).toEqual(["scored", 3, 3]);
       }, 240_000);
-      it.todo(
-        "LA34: the teacher makes a quiz in Forms and links it: Adminium gives a quiz's maker its reach (0.4.0-rc.18), but Forms 1.0.51 lets an app's role only read its forms (`appGrants`: read, eight columns), so no teacher makes or changes one through the app",
-      );
+      it("LA34: a teacher who makes quizzes in Forms links one to their course's quiz, reads its questions through the app, and exports them without the key; an import brings them back as a draft quiz", async () => {
+        // The teacher holds Forms' own manager role beside the app's: they make the quiz in Forms' builder.
+        const teacherPort = await at.port("teacher");
+        const role = ok(await at.owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles.find((r) => /forms/i.test(r.name) && /manager/i.test(r.name))!;
+        expect(role, "Forms' manager role").toBeDefined();
+        ok(await at.owner.post(`/api/v1/users/${encodeURIComponent(teacherPort.me().id!)}/roles`, { roleId: role.id }));
+        const teacher = await at.port("teacher");
+        const en = (v: string) => ({ "en-US": v });
+        const definition = {
+          v: 1,
+          kind: "quiz",
+          languages: ["en-US"],
+          defaultLanguage: "en-US",
+          title: en("Unit 6 check"),
+          questions: [{ id: "qwent", kind: "short", label: en("Past of go?") }],
+          ending: { kind: "words", words: en("Handed in.") },
+        };
+        const made = await teacher.create("forms/forms", { name: "Unit 6 check", slug: `unit-6-check-${engine}`, kind: "quiz", definition, settings: {}, updated_at: new Date().toISOString() });
+        const formKey = str(made["id"]);
+        // Back on E5 with `form=`: the teacher links it to a quiz of their own course; linked, it is in their reach.
+        const theirs = await teacher.rows("courses");
+        const course = theirs.find((c) => c["title"] === "B1 Evenings — Term 1") ?? theirs[0]!;
+        const quiz = await teacher.create("assignments", { course_id: course["id"], kind: "quiz", title: "Unit 6 check", attempts: 1, reveal: "after_hand_in" });
+        await linkForm(teacher, quiz, formKey, t);
+        // (Publishing and keying it are Forms' builder's: see the gate note on a maker's update through the data API.)
+        const readBack = (await teacher.rows("forms/forms")).find((f) => str(f["id"]) === formKey)!;
+        expect(JSON.stringify(readBack["definition"])).toContain("Past of go?");
+        // The export carries the questions as published, never the key.
+        const src = await loadCourseSource(teacher, course["id"]);
+        const zip = exportZip(src, new Date().toISOString());
+        const file = courseFile(src, new Date().toISOString());
+        const carried = file.assignments.find((a) => a["title"] === "Unit 6 check")!;
+        expect(JSON.stringify(carried.quiz?.definition)).toContain("Past of go?");
+        // Nothing of an answer travels: the form's rows hold none, and the key is Adminium's alone.
+        expect(JSON.stringify(file)).not.toMatch(/"(accepted|right|pass)"/);
+        expect(file.waiting.some((w) => w.title === "Unit 6 check")).toBe(false);
+        // Imported by the owner: a new draft course whose quiz names a new draft quiz in Forms with those questions.
+        const owner = await at.port("owner");
+        const plan = planImport(zip);
+        if (typeof plan === "string") throw new Error(plan);
+        const copy = await writeImport({ create: (ref, values) => owner.create(ref, values), quiz: quizWriter(owner) }, plan, " (copy)");
+        const again = (await owner.rows("assignments")).find((a) => str(a["course_id"]) === str(copy["id"]) && a["title"] === "Unit 6 check")!;
+        const draft = (await owner.rows("forms/forms")).find((f) => str(f["id"]) === str(again["form_id"]))!;
+        expect([draft["kind"], draft["state"], JSON.stringify(draft["definition"]).includes("Past of go?")]).toEqual(["quiz", "draft", true]);
+      }, 240_000);
       // LA37 is in Adminium 0.4.2 (the dashboard opens a framed app with its address's query, `AppFrame`'s `frameQuery`);
       // E5 reads Forms' `form=<key>` (QuizSettings.tsx): its walk is a browser's, not a contract's.
     });

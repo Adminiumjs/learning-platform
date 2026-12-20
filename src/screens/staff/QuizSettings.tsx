@@ -69,7 +69,7 @@ export const openNow = (port: StaffPort, assignment: Row, now: string) => port.u
 /** A student's extra time, on their class place (0 takes it away). */
 export const setExtraTime = (port: StaffPort, member: Row, percent: number) => port.update("class_members", member["id"], { extra_time: percent === 0 ? null : percent });
 
-/** Link the quiz Forms made (CR-FORMS-3's `form=<key>`) to the lesson's host row. A teacher's new quiz waits on LA34. */
+/** Link the quiz Forms made (CR-FORMS-3's `form=<key>`) to the lesson's host row: a teacher's own new quiz (LA34). */
 export async function linkForm(port: StaffPort, assignment: Row, key: string, t: T): Promise<Row> {
   if (!isFormKey(key)) throw new Error(t("e5.badKey"));
   return port.update("assignments", assignment["id"], { form_id: key.toLowerCase() });

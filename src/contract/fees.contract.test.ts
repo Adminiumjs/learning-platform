@@ -82,6 +82,29 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         expect(cents((await finance.rows("fee_invoices")).find((i: Row) => i["id"] === invoice["id"])!["balance"])).toBe(0);
       }, 180_000);
 
+      it("LA61: an invoice's reminders follow its own ladder; LA62: the invoice-sent mail is the one that carries the invoice", async () => {
+        const finance = await at.port("finance");
+        const owner = await at.port("owner");
+        const student = (await finance.rows("people")).find((p) => p["minor"] !== true && typeof p["email"] === "string")!;
+        const invoice = await finance.create("fee_invoices", { title: "Ladder check", buyer_id: student["id"], student_id: student["id"], ladder: "firm", terms: "net7" });
+        await finance.create("fee_invoice_lines", { document_id: invoice["id"], position: 1, description: "Ladder check", qty: 1, rate: 50 });
+        await finance.update("fee_invoices", invoice["id"] as string, { status: "sent" });
+        const sent = (await finance.rows("fee_invoices")).find((i) => i["id"] === invoice["id"])!;
+        const dueOn = str(sent["due_on"]).slice(0, 10);
+        // Invoices' firm ladder is 1, 7 and 21 days after the due day.
+        const plus = (days: number) => new Date(Date.parse(`${dueOn}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+        let rungs: Row[] = [];
+        for (let n = 0; n < 40 && rungs.length < 3; n += 1) {
+          rungs = (await owner.rows("outbox")).filter((m) => str(m["invoice_id"]) === str(invoice["id"]) && /^invoice-rung-/.test(str(m["kind"])));
+          if (rungs.length < 3) await new Promise((r) => setTimeout(r, 250));
+        }
+        const dayOf = (kind: string) => str(rungs.find((m) => m["kind"] === kind)?.["due_at"]).slice(0, 10);
+        expect([dayOf("invoice-rung-1"), dayOf("invoice-rung-2"), dayOf("invoice-rung-3")]).toEqual([plus(1), plus(7), plus(21)]);
+        expect(rungs.every((m) => m["status"] === "held")).toBe(true);
+        const mail = (await owner.rows("outbox")).find((m) => str(m["invoice_id"]) === str(invoice["id"]) && m["kind"] === "invoice-sent");
+        expect(mail, "the invoice-sent message").toBeDefined();
+      }, 180_000);
+
       it("D38: a fee that pauses access closes Leo's class past its due day and opens it the moment it is paid; his progress is kept; Carla, who pays, reads why", async () => {
         const owner = await at.port("owner");
         const finance = await at.port("finance");

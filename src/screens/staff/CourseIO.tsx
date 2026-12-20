@@ -8,7 +8,7 @@
 import { useId, useRef, useState } from "react";
 
 import { useI18n, type T } from "../../i18n/index.tsx";
-import { exportZip, fileContentPath, planImport, writeImport, type CourseSource, type ImportPlan, type ImportProblem } from "../../lib/course-io/format.ts";
+import { exportZip, fileContentPath, planImport, writeImport, type CourseSource, type ImportPlan, type ImportProblem, type QuizCopy } from "../../lib/course-io/format.ts";
 import { Btn, Note } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
@@ -35,7 +35,21 @@ export async function loadCourseSource(port: StaffPort, courseId: unknown): Prom
   const [courses, modules, lessons, media, prerequisites, rubrics, assignments] = await Promise.all(["courses", "modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments"].map((r) => port.rows(r)));
   const course = courses!.find((c) => str(c["id"]) === str(courseId));
   if (course === undefined) throw new Error(`no course ${str(courseId)}`);
-  return { course, modules: of(modules!, courseId), lessons: of(lessons!, courseId), media: of(media!, courseId), prerequisites: of(prerequisites!, courseId), rubrics: of(rubrics!, courseId), assignments: of(assignments!, courseId) };
+  // The quizzes' questions, from Forms as this person reads them (its published copy; never the key, LA34).
+  const forms = port.addOns().includes("forms") && port.me().can("forms/forms", "read") ? await port.rows("forms/forms").catch(() => [] as Row[]) : [];
+  return { course, modules: of(modules!, courseId), lessons: of(lessons!, courseId), media: of(media!, courseId), prerequisites: of(prerequisites!, courseId), rubrics: of(rubrics!, courseId), assignments: of(assignments!, courseId), forms };
+}
+
+/**
+ * An imported quiz's questions back in Forms (a Forms manager may make one): a draft quiz, which the school keys and
+ * publishes in Forms' builder. Undefined for somebody who may not, whose import names the quiz as waiting.
+ */
+export function quizWriter(port: StaffPort): ((copy: QuizCopy, slug: string) => Promise<string | null>) | undefined {
+  if (!port.addOns().includes("forms") || !port.me().can("forms/forms", "create")) return undefined;
+  return async (copy, slug) => {
+    const made = await port.create("forms/forms", { name: copy.name, slug: `${slug}-${Math.random().toString(36).slice(2, 8)}`, kind: "quiz", definition: copy.definition, settings: {}, updated_at: new Date().toISOString() });
+    return made["id"] === undefined ? null : str(made["id"]);
+  };
 }
 
 /** The file name of an export: the title, plain, and the day. */
@@ -89,7 +103,7 @@ export function CourseIO({ port, courseId, now }: { port: StaffPort; courseId: u
       .then(async (buf) => {
         const plan = planImport(new Uint8Array(buf));
         if (typeof plan === "string") throw new Error(problemWords(plan, t));
-        const course = await writeImport({ create: (ref, values) => port.create(ref, values), upload: (blob, target) => port.upload(blob, target) }, plan, t("io.suffix"));
+        const course = await writeImport({ create: (ref, values) => port.create(ref, values), upload: (blob, target) => port.upload(blob, target), quiz: quizWriter(port) }, plan, t("io.suffix"));
         setReport({ title: str(course["title"]), lines: reportLines(plan, t) });
         say(t("io.imported"));
       })

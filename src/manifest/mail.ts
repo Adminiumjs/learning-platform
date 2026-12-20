@@ -173,22 +173,21 @@ const MEMBER_PRODUCERS = [
 /**
  * The Invoices shape's mails, as the shape's outbox writes them (`invoices/invoice@3`), each to whom the invoice bills:
  * the invoice when it is sent, three reminders held for finance to approve or skip (a later one overtakes an earlier,
- * paying or voiding drops them), and a receipt for each payment. In the Fees part, as the tables are. The printed
- * invoice is not attached: a template is in every install, and its link to the invoice only in one with Invoices.
+ * paying or voiding drops them), and a receipt for each payment. In the Fees part, as the tables are. The invoice-sent
+ * mail carries the printed invoice through the outbox's link to it, a link of the part (Adminium 0.4.3,
+ * `emailTemplates.attachInPart`, LA62).
  */
 const BILLED = { table: "fee_invoices", from: "id", to: "buyer_id" };
 const SENT = onMove("fee_invoices", "status", "sent");
-const STANDARD_LADDER = [3, 14, 30];
 const rung = (index: number) => ({
   module: "fees",
   kind: `invoice-rung-${String(index + 1)}` as const,
   link: col("invoice"),
   ...SENT,
   hold: true,
-  // Invoices' standard ladder. Its `ladders` setting can't be read here: Adminium 0.4.2's outbox check wants Invoices
-  // required by the whole app for a producer to read one of its settings, and passes over the producer's part (the
-  // tables' rules don't). So an invoice's own `ladder` picks nothing yet.
-  due: { date: "due_on", days: STANDARD_LADDER[index]!, at: "09:00" },
+  // The days after the due day by the invoice's own ladder (gentle, standard, firm), Invoices' setting: read by a
+  // producer of the Fees part, whose feature needs Invoices (Adminium 0.4.3, `outbox.settingInPart`, LA61).
+  due: { date: "due_on", days: { setting: { addOn: "invoices", setting: "ladders" }, byColumn: "ladder", index }, at: "09:00" },
   supersede: "rungs",
   dropWhen: [
     { column: "balance", lte: 0, reason: "paid" },

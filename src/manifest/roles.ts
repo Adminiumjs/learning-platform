@@ -258,7 +258,8 @@ const EARNINGS_OWN = [
 
 /** A teacher's reach into Forms: through the assignments of their own courses that link a form (`host`). */
 const QUIZ_HOST = { table: "assignments", column: "form_id" };
-// Forms lets an app's role read its forms (eight columns, `appGrants`), never make or change one: LA34 waits on that.
+// Forms lets an app's role read its forms with their questions and published copy (Forms 1.0.52, LA34), never make or
+// change one: a teacher who makes quizzes holds Forms' own manager role beside this one.
 const FORMS_QUIZZES = [
   { addOn: "forms", table: "forms", actions: ["read"], limit: { rows: { read: { reach: "own", host: QUIZ_HOST } } } },
   { addOn: "forms", table: "answers", actions: ["read"], limit: { rows: { read: { reach: "own", host: { ...QUIZ_HOST, via: "form_id" } } } } },

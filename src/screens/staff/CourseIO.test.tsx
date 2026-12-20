@@ -93,7 +93,21 @@ describe("a lesson's files (LA33)", () => {
     if (typeof plan === "string") throw new Error(plan);
     expect(plan.report.waiting).toEqual([{ what: "file", title: "L: fil_x", ask: "LA33" }]);
   });
-  it.todo(
-    "a quiz's questions travel in the zip: Forms 1.0.51 lets an app's role read none of a form's questions (`appGrants` leaves out `definition` and `published`), so the export names the quiz and waits on that (the key never travels)",
-  );
+  it("a quiz's questions travel in the zip as Forms published them (LA34, Forms 1.0.52), and come back as a draft quiz; a quiz this person can't read waits", async () => {
+    const definition = { v: 1, kind: "quiz", languages: ["en-US"], defaultLanguage: "en-US", title: { "en-US": "Check" }, questions: [{ id: "qa", kind: "short", label: { "en-US": "Past of go?" } }] };
+    const form = { id: "4a7d2c91-3b6e-4f0a-9c58-2e1b7d3f6a40", name: "Check", kind: "quiz", definition: { ...definition, questions: [] }, published: { definition, settings: {} } };
+    const quiz = { id: 3, kind: "quiz", title: "Check", form_id: form.id, attempts: 1 };
+    const other = { id: 4, kind: "quiz", title: "Hidden", form_id: "9b1f0a3d-5e7c-4b21-8c6f-1c2b0e4d5a7c", attempts: 1 };
+    const src = { course: { title: "C" }, modules: [], lessons: [], media: [], prerequisites: [], rubrics: [], assignments: [quiz, other], forms: [form] };
+    const f = courseFile(src, AT);
+    expect(f.assignments[0]!.quiz).toEqual({ name: "Check", definition });
+    expect(f.waiting).toEqual([{ what: "questions", title: "Hidden", ask: "CR-FORMS" }]);
+    const plan = planImport(exportZip(src, AT));
+    if (typeof plan === "string") throw new Error(plan);
+    const made: [string, Record<string, unknown>][] = [];
+    const quizzes: string[] = [];
+    await writeImport({ create: async (ref, values) => (made.push([ref, values]), { id: made.length }), quiz: async (copy) => (quizzes.push(JSON.stringify(copy.definition)), "f-new") }, plan, " (copy)");
+    expect(quizzes).toEqual([JSON.stringify(definition)]);
+    expect(made.filter(([ref]) => ref === "assignments").map(([, v]) => [v["title"], v["form_id"] ?? null])).toEqual([["Check", "f-new"], ["Hidden", null]]);
+  });
 });

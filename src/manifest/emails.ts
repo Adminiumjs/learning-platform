@@ -255,6 +255,9 @@ function footer(kind: MailKind, w: MailWords): string {
   return `{{practice.school_name}} · {{practice.address}}\n${fillMarks(why, kind)}`;
 }
 
+/** The invoice goes with the mail that sends it (the Invoices shape's printed invoice, LA62). */
+const ATTACH: Partial<Record<MailKind, unknown>> = { "invoice-sent": { kind: "invoice", link: "invoice" } };
+
 function content(kind: MailKind, w: MailWords) {
   const k = w[kind] as { subject: string; preview: string };
   return { subject: fillMarks(k.subject, kind), preheader: fillMarks(k.preview, kind), blocks: blocks(kind, w), footer: footer(kind, w) };
@@ -265,6 +268,7 @@ export function emailTemplates() {
   return KINDS.map((kind) => ({
     key: templateKey(kind),
     name: kind,
+    ...(ATTACH[kind] === undefined ? {} : { attach: ATTACH[kind] }),
     locales: Object.fromEntries(LOCALES.map((tag: Tag) => [tag, content(kind, MAIL_WORDS[tag])])),
   }));
 }

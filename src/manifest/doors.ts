@@ -356,7 +356,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   E5.t("Students in its classes", "class_members", "read", ["teacher", "head"]),
   E5.t("Extra time", "class_members", "update", ["teacher", "head"]),
   E5.engine("The questions and key in Forms (CR-FORMS-3)", "Forms add-on page", "page:@forms:view"),
-  E5.waits("Link a teacher's new quiz (form=)", "LA34"),
+  E5.t("Link a teacher's new quiz (form=)", "assignments", "update", ["teacher", "head"]),
 
   // T15a E7: the live panel beside the call; marks by the class's staff, the code and what opens now by its teachers.
   E7.t("The session", "sessions"),
@@ -372,7 +372,7 @@ export const STAFF_DOORS: StaffDoor[] = [
 ];
 
 /**
- * Why a staff door waits. T15a: `LA34` a teacher makes the quiz they link (Forms lets an app's role only read its forms).
- * LA37 is in 0.4.2: the dashboard opens a framed app with its address's query, so E5 reads Forms' `form=<key>`.
+ * Why a staff door waits: none now. LA34 is Forms 1.0.52's (a teacher who holds Forms' own manager role makes the quiz
+ * and the app's role reads its questions), LA37 Adminium 0.4.2's (E5 reads Forms' `form=<key>`).
  */
-export const STAFF_WAIT_REASONS = ["LA34"];
+export const STAFF_WAIT_REASONS: string[] = [];

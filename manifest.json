@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.2",
+    "minAdminiumVersion": "0.4.3",
     "engines": [
       "sqlite",
       "postgres",
@@ -219,7 +219,7 @@
     "suggests": [
       {
         "key": "forms",
-        "range": "^1.0.49",
+        "range": "^1.0.52",
         "checked": true,
         "reason": {
           "en-US": "Quizzes, application forms and course reviews",
@@ -234,7 +234,7 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.49",
+        "range": "^1.0.52",
         "checked": false,
         "reason": {
           "en-US": "Fees, company-seat invoices and credit notes",
@@ -249,7 +249,7 @@
       },
       {
         "key": "offers",
-        "range": "^1.0.49",
+        "range": "^1.0.52",
         "checked": false,
         "reason": {
           "en-US": "Discount codes and gift cards",
@@ -264,7 +264,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.51",
+        "range": "^1.0.52",
         "checked": false,
         "reason": {
           "en-US": "Instructors' and affiliates' shares, statements and payouts",
@@ -33168,7 +33168,14 @@
         "hold": true,
         "due": {
           "date": "due_on",
-          "days": 3,
+          "days": {
+            "setting": {
+              "addOn": "invoices",
+              "setting": "ladders"
+            },
+            "byColumn": "ladder",
+            "index": 0
+          },
           "at": "09:00"
         },
         "supersede": "rungs",
@@ -33207,7 +33214,14 @@
         "hold": true,
         "due": {
           "date": "due_on",
-          "days": 14,
+          "days": {
+            "setting": {
+              "addOn": "invoices",
+              "setting": "ladders"
+            },
+            "byColumn": "ladder",
+            "index": 1
+          },
           "at": "09:00"
         },
         "supersede": "rungs",
@@ -33246,7 +33260,14 @@
         "hold": true,
         "due": {
           "date": "due_on",
-          "days": 30,
+          "days": {
+            "setting": {
+              "addOn": "invoices",
+              "setting": "ladders"
+            },
+            "byColumn": "ladder",
+            "index": 2
+          },
           "at": "09:00"
         },
         "supersede": "rungs",
@@ -45163,6 +45184,10 @@
     {
       "key": "learning-platform-invoice-sent",
       "name": "invoice-sent",
+      "attach": {
+        "kind": "invoice",
+        "link": "invoice"
+      },
       "locales": {
         "en-US": {
           "subject": "Invoice {{invoice.number}} from {{practice.school_name}}",

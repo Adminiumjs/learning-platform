@@ -17,14 +17,15 @@
  * Ranges are the add-ons' release beside Adminium 0.4.0 (1.0.49, 2026-12-19);
  * each is raised to the release that carries its change request (T12):
  * Earnings to 1.0.50, whose `lines` an affiliate reads (LA54, Adminium 0.4.1), then 1.0.51, whose actions let the
- * app's sample post (LA58, Adminium 0.4.2).
+ * app's sample post (LA58, Adminium 0.4.2); then all to 1.0.52, the release beside Adminium 0.4.3, whose Forms lets an
+ * app's role read a form's questions and published copy (LA34, the course export).
  */
 import { l } from "./labels.ts";
 
-export const FORMS_RANGE = "^1.0.49";
-export const INVOICES_RANGE = "^1.0.49";
-export const OFFERS_RANGE = "^1.0.49";
-export const EARNINGS_RANGE = "^1.0.51";
+export const FORMS_RANGE = "^1.0.52";
+export const INVOICES_RANGE = "^1.0.52";
+export const OFFERS_RANGE = "^1.0.52";
+export const EARNINGS_RANGE = "^1.0.52";
 
 export const QUIZZES = "quizzes";
 export const FEES = "fees";
