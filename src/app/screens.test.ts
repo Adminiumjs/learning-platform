@@ -13,9 +13,9 @@ describe("screens and their doors", () => {
     for (const view of customerViews) expect(SCREEN_DOORS[view], view).toBeDefined();
     for (const names of Object.values(SCREEN_DOORS)) for (const name of names) expect(DOORS.some((d) => d.name === name), name).toBe(true);
   });
-  it("the fidelity audit: every one of the 86 doors is placed on a screen or a part of one", () => {
+  it("the fidelity audit: every one of the 87 doors is placed on a screen or a part of one", () => {
     const placed = new Set([...Object.values(SCREEN_DOORS).flat(), ...Object.values(SCREEN_PARTS).flatMap((p) => Object.values(p ?? {}))]);
-    expect(DOORS).toHaveLength(86);
+    expect(DOORS).toHaveLength(87);
     expect(DOORS.filter((d) => !placed.has(d.name)).map((d) => d.name)).toEqual([]);
   });
   it("no door is claimed by two screens", () => {
@@ -48,15 +48,13 @@ describe("screens and their doors", () => {
     const identity = (buildManifest() as { publicAccess: { table: string; claim?: { remember?: { days: number; idleDays: number; setting?: unknown } } }[] }).publicAccess.find((e) => e.table === "people" && e.claim !== undefined)!;
     expect(identity.claim!.remember).toMatchObject({ days: 30, idleDays: 7, setting: { days: { table: "settings", column: "keep_signed_in_days" }, idleDays: { table: "settings", column: "idle_days" } } });
   });
-  it("S4 is served (Adminium's memberships); S5's waiting list (LA24), free and credit ways (LA36) are; buying waits", () => {
+  it("S4 is served (Adminium's memberships); S5 buys online (the purchase door), asks a guardian, the waiting list (LA24), free, credit (LA36) and membership (LA60) ways; parts wait", () => {
     expect(offered("membership", "public")).toBe(true);
-    for (const part of ["waiting", "free", "credit"]) expect(partOffered("enrol", part, "public"), part).toBe(true);
-    for (const part of ["checkout", "guardian"]) expect(partOffered("enrol", part, "public"), part).toBe(false);
-    for (const part of ["checkout", "free", "credit", "guardian", "waiting"]) expect(partOffered("enrol", part, "sample"), part).toBe(true);
+    for (const part of ["checkout", "guardian", "waiting", "free", "credit", "membership"]) expect(partOffered("enrol", part, "public"), part).toBe(true);
+    expect(partOffered("enrol", "parts", "public")).toBe(false);
+    for (const part of ["checkout", "parts", "free", "credit", "guardian", "waiting", "membership"]) expect(partOffered("enrol", part, "sample"), part).toBe(true);
     expect(waitsOf("enrol")).toEqual([]);
   });
-  it.todo("S5 buys, in parts or a bundle, on a connected build once the purchase door lands (`checkout`: a purchase as a payable; LA16's evidence is in)");
-  it.todo("S5 asks a minor's guardian to approve and pay once the purchase door lands (`checkout`; LA10's approvals entry is in)");
   it("S7's week, S15 and S16 are offered on a connected build (LA1: a class's sessions; LA20: the code), and S15's calendar link (LA7)", () => {
     for (const v of ["day", "learning", "schedule", "live"] as const) expect([offered(v, "public"), offered(v, "sample")], v).toEqual([true, true]);
     expect(partOffered("day", "week", "public")).toBe(true);

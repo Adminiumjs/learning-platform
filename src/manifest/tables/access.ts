@@ -59,6 +59,12 @@ export const ENROLMENTS: Table = table(
     choice("way", "Way in", WAYS),
     // The purchase, seat or approval the enrolment came from, when it came from one.
     fk("purchase_id", "purchases", "Purchase", true),
+    // A bought course stays open while its purchase is paid (or being paid in parts): refunded, withdrawn or disputed,
+    // the course closes, its progress kept. One with no purchase is open by its own state.
+    text("purchase_state", 20, "Purchase status", { ...opt, rules: { copy: { via: "purchase_id", from: "state", mode: "always", follow: true } } }),
+    int("purchase_open", "Purchase holds", {
+      rules: { formula: { if: [{ or: [{ isNull: "purchase_id" }, { eq: ["purchase_state", "paid"] }, { eq: ["purchase_state", "part_paid"] }] }, 1, 0] } },
+    }),
     fk("seat_holder_id", "seat_holders", "Seat", true),
     // The membership whose plan opened it (LA60): written by Adminium's enrol door, never by a browser; the course
     // stays open only while that membership is current, and ending it closes the course (progress kept).

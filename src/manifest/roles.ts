@@ -352,6 +352,8 @@ const WRITTEN_ROLES = [
       ...CONTACT_PII.map(pii),
       // How an instructor or an affiliate is paid (D58).
       pii("staff"),
+      // A purchase's payer (the pay page's address): finance records a payment or a refund on it by hand (D4).
+      pii("purchases"),
       // A refund given outside of a member's period is recorded on the period (Payments' record-refund, LA55): it
       // needs the period's address and the right to change the record; every column of a period is Adminium's, so the
       // right changes none of them.

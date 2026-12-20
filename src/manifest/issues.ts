@@ -64,4 +64,41 @@ export const ISSUES = [
       plan_label: { from: "plan_label" },
     },
   },
+  // A course bought and paid (S5, the purchase door; or a payment the office records): its enrolment, the learner's
+  // (the buyer's when bought on the school's pages), made when the purchase moves to paid. A bundle opens through its
+  // purchase (gates).
+  ...[
+    { key: "paid-course", for: 0, person: "buyer_id" },
+    { key: "paid-course-for", for: 1, person: "learner_id" },
+  ].map((one) => ({
+    key: one.key,
+    when: { table: "purchases", column: "state", to: ["paid"] },
+    where: [
+      { column: "for_other", in: [one.for] },
+      { column: "offer_id.bundle", in: [false] },
+    ],
+    make: "enrolments",
+    link: "purchase_id",
+    values: {
+      person_id: { from: one.person },
+      course_id: { from: "course_id" },
+      way: { from: "opens_way" },
+      written_by: { from: "opens_by" },
+      starts_at: { from: "paid_at" },
+    },
+  })),
+  // A guardian's yes to a minor's purchase (D39, LA10): the guardian's purchase for the student, which they then pay
+  // on the pay page from their own session; paid, it opens the course for the student.
+  {
+    key: "approved-purchase",
+    when: { table: "approvals", column: "state", to: ["approved"] },
+    make: "purchases",
+    link: "approval_id",
+    values: {
+      buyer_id: { from: "guardian_id" },
+      learner_id: { from: "student_id" },
+      offer_id: { from: "offer_id" },
+      start_now_at: { from: "start_now_at" },
+    },
+  },
 ];

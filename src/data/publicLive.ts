@@ -75,6 +75,7 @@ export type LiveDoors = Pick<
   | "wardWeek"
   | "sendAbsence"
   | "answerApproval"
+  | "guardian"
   | "team"
   | "inviteSeat"
   | "removeSeat"
@@ -248,13 +249,28 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
       await r.send("POST", `/public/records/${ref}`, { values: { from_on: on, to_on: on, reason, ...(note.trim() === "" ? {} : { note: note.trim() }) } }, { "x-adminium-public-for": studentId });
       return { sentAt: new Date(now()).toISOString(), to: null };
     },
-    // D39: a guardian's yes or no to a minor's purchase; paying is the checkout's (LA16), so nothing to pay here yet.
+    // The guardian a minor asks to approve a purchase (S5, D39): one whose link to them is active and reaches them.
+    guardian: async () => {
+      if (raw === null) return null;
+      const link = (await links(raw).catch(() => ({ following: [], followedBy: [] }))).followedBy.find((l) => l.reaches);
+      return link === undefined ? null : { name: link.person.name ?? "" };
+    },
+    // D39: a guardian's yes or no to a minor's purchase. A yes makes the guardian's purchase for the student
+    // (Adminium's, `issues.ts`): they pay it on the pay page, from their own session, and the course opens when paid.
     answerApproval: async (approvalId, approve) => {
       const r = need(raw, ["LA10"]);
       const ref = await r.ref("approvals", "update");
       const student = (await links(r)).following.find((l) => l.reaches)?.person.key;
       if (student === undefined) throw new DoorError(403, "PUBLIC_NOT_GUARDIAN", "No active link.");
       await r.send("PATCH", `/public/records/${ref}/${encodeURIComponent(approvalId)}`, { values: { state: approve ? "approved" : "refused" } }, { "x-adminium-public-for": student });
+      if (!approve) return null;
+      // The purchase is made after the save: asked for a little while, then paid on the pay page.
+      for (let tries = 0; tries < 20; tries += 1) {
+        const made = (await rows(client, "purchases")).find((p) => id(p["approval_id"]) === approvalId);
+        // Not payable online right now (payments off): approved all the same; the school takes the payment another way.
+        if (made !== undefined) return client.payments.start(await r.ref("purchases", "read"), id(made["id"])).then((started) => started.payUrl, () => null);
+        await new Promise((done) => setTimeout(done, 500));
+      }
       return null;
     },
 

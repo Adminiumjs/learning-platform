@@ -295,6 +295,16 @@ export const PUBLIC_ACCESS = [
     level: "verified",
     guardian: { writes: ["PATCH"], stamp: "guardian_id", only: true },
   },
+  // A minor asks a guardian to approve an offer (S5): the ask is theirs, waiting; only a guardian answers it (above).
+  {
+    table: "approvals",
+    name: "ask",
+    methods: ["POST"],
+    select: ["id", "offer_id", "state", "created_at"],
+    writable: ["offer_id", "asked_guardian_id"],
+    claimedBy: { table: "people", column: "student_id" },
+    level: "verified",
+  },
 
   // ── company seats (S21; LA6) ──────────────────────────────────────────────
   { table: "seats", methods: ["GET"], select: ["id", "offer_id", "company", "count", "state", "opened_at"], claimedBy: { table: "people", column: "buyer_id" }, level: "verified" },
@@ -321,12 +331,27 @@ export const PUBLIC_ACCESS = [
   },
 
   // ── money (S5, S20) ────────────────────────────────────────────────────────
+  // The purchase door (S5): the learner buys an offer on sale, paid on the pay page this create answers. The page
+  // names the offer, the start-now box, the buyer's country and the legal texts it showed; the price and the VAT are
+  // the offer's. A guardian reads the purchases their yes made for a student, as theirs, and pays them (D39, LA10).
   {
     table: "purchases",
     methods: ["GET"],
-    select: ["id", "ref", "learner_id", "offer_id", "kind", "refund_rule", "price", "net", "vat", "vat_rate", "currency", "parts", "parts_paid", "start_now", "state", "created_at"],
+    select: ["id", "ref", "learner_id", "offer_id", "kind", "refund_rule", "refund_terms", "price", "net", "vat", "vat_rate", "currency", "parts", "parts_paid", "due", "start_now", "start_now_at", "approval_id", "state", "created_at"],
     claimedBy: { table: "people", column: "buyer_id" },
     level: "verified",
+  },
+  {
+    table: "purchases",
+    name: "buy",
+    methods: ["POST"],
+    select: ["id", "ref", "offer_id", "price", "currency", "due", "state"],
+    writable: ["offer_id", "start_now", "buyer_country", "legal_version"],
+    claimedBy: { table: "people", column: "buyer_id" },
+    level: "verified",
+    humanCheck: true,
+    pay: true,
+    requirePayments: "on",
   },
   {
     table: "payments",

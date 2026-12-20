@@ -57,7 +57,7 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
  */
 export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>> = {
   course: { outline: "Course page (S2)", openStart: "Open course, no sign-in (S2 open)" },
-  enrol: { checkout: "Start checkout (S5)", free: "Enrol free", credit: "Use a credit", membership: "Start with a membership", waiting: "Join the waiting list", guardian: "Ask a guardian to approve" },
+  enrol: { checkout: "Start checkout (S5)", parts: "Pay in parts", free: "Enrol free", credit: "Use a credit", membership: "Start with a membership", waiting: "Join the waiting list", guardian: "Ask a guardian to approve" },
   // S7b and S7c read the week S15 reads (LA1); without it Today is My learning.
   day: { week: "Schedule (S15)" },
   schedule: { feed: "Calendar feed (ICS)", reset: "Reset the feed link" },

@@ -657,6 +657,8 @@ export function buildSample(): SampleBundle {
         legal_version: "2",
         affiliate_id: first.affiliate === undefined ? null : ref(`affiliate:${first.affiliate}`),
         state: withdrawn ? "withdrawn" : refunded ? "refunded" : c.parts !== undefined && list.length < c.parts.n ? "part_paid" : "paid",
+        // When it was paid (a payment stamps it; the sample is history, so it says it): a bundle opens only once paid.
+        paid_at: wall(first.date, first.time ?? "10:00"),
       };
     }),
   );

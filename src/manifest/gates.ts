@@ -39,6 +39,8 @@ export function courseSources(row: "course_id" | "id") {
       where: [
         { column: "state", in: ["active"] },
         { column: "way", in: Object.keys(WAYS).filter((way) => !HELD_ELSEWHERE.has(way)) },
+        // A bought course's purchase still paid: a refund or a withdrawal closes it (S5, D55).
+        { column: "purchase_open", in: [1] },
         { column: "class_id", empty: true },
         { column: "ends_at", notBefore: "now", orEmpty: true },
       ],
@@ -56,13 +58,18 @@ export function courseSources(row: "course_id" | "id") {
       ],
       match: { column: "course_id", row },
     },
-    // A bundle bought (D59): each of its courses while the purchase is paid or being paid in parts.
-    {
+    // A bundle bought (D59): each of its courses while the purchase is paid or being paid in parts. Its learner's, or
+    // its buyer's when it names no learner (bought on the school's pages).
+    ...[
+      { by: "learner_id", where: [{ column: "learner_id", empty: false }] },
+      { by: "buyer_id", where: [{ column: "learner_id", empty: true }] },
+    ].map((one) => ({
       table: "purchases",
-      by: "learner_id",
-      where: [{ column: "state", in: ["paid", "part_paid"] }],
+      by: one.by,
+      // Paid: a payment stamps `paid_at`, which no page writes (so a purchase a page made opens nothing until paid).
+      where: [{ column: "state", in: ["paid", "part_paid"] }, { column: "paid_at", empty: false }, ...one.where],
       match: { column: "offer_id", row, through: [{ table: "offer_courses", from: "offer_id", to: "course_id" }] },
-    },
+    })),
     // A membership credit (Q14, M9, D35): until recalled, while the membership it came from is the person's and current.
     {
       table: "course_unlocks",

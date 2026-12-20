@@ -85,7 +85,16 @@ describe("the editor's words", () => {
 describe("bundles wait", () => {
   it("a bundle's buyer gets each of its courses through the gate's bundle path (LA1): a paid purchase, through the bundle's courses", async () => {
     const { LESSON_GATE } = await import("../../manifest/gates.ts");
-    expect(LESSON_GATE.rows).toContainEqual({ table: "purchases", by: "learner_id", where: [{ column: "state", in: ["paid", "part_paid"] }], match: { column: "offer_id", row: "course_id", through: [{ table: "offer_courses", from: "offer_id", to: "course_id" }] } });
+    const through = { column: "offer_id", row: "course_id", through: [{ table: "offer_courses", from: "offer_id", to: "course_id" }] };
+    const paid = [{ column: "state", in: ["paid", "part_paid"] }, { column: "paid_at", empty: false }];
+    // The learner's, or the buyer's when it names none (bought on the school's pages).
+    expect(LESSON_GATE.rows).toContainEqual({ table: "purchases", by: "learner_id", where: [...paid, { column: "learner_id", empty: false }], match: through });
+    expect(LESSON_GATE.rows).toContainEqual({ table: "purchases", by: "buyer_id", where: [...paid, { column: "learner_id", empty: true }], match: through });
   });
-  it.todo("a bundle is sold online with its sale evidence once the purchase door lands (`checkout`; LA16's country and fee are written by Adminium on the payment)");
+  it("a bundle is sold online through the purchase door: the purchases payable, with the service's country and fee on its payment (LA16)", async () => {
+    const { PAYMENTS } = await import("../../manifest/memberships.ts");
+    const purchases = PAYMENTS.payables.find((p) => p.table === "purchases")!;
+    expect(purchases.payments).toMatchObject({ table: "payments", link: "purchase_id", country: "country", fee: "fee" });
+    expect(purchases.payableWhen).toContainEqual({ column: "pay_open", eq: 1 });
+  });
 });

@@ -35,6 +35,7 @@ import type { Earnings } from "../staff/earnings.ts";
 import { EARNINGS_ADD_ON, earningsMissing, packAddOn } from "../testing/addOns.ts";
 import { openSchool, reachable, signIn, type School } from "../testing/learners.ts";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
+import { payOnDemo } from "../testing/pay.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing() ?? earningsMissing();
@@ -383,6 +384,47 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         expect(back.every((l) => str(l["on"]).slice(0, 10) === yesterday), "dated the day it was given").toBe(true);
       });
 
+      it("a course bought online and withdrawn from inside its 14 days: the refund asked of the service, the course closed at once (S5, D55)", async () => {
+        ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
+        const payable = ok(await at.owner.get<{ data: { profiles: { id: string; tableName: string; enabled: boolean }[] } }>("/api/v1/payments/payables")).data.profiles.find((p) => /purchases$/.test(p.tableName))!;
+        if (!payable.enabled) ok(await at.owner.patch(`/api/v1/payments/payables/${payable.id}`, { enabled: true }));
+        const school = await openSchool(at);
+        const rehearsing: School = {
+          key: school.key,
+          fetch: (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+            const headers = new Headers(init.headers);
+            for (const [k, v] of Object.entries(at.owner.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
+            return school.fetch(input, { ...init, headers });
+          }) as typeof fetch,
+        };
+        const learner = await signIn(at, rehearsing, await reachable(at, "André Pires"));
+        const person = str((await owner.rows("people")).find((p) => p["name"] === "André Pires")!["id"]);
+        const enrolled = new Set((await owner.rows("enrolments")).filter((e) => str(e["person_id"]) === person).map((e) => str(e["course_id"])));
+        const offer = (await owner.rows("offers")).find((o) => o["state"] === "on_sale" && o["bundle"] !== true && o["seats"] !== true && Number(o["price"]) > 0 && o["course_id"] != null && !enrolled.has(str(o["course_id"])))!;
+        const done = (await learner.port.enrol({ way: "buy", offerId: str(offer["id"]), parts: false, startNow: false })) as { kind: string; url: string };
+        expect(done.kind).toBe("page");
+        const attempt = await payOnDemo(at.owner, done.url);
+        const bought = await until(async () => (await owner.rows("purchases")).find((p) => str(p["buyer_id"]) === person && str(p["offer_id"]) === str(offer["id"]) && p["state"] === "paid"), "the purchase paid", 60_000, 1_000);
+        const payment = await until(async () => (await owner.rows("payments")).find((p) => str(p["purchase_id"]) === str(bought["id"])), "its payment", 60_000, 1_000);
+        const lessonsOf = async () =>
+          (await learner.client.list<Row>("lessons", { limit: 200 }).catch((e: unknown) => ((e as { status?: number }).status === 403 ? { data: [] as Row[] } : Promise.reject(e)))).data.filter((l) => str(l["course_id"]) === str(offer["course_id"]));
+        await until(async () => ((await lessonsOf()).length > 0 ? true : undefined), "the course opened", 60_000, 1_000);
+        expect((await linesOf(owner, payment)).filter((l) => l["kind"] === "sale").map((l) => cents(l["amount"]))).toEqual([cents(offer["price"])]);
+        // The learner withdrew within 14 days, not having asked to start (D55): finance asks the service for the money
+        // back, and the head marks the purchase withdrawn. The course closes at once; the refund is the service's to settle, and
+        // its dated money event gives Earnings' lines back as any refund does (the LA55 and LA59 cases above).
+        ok(await at.callers.finance.post("/api/v1/payments/refunds", { attemptId: attempt, amount: String(offer["price"]), reason: "requested_by_customer", note: null, key: `refund${engine}buy00001` }));
+        const asked = ok(await at.owner.get<{ data: { rows: { kind: string; refs: { attempt: string }; amount: string; state: string }[] } }>("/api/v1/payments/activity")).data.rows.find((r) => r.kind === "refund" && r.refs.attempt === attempt)!;
+        expect([asked.amount, ["pending", "succeeded"].includes(asked.state)]).toEqual([Number(offer["price"]).toFixed(2), true]);
+        // Closing a course is the source door's (`holds:@:enrol`): the head marks the purchase withdrawn; finance may not.
+        await expect((await at.port("finance")).update("purchases", bought["id"] as string, { state: "withdrawn" })).rejects.toThrow();
+        await (await at.port("head")).update("purchases", bought["id"] as string, { state: "withdrawn" });
+        await until(async () => ((await lessonsOf()).length === 0 ? true : undefined), "the course closed", 60_000, 1_000);
+        const enrolment = (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === person && str(e["course_id"]) === str(offer["course_id"]))!;
+        expect([enrolment["purchase_state"], enrolment["purchase_open"]]).toEqual(["withdrawn", 0]);
+        ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
+      }, 240_000);
+
       it("a desk payment recorded with a bank transfer's reference is still refunded outside, through record-refund (LA59)", async () => {
         const { payment } = await memberMonth("Bruno Teixeira", 5, `TRF-${engine}-0005`);
         expect(str(payment["payment_ref"])).toBe(`TRF-${engine}-0005`);
@@ -488,7 +530,7 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         expect(Math.abs(kofiBack + Math.round(kofiShare.reduce((a, l) => a + cents(l["amount"]), 0) / 2))).toBeLessThanOrEqual(1);
         expect(gap((await loadEarnings(finance))!)).toBe(gap(checkBefore));
         ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
-      });
+      }, 240_000);
     });
   });
 });

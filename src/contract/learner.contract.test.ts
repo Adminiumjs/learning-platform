@@ -26,6 +26,7 @@ import { loadRecordings, uploadRecording } from "../screens/staff/Recordings.tsx
 import { translator } from "../i18n/index.tsx";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
+import { payOnDemo } from "../testing/pay.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 import type { Row } from "../staff/port.ts";
 
@@ -574,6 +575,104 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await reason(a.learner, cafe)).toBe("409 membership");
           ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
         }, 240_000);
+      });
+
+      describe("the purchase door: a course bought online, and a guardian's approve-and-pay (S5, D39)", () => {
+        it("a learner buys a course at its offer's price and it opens once paid; a minor's own purchase has no pay link, the guardian's yes does", async () => {
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
+          const payables = ok(await at.owner.get<{ data: { profiles: { id: string; tableName: string; enabled: boolean }[] } }>("/api/v1/payments/payables")).data.profiles;
+          const purchasesPayable = payables.find((p) => /purchases$/.test(p.tableName))!;
+          expect(purchasesPayable, "the app's purchases are payable").toBeDefined();
+          if (!purchasesPayable.enabled) ok(await at.owner.patch(`/api/v1/payments/payables/${purchasesPayable.id}`, { enabled: true }));
+          const rehearsing: School = {
+            key: school.key,
+            fetch: (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+              const headers = new Headers(init.headers);
+              for (const [k, v] of Object.entries(at.owner.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
+              return school.fetch(input, { ...init, headers });
+            }) as typeof fetch,
+          };
+          const owner = await at.port("owner");
+          const offers = await owner.rows("offers");
+          const enrolments = await owner.rows("enrolments");
+          const personOf = async (name: string) => str((await owner.rows("people")).find((p) => p["name"] === name)!["id"]);
+          // An offer of one course on sale, at a price, that the person holds no enrolment of.
+          const offerFor = (person: string) =>
+            offers.find((o) => o["state"] === "on_sale" && o["bundle"] !== true && o["seats"] !== true && Number(o["price"]) > 0 && o["course_id"] != null && !enrolments.some((e) => str(e["person_id"]) === person && str(e["course_id"]) === str(o["course_id"])))!;
+          // A person who holds nothing is answered `403 PUBLIC_NOT_HOLDING`: no lesson open.
+          const lessonsOf = async (learner: Learner, courseId: string) =>
+            (await learner.client.list<Row>("lessons", { limit: 200 }).catch((e: unknown) => ((e as { status?: number }).status === 403 ? { data: [] as Row[] } : Promise.reject(e)))).data.filter((l) => str(l["course_id"]) === courseId);
+          const buyRef = async (learner: Learner) => Object.entries((await learner.client.config()).refs).find(([r, c]) => /purchases(_[a-z0-9]+)*$/.test(r) && c.actions.includes("create"))![0];
+
+          // Rita buys: the page names the offer, the start-now box and the legal texts; the price is the offer's.
+          const rita = await signIn(at, rehearsing, await reachable(at, "Rita Costa"));
+          const ritaId = await personOf("Rita Costa");
+          const offer = offerFor(ritaId);
+          const course = str(offer["course_id"]);
+          const done = await rita.port.enrol({ way: "buy", offerId: str(offer["id"]), parts: false, startNow: true });
+          expect(done.kind).toBe("page");
+          const bought = (await owner.rows("purchases")).filter((p) => str(p["buyer_id"]) === ritaId && str(p["offer_id"]) === str(offer["id"])).at(-1)!;
+          const rate = Number((await owner.rows("settings"))[0]!["vat_rate"] ?? 0);
+          expect([Number(bought["price"]), bought["state"], bought["learner_id"] ?? null, bought["paid_at"] ?? null]).toEqual([Number(offer["price"]), "waiting", null, null]);
+          expect(Math.round(Number(bought["vat"]) * 100)).toBe(Math.round((Number(offer["price"]) * rate * 100) / (100 + rate)));
+          // The legal texts: none published on this install, so the page sent none and Adminium kept the newest (none).
+          const legal = (await rita.client.config()).legal;
+          if (legal?.version != null) expect(str(bought["legal_accepted_at"])).not.toBe("");
+          expect(bought["start_now"]).not.toBeNull();
+          expect(await lessonsOf(rita, course)).toEqual([]);
+          // The page may not name the price, nor texts the school no longer shows.
+          expect(await refusal(rita.client.create(await buyRef(rita), { offer_id: offer["id"], price: 1 }))).not.toBe("allowed");
+          expect(await refusal(rita.client.create(await buyRef(rita), { offer_id: offer["id"], legal_version: "9999" }))).toBe(409);
+          // Paid on the pay page: the purchase is paid, its enrolment Adminium's, and the course opens.
+          await payOnDemo(at.owner, (done as { url: string }).url);
+          const paid = await until(async () => {
+            const row = (await owner.rows("purchases")).find((p) => p["id"] === bought["id"])!;
+            return row["state"] === "paid" ? row : undefined;
+          }, "the purchase paid", 60_000, 1_000);
+          expect([paid["opens_way"], paid["opens_by"], str(paid["paid_at"]) !== ""]).toEqual(["paid", "payments", true]);
+          const opened = await until(async () => (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === ritaId && str(e["course_id"]) === course), "the enrolment", 60_000, 1_000);
+          expect([opened["way"], opened["written_by"], str(opened["purchase_id"])]).toEqual(["paid", "payments", str(bought["id"])]);
+          expect((await lessonsOf(rita, course)).length).toBeGreaterThan(0);
+
+          // Leo is a minor: his own purchase has no pay link; he asks Carla, whose yes makes her purchase for him.
+          const leo = await signIn(at, rehearsing, await reachable(at, "Leo Santos"));
+          const leoId = await personOf("Leo Santos");
+          const leoOffer = offerFor(leoId);
+          const own = await leo.client.create<Row>(await buyRef(leo), { offer_id: leoOffer["id"] });
+          expect(await refusal(leo.client.payments.start(refFor((await leo.client.config()).refs, "purchases", "read")!, str(own["id"])))).toBe(409);
+          expect(await leo.port.enrol({ way: "guardian", offerId: str(leoOffer["id"]) })).toMatchObject({ kind: "asked" });
+          const approval = (await owner.rows("approvals")).filter((a) => str(a["student_id"]) === leoId && str(a["offer_id"]) === str(leoOffer["id"])).at(-1)!;
+          expect(approval["state"]).toBe("waiting");
+          const carla = await signIn(at, rehearsing, await reachable(at, "Carla Santos"));
+          // Her yes makes her purchase for Leo, payable online by her (a live service's page). Adminium's own row is not
+          // a rehearsal's, so test money pays none of it: here she pays the school, and finance records it by hand (D4).
+          expect(await carla.port.answerApproval(str(approval["id"]), true, "en-US")).toBeNull();
+          const carlaId = await personOf("Carla Santos");
+          const hers = (await owner.rows("purchases")).find((p) => str(p["approval_id"]) === str(approval["id"]))!;
+          expect([str(hers["buyer_id"]), str(hers["learner_id"]), Number(hers["price"])]).toEqual([carlaId, leoId, Number(leoOffer["price"])]);
+          // Approved but not paid: nothing is open, and Leo can neither read Carla's purchase nor start its payment.
+          expect(await lessonsOf(leo, str(leoOffer["course_id"]))).toEqual([]);
+          const readRef = async (learner: Learner) => refFor((await learner.client.config()).refs, "purchases", "read")!;
+          expect(await refusal(leo.client.payments.start(await readRef(leo), str(hers["id"])))).not.toBe("allowed");
+          // Somebody who is not his guardian reaches neither the purchase nor the payment.
+          expect(await refusal(rita.client.payments.start(await readRef(rita), str(hers["id"])))).not.toBe("allowed");
+          const tables = ok(await at.owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${at.connectionId}/schema`)).model.tables;
+          const purchasesTable = tables.find((tb) => /purchases$/.test(tb.name))!;
+          ok(await at.callers.finance.post("/api/v1/payments/record-payment", { connectionId: at.connectionId, table: purchasesTable.id, recordId: str(hers["id"]), amount: String(hers["price"]), way: "cash", paidOn: new Date().toISOString().slice(0, 10), note: null, approvalCode: null, last4: null, key: `leo${engine}desk0000001` }));
+          await until(async () => ((await lessonsOf(leo, str(leoOffer["course_id"]))).length > 0 ? true : undefined), "Leo's course, opened", 60_000, 1_000);
+          expect((await owner.rows("enrolments")).find((e) => str(e["person_id"]) === leoId && str(e["course_id"]) === str(leoOffer["course_id"]))!["purchase_id"]).toEqual(hers["id"]);
+
+          // A second ask: a stranger's answer is refused; once Carla's link to Leo has ended, so is hers.
+          const second = offers.find((o) => o["state"] === "on_sale" && o["bundle"] !== true && o["seats"] !== true && Number(o["price"]) > 0 && o["course_id"] != null && o["id"] !== leoOffer["id"])!;
+          await leo.port.enrol({ way: "guardian", offerId: str(second["id"]) });
+          const ask2 = (await owner.rows("approvals")).filter((a) => str(a["student_id"]) === leoId && str(a["offer_id"]) === str(second["id"])).at(-1)!;
+          expect(await refusal(rita.port.answerApproval(str(ask2["id"]), true, "en-US"))).not.toBe("allowed");
+          const carlaLink = (await owner.rows("guardian_links")).find((l) => str(l["guardian_id"]) === carlaId && str(l["student_id"]) === leoId)!;
+          await owner.update("guardian_links", carlaLink["id"], { state: "ended" });
+          expect(await refusal(carla.port.answerApproval(str(ask2["id"]), true, "en-US"))).not.toBe("allowed");
+          expect((await owner.rows("purchases")).some((p) => str(p["approval_id"]) === str(ask2["id"]))).toBe(false);
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
+        }, 300_000);
       });
 
       it("a door that still waits says what on (the quiz: CR-FORMS)", async () => {

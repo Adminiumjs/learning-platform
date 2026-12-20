@@ -125,7 +125,7 @@ describe("the public source's enrolments (slice 2)", () => {
     } as unknown as PublicClient["memberships"];
     expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, can: { cancel: true, undo: false, change: true, manage: true } }]);
   });
-  it("says whether a course's class is full (LA24); buying waits on the checkout, free and credit go through the enrol door (LA36)", async () => {
+  it("says whether a course's class is full (LA24); buying makes a purchase and starts its payment; free and credit go through the enrol door (LA36)", async () => {
     const list = (async (ref: string) => ({
       data: ref === "classes" ? [{ id: 4, course_id: 1, places: 2, state: "running" }] : ref === "class_members" ? [{ id: 1, class_id: 4, left_on: null }, { id: 2, class_id: 4, left_on: null }] : [],
     })) as PublicClient["list"];
@@ -133,8 +133,24 @@ describe("the public source's enrolments (slice 2)", () => {
     expect(await port.places("1")).toEqual({ classId: "4", full: true, waiting: 0, mine: false });
     expect(await publicSource(fakeClient()).places("1")).toBeNull();
     const waits = async (req: Parameters<typeof port.enrol>[0]) => port.enrol(req).catch((e: WaitingDoor) => e.waits);
-    expect(await waits({ way: "buy", offerId: "1", parts: false, startNow: false })).toEqual(["checkout"]);
-    expect(await waits({ way: "guardian", offerId: "1" })).toEqual(["checkout"]);
+    // The purchase door (S5): a purchase of the offer, the page's start-now box, the texts the install keeps a version
+    // for, and its payment started: the payment service's page. Parts wait on the app's own parts; a minor asks.
+    const made: unknown[] = [];
+    const buying = fakeClient({
+      list: (async (ref: string) => ({ data: ref === "offers" ? [{ id: 1, kind: "recorded" }] : [] })) as PublicClient["list"],
+      config: (async () => ({ refs: { learning_platform_purchases_verified: { actions: ["read"] }, learning_platform_purchases_verified_2: { actions: ["create"] }, learning_platform_approvals_verified_2: { actions: ["create"] } }, legal: { scope: "i", version: 3, legalVersion: { learning_platform_purchases_verified_2: "legal_version" } } })) as unknown as PublicClient["config"],
+      create: (async (ref: string, values: unknown) => (made.push([ref, values]), { id: 41 })) as PublicClient["create"],
+      payments: { start: async (ref: string, id: string) => (made.push(["start", ref, id]), { payUrl: "https://pay.example/41" }) } as unknown as PublicClient["payments"],
+    });
+    const shop = publicSource(buying);
+    expect(await shop.enrol({ way: "buy", offerId: "1", parts: false, startNow: true })).toEqual({ kind: "page", url: "https://pay.example/41" });
+    expect(made).toEqual([
+      ["learning_platform_purchases_verified_2", { offer_id: "1", legal_version: "3", start_now: "digital" }],
+      ["start", "learning_platform_purchases_verified", "41"],
+    ]);
+    expect(await waits({ way: "buy", offerId: "1", parts: true, startNow: false })).toEqual(["parts"]);
+    expect(await shop.enrol({ way: "guardian", offerId: "1" })).toEqual({ kind: "asked", guardian: "" });
+    expect(made.at(-1)).toEqual(["learning_platform_approvals_verified_2", { offer_id: "1" }]);
     const asked: unknown[] = [];
     const enrol = (async (ref: string, id: string | number, input: unknown) => {
       asked.push([ref, id, input]);

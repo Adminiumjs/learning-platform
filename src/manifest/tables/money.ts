@@ -22,7 +22,7 @@
  *   - D49: attribution only by a click on the school's own host, kept on the
  *     server; no commission on one's own address or card.
  */
-import { at, bool, choice, clientKey, createdAt, date, decimal, fk, id, int, money, opt, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, clientKey, createdAt, date, decimal, fk, id, int, money, opt, stampNow, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
 import { EARNINGS } from "../add-ons.ts";
 import { l } from "../labels.ts";
 import { MAIL_KINDS, MAIL_LINKS } from "../mail.ts";
@@ -40,19 +40,24 @@ export const PURCHASES: Table = table(
     createdAt,
     clientKey,
     text("ref", 12, "Reference", { rules: { code: { prefix: "PU-", length: 6 } } }),
-    // Buyer and learner apart (D39): a guardian or a company buys for someone else.
+    // Buyer and learner apart (D39): a guardian or a company buys for someone else. Bought on the school's own pages,
+    // the buyer is the learner and the learner is left empty; a guardian's yes makes a purchase for the student.
     fk("buyer_id", "people", "Bought by"),
     fk("learner_id", "people", "For", true),
-    fk("offer_id", "offers", "Offer"),
-    // Frozen at sale (D12, D57): the kind, the refund rule and the prices, whatever the offer says later.
-    choice("kind", "Kind", { recorded: "Recorded", live_online: "Live online", in_person: "In person", mixed: "Mixed" }),
+    int("for_other", "For someone else", { rules: { formula: { if: [{ isNull: "learner_id" }, 0, 1] } } }),
+    // An offer on sale (a page names no other).
+    fk("offer_id", "offers", "Offer", false, { rules: { linkable: { where: [{ column: "state", eq: "on_sale" }] } } }),
+    // Frozen at sale (D12, D57), copied from the offer when the purchase is made, whatever the offer says later: its
+    // kind, its refund rule and its price; the VAT in it at the school's rate then.
+    choice("kind", "Kind", { recorded: "Recorded", live_online: "Live online", in_person: "In person", mixed: "Mixed" }, { rules: { copy: { via: "offer_id", from: "kind" } } }),
     longText("refund_rule", "Refund rule at sale"),
-    money("price", "Price"),
-    money("net", "Net"),
-    money("vat", "VAT"),
-    decimal("vat_rate", "VAT rate (%)", 2),
+    choice("refund_terms", "Refund rule", { law: "14 days, never below the law", d30: "30 days" }, { ...opt, rules: { copy: { via: "offer_id", from: "refund_rule" } } }),
+    money("price", "Price", { rules: { copy: { via: "offer_id", from: "price" } } }),
+    decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { personal: false, default: { from: { table: "settings", column: "vat_rate" } } } }),
+    money("vat", "VAT", { rules: { personal: false, formula: { round: { div: [{ mul: ["price", { coalesce: ["vat_rate", 0] }] }, { add: [100, { coalesce: ["vat_rate", 0] }] }] } } } }),
+    money("net", "Net", { rules: { formula: { sub: ["price", { coalesce: ["vat", 0] }] } } }),
     text("tax_class", 20, "Tax class", opt),
-    text("currency", 3, "Currency"),
+    text("currency", 3, "Currency", { ...opt, rules: { default: { from: { table: "settings", column: "currency" } } } }),
     int("parts", "Parts", { default: 1 }),
     int("parts_paid", "Parts paid", { default: 0 }),
     // Sale evidence (LA16, D29): the buyer's country and its two proofs; a company's VAT number (D60).
@@ -61,15 +66,33 @@ export const PURCHASES: Table = table(
     text("vat_number", 20, "Buyer's VAT number", opt),
     // The start-now box the buyer ticked (D13): which text, and when.
     choice("start_now", "Start-now agreed", { digital: "Digital content", service: "Service, with a share back" }, opt),
-    at("start_now_at", "Start-now agreed at", opt),
-    // The legal texts the purchase was placed under (Adminium keeps the version; slice 6 adds the rule).
-    text("legal_version", 40, "Legal texts", opt),
+    at("start_now_at", "Start-now agreed at", { ...opt, rules: { stamp: { set: "now", on: { column: "start_now", filled: true } } } }),
+    // The legal texts the purchase was placed under: the version the page showed, kept and stamped by Adminium.
+    text("legal_version", 40, "Legal texts", { ...opt, rules: { legalVersion: { acceptedAt: "legal_accepted_at" } } }),
+    at("legal_accepted_at", "Legal texts accepted", opt),
     fk("affiliate_id", "affiliates", "Came through affiliate", true),
     fk("approval_id", "approvals", "Guardian approval", true),
     // What the Earnings ledger is handed of the sale (D48): the course sold, its name, the referrer's code.
     fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "offer_id", from: "course_id" } } }),
     text("offer_title", 140, "Offer at sale", { ...opt, rules: { copy: { via: "offer_id", from: "title" } } }),
     text("affiliate_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "affiliate_id", from: "code" } } }),
+    // What is paid and still due (the payable's due): its payments, voided ones left out.
+    money("paid", "Paid so far", { default: 0, rules: { rollup: { from: "payments", via: "purchase_id", sum: "amount", where: { column: "voided", eq: false } } } }),
+    // Due now: what is left, or in parts the part (the last one what is left), so each pay link takes one part;
+    // Adminium moves the purchase to paid only once nothing is due.
+    money("due", "Still to pay", {
+      rules: { formula: { max: [0, { min: [{ sub: ["price", { coalesce: ["paid", 0] }] }, { round: [{ div: ["price", { max: [1, { coalesce: ["parts", 1] }] }] }, 2] }] }] } },
+    }),
+    // The buyer's address, the payable's (its receipt). A minor buys nothing online: a guardian's yes makes the
+    // guardian's purchase for them (`approval_id`, `issues.ts`), which the guardian pays (D39).
+    text("payer_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "buyer_id", from: "email", mode: "always" } } }),
+    bool("buyer_minor", "Bought by a minor", false, { rules: { copy: { via: "buyer_id", from: "minor" } } }),
+    int("pay_open", "Payable online", { rules: { formula: { if: [{ eq: ["buyer_minor", true] }, 0, 1] } } }),
+    at("paid_at", "Paid", { ...opt, rules: stampNow("state", ["paid"]) }),
+    // What a paid purchase opens (an enrolment Adminium makes when it moves to paid, online or recorded by hand): its
+    // way and who wrote it.
+    choice("opens_way", "Opens as", { paid: "Paid once" }, { default: "paid" }),
+    choice("opens_by", "Opened by", { payments: "A payment" }, { default: "payments" }),
     choice("state", "Status", {
       waiting: "Waiting",
       paid: "Paid",

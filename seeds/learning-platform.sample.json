@@ -9803,7 +9803,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -133,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:aylin:c7",
@@ -9837,7 +9842,12 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "part_paid"
+          "state": "part_paid",
+          "paid_at": {
+            "@day": -30,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:joana:c7",
@@ -9871,7 +9881,12 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "part_paid"
+          "state": "part_paid",
+          "paid_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:bruno:c7",
@@ -9909,7 +9924,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "withdrawn"
+          "state": "withdrawn",
+          "paid_at": {
+            "@day": -36,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:lucas-ferreira:c4",
@@ -9947,7 +9967,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -39,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:amara-okeke:c4",
@@ -9985,7 +10010,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -34,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:sven-larsson:c4",
@@ -10023,7 +10053,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -31,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:chiara-bianchi:c4",
@@ -10061,7 +10096,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:elif-kaya:c4",
@@ -10099,7 +10139,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -25,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:nadia-petrova:c4",
@@ -10133,7 +10178,12 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "refunded"
+          "state": "refunded",
+          "paid_at": {
+            "@day": -22,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:kenji-sato:c4",
@@ -10171,7 +10221,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -12,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:fatima-zahra:c4",
@@ -10209,7 +10264,12 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -5,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:hugo:c2",
@@ -10245,7 +10305,12 @@
           "affiliate_id": {
             "@ref": "affiliate:ella"
           },
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -6,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:ella:c2",
@@ -10285,7 +10350,12 @@
           "affiliate_id": {
             "@ref": "affiliate:ella"
           },
-          "state": "paid"
+          "state": "paid",
+          "paid_at": {
+            "@day": -8,
+            "@week": true,
+            "@time": "10:00"
+          }
         },
         {
           "@label": "purchase:grace:c3",
@@ -10319,7 +10389,12 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
-          "state": "withdrawn"
+          "state": "withdrawn",
+          "paid_at": {
+            "@day": -4,
+            "@week": true,
+            "@time": "14:10"
+          }
         }
       ]
     },

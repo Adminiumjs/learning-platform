@@ -10,6 +10,8 @@ import { MEMBER_STATUSES } from "./tables/memberships.ts";
 
 /** Where a member comes back to on the school's pages, after paying or managing a card (S20). */
 export const MEMBERSHIP_RETURN = "/account/membership";
+/** Where a buyer comes back to after paying for a course (S5s, S19 their purchases). */
+export const PURCHASE_RETURN = "/account/money";
 
 /** Adminium's word for each status, and the member row's value for it. */
 const STATUS_VALUES = { pending: "pending", trialing: "trial", active: "active", pastDue: "past_due", lapsed: "lapsed", paused: "paused", cancelling: "ending", ended: "ended" } as const;
@@ -105,6 +107,39 @@ export const PAYMENTS = {
       returnTo: MEMBERSHIP_RETURN,
       receipt: "engine",
       instantOnly: true,
+    },
+    // A course or a bundle bought on the school's pages (S5, the purchase door): paid in full online, by the buyer, or
+    // by the guardian whose yes made it theirs (D39). A minor's own purchase has no pay link.
+    {
+      table: "purchases",
+      label: "ref",
+      amount: { column: "price" },
+      currency: { column: "currency" },
+      due: { column: "due" },
+      payments: {
+        kind: "table",
+        table: "payments",
+        link: "purchase_id",
+        amount: "amount",
+        paidAt: "paid_at",
+        method: { column: "method", values: { "*": "online" } },
+        reference: "payment_ref",
+        refunded: "refunded",
+        provider: "provider",
+        currency: "currency",
+        voided: "voided",
+        country: "country",
+        fee: "fee",
+        events: { table: "money_events", payment: "payment_id", ref: "ref", kind: "kind", amount: "amount", at: "at", currency: "currency", source: "source" },
+      },
+      status: { column: "state", paid: "paid", refunded: "refunded", from: ["waiting"] },
+      customerEmail: "payer_email",
+      payableWhen: [
+        { column: "state", eq: "waiting" },
+        { column: "pay_open", eq: 1 },
+      ],
+      returnTo: PURCHASE_RETURN,
+      receipt: "engine",
     },
   ],
 };

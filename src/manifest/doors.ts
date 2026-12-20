@@ -10,8 +10,8 @@
  * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
  *   CR-FORMS      the quiz door (LA4, landed) needs Forms' quiz forms (T12);
- *   checkout      a course bought online: a purchase as a payable the school's page starts (LA16 gives the sale
- *                 evidence; the purchase door is the app's next step, with the guardian's approve-and-pay);
+ *   parts         a course paid online in parts: the app's own (each part due in turn, the course open between them, closed
+ *                 when a part is missed); Adminium moves a purchase to paid only once nothing is due;
  *   open-lessons  an open course read with no sign-in (S2 open): an open lessons entry and its media (LA3 serves
  *                 anonymous links for open entries);
  *   referral-click  the visitor's `/r/<code>` click kept on the server with its consent (D49);
@@ -87,12 +87,13 @@ export const DOORS: Door[] = [
   L.entry("Messages (S19)", "conversations"),
   L.entry("Write or reply", "conversation_messages", "POST"),
 
-  M.waits("Start checkout (S5)", "checkout"),
+  M.entry("Start checkout (S5)", "purchases", "POST"),
+  M.waits("Pay in parts", "parts"),
   M.engine("Enrol free", "the enrol door of the enrolments entry (LA36)"),
   M.engine("Use a credit", "the enrol door of the enrolments entry (LA36)"),
   M.engine("Start with a membership", "the enrol door of the enrolments entry (LA60)"),
   M.entry("Join the waiting list", "waiting_list", "POST"),
-  M.waits("Ask a guardian to approve", "checkout"),
+  M.entry("Ask a guardian to approve", "approvals", "POST"),
   M.entry("Purchases", "purchases"),
   M.engine("Membership", "memberships.mine and join"),
   M.engine("Cancel, undo", "memberships.cancel and undo"),
@@ -127,7 +128,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "CR-FORMS", "checkout", "open-lessons", "referral-click", "affiliate-tax", "invoices"];
+export const WAIT_REASONS = ["LA26", "CR-FORMS", "parts", "open-lessons", "referral-click", "affiliate-tax", "invoices"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

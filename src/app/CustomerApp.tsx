@@ -323,6 +323,7 @@ export function CustomerApp() {
         };
         return (
           <Enrol
+            parts={partOffered("enrol", "parts", src)}
             cat={catalogue}
             school={school}
             course={course}

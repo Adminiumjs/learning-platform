@@ -344,7 +344,6 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     joinWaitingList: async (courseId, classId) => {
       await client.create("waiting_list", { course_id: courseId, class_id: classId });
     },
-    guardian: async () => null,
     // Results (slice 6): the learner's released marks with their items and categories, and their report cards, are served.
     grades: async (): Promise<CourseGrades[]> => {
       const [grades, items, cats, courses] = await Promise.all([listAll(client, "grades"), listAll(client, "grade_items"), listAll(client, "grade_categories"), listAll(client, "courses")]);
@@ -452,12 +451,32 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     saveAnswer: wait4,
     handInAttempt: wait4,
     enrol: async (req): Promise<EnrolDone> => {
-      // Buying and a guardian's approve-and-pay wait on the app's purchase door (`doors.ts`).
-      if (req.way === "buy" || req.way === "guardian") throw new WaitingDoor(["checkout"]);
+      const config = typeof bare.config === "function" ? await bare.config().catch(() => null) : null;
+      const refs = config?.refs ?? {};
+      const createOf = (table: string) => Object.entries(refs).find(([ref, r]) => new RegExp(`${table}(_[a-z0-9]+)*$`).test(ref) && r.actions.includes("create"))?.[0] ?? table;
+      // The purchase door (S5): the purchase is made at the offer's price and paid on the pay page; paid, it opens.
+      // Paying in parts online waits on the app's own parts (a pay link per part, the course open between them).
+      if (req.way === "buy") {
+        if (req.parts) throw new WaitingDoor(["parts"]);
+        const offer = (await listAll(client, "offers")).find((o) => String(o["id"]) === req.offerId);
+        const buy = createOf("purchases");
+        // The legal texts the page showed, where the install keeps a version for this ref (none published: none sent).
+        const legal = config?.legal;
+        const column = legal?.legalVersion?.[buy];
+        const shown = column !== undefined && legal?.version != null ? { [column]: String(legal.version) } : {};
+        const startNow = req.startNow ? { start_now: offer?.["kind"] === "recorded" || offer?.["kind"] === undefined ? "digital" : "service" } : {};
+        const made = await bare.create<Row>(buy, { offer_id: req.offerId, ...shown, ...startNow }).catch(rethrow);
+        const { payUrl } = await bare.payments.start(refFor(refs, "purchases", "read") ?? "purchases", String(made["id"])).catch(rethrow);
+        return { kind: "page", url: payUrl };
+      }
+      // A minor asks a guardian (D39): nothing is charged; the guardian's yes makes their purchase, which they pay.
+      if (req.way === "guardian") {
+        await bare.create(createOf("approvals"), { offer_id: req.offerId }).catch(rethrow);
+        return { kind: "asked", guardian: "" };
+      }
       // Free, or by a credit of the learner's own membership: Adminium writes the enrolment through the enrol door of
       // the entry that reads their enrolments (LA36), so the course opens by the gate's own source.
-      const refs = typeof bare.config === "function" ? (await bare.config().catch(() => null))?.refs : undefined;
-      const ref = (refs === undefined ? null : refFor(refs, "enrolments", "read")) ?? "enrolments";
+      const ref = refFor(refs, "enrolments", "read") ?? "enrolments";
       // A plan that opens the course (LA60) writes it as the membership's, which keeps it open only while it is current.
       const input = req.way === "credit" ? { way: "credit" as const, membership: req.membershipId } : req.way === "membership" ? { way: "membership" as const, membership: req.membershipId } : { way: "free" as const };
       await bare.enrol(ref, req.courseId, input).catch(rethrow);

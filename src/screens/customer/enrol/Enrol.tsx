@@ -23,6 +23,8 @@ import { PrivacyLine } from "../shared/Legal.tsx";
 import { digitalStartLine, serviceStartLine } from "../../../lib/startNow.ts";
 
 export interface EnrolProps {
+  /** Whether paying in parts is offered on this build (the app's own parts: waiting on a connected one). */
+  parts?: boolean;
   cat: Catalogue;
   school: School;
   course: Course;
@@ -94,10 +96,11 @@ function Confirmed({ school, title, done, onCourse }: { school: School; title: s
   );
 }
 
-function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol, onCourse }: EnrolProps & { offer: Offer }) {
+function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol, onCourse, parts: partsOffered = true }: EnrolProps & { offer: Offer }) {
   const { t, locale } = useI18n();
   const m = useMoney(school);
-  const [parts, setParts] = useState(offer.parts !== null);
+  const inParts = partsOffered ? offer.parts : null;
+  const [parts, setParts] = useState(inParts !== null);
   const [startNow, setStartNow] = useState(false);
   const service = offer.kind !== "recorded";
   const title = offer.bundle ? offer.title : course.title;
@@ -149,10 +152,10 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
         )
       ) : (
         <>
-          {offer.parts !== null ? (
+          {inParts !== null ? (
             <div role="radiogroup" aria-label={t("enrol.howPay")} className="col" style={{ gap: 8 }}>
               <Radio name="pay" checked={!parts} onChange={() => setParts(false)} label={t("enrol.payOnce", { amount: m(offer.price) })} />
-              <Radio name="pay" checked={parts} onChange={() => setParts(true)} label={t("enrol.payParts", { n: offer.parts.n, each: m(offer.parts.each) })} sub={t("enrol.partsFail")} />
+              <Radio name="pay" checked={parts} onChange={() => setParts(true)} label={t("enrol.payParts", { n: inParts.n, each: m(inParts.each) })} sub={t("enrol.partsFail")} />
             </div>
           ) : null}
           {service ? (
@@ -167,7 +170,7 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
               <bdi>{m(offer.price)}</bdi>
             </b>
           </div>
-          <Btn kind="primary" icon="external-link" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && offer.parts !== null, startNow })}>
+          <Btn kind="primary" icon="external-link" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && inParts !== null, startNow })}>
             {t("enrol.pay")}
           </Btn>
           <PrivacyLine>{t("legal.buyLine", { school: school.name })}</PrivacyLine>

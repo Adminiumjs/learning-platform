@@ -30,8 +30,14 @@ const columnsOf = (table: string) => manifest.requiredSchema.tables.find((t) => 
 const SOURCE_TABLES = ["enrolments", "course_unlocks", "class_members", "class_releases", "seats", "memberships", "membership_periods", "purchases", "payments", "offer_courses", "offers", "lesson_prerequisites"];
 
 describe("D43: no public entry writes a gate's source", () => {
-  it("no entry writes any column of a source table", () => {
-    for (const table of SOURCE_TABLES) for (const column of columnsOf(table)) expect(written.has(`${table}.${column}`), `${table}.${column}`).toBe(false);
+  it("no entry writes any column of a source table, but the purchase door's create of a purchase that opens nothing until paid", () => {
+    // The purchase door (S5) makes a waiting purchase: every source on purchases asks for `paid_at`, which a payment
+    // stamps and no page writes, so what a page made holds nothing (Adminium's guard, `holdsSourceIssues`).
+    const allowed = new Set(["purchases.offer_id", "purchases.start_now", "purchases.buyer_country", "purchases.legal_version"]);
+    for (const table of SOURCE_TABLES) for (const column of columnsOf(table)) expect(written.has(`${table}.${column}`) && !allowed.has(`${table}.${column}`), `${table}.${column}`).toBe(false);
+    const purchases = manifest.requiredSchema.tables.find((t) => t.ref === "purchases")!.columns as { ref: string; nullable?: boolean; rules?: { stamp?: unknown } }[];
+    expect(purchases.find((c) => c.ref === "paid_at")?.rules?.stamp).toBeDefined();
+    expect(written.has("purchases.paid_at")).toBe(false);
   });
 
   it("a seat holder's row is written only through the seats door, and only its purchase and address (LA6)", () => {
