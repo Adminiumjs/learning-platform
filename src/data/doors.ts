@@ -52,7 +52,7 @@ const refPattern = (table: string) => new RegExp(`(?:^|_)${PREFIX}${table}(?:_(?
  * The entries a key never advertises (`publicConfigOf`: an entry read only by a session that holds, with no claim of
  * its own): the gated reads of `gates.ts`. Adminium names each `<table>_verified`.
  */
-export const SESSION_ONLY = new Set(["lessons", "lesson_media", "sessions", "recordings", "courses#held", "posts", "rooms", "assignments", "rubrics"]);
+export const SESSION_ONLY = new Set(["lessons", "lesson_media", "sessions", "recordings", "courses#held", "posts", "rooms", "assignments", "rubrics", "announcements"]);
 
 /** The key's ref for a table's entry that allows `action`, told apart by its variant; null when the key has none. */
 export function refFor(refs: Readonly<Record<string, PublicRefConfig>>, name: string, action: PublicAction): string | null {

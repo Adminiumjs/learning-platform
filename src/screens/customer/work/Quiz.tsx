@@ -3,7 +3,7 @@
  * with a numbered nav, the end time from the school's server, and the result.
  * Refusals (not open, the session ends first) and a late hand-in are notes.
  *
- * Every part waits on LA4: the attempt's clock, the questions drawn, the
+ * Every part is the quiz door's (LA4, on Forms' quiz forms): the attempt's clock, the questions drawn, the
  * answers saved as the learner goes, the score. Nothing is scored here.
  */
 import { useState } from "react";

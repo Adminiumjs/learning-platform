@@ -57,8 +57,17 @@ describe("the card", () => {
   });
 });
 
-describe("affiliates wait", () => {
-  it.todo("a sale through a link is credited on the Earnings ledger (lib/affiliates.ts credit) once Earnings lands (T12; LA16's evidence is in)");
-  it.todo("a refund inside the hold refuses the line, after it adds a correction, on the ledger once Earnings lands (T12; LA21's dated refunds are in)");
-  it.todo("the visitor's /r/<code> consent line sets the cookie only on Allow, once the click is kept on the server (`referral-click`: not part of LA16 as built)");
+describe("affiliates on the Earnings ledger", () => {
+  it("a sale through a link is credited on Earnings: the payment hands its referrer's code, and Earnings writes the line (the Earnings contract's LA54 case)", async () => {
+    const { PAYMENTS } = await import("../../manifest/tables/money.ts");
+    const sale = (PAYMENTS.postings ?? []).find((p) => p["id"] === "sale") as { map: Record<string, string> };
+    expect(sale.map["code"]).toBe("referral_code");
+  });
+  it("a refund inside the hold takes the line back as refused, after it is payable as a refund (Earnings' `event` on a dated money event; LA55)", async () => {
+    const { MONEY_EVENTS } = await import("../../manifest/tables/money.ts");
+    expect((MONEY_EVENTS.postings ?? []).map((p) => p["id"])).toEqual(["event", "member-event"]);
+  });
+  it.todo(
+    "the visitor's /r/<code> click kept on the server with its consent (`referral-click`): an app-side anonymous create can keep it, by the link's code (`linkBy` on the affiliate's unique code); not built",
+  );
 });

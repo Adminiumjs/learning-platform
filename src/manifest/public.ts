@@ -384,6 +384,31 @@ export const PUBLIC_ACCESS = [
     ...mine,
     ...heldBy(),
   },
+  // S7's notices (T14): an announcement sent to a course the learner holds, or to a class they are in (not left). A
+  // draft is nobody's. A guardian is sent a copy by e-mail (LA44): a guardian's session reads through no course gate.
+  {
+    table: "announcements",
+    name: "course_notices",
+    methods: ["GET"],
+    select: ["id", "audience", "course_id", "title", "body", "sent_at"],
+    filters: [
+      { column: "audience", op: "eq", value: "course" },
+      { column: "sent_at", op: "not-after-now" },
+    ],
+    ...heldBy(),
+  },
+  {
+    table: "announcements",
+    name: "class_notices",
+    methods: ["GET"],
+    select: ["id", "audience", "class_id", "title", "body", "sent_at"],
+    filters: [
+      { column: "audience", op: "eq", value: "class" },
+      { column: "sent_at", op: "not-after-now" },
+    ],
+    level: "verified",
+    holds: { rows: [{ table: "class_members", by: "person_id", where: [{ column: "left_on", empty: true }], match: { column: "class_id", row: "class_id" } }] },
+  },
   // Why a post of the learner's own was hidden (D18): the decision's reason, never who reported it.
   { table: "report_decisions", methods: ["GET"], select: ["id", "post_id", "decision", "reason"], level: "verified", visibleWith: { table: "posts", via: "post_id", entry: "mine" } },
   // "Report a post" (D18): the reporter is never named to the author; one post read through the course's talk.

@@ -8,7 +8,7 @@
  * - `SchoolToday` (S7c): a school student's day, its changes, work and messages.
  *
  * The week (sessions, work, changes, notices) is under a course and a class,
- * which waits on LA1: a connected build draws `MyLearning` in its place.
+ * held through the course (LA1): a connected build draws it from the learner's held rows.
  */
 import type { ReactNode } from "react";
 

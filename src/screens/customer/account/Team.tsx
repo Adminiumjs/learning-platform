@@ -1,7 +1,7 @@
 /**
  * S21 Team (P1 S21): the seats a company bought, who holds each and whether
  * they started (never their marks or answers), invite by e-mail, remove a
- * holder or cancel an invite. Waits on LA6 (seats): the sample draws it.
+ * holder or cancel an invite. Served by the seats door (LA6), as on the sample.
  */
 import { useState } from "react";
 

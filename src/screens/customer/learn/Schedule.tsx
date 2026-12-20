@@ -3,7 +3,7 @@
  * or a list (a list on a phone), the school's public holidays, and the private
  * calendar link. The academy calls it Schedule, the school Timetable.
  *
- * Sessions and work wait on LA1, the calendar link on LA7.
+ * Sessions and work are rows of the learner's classes and courses (LA1); the calendar link is LA7's.
  */
 import { useState } from "react";
 

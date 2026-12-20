@@ -674,6 +674,27 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 300_000);
       });
 
+      it("S7's notices: a course's sent announcement reaches who holds the course, never a draft and never anyone else", async () => {
+        const owner = await at.port("owner");
+        const aylin = await as("Aylin Demir");
+        // A course she bought (a credit of her sample membership opens only in a rehearsal).
+        const held = (await aylin.port.holdings()).find((h) => h.state === "active" && (h.way === "paid" || h.way === "free" || h.way === "parts"))!;
+        await owner.create("announcements", { audience: "course", course_id: held.courseId, title: "Room change", body: "Thursday's lesson moves to room 4.", sent_at: new Date(Date.now() - 60_000).toISOString() });
+        await owner.create("announcements", { audience: "course", course_id: held.courseId, title: "Draft", body: "Not yet.", sent_at: null });
+        const week = await aylin.port.agenda(new Date(Date.now() - 86_400_000).toISOString(), new Date(Date.now() + 7 * 86_400_000).toISOString());
+        expect(week.notices.map((n) => n.from)).toContain("Room change");
+        expect(week.notices.map((n) => n.from)).not.toContain("Draft");
+        // Somebody who holds no course of it reads none.
+        const people = await owner.rows("people");
+        const outsider = people.find((p) => p["name"] === "Samir Haddad")!;
+        const holders = new Set((await owner.rows("enrolments")).filter((e) => str(e["course_id"]) === held.courseId).map((e) => str(e["person_id"])));
+        expect(holders.has(str(outsider["id"]))).toBe(false);
+        const samir = await as("Samir Haddad");
+        const ref = refFor((await samir.client.config()).refs, "announcements", "read")!;
+        const seen = await samir.client.list<Row>(ref, { limit: 50 }).then((r) => r.data.map((a) => str(a["title"])), (e: unknown) => [`refused ${String((e as { status?: number }).status)}`]);
+        expect(seen).not.toContain("Room change");
+      });
+
       it("a quiz with no Forms here is unavailable through the quiz door, never served another way", async () => {
         const aylin = await as("Aylin Demir");
         const quiz = (await (await at.port("owner")).rows("assignments")).find((a) => a["kind"] === "quiz")!;

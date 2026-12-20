@@ -32,6 +32,8 @@ import * as D from "./school-data.js";
 
 export const SAMPLE_FORMAT = "adminium.sample/1";
 export const SAMPLE_FILE = "seeds/learning-platform.sample.json";
+/** Ella's link code, the sample's own: the affiliate row and her payee in Earnings name each other by it. */
+export const ELLA_CODE = "AF-ELLA2026";
 /** The sample's rows for the Earnings add-on (LA58): its payees and their share rules, added with the sample. */
 export const EARNINGS_SAMPLE_FILE = "seeds/learning-platform.earnings.sample.json";
 
@@ -377,7 +379,8 @@ export function buildSample(): SampleBundle {
     })),
   );
 
-  put("affiliates", [{ "@label": "affiliate:ella", created_at: wall("2026-09-15", "10:00"), person_id: personRef("ella"), state: "active", rate: 20 }]);
+  // Her link code is the sample's own (a code a sample brings is kept), so Earnings' rows for the sample name her payee by it.
+  put("affiliates", [{ "@label": "affiliate:ella", created_at: wall("2026-09-15", "10:00"), person_id: personRef("ella"), code: ELLA_CODE, state: "active", rate: 20 }]);
   put("consents", [{ person_id: personRef("aylin"), purpose: "certificate_name", given_at: wall("2026-09-28", "18:10"), text_version: "2" }]);
 
   // ── teaching ──
@@ -655,7 +658,8 @@ export function buildSample(): SampleBundle {
         start_now: startNow,
         start_now_at: startNow === null ? null : wall(first.date, first.time ?? "10:00"),
         legal_version: "2",
-        affiliate_id: first.affiliate === undefined ? null : ref(`affiliate:${first.affiliate}`),
+        // No commission on one's own purchase (D49): Ella's own came through her link, and names no affiliate.
+        affiliate_id: first.affiliate === undefined || first.affiliate === keyOf(first.person) ? null : ref(`affiliate:${first.affiliate}`),
         state: withdrawn ? "withdrawn" : refunded ? "refunded" : c.parts !== undefined && list.length < c.parts.n ? "part_paid" : "paid",
         // When it was paid (a payment stamps it; the sample is history, so it says it): a bundle opens only once paid.
         paid_at: wall(first.date, first.time ?? "10:00"),
@@ -1134,13 +1138,17 @@ export function buildEarningsSample(): { format: string; app: string; addOn: str
     tables: [
       {
         ref: "payees",
-        rows: payees.map((key) => ({
-          "@label": `payee:${key}`,
-          name: staffRows.find((x) => x.id === key)?.name ?? key,
-          kind: "instructor",
-          // "On file (Portugal, self-employed)": the details a payout needs (a sample's own number).
-          ...(tax[key]?.startsWith("On file (Portugal") === true ? { tax_country: "PT", tax_number: "PT123456789" } : {}),
-        })),
+        rows: [
+          ...payees.map((key) => ({
+            "@label": `payee:${key}`,
+            name: staffRows.find((x) => x.id === key)?.name ?? key,
+            kind: "instructor",
+            // "On file (Portugal, self-employed)": the details a payout needs (a sample's own number).
+            ...(tax[key]?.startsWith("On file (Portugal") === true ? { tax_country: "PT", tax_number: "PT123456789" } : {}),
+          })),
+          // Ella, the sample's affiliate, by her link's code: a sale through it writes her referral line (D49).
+          { "@label": "payee:ella", name: (D.person("ella") as { name: string }).name, kind: "affiliate", code: ELLA_CODE, tax_country: "DE" },
+        ],
       },
       {
         ref: "rules",

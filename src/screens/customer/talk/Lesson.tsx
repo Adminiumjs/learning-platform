@@ -5,7 +5,7 @@
  * (D46). Locked: when it opens. Prerequisite: finish another lesson first.
  * Can't play: try again, or read the transcript.
  *
- * Waits on LA1 (the learner's rows of a course they hold) and LA3 (the media).
+ * The learner's rows of a course they hold (LA1), and its media (LA3).
  */
 import { useEffect, useRef, useState } from "react";
 

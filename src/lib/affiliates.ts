@@ -1,6 +1,6 @@
 /**
  * Affiliates (plan 92 §4.6, D49, D58; comps P5 S23, P8 "Referral (S23)", P9 C2 payees). The rules a sale is
- * credited by; the ledger they feed is the Earnings add-on's (Q23 A), so live crediting waits on LA16 and Earnings.
+ * credited by; the ledger they feed is the Earnings add-on's (Q23 A), so on live Earnings credits the line from the payment's referral code (LA54).
  *
  *   - Attribution only by a click on the school's own host, kept on the server; the cookie only after consent.
  *     Without the cookie a click still counts for a purchase in the same visit (P8: "Ella still gets the sale if you

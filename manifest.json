@@ -28879,6 +28879,85 @@
       }
     },
     {
+      "table": "announcements",
+      "name": "course_notices",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "audience",
+        "course_id",
+        "title",
+        "body",
+        "sent_at"
+      ],
+      "filters": [
+        {
+          "column": "audience",
+          "op": "eq",
+          "value": "course"
+        },
+        {
+          "column": "sent_at",
+          "op": "not-after-now"
+        }
+      ],
+      "level": "verified",
+      "holds": {
+        "via": {
+          "column": "course_id",
+          "table": "courses",
+          "entry": "held"
+        }
+      }
+    },
+    {
+      "table": "announcements",
+      "name": "class_notices",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "audience",
+        "class_id",
+        "title",
+        "body",
+        "sent_at"
+      ],
+      "filters": [
+        {
+          "column": "audience",
+          "op": "eq",
+          "value": "class"
+        },
+        {
+          "column": "sent_at",
+          "op": "not-after-now"
+        }
+      ],
+      "level": "verified",
+      "holds": {
+        "rows": [
+          {
+            "table": "class_members",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "left_on",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "class_id",
+              "row": "class_id"
+            }
+          }
+        ]
+      }
+    },
+    {
       "table": "report_decisions",
       "methods": [
         "GET"

@@ -3,7 +3,7 @@
  * student's read-only tabs (G2s), E the absence note, F the weekly summary,
  * and A becoming a guardian (two proofs, never by paying).
  *
- * Every door here waits on LA10 (D45): a connected build offers none of these
+ * Every door here is a guardian door (LA10, D45), served on a connected build as on the sample;
  * views yet; the sample draws them all from the student's own rows.
  */
 import { useState, type ReactNode } from "react";

@@ -1,6 +1,6 @@
 /**
  * O4 Instructors (the head, the office, the owner; comp P4 O4, `designs/plan-92/build/p4.mjs:50–55`). The school's
- * staff with their roles and second factor (CD210; the check itself waits on LA23); the review queue of an
+ * staff with their roles and second factor (CD210; Adminium asks the second factor, LA23); the review queue of an
  * open-teaching instructor's courses (D50); share rules (D58, kept by the Earnings add-on: its `rules` on a course, read
  * through the app's roles, changed by whoever holds its "Earnings · finance" role); applications to teach (LA12); and a hand-over of one
  * teacher's courses and classes to another. Map: `workplan/92-t16/7-o4.md`.

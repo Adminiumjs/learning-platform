@@ -4,7 +4,7 @@
  * and one thing to improve. Feedback only, never a mark (D7): the teacher
  * gives the marks.
  *
- * Waits on LA1 (the work's title and rubric; sending feedback).
+ * Held through the course (LA1, LA35): the work's title and rubric, and the feedback sent.
  */
 import { useState } from "react";
 

@@ -880,6 +880,7 @@
           "person_id": {
             "@ref": "person:ella"
           },
+          "code": "AF-ELLA2026",
           "state": "active",
           "rate": 20
         }
@@ -10347,9 +10348,7 @@
             "@time": "10:00"
           },
           "legal_version": "2",
-          "affiliate_id": {
-            "@ref": "affiliate:ella"
-          },
+          "affiliate_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -8,

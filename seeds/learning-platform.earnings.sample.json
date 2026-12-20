@@ -12,6 +12,13 @@
           "kind": "instructor",
           "tax_country": "PT",
           "tax_number": "PT123456789"
+        },
+        {
+          "@label": "payee:ella",
+          "name": "Ella Fischer",
+          "kind": "affiliate",
+          "code": "AF-ELLA2026",
+          "tax_country": "DE"
         }
       ]
     },

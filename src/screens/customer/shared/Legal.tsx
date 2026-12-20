@@ -1,6 +1,6 @@
 /**
  * P8 C the legal pages and D the privacy lines. A legal page is the owner's
- * own text (Adminium's legal texts; accessibility waits on LA14), drawn from
+ * own text (Adminium's legal texts; accessibility a legal kind of its own, LA14), drawn from
  * its small Markdown as text nodes, never as HTML, and never translated: in
  * another language than the reader's it says so (C-ar). The withdrawal page
  * ends with the online way to withdraw (S20m), when the build offers it. An

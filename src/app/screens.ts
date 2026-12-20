@@ -69,7 +69,7 @@ export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>>
   referrals: { tax: "Tax details" },
   student: { absence: "Absence note" },
   legal: { accessibility: "Accessibility" },
-  // A visitor from an affiliate's link: the cookie's consent line (D, S23) waits on LA16.
+  // A visitor from an affiliate's link: the cookie's consent line (D, S23) waits on the click kept on the server (`referral-click`).
   home: { consent: "Referral consent (S23)" },
 };
 

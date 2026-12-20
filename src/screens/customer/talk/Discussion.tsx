@@ -5,7 +5,7 @@
  * a post: the teachers decide, and the author is never told who reported it
  * (D18).
  *
- * Waits on LA1 (posts are rows of a course the learner holds).
+ * Posts are rows of a course the learner holds, read through it (LA1, LA35).
  */
 import { useState } from "react";
 

@@ -2,7 +2,7 @@
  * Slice 8's views: G1 My students (`students`), G2 the student (`student/<id>`,
  * its tab kept in the app's state), F the weekly summary (`week/<id>`), E the
  * absence note (a sheet over G1 or G2's Attendance), and P2 A the invitation
- * (`invite/<token>`, for anyone with the e-mail's link). All wait on LA10.
+ * (`invite/<token>`, for anyone with the e-mail's link). Served by the guardian doors (LA10).
  */
 import { useState, type ReactNode } from "react";
 

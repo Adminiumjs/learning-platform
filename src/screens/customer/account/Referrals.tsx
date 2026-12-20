@@ -2,9 +2,9 @@
  * S23 Referrals (P5 S23): the affiliate's link to share, their lines (never
  * who bought), and what is needed before the first payout.
  *
- * Served today (`affiliates`, `referrals`). A line's amount is a payee line of
- * the ledger, staff-only: a connected build leaves it out. Tax details wait
- * on LA16.
+ * Served (`affiliates`, `referrals`, and with Earnings the affiliate's own
+ * lines through their row, LA54, with each one's amount and payable day). Tax
+ * details wait on the affiliate's tax form (`affiliate-tax`).
  */
 import { Btn, Chip, Field, Mono, Note } from "../../../components/ui.tsx";
 import type { ReferralsView } from "../../../data/port.ts";

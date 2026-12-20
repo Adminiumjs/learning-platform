@@ -280,8 +280,10 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         // An active affiliate of the sample, given a payee in Earnings by their code, and a referral rule of 10 %.
         const aff = (await owner.rows("affiliates")).find((a) => a["state"] === "active")!;
         const person = (await owner.rows("people")).find((p) => str(p["id"]) === str(aff["person_id"]))!;
-        const payee = await owner.create(L("payees"), { name: str(person["name"]), kind: "affiliate", code: str(aff["code"]) });
+        // The sample brings her as a payee by her link's code (LA58); a school without the sample adds her so.
+        const payee = (await owner.rows(L("payees"))).find((p) => str(p["code"]) === str(aff["code"])) ?? (await owner.create(L("payees"), { name: str(person["name"]), kind: "affiliate", code: str(aff["code"]) }));
         await owner.update("affiliates", aff["id"], { payee_id: payee["id"] });
+        const hersBefore = new Set((await owner.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(payee["id"])).map((l) => str(l["id"])));
         const appliesTo = str((await linesOf(owner, kept))[0]!["source_table"]).replace(/payments$/, "courses");
         await owner.create(L("rules"), { payee_id: payee["id"], kind: "referral", applies_table: appliesTo, percent: 10, base: "net" });
         // A sale through their code: Earnings writes their referral line, held 14 days.
@@ -291,17 +293,19 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const purchase = await owner.create("purchases", { buyer_id: buyer["id"], learner_id: buyer["id"], offer_id: offer["id"], affiliate_id: aff["id"], kind: "recorded", price: 72.57, net: 59, vat: 13.57, vat_rate: 23, currency: "EUR" });
         const payment = await owner.create("payments", { purchase_id: purchase["id"], amount: 72.57, currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
         expect(str(payment["referral_code"])).toBe(str(aff["code"]));
-        const theirs = (await owner.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(payee["id"]));
+        const all = (await owner.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(payee["id"]));
+        const theirs = all.filter((l) => !hersBefore.has(str(l["id"])));
         expect(theirs.map((l) => [l["kind"], cents(l["amount"])])).toEqual([["referral", 590]]);
         // Signed in to the school's pages, S23 shows that line with its amount and the day it is payable.
         const school = await openSchool(at);
         const affiliate = await signIn(at, school, await reachable(at, str(person["name"])));
         const view = (await affiliate.port.referrals())!;
         const earned = view.lines.filter((l) => !l.own);
-        expect(earned.map((l) => [l.title, Math.round(l.amount! * 100), l.payableFrom?.slice(0, 10)])).toEqual([[theirs[0]!["label"], 590, str(theirs[0]!["payable_on"]).slice(0, 10)]]);
+        expect(earned.length).toBe(all.filter((l) => l["kind"] !== "payout").length);
+        expect(earned.map((l) => [l.title, Math.round(l.amount! * 100), l.payableFrom?.slice(0, 10)])).toContainEqual([theirs[0]!["label"], 590, str(theirs[0]!["payable_on"]).slice(0, 10)]);
         // The read is theirs alone: Kofi's lines are not reached, by a filter either, and nothing is written through it.
         const ref = Object.entries((await affiliate.client.config()).refs).find(([r, c]) => /lines_read(_\d+)?$/.test(r) && c.expose.includes("payable_on"))![0];
-        expect((await affiliate.client.list<Row>(ref, { limit: 100 })).data.map((l) => str(l["id"]))).toEqual(theirs.map((l) => str(l["id"])));
+        expect((await affiliate.client.list<Row>(ref, { limit: 100 })).data.map((l) => str(l["id"])).sort()).toEqual(all.map((l) => str(l["id"])).sort());
         const kofis = new Set((await owner.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(kofi["id"])).map((l) => str(l["id"])));
         const filtered = (await affiliate.client.list<Row>(ref, { filter: { payee_id: str(kofi["id"]) } } as never).catch(() => ({ data: [] as Row[] }))).data;
         expect(filtered.filter((l) => kofis.has(str(l["id"]))), "a filter narrows within their own lines, never past them").toEqual([]);

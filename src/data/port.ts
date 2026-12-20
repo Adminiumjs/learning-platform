@@ -178,14 +178,14 @@ export interface LearnerPort {
   signOutEverywhere(): Promise<void>;
   /**
    * "Keep me signed in on this device" (S6): the school's limits, at most 30
-   * days and 7 idle. Waits on LA13 on the public source.
+   * days and 7 idle (LA13).
    */
   keepSignedIn(on: boolean): Promise<void>;
 
   // ── the catalogue (slice 1: S1, S2, S3, S17, S18) ──
   /** Published courses, offers on sale, active plans, programmes and terms. */
   catalogue(): Promise<Catalogue>;
-  /** A course's outline: module and lesson titles, never a body. Waits on LA24 on the public source. */
+  /** A course's outline: module and lesson titles, never a body (LA24). */
   outline(courseId: string): Promise<OutlineModule[]>;
   /** The courses the signed-in learner holds, and how (their enrolments). Empty when nobody is signed in. */
   holdings(): Promise<Holding[]>;
@@ -210,28 +210,28 @@ export interface LearnerPort {
   /** Whether a course's class is full and how many wait: null where the source can't say (a class is a course's child, LA24). */
   places(courseId: string): Promise<Places | null>;
   joinWaitingList(courseId: string, classId: string): Promise<void>;
-  /** G1's students (active links). Waits on LA10. */
+  /** G1's students (active links; LA10). */
   wards(): Promise<WardCard[]>;
-  /** One student, read-only (G1, G2). Waits on LA10. */
+  /** One student, read-only (G1, G2; LA10). */
   ward(studentId: string): Promise<WardView>;
-  /** F: the week before `weekOf`'s Monday, or the one that holds it. Waits on LA10. */
+  /** F: the week before `weekOf`'s Monday, or the one that holds it (LA10). */
   wardWeek(studentId: string, weekOf: string): Promise<WardWeek>;
-  /** Approve and pay (a payment page's address, or null when nothing is charged now), or decline. Waits on LA10. */
+  /** Approve and pay (a payment page's address, or null when it is not payable online now), or decline (LA10, the purchase door). */
   answerApproval(approvalId: string, approve: boolean, lang: string): Promise<string | null>;
-  /** E: tell the class's teacher and the office the student will be absent. Waits on LA10. */
+  /** E: tell the class's teacher and the office the student will be absent (LA10). */
   sendAbsence(studentId: string, on: string, reason: "absent" | "family" | "other", note: string): Promise<{ sentAt: string; to: string | null }>;
-  /** P2 A: an invitation's page (null: no such invitation). Waits on LA10. */
+  /** P2 A: an invitation's page (null: no such invitation; LA10). */
   invitation(token: string): Promise<GuardianInvite | null>;
-  /** P2 A: send a code to the invited e-mail (only that address). Waits on LA10. */
+  /** P2 A: send a code to the invited e-mail (only that address; LA10). */
   proveInviteEmail(token: string, email: string): Promise<void>;
-  /** P2 A: the code; right → the invitation with `proved`. Waits on LA10. */
+  /** P2 A: the code; right → the invitation with `proved` (LA10). */
   checkInviteCode(token: string, code: string): Promise<GuardianInvite | CodeResult>;
-  /** The guardian who approves a minor's purchases (G1), or null: LA10 on the public source. */
+  /** The guardian who approves a minor's purchases (G1), or null (LA10: an active link that reaches them). */
   guardian(): Promise<{ name: string } | null>;
   /**
-   * Enrol by one way (S5): buy or a bundle (start checkout, LA16), free (LA1),
-   * a credit (LA1), or ask a guardian (LA10). Each waits on the public source;
-   * the sample holds it for the visit.
+   * Enrol by one way (S5): buy or a bundle (the purchase door), free (LA1),
+   * a credit (LA1), a plan (LA60), or ask a guardian (LA10). Paying in parts
+   * waits on the app's own parts; the sample holds each for the visit.
    */
   enrol(request: EnrolRequest): Promise<EnrolDone>;
 
@@ -242,11 +242,11 @@ export interface LearnerPort {
   // ── account (slice 7: S20, S20m, S21, S23) ──
   /** S20 Details: the learner's name and language. Served (`people` PATCH). */
   saveDetails(name: string, language: string): Promise<void>;
-  /** S20 Who follows my learning. Waits on LA10. */
+  /** S20 Who follows my learning (LA10). */
   guardianLinks(): Promise<GuardianLinkView[]>;
-  /** Accept or decline a guardian's request (S20). Waits on LA10. */
+  /** Accept or decline a guardian's request (S20; LA10). */
   answerGuardian(linkId: string, accept: boolean): Promise<void>;
-  /** An adult ends a guardian's access at once (S20s End). Waits on LA10. */
+  /** An adult ends a guardian's access at once (S20s End; LA10). */
   endGuardian(linkId: string): Promise<void>;
   /** S20 Devices kept signed in (LA13). */
   devices(): Promise<DeviceView[]>;
@@ -275,15 +275,15 @@ export interface LearnerPort {
    * on LA14.
    */
   legal(): Promise<LegalShelf>;
-  /** D the first name behind a referral link (`/r/<code>`), for the visitor's consent line; null for no such link. Waits on LA16. */
+  /** D the first name behind a referral link (`/r/<code>`), for the visitor's consent line; null for no such link. Waits on the click kept on the server (`referral-click`). */
   referrer(code: string): Promise<string | null>;
   /** Whether the learner bought seats (S21) or refers people (S23): the avatar menu's extra items. */
   accountRoles(): Promise<{ team: boolean; affiliate: boolean }>;
-  /** S21 the seats a company bought. Waits on LA6. */
+  /** S21 the seats a company bought (LA6). */
   team(): Promise<TeamView | null>;
   inviteSeat(email: string): Promise<void>;
   removeSeat(holderId: string): Promise<void>;
-  /** S23 the learner's referral link and lines. Served; the amounts wait on the ledger (sample only). */
+  /** S23 the learner's referral link and lines: with Earnings, each line Earnings wrote for them, with its amount (LA54). */
   referrals(): Promise<ReferralsView | null>;
 
   // ── results (slice 6: S14, S14r, S22) ──
@@ -296,7 +296,7 @@ export interface LearnerPort {
   /**
    * The learner's week between two days (S7, S15): their classes' sessions,
    * their work due, the changes to their timetable and their classes'
-   * announcements. Rows under a course and a class, which wait on LA1.
+   * announcements: rows under a course and a class, read through them (LA1, T14's notices).
    */
   agenda(from: string, to: string): Promise<Agenda>;
   /** One session's panel beside the meeting (S16): LA1 and LA3 (its recording). */
@@ -347,7 +347,7 @@ export interface LearnerPort {
   handIn(assignmentId: string, body: string, files: readonly WorkFile[]): Promise<{ late: boolean }>;
   /** Asks the teacher for more time: served today (`extensions`). */
   askExtension(assignmentId: string, until: string): Promise<void>;
-  /** S12: the paragraphs the learner was given to review, without their authors. Feedback waits on LA1. */
+  /** S12: the paragraphs the learner was given to review, without their authors, and the feedback sent (LA35). */
   peerReview(assignmentId: string): Promise<PeerView>;
   sendFeedback(peerAssignmentId: string, answers: readonly string[], improve: string): Promise<void>;
   /** S13: the quiz's rules and the learner's attempts. LA4. */

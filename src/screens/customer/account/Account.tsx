@@ -5,7 +5,7 @@
  * their data (download, ask to erase).
  *
  * Served today: details (`people` PATCH), applications, sign out everywhere,
- * ask to erase (Adminium's forget). Guardians wait on LA10, devices on LA13,
+ * ask to erase (Adminium's forget). Guardians are LA10's doors, devices LA13's,
  * the download on LA25: a part that waits is not drawn (`null`).
  */
 import { useState } from "react";

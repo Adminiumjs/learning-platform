@@ -1,7 +1,7 @@
 /**
  * The weekly guardian summary (plan 92 §4.6; comp P2 F "Leo's week · 5–9 Oct": Attendance, Work, New grades,
  * Notices). One rule over rows, for the sample source and, once a guardian can read the ward's rows (LA10), the
- * live one; the Monday mail per active guardian link waits on LA19 (a scheduled job) and LA10.
+ * live one; the Monday mail per active guardian link is a scheduled mail (LA19) to each active guardian link (LA10).
  *
  *   - The week is the school week BEFORE the one holding the day asked for (the summary goes out on Monday):
  *     Monday to Friday.

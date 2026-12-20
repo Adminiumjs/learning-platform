@@ -4,7 +4,7 @@
  * session code for attendance, the agenda, a quiz the teacher opened, the
  * materials and a question for the teacher. After: the recording.
  *
- * Waits on LA1 (the session's rows) and LA3 (its recording).
+ * The session's rows (LA1) and its recording (LA3).
  */
 import { useState } from "react";
 

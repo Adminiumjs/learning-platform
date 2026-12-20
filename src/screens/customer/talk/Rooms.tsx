@@ -3,7 +3,7 @@
  * threads (D17); the room's own meeting, its posts, Report on each, and
  * Post to the room.
  *
- * Waits on LA1 (rooms are rows of a class the learner sits in).
+ * Rooms are rows of a class the learner sits in, read through it (LA1).
  */
 import { useState } from "react";
 

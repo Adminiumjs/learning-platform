@@ -117,5 +117,14 @@ describe("E10 Announcements", () => {
     const hops = ALL_PRODUCERS.filter((x) => x.kind === "announcement").map((x) => ("each" in x ? x.each.through.map((h) => h.table).join(">") : ""));
     expect(hops).toEqual(["class_members", "enrolments", "class_members>guardian_links", "enrolments>guardian_links", "classes>class_members"]);
   });
-  it.todo("students and guardians read announcements on their side (a public entry for announcements: T14's S7 notices)");
+  it("students read the announcements sent to a course they hold or a class they are in, on their side (S7's notices); a guardian gets a copy by e-mail", async () => {
+    const { buildManifest } = await import("../../manifest/build.ts");
+    const entries = (buildManifest() as { publicAccess: { table: string; name?: string; methods: string[]; filters?: unknown[]; holds?: unknown; guardian?: unknown }[] }).publicAccess.filter((e) => e.table === "announcements");
+    expect(entries.map((e) => [e.name, e.methods])).toEqual([["course_notices", ["GET"]], ["class_notices", ["GET"]]]);
+    for (const e of entries) {
+      expect(e.holds).toBeDefined();
+      expect(e.guardian).toBeUndefined();
+      expect(e.filters).toContainEqual({ column: "sent_at", op: "not-after-now" });
+    }
+  });
 });

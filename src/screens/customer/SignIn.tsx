@@ -8,7 +8,7 @@
  * application or waiting list, S5); DT14-2, the age question comes after the
  * sign-in, for a person the school added without it, and its refusal signs
  * them out (S5 asks it before anything is kept, as the board's refusal says).
- * "Keep me signed in" waits on LA13: drawn on the sample, not offered on a
+ * "Keep me signed in" is Adminium's (LA13): drawn on the sample, and offered on a
  * connected build until then.
  */
 import { useEffect, useState, type FormEvent } from "react";

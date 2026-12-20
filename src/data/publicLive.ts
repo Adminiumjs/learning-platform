@@ -10,7 +10,7 @@
 import type { PublicClient } from "@adminiumjs/public-client";
 
 import type { Row } from "./catalogue.ts";
-import { DoorError, type RawDoors } from "./doors.ts";
+import { DoorError, refFor, type RawDoors } from "./doors.ts";
 import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
 import { WaitingDoor } from "./port.ts";
 import { lastWeek, weekOf } from "../lib/week.ts";
@@ -393,7 +393,17 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
           online: str(s["meeting_link"]) !== null,
           room: null,
         }));
-      return { items, changes: [], notices: [], copyTo: null };
+      // S7's notices: the announcements sent to a course they hold or a class they are in, newest first (T14).
+      // Held entries the key never advertises: the course's and the class's, named as their neighbours are.
+      const course = typeof client.config !== "function" ? null : await client.config().then((c) => refFor(c.refs, "announcements", "read"), () => null);
+      const refs = course === null ? [] : [course, `${course}_2`];
+      const sent = (await Promise.all(refs.map((r) => rows(client, r).catch(() => [] as Row[])))).flat();
+      const notices = sent
+        .filter((a) => typeof a["sent_at"] === "string")
+        .sort((a, b) => String(b["sent_at"]).localeCompare(String(a["sent_at"])))
+        .slice(0, 10)
+        .map((a) => ({ from: str(a["title"]) ?? "", body: str(a["body"]) ?? "", at: String(a["sent_at"]) }));
+      return { items, changes: [], notices, copyTo: null };
     },
     // S16 (LA1, LA20): the session, and whether the learner marked themself present by its code.
     liveSession: async (sessionId): Promise<LiveSession> => {

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { offered, partOffered } from "../../../app/screens.ts";
 import { WaitingDoor, type LegalShelf } from "../../../data/port.ts";
 import { publicSource } from "../../../data/publicSource.ts";
+import { ELLA_CODE } from "../../../data/sample.ts";
 import { sampleSource } from "../../../data/sampleSource.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
 import { Help, HELP } from "./Help.tsx";
@@ -60,7 +61,7 @@ describe("D the privacy lines", () => {
   });
   it("the referral visitor's consent: the cookie only with a yes (the click kept on the server: `referral-click`)", async () => {
     expect(text(html(<ReferralConsent school="Tessera Languages" name="Ella" onAllow={nop} onRefuse={nop} />))).toContain("Tessera Languages knows you came from Ella's page. We set a cookie only if you allow it.AllowNo cookie");
-    expect(await sampleSource().referrer("AF-00000001")).toBe("Ella");
+    expect(await sampleSource().referrer(ELLA_CODE)).toBe("Ella");
     expect(await sampleSource().referrer("nobody")).toBeNull();
     const e = await publicSource({} as never).referrer("ella-f").catch((x: unknown) => x);
     expect(e instanceof WaitingDoor ? e.waits : e).toEqual(["referral-click"]);
