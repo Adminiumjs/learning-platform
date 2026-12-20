@@ -311,4 +311,12 @@ export const DA_DK: MailWords = {
     heading: "Tak for din betaling",
     body: "Vi modtog {AMOUNT} for faktura {NO} den {DAY}.",
   },
+  student_invite: {
+    subject: "Din plads hos {SCHOOL} er klar",
+    preview: "Log ind for at se dine kurser.",
+    heading: "Din plads hos {SCHOOL} er klar",
+    body: "{SCHOOL} har tilføjet dig som elev. Log ind med knappen for at se dine kurser og hold. Linket virker i 7 dage.",
+    button: "Log ind",
+    note: "Forventede du ikke dette? Se bort fra e-mailen: der sker intet, før du logger ind.",
+  },
 };

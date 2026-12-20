@@ -344,6 +344,9 @@ const WRITTEN_ROLES = [
       ...grant("payments", "create"),
       // The office enrols, puts students in classes and seats (O3, O1): rows a course's gate reads (D43, LA1's source door).
       HOLDS_ENROL,
+      // O3's import (LA11): a file of students, invited, and a file of what each owns.
+      ...grant("people", "import"),
+      ...grant("enrolments", "import"),
       ...MEMBER_WORK,
       ...CONTACT_PII.map(pii),
       ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox", "memberships"),

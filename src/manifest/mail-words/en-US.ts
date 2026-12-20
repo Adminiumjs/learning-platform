@@ -323,6 +323,14 @@ export const EN_US = {
     heading: "Thank you for your payment",
     body: "We received {AMOUNT} for invoice {NO} on {DAY}.",
   },
+  student_invite: {
+    subject: "Your place at {SCHOOL} is ready",
+    preview: "Sign in to see your courses.",
+    heading: "Your place at {SCHOOL} is ready",
+    body: "{SCHOOL} added you as a student. Sign in with the button to see your courses and classes. The link works for 7 days.",
+    button: "Sign in",
+    note: "Not expecting this? Ignore this e-mail: nothing happens until you sign in.",
+  },
 };
 
 export type MailWords = typeof EN_US;

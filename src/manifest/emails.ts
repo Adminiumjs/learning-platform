@@ -55,6 +55,7 @@ const MARKS: Record<MailKind, Marks> = {
   report_card: { "{STUDENT}": "{{report_card.person.name}}", "{TERM}": "{{report_card.title}}" },
   absence: { "{STUDENT}": "{{attendance.person.name}}", "{CLASS}": "{{attendance.class.name}}", "{WHEN}": "{{attendance.session_at.date}}, {{attendance.session_at.time}}" },
   guardian_invite: { "{STUDENT}": "{{guardian_link.student.name}}", "{UNTIL}": "{{guardian_link.invite_ends_at.date}}" },
+  student_invite: {},
   approval_asked: { "{STUDENT}": "{{approval.student.name}}", "{COURSE}": "{{course.title}}" },
   seat_invite: { "{COMPANY}": "{{seat_holder.seat.company}}" },
   waiting_place: { "{COURSE}": "{{course.title}}", "{UNTIL}": "{{waiting.offer_ends_at.date}}, {{waiting.offer_ends_at.time}}" },
@@ -182,6 +183,8 @@ function blocks(kind: MailKind, w: MailWords): Block[] {
       return [heading(w.report_card.heading), para("body", w.report_card.body), button(w.report_card.button, page("report/{{report_card.id}}"))];
     case "absence":
       return [heading(w.absence.heading), para("body", w.absence.body), button(w.absence.button, page("students"))];
+    case "student_invite":
+      return [heading(w.student_invite.heading), para("body", w.student_invite.body), button(w.student_invite.button, "{{inviteLink}}"), note("note", w.student_invite.note)];
     case "guardian_invite":
       return [
         heading(w.guardian_invite.heading),

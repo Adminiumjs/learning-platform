@@ -1536,5 +1536,16 @@
   "o6.closeMonth": "結 {month}",
   "o6.closeFrom": "{month} 可從下個月第一天起結月。",
   "o6.closed": "{month} 已結：{n} 個會員月份已分配到其課程。",
-  "o6.openCheck": "{month} 未結：會員付款在結月前不計入核對。"
+  "o6.openCheck": "{month} 未結：會員付款在結月前不計入核對。",
+  "o3.importPeople": "學員",
+  "o3.importOwns": "每人擁有的課程",
+  "o3.importHint": "從試算表或 CSV 貼上：學員需含姓名、電子郵件和語言；每人擁有的課程需含學員電子郵件和課程代碼。每位新學員都會收到 7 天有效的登入連結。",
+  "o3.importCheck": "檢查檔案",
+  "o3.importRun": "匯入",
+  "o3.importChecked": "{total} 行中 {valid} 行就緒，{invalid} 行被拒",
+  "o3.importDone": "已新增 {added}，{here} 已存在",
+  "o3.importIssues": "被拒的行",
+  "o3.importLine": "行",
+  "o3.importWhy": "原因",
+  "o3.importWritten": "已匯入。"
 }

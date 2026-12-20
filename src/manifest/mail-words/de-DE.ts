@@ -311,4 +311,12 @@ export const DE_DE: MailWords = {
     heading: "Vielen Dank für Ihre Zahlung",
     body: "Wir haben am {DAY} {AMOUNT} für Rechnung {NO} erhalten.",
   },
+  student_invite: {
+    subject: "Ihr Platz bei {SCHOOL} ist bereit",
+    preview: "Melden Sie sich an, um Ihre Kurse zu sehen.",
+    heading: "Ihr Platz bei {SCHOOL} ist bereit",
+    body: "{SCHOOL} hat Sie als Lernende/n eingetragen. Melden Sie sich mit der Schaltfläche an, um Ihre Kurse und Klassen zu sehen. Der Link gilt 7 Tage.",
+    button: "Anmelden",
+    note: "Nicht erwartet? Ignorieren Sie diese E-Mail: Bis zur Anmeldung passiert nichts.",
+  },
 };

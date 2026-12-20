@@ -1536,5 +1536,16 @@
   "o6.closeMonth": "Clôturer {month}",
   "o6.closeFrom": "{month} peut être clôturé à partir du premier jour du mois suivant.",
   "o6.closed": "{month} clôturé : {n} mois de membres répartis entre leurs cours.",
-  "o6.openCheck": "{month} est ouvert : les paiements des membres sont exclus du contrôle jusqu'à la clôture du mois."
+  "o6.openCheck": "{month} est ouvert : les paiements des membres sont exclus du contrôle jusqu'à la clôture du mois.",
+  "o3.importPeople": "Élèves",
+  "o3.importOwns": "Ce que chacun possède",
+  "o3.importHint": "Collez depuis un tableur ou un CSV : les élèves avec nom, e-mail et langue ; ce que chacun possède avec l’e-mail de l’élève et le code du cours. Chaque nouvel élève reçoit un lien de connexion valable 7 jours.",
+  "o3.importCheck": "Vérifier les fichiers",
+  "o3.importRun": "Importer",
+  "o3.importChecked": "{valid} lignes sur {total} prêtes, {invalid} refusées",
+  "o3.importDone": "{added} ajoutés, {here} déjà là",
+  "o3.importIssues": "Lignes refusées",
+  "o3.importLine": "Ligne",
+  "o3.importWhy": "Pourquoi",
+  "o3.importWritten": "Importé."
 }

@@ -2,7 +2,8 @@
  * O3 Admissions (the office, the head, the owner; comps P4 O3 and O3s, `designs/plan-92/build/p4.mjs:35–49`).
  * Applications to accept, decline or ask more of; offline enrolment (the age gate, a payment made outside Adminium,
  * D4); guardian links by state, and the office's check outside the app that makes a minor's link active (D45).
- * Import and invitations' bounces wait on LA11. Map: `workplan/92-t16/6-o3.md`.
+ * Import (LA11): a file of students, each invited with a seven-day sign-in link, and a file of what each owns, its
+ * course named by its code; checked line by line first, then written. Map: `workplan/92-t16/6-o3.md`.
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
 
@@ -13,7 +14,8 @@ import type { MessageKey } from "../../i18n/messages.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Avatar, Btn, Card, Chip, Failed, Field, Loading, Note, NotYet, Sheet, Table, Tabs } from "../../staff/parts.tsx";
-import type { Row, StaffPort } from "../../staff/port.ts";
+import { parseCsv, toCsv } from "../../staff/csv.ts";
+import type { ImportResult, Row, StaffPort } from "../../staff/port.ts";
 import { currentTerm } from "../../staff/terms.ts";
 import { say } from "../../staff/state.ts";
 
@@ -146,6 +148,120 @@ export const maskEmail = (email: unknown) => {
   const [user, host] = str(email).split("@");
   return host === undefined ? str(email) : `${(user ?? "").slice(0, 1)}…@${host}`;
 };
+
+/** The heads a file of students and a file of what each owns are read by (any order, any case). */
+const PEOPLE_HEADS = { name: ["name", "student", "full name"], email: ["email", "e-mail", "mail"], language: ["language", "lang"] };
+const OWNS_HEADS = { email: ["email", "e-mail", "student"], course: ["course", "code", "course code"] };
+function cellsOf(text: string, heads: Record<string, string[]>): Record<string, string>[] {
+  const [head, ...lines] = parseCsv(text);
+  if (head === undefined) return [];
+  const at = Object.fromEntries(Object.entries(heads).map(([key, names]) => [key, head.findIndex((h) => names.includes(h.toLowerCase()))]));
+  return lines.map((cells) => Object.fromEntries(Object.entries(at).map(([key, i]) => [key, i < 0 ? "" : (cells[i] ?? "")])));
+}
+
+/**
+ * O3's import (LA11): the students first, as invited (Adminium mails each their sign-in link; one already here is left
+ * as they are), then what each owns, an enrolment the office gives, named by the student's address and the course's
+ * code. Without `run`, the dry run of both.
+ */
+export async function importStudents(port: StaffPort, students: string, owns: string, run: boolean, now: string): Promise<{ people: ImportResult | null; owns: ImportResult | null; invited?: number }> {
+  const people = cellsOf(students, PEOPLE_HEADS).filter((r) => r["email"] !== "");
+  const places = cellsOf(owns, OWNS_HEADS).filter((r) => r["email"] !== "");
+  const peopleCsv = toCsv([["name", "email", "language", "state", "invited_at"], ...people.map((r) => [r["name"] ?? "", r["email"]!.toLowerCase(), r["language"] ?? "", "invited", now])]);
+  const ownsCsv = toCsv([["student", "course", "way", "state", "written_by", "starts_at"], ...places.map((r) => [r["email"]!.toLowerCase(), r["course"] ?? "", "import", "active", "staff", now])]);
+  const p =
+    people.length === 0
+      ? null
+      : await port.importFile("people", peopleCsv, ["name", "email", "language", "state", "invited_at"].map((c) => ({ from: c, to: c })), { mode: "skip", matchColumn: "email", run });
+  const o =
+    places.length === 0
+      ? null
+      : await port.importFile(
+          "enrolments",
+          ownsCsv,
+          [
+            { from: "student", to: "person_id", by: "email" },
+            { from: "course", to: "course_id", by: "code" },
+            ...["way", "state", "written_by", "starts_at"].map((c) => ({ from: c, to: c })),
+          ],
+          // Its students are checked against the file of students only once they are here: run after them.
+          { mode: "insert", run },
+        );
+  // The students this file brought in, still invited: their invitations sent, each stamped now (Adminium's import
+  // writes its rows without the outbox's producers).
+  let invited = 0;
+  if (run && p?.done !== null && p !== null && (p.done?.inserted ?? 0) > 0) {
+    const emails = new Set(people.map((r) => r["email"]!.toLowerCase()));
+    const fresh = (await port.rows("people")).filter((r) => r["state"] === "invited" && emails.has(String(r["email"] ?? "").toLowerCase()) && String(r["invited_at"] ?? "").slice(0, 19) === now.slice(0, 19));
+    for (const r of fresh) await port.update("people", r["id"], { invited_at: new Date(Date.parse(now) + 1000).toISOString() });
+    invited = fresh.length;
+  }
+  return { people: p, owns: o, invited };
+}
+
+function ImportCard({ port }: { port: StaffPort }) {
+  const { t } = useI18n();
+  const id = useId();
+  const [students, setStudents] = useState("");
+  const [owns, setOwns] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ people: ImportResult | null; owns: ImportResult | null; run: boolean } | null>(null);
+  const go = (run: boolean) => {
+    setBusy(true);
+    importStudents(port, students, owns, run, new Date().toISOString())
+      .then(
+        (r) => {
+          setResult({ ...r, run });
+          if (run) say(t("o3.importWritten"));
+        },
+        (e: unknown) => say(e instanceof Error ? e.message : String(e)),
+      )
+      .finally(() => setBusy(false));
+  };
+  const can = port.me().can("people", "create") && port.me().can("enrolments", "create");
+  const report = (label: string, r: ImportResult | null) =>
+    r === null ? null : (
+      <div className="col" style={{ gap: 6 }}>
+        <p>
+          <b>{label}</b> · {t("o3.importChecked", { valid: r.valid, total: r.total, invalid: r.invalid })}
+          {r.done !== null ? ` · ${t("o3.importDone", { added: r.done.inserted, here: r.done.alreadyHere })}` : ""}
+        </p>
+        {r.issues.length > 0 ? <Table label={t("o3.importIssues")} cols={[t("o3.importLine"), t("o3.importWhy")]} rows={r.issues.map((i) => [String(i.row), i.message])} /> : null}
+      </div>
+    );
+  return (
+    <Card title={t("o3.import")}>
+      <p className="sub">{t("o3.importSub")}</p>
+      {!can ? (
+        <Note>{t("o3.noEnrolRight")}</Note>
+      ) : (
+        <div className="col" style={{ gap: 12 }}>
+          <Field id={`${id}-people`} label={t("o3.importPeople")}>
+            <textarea id={`${id}-people`} className="in m" rows={5} placeholder="name,email,language" value={students} onChange={(e) => setStudents(e.currentTarget.value)} />
+          </Field>
+          <Field id={`${id}-owns`} label={t("o3.importOwns")}>
+            <textarea id={`${id}-owns`} className="in m" rows={5} placeholder="email,course" value={owns} onChange={(e) => setOwns(e.currentTarget.value)} />
+          </Field>
+          <p className="tiny">{t("o3.importHint")}</p>
+          <div className="row" style={{ gap: 8 }}>
+            <Btn disabled={busy || (students.trim() === "" && owns.trim() === "")} onClick={() => go(false)}>
+              {t("o3.importCheck")}
+            </Btn>
+            <Btn kind="primary" disabled={busy || result === null || result.run} onClick={() => go(true)}>
+              {t("o3.importRun")}
+            </Btn>
+          </div>
+          {result !== null ? (
+            <div className="col" style={{ gap: 10 }}>
+              {report(t("o3.importPeople"), result.people)}
+              {report(t("o3.importOwns"), result.owns)}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </Card>
+  );
+}
 
 export default function Admissions({ port, preload, tab: start = "applications", sheet: startSheet = null }: ScreenProps & { preload?: AdmissionsData; tab?: Tab; sheet?: { confirm: string } | null }) {
   const { t } = useI18n();
@@ -281,12 +397,7 @@ export default function Admissions({ port, preload, tab: start = "applications",
       </div>
     ),
     enrol: <div style={{ maxWidth: 560 }}>{enrolCard ?? <Note>{t("o3.noEnrolRight")}</Note>}</div>,
-    import: (
-      <Card title={t("o3.import")}>
-        <p className="sub">{t("o3.importSub")}</p>
-        <NotYet what={t("o3.import")} />
-      </Card>
-    ),
+    import: <div style={{ maxWidth: 820 }}>{<ImportCard port={port} />}</div>,
     invitations: <div style={{ maxWidth: 720 }}>{invitations}</div>,
     links: <div style={{ maxWidth: 820 }}>{linksCard}</div>,
   };

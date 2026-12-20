@@ -10,7 +10,8 @@ import type { TableAction } from "../manifest/doors.ts";
 import { figuresFromRows } from "../reports/o8.ts";
 import { dayIn } from "./format.ts";
 import type { StaffRole } from "./nav.ts";
-import type { ModuleId, Row, SampleExtra, StaffMe, StaffPort } from "./port.ts";
+import { parseCsv } from "./csv.ts";
+import type { ImportResult, ModuleId, Row, SampleExtra, StaffMe, StaffPort } from "./port.ts";
 
 /**
  * The comps' people (`WHO`, lib.mjs:231): Inês the owner and head, Rui the office, Beatriz finance, Kofi an instructor;
@@ -222,6 +223,34 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     },
     payments: () => ({ on: true, online: true }),
     addSample: async () => undefined,
+    // The sample's import: each line as Adminium's would take it, a link named by its column.
+    importFile: async (ref, csv, columns, options) => {
+      refuse(ref, "create");
+      const [head, ...lines] = parseCsv(csv);
+      const issues: ImportResult["issues"] = [];
+      const made: Row[] = [];
+      lines.forEach((cells, n) => {
+        const row: Row = {};
+        for (const c of columns) {
+          const value = cells[(head ?? []).indexOf(c.from)] ?? "";
+          if (c.by === undefined) row[c.to] = value;
+          else {
+            const target = c.to === "person_id" ? "people" : c.to === "course_id" ? "courses" : c.to.replace(/_id$/, "s");
+            const found = rowsOf(target).find((r) => String(r[c.by!] ?? "").toLowerCase() === value.toLowerCase());
+            if (found === undefined) issues.push({ row: n + 1, column: c.from, message: `No ${target} row has ${c.by} ${value}.`, value });
+            else row[c.to] = found["id"];
+          }
+        }
+        if (issues.some((i) => i.row === n + 1)) return;
+        if (options.mode === "skip" && options.matchColumn !== undefined && rowsOf(ref).some((r) => String(r[options.matchColumn!] ?? "").toLowerCase() === String(row[options.matchColumn!] ?? "").toLowerCase())) return;
+        made.push(row);
+      });
+      const answer: ImportResult = { total: lines.length, valid: lines.length - new Set(issues.map((i) => i.row)).size, invalid: new Set(issues.map((i) => i.row)).size, issues, done: null };
+      if (!options.run) return answer;
+      const rows = rowsOf(ref);
+      for (const row of made) rows.push({ id: rows.reduce((m, r) => Math.max(m, Number(r["id"] ?? 0)), 0) + 1, ...row });
+      return { ...answer, done: { inserted: made.length, skipped: answer.valid - made.length, alreadyHere: answer.valid - made.length } };
+    },
     extra: sampleExtra(),
   };
 }

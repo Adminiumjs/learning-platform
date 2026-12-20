@@ -75,6 +75,8 @@ export const COURSES: Table = table(
     createdAt,
     clientKey,
     text("title", 140, "Title"),
+    // A short code no two courses share ("B1-EVE"): what a file of what each student owns names a course by (O3, LA11).
+    text("code", 24, "Code", { ...opt, unique: true }),
     text("subtitle", 200, "Subtitle", opt),
     markdown("description", "Description", 20000),
     text("cover", 500, "Cover", { ...opt, semantic: "image" }),

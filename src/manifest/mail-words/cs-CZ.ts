@@ -311,4 +311,12 @@ export const CS_CZ: MailWords = {
     heading: "Děkujeme za platbu",
     body: "Dne {DAY} jsme přijali {AMOUNT} za fakturu {NO}.",
   },
+  student_invite: {
+    subject: "Vaše místo v {SCHOOL} je připraveno",
+    preview: "Přihlaste se a uvidíte své kurzy.",
+    heading: "Vaše místo v {SCHOOL} je připraveno",
+    body: "{SCHOOL} vás přidala jako studenta. Přihlaste se tlačítkem a uvidíte své kurzy a třídy. Odkaz platí 7 dní.",
+    button: "Přihlásit se",
+    note: "Nečekali jste to? Tento e-mail ignorujte: dokud se nepřihlásíte, nic se nestane.",
+  },
 };

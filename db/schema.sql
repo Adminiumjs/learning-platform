@@ -218,6 +218,7 @@ CREATE TABLE learning_platform_courses (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "client_key" VARCHAR(36) UNIQUE,
   "title" VARCHAR(140) NOT NULL,
+  "code" VARCHAR(24) UNIQUE,
   "subtitle" VARCHAR(200),
   "description" TEXT,
   "cover" VARCHAR(500),
@@ -1208,7 +1209,7 @@ CREATE TABLE learning_platform_fee_invoice_payments (
 
 CREATE TABLE learning_platform_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed', 'invoice-sent', 'invoice-rung-1', 'invoice-rung-2', 'invoice-rung-3', 'payment-receipt')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'student_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed', 'invoice-sent', 'invoice-rung-1', 'invoice-rung-2', 'invoice-rung-3', 'payment-receipt')),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
@@ -1234,6 +1235,7 @@ CREATE TABLE learning_platform_outbox (
   "assignment_id" INTEGER REFERENCES learning_platform_assignments (id),
   "peer_review_id" INTEGER REFERENCES learning_platform_peer_reviews (id),
   "report_id" INTEGER REFERENCES learning_platform_reports (id),
+  "invited_id" INTEGER REFERENCES learning_platform_people (id),
   "invoice_id" INTEGER REFERENCES learning_platform_fee_invoices (id),
   "payment_id" INTEGER REFERENCES learning_platform_fee_invoice_payments (id),
   "to_address" VARCHAR(254),
@@ -1532,6 +1534,7 @@ CREATE INDEX idx_outbox_class_id ON learning_platform_outbox ("class_id");
 CREATE INDEX idx_outbox_assignment_id ON learning_platform_outbox ("assignment_id");
 CREATE INDEX idx_outbox_peer_review_id ON learning_platform_outbox ("peer_review_id");
 CREATE INDEX idx_outbox_report_id ON learning_platform_outbox ("report_id");
+CREATE INDEX idx_outbox_invited_id ON learning_platform_outbox ("invited_id");
 CREATE INDEX idx_outbox_invoice_id ON learning_platform_outbox ("invoice_id");
 CREATE INDEX idx_outbox_payment_id ON learning_platform_outbox ("payment_id");
 CREATE INDEX idx_plan_courses_plan_id ON learning_platform_plan_courses ("plan_id");

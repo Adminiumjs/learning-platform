@@ -1536,5 +1536,16 @@
   "o6.closeMonth": "Close {month}",
   "o6.closeFrom": "{month} can be closed from the first day of the next month.",
   "o6.closed": "{month} closed: {n} member months shared among their courses.",
-  "o6.openCheck": "{month} is open: its members' payments are left out of the check until the month is closed."
+  "o6.openCheck": "{month} is open: its members' payments are left out of the check until the month is closed.",
+  "o3.importPeople": "Students",
+  "o3.importOwns": "What each owns",
+  "o3.importHint": "Paste from a spreadsheet or a CSV: students with name, email and language; what each owns with the student's email and the course's code. Each new student gets a sign-in link for 7 days.",
+  "o3.importCheck": "Check the files",
+  "o3.importRun": "Import",
+  "o3.importChecked": "{valid} of {total} lines ready, {invalid} refused",
+  "o3.importDone": "{added} added, {here} already here",
+  "o3.importIssues": "Lines refused",
+  "o3.importLine": "Line",
+  "o3.importWhy": "Why",
+  "o3.importWritten": "Imported."
 }

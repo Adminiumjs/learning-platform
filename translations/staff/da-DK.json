@@ -1536,5 +1536,16 @@
   "o6.closeMonth": "Luk {month}",
   "o6.closeFrom": "{month} kan lukkes fra den første dag i næste måned.",
   "o6.closed": "{month} lukket: {n} medlemsmåneder fordelt på deres kurser.",
-  "o6.openCheck": "{month} er åben: medlemmernes betalinger holdes uden for kontrollen, til måneden lukkes."
+  "o6.openCheck": "{month} er åben: medlemmernes betalinger holdes uden for kontrollen, til måneden lukkes.",
+  "o3.importPeople": "Elever",
+  "o3.importOwns": "Hvad hver har",
+  "o3.importHint": "Indsæt fra et regneark eller en CSV: elever med navn, e-mail og sprog; hvad hver har med elevens e-mail og kursets kode. Hver ny elev får et login-link i 7 dage.",
+  "o3.importCheck": "Kontrollér filerne",
+  "o3.importRun": "Importér",
+  "o3.importChecked": "{valid} af {total} linjer klar, {invalid} afvist",
+  "o3.importDone": "{added} tilføjet, {here} findes allerede",
+  "o3.importIssues": "Afviste linjer",
+  "o3.importLine": "Linje",
+  "o3.importWhy": "Hvorfor",
+  "o3.importWritten": "Importeret."
 }

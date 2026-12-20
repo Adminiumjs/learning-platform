@@ -11,8 +11,9 @@ import type { TableAction } from "../manifest/doors.ts";
 import { foldAnswers, reportQueries, type ReportScope } from "../reports/o8.ts";
 import { APP_KEY } from "../surface-nav.ts";
 import { normalise } from "./columns.ts";
+import { parseCsv } from "./csv.ts";
 import { roleOf } from "./nav.ts";
-import type { MemberPanel, ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
+import type { ImportResult, MemberPanel, ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
 
 const PAGE = 500;
 
@@ -150,6 +151,47 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
         await new Promise((r) => setTimeout(r, 2000));
       }
       throw new Error("The sample is still being added. Look again in a few minutes.");
+    },
+    // O3 (LA11): the file to Adminium's imports, checked, then run and waited for.
+    importFile: async (table, csv, columns, options) => {
+      configured ??= transport.port.config();
+      await configured;
+      const csrf = transport.csrf();
+      const up = await (fetchImpl ?? fetch)(`/api/v1/imports/upload?filename=${encodeURIComponent(`${table}.csv`)}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "text/csv", accept: "application/json", ...(csrf === null ? {} : { "x-adminium-csrf": csrf }), ...(config.installId === undefined || config.installId === null ? {} : { "x-adminium-install": config.installId }) },
+        body: csv,
+      });
+      const uploaded = (await up.json()) as { data?: { fileId: string }; error?: { message?: string } };
+      if (!up.ok || uploaded.data === undefined) throw new Error(uploaded.error?.message ?? `The file was refused (${String(up.status)}).`);
+      const made = await send<{ data: { import: { id: string }; report: { total: number; valid: number; invalid: number; issues: ImportResult["issues"] } } }>("/api/v1/imports", "POST", {
+        fileId: uploaded.data.fileId,
+        connectionId: await transport.connection(),
+        table: config.tables[table] ?? table,
+        mapping: { columns },
+        options: { mode: options.mode, ...(options.matchColumn === undefined ? {} : { matchColumn: options.matchColumn }), skipInvalid: true },
+      });
+      const report = made.data.report;
+      const answer: ImportResult = { total: report.total, valid: report.valid, invalid: report.invalid, issues: report.issues, done: null };
+      if (!options.run || report.valid === 0) return answer;
+      await send(`/api/v1/imports/${encodeURIComponent(made.data.import.id)}/run`, "POST");
+      for (let i = 0; i < 120; i++) {
+        const now = (await transport.get<{ data: { status: string; stats: { inserted?: number; skipped?: number; alreadyHere?: number } | null; errorReportFileId: string | null } }>(`/api/v1/imports/${encodeURIComponent(made.data.import.id)}`)).data;
+        if (now.status === "succeeded") {
+          const done = { inserted: now.stats?.inserted ?? 0, skipped: now.stats?.skipped ?? 0, alreadyHere: now.stats?.alreadyHere ?? 0 };
+          if (now.errorReportFileId === null) return { ...answer, done };
+          // The lines the run refused (a link naming no row is judged as the line is written): Adminium's error report.
+          const got = await (fetchImpl ?? fetch)(`/api/v1/imports/${encodeURIComponent(made.data.import.id)}/error-report`, { credentials: "same-origin", headers: { accept: "text/csv", ...(config.installId === undefined || config.installId === null ? {} : { "x-adminium-install": config.installId }) } });
+          const [, ...lines] = got.ok ? parseCsv((await got.text()).replace(/^\uFEFF/, "")) : [];
+          const issues = [...answer.issues, ...lines.map(([row, column, , message, raw]) => ({ row: Number(row), column: column ?? "", message: message ?? "", value: raw ?? "" }))];
+          const refused = new Set(issues.map((i) => i.row)).size;
+          return { ...answer, valid: answer.total - refused, invalid: refused, issues, done };
+        }
+        if (now.status === "failed" || now.status === "cancelled") throw new Error(`The import ${now.status === "failed" ? "failed" : "was stopped"}.`);
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      throw new Error("The import is still running. Look again in a few minutes.");
     },
     extra: null,
   };

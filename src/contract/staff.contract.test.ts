@@ -17,7 +17,7 @@ import { cardOf, draftFromGradebook, linesOf, loadCards, publish, saveComments }
 import { addChange, addHolidays, loadTimetable } from "../screens/staff/Timetable.tsx";
 import { loadMemberships, movePrice, savePlan } from "../screens/staff/Memberships.tsx";
 import { handOver, handOverPlan, inviteStaff, loadInstructors, review } from "../screens/staff/Instructors.tsx";
-import { askMore, confirmLink, decide, enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
+import { askMore, confirmLink, decide, enrol, importStudents, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { dayIn } from "../staff/format.ts";
@@ -33,6 +33,7 @@ import { loadCourseSource } from "../screens/staff/CourseIO.tsx";
 import { affiliateLines, loadAffiliates, moveAffiliate, setRate } from "../screens/staff/Affiliates.tsx";
 import { exportZip, planImport, writeImport } from "../lib/course-io/format.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+import type { Row } from "../staff/port.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
@@ -109,6 +110,45 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await expect(port.setPart("school", false)).rejects.toThrow();
           expect((await at.port("owner")).modules()["school"]).toBe(true);
         });
+      });
+
+      describe("O3 import (LA11)", () => {
+        const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+        it("the office brings in a file of students, each invited once with their link, and what each owns by the course's code", async () => {
+          const office = await at.port("office");
+          const now = new Date().toISOString();
+          const course = (await office.rows("courses")).find((c) => typeof c["code"] === "string" && c["code"] !== "")!;
+          const known = (await office.rows("people")).find((p) => typeof p["email"] === "string" && p["email"] !== "")!;
+          const email = `import.${engine}@example.com`;
+          const students = `name,email,language\nImported Student,${email},pt-PT\n${str(known["name"])},${str(known["email"])},en-US\n`;
+          const owns = `email,course\n${email},${str(course["code"])}\n${email},NO-SUCH-COURSE\n`;
+          // The dry run: both students ready; nobody owns anything yet, as the new one is not here.
+          const dry = await importStudents(office, students, "", false, now);
+          expect([dry.people?.total, dry.people?.valid]).toEqual([2, 2]);
+          const done = await importStudents(office, students, "", true, now);
+          expect(done.people?.done).toMatchObject({ inserted: 1 });
+          const person = (await office.rows("people")).find((p) => p["email"] === email)!;
+          expect([person["name"], person["state"]]).toEqual(["Imported Student", "invited"]);
+          // One invitation, to the new student only: the one already here is left as they are.
+          // (The producers run after the write commits.)
+          const owner = await at.port("owner");
+          expect(done.invited).toBe(1);
+          let invites: Row[] = [];
+          for (let n = 0; n < 40 && invites.length === 0; n += 1) {
+            invites = (await owner.rows("outbox")).filter((m) => m["kind"] === "student_invite");
+            if (invites.length === 0) await new Promise((r) => setTimeout(r, 250));
+          }
+          expect(invites.map((m) => str(m["person_id"]))).toEqual([str(person["id"])]);
+          // What each owns: the course by its code; a code that names no course refuses its line, saying so.
+          const owned = await importStudents(office, "", owns, true, now);
+          expect([owned.owns?.valid, owned.owns?.invalid, owned.owns?.done?.inserted]).toEqual([1, 1, 1]);
+          expect(owned.owns?.issues.map((i) => `${i.value} ${i.message}`).join(" ")).toContain("NO-SUCH-COURSE");
+          const enrolment = (await office.rows("enrolments")).find((e) => str(e["person_id"]) === str(person["id"]))!;
+          expect([str(enrolment["course_id"]), enrolment["way"], enrolment["state"]]).toEqual([str(course["id"]), "import", "active"]);
+          // A teacher brings in nobody.
+          const teacher = await at.port("teacher");
+          await expect(importStudents(teacher, students, "", false, now)).rejects.toThrow();
+        }, 240_000);
       });
 
       describe("O9 school settings", () => {

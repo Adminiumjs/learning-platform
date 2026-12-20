@@ -25,6 +25,7 @@
  *   report_card           a report card is published: the student and their guardians (K1)
  *   absence               a student is marked absent: their guardians (K2)
  *   guardian_invite       a guardian link the office or the student starts: the guardian, with a sign-in link (K3)
+ *   student_invite        a student the office brings in from a file (O3, LA11): their sign-in link, seven days
  *   guardian_week         Monday at 07:00: each guardian of an active link, about their student's week (K4)
  *   approval_asked        a minor asks to buy: the guardian asked (K5)
  *   seat_invite           a seat is given: the address the buyer typed (K6)
@@ -66,6 +67,7 @@ export const MAIL_KINDS = {
   report_card: "Report card published",
   absence: "Absence recorded",
   guardian_invite: "Guardian invitation",
+  student_invite: "Student invitation",
   approval_asked: "Approval asked",
   seat_invite: "Seat invitation",
   waiting_place: "Waiting-list place",
@@ -123,6 +125,7 @@ export const MAIL_LINKS = {
   assignment: ["assignment_id", "assignments", "Assignment"],
   peer_review: ["peer_review_id", "peer_reviews", "Peer feedback"],
   report: ["report_id", "reports", "Report"],
+  invited: ["invited_id", "people", "Invited student"],
   invoice: ["invoice_id", "fee_invoices", "Invoice"],
   payment: ["payment_id", "fee_invoice_payments", "Invoice payment"],
 } as const;
@@ -249,6 +252,17 @@ export const ALL_PRODUCERS = [
   { kind: "report_card", link: col("report_card"), ...onMove("report_cards", "state", "published"), ...each("person_id", GUARDIANS) },
   { kind: "absence", link: col("attendance"), ...onCreate("attendance", { column: "mark", eq: "absent" }), ...each("person_id", GUARDIANS) },
   // The guardian proves the mailbox by the sign-in link the mail carries; the school then checks with them (SP3).
+  // O3's import (LA11): each student brought in as invited gets their seven-day sign-in link.
+  { kind: "student_invite", link: col("invited"), ...onCreate("people", { column: "state", eq: "invited" }), ...each("id", { table: "people", from: "id", to: "id" }) },
+  // And each time the office sends it (again): its moment stamped on a student still invited. Adminium's import writes
+  // its rows without its producers, so O3 sends the invitations of the students it brought in this way.
+  {
+    kind: "student_invite",
+    link: col("invited"),
+    onChange: { table: "people", columns: ["invited_at"], changed: true, where: { column: "state", eq: "invited" } },
+    repeat: true,
+    ...each("id", { table: "people", from: "id", to: "id" }),
+  },
   {
     kind: "guardian_invite",
     link: col("guardian_link"),
@@ -291,6 +305,7 @@ export const sourceOf = (p: Producer): string => ("onCreate" in p ? p.onCreate.t
  */
 export const DELETABLE = new Set([
   "assignments",
+  "people",
   "classes",
   "sessions",
   "peer_reviews",

@@ -1536,5 +1536,16 @@
   "o6.closeMonth": "Uzavřít {month}",
   "o6.closeFrom": "{month} lze uzavřít od prvního dne následujícího měsíce.",
   "o6.closed": "{month} uzavřen: {n} členských měsíců rozděleno mezi jejich kurzy.",
-  "o6.openCheck": "{month} je otevřený: platby členů se do kontroly nezapočítávají, dokud měsíc není uzavřen."
+  "o6.openCheck": "{month} je otevřený: platby členů se do kontroly nezapočítávají, dokud měsíc není uzavřen.",
+  "o3.importPeople": "Studenti",
+  "o3.importOwns": "Co kdo vlastní",
+  "o3.importHint": "Vložte z tabulky nebo CSV: studenty se jménem, e-mailem a jazykem; co kdo vlastní s e-mailem studenta a kódem kurzu. Každý nový student dostane přihlašovací odkaz na 7 dní.",
+  "o3.importCheck": "Zkontrolovat soubory",
+  "o3.importRun": "Importovat",
+  "o3.importChecked": "{valid} z {total} řádků připraveno, {invalid} odmítnuto",
+  "o3.importDone": "{added} přidáno, {here} již existuje",
+  "o3.importIssues": "Odmítnuté řádky",
+  "o3.importLine": "Řádek",
+  "o3.importWhy": "Proč",
+  "o3.importWritten": "Importováno."
 }

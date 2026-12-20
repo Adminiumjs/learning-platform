@@ -1536,5 +1536,16 @@
   "o6.closeMonth": "{month} abschließen",
   "o6.closeFrom": "{month} kann ab dem ersten Tag des Folgemonats abgeschlossen werden.",
   "o6.closed": "{month} abgeschlossen: {n} Mitgliedsmonate auf ihre Kurse verteilt.",
-  "o6.openCheck": "{month} ist offen: Die Zahlungen der Mitglieder bleiben bis zum Monatsabschluss außerhalb der Prüfung."
+  "o6.openCheck": "{month} ist offen: Die Zahlungen der Mitglieder bleiben bis zum Monatsabschluss außerhalb der Prüfung.",
+  "o3.importPeople": "Lernende",
+  "o3.importOwns": "Was jede/r besitzt",
+  "o3.importHint": "Aus einer Tabelle oder CSV einfügen: Lernende mit Name, E-Mail und Sprache; Besitz mit der E-Mail der/des Lernenden und dem Kurskürzel. Jede/r Neue erhält einen Anmeldelink für 7 Tage.",
+  "o3.importCheck": "Dateien prüfen",
+  "o3.importRun": "Importieren",
+  "o3.importChecked": "{valid} von {total} Zeilen bereit, {invalid} abgelehnt",
+  "o3.importDone": "{added} hinzugefügt, {here} schon vorhanden",
+  "o3.importIssues": "Abgelehnte Zeilen",
+  "o3.importLine": "Zeile",
+  "o3.importWhy": "Warum",
+  "o3.importWritten": "Importiert."
 }

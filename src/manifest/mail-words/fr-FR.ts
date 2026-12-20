@@ -311,4 +311,12 @@ export const FR_FR: MailWords = {
     heading: "Merci pour votre paiement",
     body: "Nous avons reçu {AMOUNT} pour la facture {NO} le {DAY}.",
   },
+  student_invite: {
+    subject: "Votre place chez {SCHOOL} est prête",
+    preview: "Connectez-vous pour voir vos cours.",
+    heading: "Votre place chez {SCHOOL} est prête",
+    body: "{SCHOOL} vous a inscrit comme élève. Connectez-vous avec le bouton pour voir vos cours et vos classes. Le lien est valable 7 jours.",
+    button: "Se connecter",
+    note: "Vous ne l’attendiez pas ? Ignorez cet e-mail : rien ne se passe tant que vous ne vous connectez pas.",
+  },
 };

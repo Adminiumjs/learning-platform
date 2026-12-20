@@ -215,7 +215,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O3.t("Paid outside Adminium (D4)", "payments", "create"),
   O3.t("Guardian links by state", "guardian_links"),
   O3.t("Confirm a link with the outside check (D45)", "guardian_links", "update"),
-  O3.waits("Import students and what each owns", "import-screen"),
+  O3.t("Import students and what each owns", "enrolments", "create"),
   O3.engine("Invitations: bounces", "the outbox stamps people.bounced_at (recipient.bounced)"),
   O3.t("Invitations: expiry (LA43)", "guardian_links", "update"),
 
@@ -377,4 +377,4 @@ export const STAFF_DOORS: StaffDoor[] = [
  * `membership-share`: the app's credit posting of each member's share by completed lessons (Earnings' `credit`), not
  * built yet; `earnings-check`: the month's lines held against its payments, which Earnings does not report.
  */
-export const STAFF_WAIT_REASONS = ["import-screen", "membership-share", "earnings-check", "LA34", "LA37"];
+export const STAFF_WAIT_REASONS = ["membership-share", "earnings-check", "LA34", "LA37"];

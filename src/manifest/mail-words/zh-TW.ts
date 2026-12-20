@@ -311,4 +311,12 @@ export const ZH_TW: MailWords = {
     heading: "感謝您的付款",
     body: "我們已於 {DAY} 收到發票 {NO} 的 {AMOUNT}。",
   },
+  student_invite: {
+    subject: "您在 {SCHOOL} 的名額已準備好",
+    preview: "登入查看您的課程。",
+    heading: "您在 {SCHOOL} 的名額已準備好",
+    body: "{SCHOOL} 已將您加入為學員。點擊按鈕登入，查看您的課程和班級。連結 7 天內有效。",
+    button: "登入",
+    note: "沒想到會收到？請忽略此郵件：在您登入之前不會有任何變化。",
+  },
 };

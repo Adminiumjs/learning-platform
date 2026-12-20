@@ -61,6 +61,22 @@ export interface MemberPanel {
   unused: { periodId: string; amount: string } | null;
 }
 
+/** A column of an import: the file's header, the table's column, and for a link the column its row is named by. */
+export interface ImportColumn {
+  from: string;
+  to: string;
+  by?: string;
+}
+
+/** An import's answer: the dry run's lines, and once run what was written. */
+export interface ImportResult {
+  total: number;
+  valid: number;
+  invalid: number;
+  issues: { row: number; column: string; message: string; value: string }[];
+  done: { inserted: number; skipped: number; alreadyHere: number } | null;
+}
+
 export interface StaffPort {
   readonly source: "sample" | "live";
   me(): StaffMe;
@@ -94,6 +110,12 @@ export interface StaffPort {
   payments(): { on: boolean; online: boolean };
   /** Add the Tessera sample to this install, and wait until it is in (O11's "Add sample data"; the owner). */
   addSample(): Promise<void>;
+  /**
+   * O3's import (LA11): a CSV into one of the app's tables through Adminium's imports, a link cell naming its row by a
+   * column no two rows share (`by`). Without `run` it is the dry run: what each line would do. With it, the lines are
+   * written and the result told.
+   */
+  importFile(table: string, csv: string, columns: ImportColumn[], options: { mode: "insert" | "skip"; matchColumn?: string; run: boolean }): Promise<ImportResult>;
   readonly extra: SampleExtra | null;
 }
 

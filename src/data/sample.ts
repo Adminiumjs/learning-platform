@@ -397,6 +397,7 @@ export function buildSample(): SampleBundle {
       icon: c.icon,
       kind: KIND[c.kind]!,
       open: c.open === true,
+      code: c.id.toUpperCase(),
       free_signup: c.free === true,
       credit_able: c.credit === true,
       owner: c.openTeaching === true ? "instructor" : "school",

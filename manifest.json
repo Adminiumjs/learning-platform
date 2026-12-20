@@ -3152,6 +3152,23 @@
             }
           },
           {
+            "ref": "code",
+            "type": "text",
+            "maxLength": 24,
+            "label": {
+              "en-US": "Code",
+              "de-DE": "Kürzel",
+              "fr-FR": "Code",
+              "da-DK": "Kode",
+              "cs-CZ": "Kód",
+              "ar-EG": "الرمز",
+              "zh-CN": "代码",
+              "zh-TW": "代碼"
+            },
+            "nullable": true,
+            "unique": true
+          },
+          {
             "ref": "subtitle",
             "type": "text",
             "maxLength": 200,
@@ -11625,12 +11642,12 @@
             "maxLength": 16,
             "label": {
               "en-US": "Code",
-              "de-DE": "Code",
+              "de-DE": "Kürzel",
               "fr-FR": "Code",
               "da-DK": "Kode",
               "cs-CZ": "Kód",
               "ar-EG": "الرمز",
-              "zh-CN": "编号",
+              "zh-CN": "代码",
               "zh-TW": "代碼"
             },
             "unique": true,
@@ -18964,6 +18981,7 @@
               "report_card",
               "absence",
               "guardian_invite",
+              "student_invite",
               "approval_asked",
               "seat_invite",
               "waiting_place",
@@ -19217,6 +19235,16 @@
                     "ar-EG": "دعوة ولي الأمر",
                     "zh-CN": "监护人邀请",
                     "zh-TW": "監護人邀請"
+                  },
+                  "student_invite": {
+                    "en-US": "Student invitation",
+                    "de-DE": "Einladung für Lernende",
+                    "fr-FR": "Invitation d’élève",
+                    "da-DK": "Elevinvitation",
+                    "cs-CZ": "Pozvánka pro studenta",
+                    "ar-EG": "دعوة طالب",
+                    "zh-CN": "学员邀请",
+                    "zh-TW": "學員邀請"
                   },
                   "approval_asked": {
                     "en-US": "Approval asked",
@@ -19819,6 +19847,22 @@
               "ar-EG": "البلاغ",
               "zh-CN": "举报",
               "zh-TW": "檢舉"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "invited_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Invited student",
+              "de-DE": "Eingeladene/r Lernende/r",
+              "fr-FR": "Élève invité",
+              "da-DK": "Inviteret elev",
+              "cs-CZ": "Pozvaný student",
+              "ar-EG": "الطالب المدعو",
+              "zh-CN": "受邀学员",
+              "zh-TW": "受邀學員"
             },
             "nullable": true
           },
@@ -27867,6 +27911,8 @@
         "table:@announcements:delete",
         "table:@payments:create",
         "holds:@:enrol",
+        "table:@people:import",
+        "table:@enrolments:import",
         "memberships:@:manage",
         "table:@memberships:update",
         "table:@people:read_pii",
@@ -32597,6 +32643,7 @@
       "assignment": "assignment_id",
       "peer_review": "peer_review_id",
       "report": "report_id",
+      "invited": "invited_id",
       "invoice": "invoice_id",
       "payment": "payment_id"
     },
@@ -32641,6 +32688,7 @@
       "report_card": "learning-platform-report-card",
       "absence": "learning-platform-absence",
       "guardian_invite": "learning-platform-guardian-invite",
+      "student_invite": "learning-platform-student-invite",
       "approval_asked": "learning-platform-approval-asked",
       "seat_invite": "learning-platform-seat-invite",
       "waiting_place": "learning-platform-waiting-place",
@@ -32685,6 +32733,7 @@
       "report_card": "service",
       "absence": "service",
       "guardian_invite": "service",
+      "student_invite": "service",
       "approval_asked": "service",
       "seat_invite": "service",
       "waiting_place": "service",
@@ -33582,6 +33631,53 @@
                   ]
                 }
               ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "student_invite",
+        "link": "invited_id",
+        "onCreate": {
+          "table": "people",
+          "where": {
+            "column": "state",
+            "eq": "invited"
+          }
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "student_invite",
+        "link": "invited_id",
+        "onChange": {
+          "table": "people",
+          "columns": [
+            "invited_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "state",
+            "eq": "invited"
+          }
+        },
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id"
             }
           ]
         }
@@ -40817,6 +40913,340 @@
             }
           ],
           "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：{{practice.school_name}}邀請您擔任監護人。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-student-invite",
+      "name": "student_invite",
+      "locales": {
+        "en-US": {
+          "subject": "Your place at {{practice.school_name}} is ready",
+          "preheader": "Sign in to see your courses.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your place at {{practice.school_name}} is ready"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} added you as a student. Sign in with the button to see your courses and classes. The link works for 7 days."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Sign in",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Not expecting this? Ignore this e-mail: nothing happens until you sign in."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Ihr Platz bei {{practice.school_name}} ist bereit",
+          "preheader": "Melden Sie sich an, um Ihre Kurse zu sehen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihr Platz bei {{practice.school_name}} ist bereit"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} hat Sie als Lernende/n eingetragen. Melden Sie sich mit der Schaltfläche an, um Ihre Kurse und Klassen zu sehen. Der Link gilt 7 Tage."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Anmelden",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Nicht erwartet? Ignorieren Sie diese E-Mail: Bis zur Anmeldung passiert nichts."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Votre place chez {{practice.school_name}} est prête",
+          "preheader": "Connectez-vous pour voir vos cours.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Votre place chez {{practice.school_name}} est prête"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} vous a inscrit comme élève. Connectez-vous avec le bouton pour voir vos cours et vos classes. Le lien est valable 7 jours."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Se connecter",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Vous ne l’attendiez pas ? Ignorez cet e-mail : rien ne se passe tant que vous ne vous connectez pas."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Din plads hos {{practice.school_name}} er klar",
+          "preheader": "Log ind for at se dine kurser.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Din plads hos {{practice.school_name}} er klar"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} har tilføjet dig som elev. Log ind med knappen for at se dine kurser og hold. Linket virker i 7 dage."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Log ind",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Forventede du ikke dette? Se bort fra e-mailen: der sker intet, før du logger ind."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Vaše místo v {{practice.school_name}} je připraveno",
+          "preheader": "Přihlaste se a uvidíte své kurzy.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vaše místo v {{practice.school_name}} je připraveno"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} vás přidala jako studenta. Přihlaste se tlačítkem a uvidíte své kurzy a třídy. Odkaz platí 7 dní."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Přihlásit se",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "Nečekali jste to? Tento e-mail ignorujte: dokud se nepřihlásíte, nic se nestane."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "مقعدك في {{practice.school_name}} جاهز",
+          "preheader": "سجّل الدخول لترى دوراتك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "مقعدك في {{practice.school_name}} جاهز"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "أضافتك {{practice.school_name}} كطالب. سجّل الدخول بالزر لترى دوراتك وفصولك. يعمل الرابط لمدة 7 أيام."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "تسجيل الدخول",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "لم تكن تتوقع هذا؟ تجاهل هذه الرسالة: لن يحدث شيء حتى تسجّل الدخول."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "您在 {{practice.school_name}} 的名额已准备好",
+          "preheader": "登录查看您的课程。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您在 {{practice.school_name}} 的名额已准备好"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} 已将您添加为学员。点击按钮登录，查看您的课程和班级。链接 7 天内有效。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "登录",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "没想到会收到？请忽略此邮件：在您登录之前不会有任何变化。"
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "您在 {{practice.school_name}} 的名額已準備好",
+          "preheader": "登入查看您的課程。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您在 {{practice.school_name}} 的名額已準備好"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} 已將您加入為學員。點擊按鈕登入，查看您的課程和班級。連結 7 天內有效。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "登入",
+                "url": "{{inviteLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "note",
+              "data": {
+                "paras": [
+                  "沒想到會收到？請忽略此郵件：在您登入之前不會有任何變化。"
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
         }
       }
     },

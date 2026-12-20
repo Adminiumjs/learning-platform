@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import Admissions, { ageOn, askMore, confirmLink, decide, enrol, linkView, loadAdmissions, maskEmail, openClasses, priceOf, type Tab } from "./Admissions.tsx";
+import Admissions, { importStudents, ageOn, askMore, confirmLink, decide, enrol, linkView, loadAdmissions, maskEmail, openClasses, priceOf, type Tab } from "./Admissions.tsx";
 
 const t = translator("en-US");
 
@@ -99,7 +99,26 @@ describe("O3 board", () => {
     for (const s of ["Offline enrolment", "Person", "Class", "Outside Adminium · bank transfer", "Shown as “Recorded by the office · bank transfer”.", "The age gate applies: 16 or over."]) expect(out).toContain(s);
     expect(out.indexOf("Waiting for the office")).toBeLessThan(out.indexOf("Waiting for Joana"));
   });
-  it("import waits on LA11 on the live app only; the sample says it is coming too", async () => {
-    expect(await draw("import")).toContain("Import students");
+  it("the import tab takes a file of students and a file of what each owns (LA11)", async () => {
+    const out = await draw("import");
+    for (const s of ["Import students", "Students", "What each owns", "Check the files"]) expect(out).toContain(s);
+  });
+  it("imports students as invited, once each, and what each owns by the course's code; a line naming no course is refused", async () => {
+    const port = sampleStaff("rui");
+    const before = (await port.rows("people")).length;
+    const course = (await port.rows("courses"))[0]!;
+    const known = (await port.rows("people")).find((p) => typeof p["email"] === "string")!;
+    const students = `name,email,language\nNew Student,new.student@example.com,pt-PT\n${String(known["name"])},${String(known["email"])},en-US\n`;
+    const owns = `email,course\nnew.student@example.com,${String(course["code"])}\nnew.student@example.com,NO-SUCH\n`;
+    const dry = await importStudents(port, students, owns, false, "2026-10-13T09:00:00.000Z");
+    expect([dry.people?.valid, dry.owns?.valid, dry.owns?.invalid]).toEqual([2, 0, 2]);
+    const done = await importStudents(port, students, "", true, "2026-10-13T09:00:00.000Z");
+    expect(done.people?.done).toEqual({ inserted: 1, skipped: 1, alreadyHere: 1 });
+    const people = await port.rows("people");
+    expect(people.length).toBe(before + 1);
+    expect(people.find((p) => p["email"] === "new.student@example.com")).toMatchObject({ name: "New Student", state: "invited" });
+    const owned = await importStudents(port, "", owns, true, "2026-10-13T09:00:00.000Z");
+    expect([owned.owns?.valid, owned.owns?.invalid, owned.owns?.done?.inserted]).toEqual([1, 1, 1]);
+    expect(owned.owns?.issues[0]?.message).toContain("NO-SUCH");
   });
 });
