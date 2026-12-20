@@ -237,11 +237,11 @@ export const STAFF_DOORS: StaffDoor[] = [
   O5.t("Pause access while a fee is overdue (D38)", "fee_invoices", "update"),
 
   O6.engine("Ledger lines, append-only", "Earnings' lines, posted by payments and money events, read through roles[].tables"),
-  O6.waits("The membership share per member", "membership-share"),
+  O6.t("The membership share per member", "member_months"),
   O6.engine("Issue statement", "Earnings' statements, written by its own Earnings · finance role"),
   O6.engine("Record payout, in two steps", "Earnings' payouts, written by its own Earnings · finance role"),
   O6.engine("Add a correction", "Earnings' corrections, written by its own Earnings · finance role"),
-  O6.waits("Lines equal payments for the month", "earnings-check"),
+  O6.t("Lines equal payments for the month", "payments"),
   O6.engine("Share rules", "Earnings' rules, read through roles[].tables", undefined, ["finance", "head", "instructor"]),
   { screen: "O6", name: "An instructor's own lines and statement", roles: ["instructor"], engine: "Earnings' tables through staff.payee_id (roles[].tables, host)" },
 
@@ -374,7 +374,5 @@ export const STAFF_DOORS: StaffDoor[] = [
 /**
  * Why a staff door waits. T15a: `LA34` a teacher links a quiz they just made; `LA37` (F3, rc.18) the dashboard carries
  * the address's search into an app's frame (Forms comes back with `form=<key>`; `AppSurfacePage` passes the path only).
- * `membership-share`: the app's credit posting of each member's share by completed lessons (Earnings' `credit`), not
- * built yet; `earnings-check`: the month's lines held against its payments, which Earnings does not report.
  */
-export const STAFF_WAIT_REASONS = ["membership-share", "earnings-check", "LA34", "LA37"];
+export const STAFF_WAIT_REASONS = ["LA34", "LA37"];

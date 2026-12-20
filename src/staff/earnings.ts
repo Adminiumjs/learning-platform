@@ -188,7 +188,42 @@ export async function closeMonth(port: StaffPort, month: string): Promise<number
 }
 
 /** Earnings' rows as O6 draws them: the payees this person reaches, their lines, their statements. */
-export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Row[]; payments?: Row[]; memberMonths?: Row[]; today?: string }): Earnings {
+/**
+ * O6's member-by-member card from the LA56 lines (Q22 A): each closed member month, its lessons by course, and what
+ * Earnings wrote each payee for its courses' slices. The close posts each course's slice as a line of the member month
+ * (its source), named by the course's title: a payee's line is matched to its course month by that name.
+ */
+export function sharesFrom(memberMonths: Row[], courseMonths: Row[], lines: Row[]): Share[] {
+  const bySource = new Map<string, Row[]>();
+  for (const l of lines) {
+    if (!/member_months$/.test(str(l["source_table"])) || l["payee_id"] === null || l["payee_id"] === undefined || l["kind"] !== "share") continue;
+    const key = str(l["source_row"]);
+    bySource.set(key, [...(bySource.get(key) ?? []), l]);
+  }
+  return memberMonths
+    .filter((m) => m["closed"] === true || m["closed"] === 1)
+    .flatMap((m): Share[] => {
+      const mine = courseMonths.filter((c) => str(c["member_month_id"]) === str(m["id"]) && num(c["lessons"]) > 0);
+      if (mine.length === 0) return [];
+      const lessons: Record<string, number> = {};
+      const amounts: Record<string, number> = {};
+      const counted = new Set<string>();
+      for (const l of bySource.get(str(m["id"])) ?? []) {
+        const payee = str(l["payee_id"]);
+        const course = mine.find((c) => str(c["course_title"]) === str(l["label"]));
+        if (course === undefined) continue;
+        amounts[payee] = Math.round(((amounts[payee] ?? 0) + num(l["amount"])) * 100) / 100;
+        if (!counted.has(`${payee}:${str(course["id"])}`)) {
+          counted.add(`${payee}:${str(course["id"])}`);
+          lessons[payee] = (lessons[payee] ?? 0) + num(course["lessons"]);
+        }
+      }
+      const part = Math.round(Object.values(amounts).reduce((a, x) => a + x, 0) * 100) / 100;
+      return [{ member: str(m["person_id"]), month: monthOf(day(m["month"])), gross: num(m["amount"]), part, total: mine.reduce((a, c) => a + num(c["lessons"]), 0), lessons, amounts }];
+    });
+}
+
+export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Row[]; payments?: Row[]; memberMonths?: Row[]; courseMonths?: Row[]; today?: string }): Earnings {
   const lines = rows.lines.flatMap((l): Line[] => {
     const kind = KIND_OF[str(l["kind"])];
     if (kind === undefined || l["payee_id"] === null || l["payee_id"] === undefined) return [];
@@ -198,9 +233,8 @@ export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Ro
   return {
     payees: rows.payees.map((p) => ({ id: str(p["id"]), name: str(p["name"]), tax: str(p["tax_number"]) === "" ? null : [str(p["tax_country"]), str(p["tax_number"])].filter((x) => x !== "").join(" ") })),
     lines,
-    // A member's share by completed lessons (Q22 A, LA56) is posted at the month's close, as sales of the courses: the
-    // payee's own lines say it (no member-by-member card on a live install).
-    shares: [],
+    // A member's share by completed lessons (Q22 A, LA56), posted at the month's close as sales of the courses.
+    shares: sharesFrom(rows.memberMonths ?? [], rows.courseMonths ?? [], rows.lines),
     statements: rows.statements.map((st) => ({ key: str(st["id"]), no: str(st["number"]) || `#${str(st["id"])}`, payee: str(st["payee_id"]), month: monthOf(day(st["period_to"])), issued: day(st["issued_on"]), kind: "Self-billed invoice", amount: num(st["total"]) })),
     ...(rows.payments === undefined ? { checked: [] } : { ...monthlyCheck(rows.lines, rows.payments, rows.memberMonths ?? []), open: openMonths(rows.memberMonths ?? [], rows.today ?? "9999-12-31") }),
     rule: "",
@@ -216,7 +250,8 @@ export async function loadEarnings(port: StaffPort): Promise<Earnings | null> {
   // The check needs the school's payments: finance and the head read them, an instructor does not.
   const payments = port.me().can("payments", "read") ? await port.rows("payments") : undefined;
   const memberMonths = port.me().can("member_months", "read") ? await port.rows("member_months") : [];
-  return earningsFrom({ payees, lines, statements, memberMonths, today: port.today(), ...(payments === undefined ? {} : { payments }) });
+  const courseMonths = port.me().can("course_months", "read") ? await port.rows("course_months") : [];
+  return earningsFrom({ payees, lines, statements, memberMonths, courseMonths, today: port.today(), ...(payments === undefined ? {} : { payments }) });
 }
 
 /** The last day of a month (`YYYY-MM`): what a statement files up to. */

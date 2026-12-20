@@ -510,6 +510,10 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const kofiShare = lines.filter((l) => l["kind"] === "share" && str(l["payee_id"]) === str(kofi["id"]));
         expect(kofiShare.map((l) => cents(l["amount"]))).toEqual([shareOf(toKofi!, vatKofi!, inForce(kofi, kofiCourse))]);
         expect(lines.filter((l) => l["kind"] === "share" && str(l["payee_id"]) === str(other["id"])).map((l) => cents(l["amount"]))).toEqual([shareOf(toOther!, vatOther!, inForce(other, otherCourse))]);
+        // O6's card, member by member: this member's month, their lessons in each payee's courses and what each was paid.
+        const card = (await loadEarnings(finance))!.shares.find((x) => x.member === member && x.month === month)!;
+        expect([card.total, card.lessons[str(kofi["id"])], card.lessons[str(other["id"])], cents(card.gross)]).toEqual([3, 2, 1, amount]);
+        expect([cents(card.amounts[str(kofi["id"])] ?? 0), cents(card.amounts[str(other["id"])] ?? 0)]).toEqual([shareOf(toKofi!, vatKofi!, inForce(kofi, kofiCourse)), shareOf(toOther!, vatOther!, inForce(other, otherCourse))]);
         // Closed once: closing again, or ticking the member month closed again, posts nothing.
         const count = (await owner.rows(L("lines"))).length;
         expect(await closeMonth(finance, month)).toBe(0);
