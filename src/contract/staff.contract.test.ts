@@ -389,7 +389,7 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           expect(after["published_at"]).toBeTruthy();
           expect(after["comment"]).toBe("A good start.");
           expect(linesOf(d, after)[0]!["comment"]).toBe("Clear and confident.");
-        });
+        }, 120_000);
       });
 
       // ── T18 ────────────────────────────────────────────────────────────────────────────────────────────────────

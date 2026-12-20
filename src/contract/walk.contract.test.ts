@@ -278,6 +278,9 @@ describe.skipIf(why !== null)(
               },
               settings: async (p) => p.rows("settings"),
             };
+          // The instructor signs in as Kofi Mensah, whom the sample's rows for Earnings link to his payee.
+          const kofi = (await owner.rows("staff")).find((r) => r["name"] === "Kofi Mensah");
+          if (kofi !== undefined) await owner.update("staff", kofi["id"], { user_id: (await at.port("instructor")).me().id });
           const roles: StaffRole[] = [
             "owner",
             "head",

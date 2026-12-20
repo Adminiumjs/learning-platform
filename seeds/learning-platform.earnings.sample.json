@@ -40,6 +40,20 @@
           "base": "net-less-fee"
         }
       ]
+    },
+    {
+      "ref": "staff_payees",
+      "own": true,
+      "rows": [
+        {
+          "staff_id": {
+            "@ref": "staff:kofi"
+          },
+          "payee_id": {
+            "@ref": "payee:kofi"
+          }
+        }
+      ]
     }
   ]
 }

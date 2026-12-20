@@ -44,6 +44,8 @@ type Value = string | number | boolean | null | Record<string, unknown> | unknow
 export type SampleRow = Record<string, Value>;
 export interface SampleTable {
   ref: string;
+  /** In the rows for an add-on: a table of the app's own that links into it (`rules.addOnLink`). */
+  own?: true;
   rows: SampleRow[];
 }
 export interface SampleBundle {
@@ -1228,6 +1230,13 @@ export function buildEarningsSample(): { format: string; app: string; addOn: str
           percent: r.percent,
           base: "net-less-fee",
         })),
+      },
+      // Each instructor's staff row linked to their payee: a table of the app's only this file fills, so the link comes
+      // with the payees (the app's own sample can name no row of Earnings).
+      {
+        ref: "staff_payees",
+        own: true,
+        rows: payees.filter((key) => staffRows.some((x) => x.id === key)).map((key) => ({ staff_id: { "@ref": `staff:${key}` }, payee_id: { "@ref": `payee:${key}` } })),
       },
     ],
   };

@@ -10,16 +10,16 @@ BEGIN;
 INSERT INTO learning_platform_settings ("id", "school_name", "mark", "address", "country", "email", "phone", "zone", "currency", "language", "minimum_age", "age_of_majority", "keep_years", "keep_signed_in_days", "idle_days", "recordings_keep_days", "release_day", "release_time", "academy_pass", "school_pass", "grace_days", "vat_rate", "prices_include_vat", "complete_share", "fernusg_notice", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "instructor_share", "peer_review_on", "reminder_hours", "study_rooms_on", "reviews_on", "certificate_title", "tagline", "logo", "accent", "look", "announcement", "sells_eu", "eu_on") VALUES
   (1, 'Tessera Languages', NULL, 'Rua das Flores 41, 1200-194 Lisboa (SAMPLE)', 'PT', 'office@example.com', '+351 21 000 0000', 'Europe/Lisbon', 'EUR', 'en', 16, 18, 5, 30, 7, 90, 'mon', '07:00', 60, 10, 0, 23, TRUE, 70, FALSE, TRUE, 20, 30, 50, TRUE, 24, TRUE, TRUE, 'Certificate of completion', 'Languages in Lisbon, in class and online', NULL, NULL, 'classroom', NULL, NULL, NULL);
 
-INSERT INTO learning_platform_staff ("id", "created_at", "name", "email", "user_id", "kind", "active", "bio", "photo", "tax_data_at", "payout_note", "payee_id") VALUES
-  (1, '2026-10-13T08:20:00.000Z'::timestamptz, 'Inês Carvalho', 'ines.carvalho@example.com', 'ines', 'head', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (2, '2026-10-13T08:20:00.000Z'::timestamptz, 'Rui Matos', 'rui.matos@example.com', 'rui', 'office', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (3, '2026-10-13T08:20:00.000Z'::timestamptz, 'Beatriz Lopes', 'beatriz.lopes@example.com', 'beatriz', 'finance', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (4, '2026-10-13T08:20:00.000Z'::timestamptz, 'Daniel Okafor', 'daniel.okafor@example.com', 'daniel', 'teacher', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (5, '2026-10-13T08:20:00.000Z'::timestamptz, 'Sofia Brandão', 'sofia.brandao@example.com', 'sofia', 'teacher', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (6, '2026-10-13T08:20:00.000Z'::timestamptz, 'Marta Ferreira', 'marta.ferreira@example.com', 'marta', 'teacher', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (7, '2026-10-13T08:20:00.000Z'::timestamptz, 'Tomás Reis', 'tomas.reis@example.com', 'tomas', 'teacher', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (8, '2026-10-13T08:20:00.000Z'::timestamptz, 'Leonor Dias', 'leonor.dias@example.com', 'leonor', 'assistant', TRUE, NULL, NULL, NULL, NULL, NULL),
-  (9, '2026-10-13T08:20:00.000Z'::timestamptz, 'Kofi Mensah', 'kofi.mensah@example.com', 'kofi', 'instructor', TRUE, 'Phonetics teacher; records short pronunciation courses.', NULL, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, NULL);
+INSERT INTO learning_platform_staff ("id", "created_at", "name", "email", "user_id", "kind", "active", "bio", "photo", "tax_data_at", "payout_note") VALUES
+  (1, '2026-10-13T08:20:00.000Z'::timestamptz, 'Inês Carvalho', 'ines.carvalho@example.com', 'ines', 'head', TRUE, NULL, NULL, NULL, NULL),
+  (2, '2026-10-13T08:20:00.000Z'::timestamptz, 'Rui Matos', 'rui.matos@example.com', 'rui', 'office', TRUE, NULL, NULL, NULL, NULL),
+  (3, '2026-10-13T08:20:00.000Z'::timestamptz, 'Beatriz Lopes', 'beatriz.lopes@example.com', 'beatriz', 'finance', TRUE, NULL, NULL, NULL, NULL),
+  (4, '2026-10-13T08:20:00.000Z'::timestamptz, 'Daniel Okafor', 'daniel.okafor@example.com', 'daniel', 'teacher', TRUE, NULL, NULL, NULL, NULL),
+  (5, '2026-10-13T08:20:00.000Z'::timestamptz, 'Sofia Brandão', 'sofia.brandao@example.com', 'sofia', 'teacher', TRUE, NULL, NULL, NULL, NULL),
+  (6, '2026-10-13T08:20:00.000Z'::timestamptz, 'Marta Ferreira', 'marta.ferreira@example.com', 'marta', 'teacher', TRUE, NULL, NULL, NULL, NULL),
+  (7, '2026-10-13T08:20:00.000Z'::timestamptz, 'Tomás Reis', 'tomas.reis@example.com', 'tomas', 'teacher', TRUE, NULL, NULL, NULL, NULL),
+  (8, '2026-10-13T08:20:00.000Z'::timestamptz, 'Leonor Dias', 'leonor.dias@example.com', 'leonor', 'assistant', TRUE, NULL, NULL, NULL, NULL),
+  (9, '2026-10-13T08:20:00.000Z'::timestamptz, 'Kofi Mensah', 'kofi.mensah@example.com', 'kofi', 'instructor', TRUE, 'Phonetics teacher; records short pronunciation courses.', NULL, '2026-09-01T09:00:00.000Z'::timestamptz, NULL);
 
 INSERT INTO learning_platform_people ("id", "created_at", "client_key", "name", "email", "language", "age_confirmed", "birth_date", "minor", "state", "invited_at", "bounced_at", "certificate_name", "note", "shown_name", "short_name") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, NULL, 'Aylin Demir', 'aylin.demir@example.com', 'en', TRUE, NULL, FALSE, 'active', NULL, NULL, 'full', NULL, NULL, NULL),

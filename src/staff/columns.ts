@@ -11,7 +11,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   guardian_links: {id:"n",created_at:"t",guardian_id:"n",student_id:"n",guardian_proved_at:"t",student_accepted_at:"t",office_confirmed_at:"t",ended_at:"t",invite_ends_at:"t"},
   affiliates: {id:"n",created_at:"t",person_id:"n",rate:"n",tax_business:"b",tax_data_at:"t",payee_id:"n"},
   consents: {id:"n",created_at:"t",person_id:"n",given_at:"t",withdrawn_at:"t"},
-  staff: {id:"n",created_at:"t",active:"b",tax_data_at:"t",payee_id:"n"},
+  staff: {id:"n",created_at:"t",active:"b",tax_data_at:"t"},
   courses: {id:"n",created_at:"t",open:"b",free_signup:"b",credit_able:"b",instructor_id:"n",published_at:"t",change_notice_at:"t",retires_on:"t",drip_days:"n",certificate_needs_check:"b",certificate_on:"b",certificate_months:"n",pass_mark:"n",places:"n",waiting_list_on:"b",reviews_on:"b",records_sessions:"b",self_study:"b",reminder_hours:"n",questions_waiting:"n",has_questions:"n",to_grade:"n",has_to_grade:"n"},
   course_staff: {id:"n",course_id:"n",staff_id:"n",grades:"b"},
   offers: {id:"n",created_at:"t",course_id:"n",bundle:"b",price:"n",parts:"n",part_price:"n",materials:"n",lowest_30d:"n",price_since:"t",on_sale_from:"t",on_sale_until:"t",seats:"b"},
@@ -87,6 +87,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   fee_invoice_lines: {id:"n",document_id:"n",position:"n",qty:"n",rate:"n",discount:"n",quote_id:"n",share_pct:"n",tax_rate:"n",amount:"n",tax:"n"},
   fee_invoice_payments: {id:"n",document_id:"n",number_seq:"n",amount:"n",refunded_amount:"n",net_amount:"n",paid_on:"d",recorded_at:"t",voided:"b",voided_at:"t"},
   fee_credit_notes: {id:"n",document_id:"n",number_seq:"n",issued_on:"d",amount:"n",payment_id:"n",recorded_at:"t",buyer_id:"n"},
+  staff_payees: {id:"n",staff_id:"n",payee_id:"n"},
 };
 
 /**

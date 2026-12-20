@@ -169,6 +169,8 @@ export async function importStudents(port: StaffPort, students: string, owns: st
   const places = cellsOf(owns, OWNS_HEADS).filter((r) => r["email"] !== "");
   const peopleCsv = toCsv([["name", "email", "language", "state", "invited_at"], ...people.map((r) => [r["name"] ?? "", r["email"]!.toLowerCase(), r["language"] ?? "", "invited", now])]);
   const ownsCsv = toCsv([["student", "course", "way", "state", "written_by", "starts_at"], ...places.map((r) => [r["email"]!.toLowerCase(), r["course"] ?? "", "import", "active", "staff", now])]);
+  // Who is here before the file: the students it brings in are the others (an address is one person).
+  const before = run && people.length > 0 ? new Set((await port.rows("people")).map((r) => String(r["email"] ?? "").toLowerCase())) : new Set<string>();
   const p =
     people.length === 0
       ? null
@@ -191,8 +193,8 @@ export async function importStudents(port: StaffPort, students: string, owns: st
   // writes its rows without the outbox's producers).
   let invited = 0;
   if (run && p?.done !== null && p !== null && (p.done?.inserted ?? 0) > 0) {
-    const emails = new Set(people.map((r) => r["email"]!.toLowerCase()));
-    const fresh = (await port.rows("people")).filter((r) => r["state"] === "invited" && emails.has(String(r["email"] ?? "").toLowerCase()) && String(r["invited_at"] ?? "").slice(0, 19) === now.slice(0, 19));
+    const emails = new Set(people.map((r) => r["email"]!.toLowerCase()).filter((e) => !before.has(e)));
+    const fresh = (await port.rows("people")).filter((r) => r["state"] === "invited" && emails.has(String(r["email"] ?? "").toLowerCase()));
     for (const r of fresh) await port.update("people", r["id"], { invited_at: new Date(Date.parse(now) + 1000).toISOString() });
     invited = fresh.length;
   }

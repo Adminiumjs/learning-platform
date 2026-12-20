@@ -164,7 +164,7 @@ const OFFICE_WRITES = [
   "conversation_messages",
   "announcements",
 ];
-const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "referrals", "affiliates", "membership_plans", "plan_courses", "fee_invoices", "fee_invoice_lines", "fee_invoice_payments", "fee_credit_notes"];
+const FINANCE_WRITES = ["staff_payees", "purchases", "payments", "withdrawals", "referrals", "affiliates", "membership_plans", "plan_courses", "fee_invoices", "fee_invoice_lines", "fee_invoice_payments", "fee_credit_notes"];
 /**
  * A membership and its periods are Adminium's (`memberships.ts`): staff write
  * a note on a member and nothing else of either table, and do the front
@@ -212,10 +212,10 @@ const TEACHER_PERMISSIONS = [
   FORMS_PAGE,
 ];
 
-const INSTRUCTOR_OWN = ["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "courses", "conversations", "conversation_messages", "attempts", "submissions", "grade_items", "grades", "peer_reviews"];
+const INSTRUCTOR_OWN = ["staff_payees", "modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts", "enrolments", "progress", "courses", "conversations", "conversation_messages", "attempts", "submissions", "grade_items", "grades", "peer_reviews"];
 const INSTRUCTOR_PERMISSIONS = [
   "app:@:staff",
-  ...["settings", "courses", "course_staff", "enrolments", "progress"].map(read),
+  ...["settings", "courses", "course_staff", "enrolments", "progress", "staff_payees"].map(read),
   ...["modules", "lessons", "lesson_media", "lesson_prerequisites", "rubrics", "assignments", "posts"].flatMap((t) => [read(t), ...grant(t, "create", "update", "delete")]),
   /*
    * T15b: E8, E9 and E16 on the instructor's own course: they mark its work, and answer its questions and messages.
@@ -241,18 +241,18 @@ const ASSISTANT_PERMISSIONS = [
 /**
  * The Earnings add-on's tables (D48), read through the app's roles while Earnings is here for the app: finance and the
  * head read every payee's, the office the share rules (O4), an instructor only their own, through the staff row they
- * sign in as (`staff.payee_id`). Earnings lets an app's role read and nothing more: a statement, a payout, a correction
+ * sign in as (`staff_payees`, the link of their staff row to their payee). Earnings lets an app's role read and nothing more: a statement, a payout, a correction
  * and a share rule are written by whoever holds Earnings' own "Earnings · finance" role (O6, O4).
  */
 const EARNINGS_TABLES = ["payees", "rules", "lines", "statements", "payouts", "corrections"] as const;
 const earningsRead = (tables: readonly string[]) => tables.map((table) => ({ addOn: "earnings", table, actions: ["read"] }));
 const EARNINGS_OWN = [
-  { addOn: "earnings", table: "payees", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "staff", column: "payee_id" } } } } },
+  { addOn: "earnings", table: "payees", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "staff_payees", column: "payee_id" } } } } },
   ...EARNINGS_TABLES.filter((t) => t !== "payees").map((table) => ({
     addOn: "earnings",
     table,
     actions: ["read"],
-    limit: { rows: { read: { reach: "own", host: { table: "staff", column: "payee_id", via: "payee_id" } } } },
+    limit: { rows: { read: { reach: "own", host: { table: "staff_payees", column: "payee_id", via: "payee_id" } } } },
   })),
 ];
 

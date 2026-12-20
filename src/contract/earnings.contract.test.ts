@@ -90,7 +90,10 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         const kofiCourse = courses.find((c) => str(c["id"]) === str(sampleRules[0]!["applies_row"]))!;
         const otherCourse = courses.find((c) => c["id"] !== kofiCourse["id"] && (c["owner"] ?? "school") === "school")!;
         other = await owner.create(L("payees"), { name: "Marta Ferreira", kind: "instructor" });
-        await owner.update("staff", kofiStaff["id"], { user_id: (await at.port("instructor")).me().id, payee_id: kofi["id"] });
+        // The sample linked Kofi's staff row to his payee (its rows for Earnings bring `staff_payees`); he signs in.
+        const link = (await owner.rows("staff_payees")).find((x) => str(x["staff_id"]) === str(kofiStaff["id"]));
+        expect(str(link?.["payee_id"]), "the sample's link of Kofi to his payee").toBe(str(kofi["id"]));
+        await owner.update("staff", kofiStaff["id"], { user_id: (await at.port("instructor")).me().id });
         await owner.create(L("rules"), { payee_id: other["id"], kind: "sale", applies_table: str(sampleRules[0]!["applies_table"]), applies_row: str(otherCourse["id"]), percent: 30, base: "net" });
         // What Kofi had from the sample before this file's sales: his own lines are measured past it.
         kofiBefore = new Set((await owner.rows(L("lines"))).filter((l) => str(l["payee_id"]) === str(kofi["id"])).map((l) => str(l["id"])));

@@ -60,10 +60,24 @@ export const STAFF: Table = table(
     // Payees (D58): tax details before the first payout; how they are paid, outside Adminium.
     at("tax_data_at", "Tax details received", opt),
     text("payout_note", 300, "How they are paid", opt),
-    // Their payee in the Earnings add-on (D48): the lines, statements and payouts an instructor reads as their own.
-    int("payee_id", "Earnings payee", { ...opt, rules: { addOnLink: { addOn: "earnings", table: "payees" } } }),
   ],
   { keyField: "name" },
+);
+
+/**
+ * A staff member's payee in the Earnings add-on (D48): the lines, statements and payouts an instructor reads as their
+ * own, through this row. A table of its own, so the sample's rows for Earnings bring the link with the payees (a staff
+ * row is the app's sample's, which can name no row of Earnings).
+ */
+export const STAFF_PAYEES: Table = table(
+  "staff_payees",
+  "Staff payee",
+  "Staff payees",
+  [
+    id,
+    fk("staff_id", "staff", "Staff member", false, { unique: true }),
+    int("payee_id", "Earnings payee", { ...opt, rules: { addOnLink: { addOn: "earnings", table: "payees" } } }),
+  ],
 );
 
 export const COURSES: Table = table(
@@ -526,6 +540,7 @@ export const GRADES: Table = table(
 
 export const TEACHING_TABLES: Table[] = [
   STAFF,
+  STAFF_PAYEES,
   COURSES,
   COURSE_STAFF,
   OFFERS,

@@ -3045,6 +3045,58 @@
               "zh-TW": "付款方式"
             },
             "nullable": true
+          }
+        ],
+        "keyField": "name",
+        "belongs": [
+          {
+            "column": "user_id"
+          }
+        ]
+      },
+      {
+        "ref": "staff_payees",
+        "label": {
+          "en-US": "Staff payee",
+          "de-DE": "Zahlungsempfänger (Team)",
+          "fr-FR": "Bénéficiaire (équipe)",
+          "da-DK": "Betalingsmodtager (personale)",
+          "cs-CZ": "Příjemce plateb (tým)",
+          "ar-EG": "مستفيد من الفريق",
+          "zh-CN": "员工收款人",
+          "zh-TW": "員工收款人"
+        },
+        "labelPlural": {
+          "en-US": "Staff payees",
+          "de-DE": "Zahlungsempfänger (Team)",
+          "fr-FR": "Bénéficiaires (équipe)",
+          "da-DK": "Betalingsmodtagere (personale)",
+          "cs-CZ": "Příjemci plateb (tým)",
+          "ar-EG": "المستفيدون من الفريق",
+          "zh-CN": "员工收款人",
+          "zh-TW": "員工收款人"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "staff_id",
+            "type": "fk",
+            "references": "staff",
+            "label": {
+              "en-US": "Staff member",
+              "de-DE": "Mitarbeitende Person",
+              "fr-FR": "Membre de l'équipe",
+              "da-DK": "Medarbejder",
+              "cs-CZ": "Zaměstnanec",
+              "ar-EG": "الموظف",
+              "zh-CN": "教职员工",
+              "zh-TW": "教職員"
+            },
+            "unique": true
           },
           {
             "ref": "payee_id",
@@ -3068,10 +3120,10 @@
             }
           }
         ],
-        "keyField": "name",
         "belongs": [
           {
-            "column": "user_id"
+            "column": "staff_id",
+            "person": "user_id"
           }
         ]
       },
@@ -27235,6 +27287,7 @@
         "table:@course_staff:read",
         "table:@enrolments:read",
         "table:@progress:read",
+        "table:@staff_payees:read",
         "table:@modules:read",
         "table:@modules:create",
         "table:@modules:update",
@@ -27297,7 +27350,7 @@
               "read": {
                 "reach": "own",
                 "host": {
-                  "table": "staff",
+                  "table": "staff_payees",
                   "column": "payee_id"
                 }
               }
@@ -27315,7 +27368,7 @@
               "read": {
                 "reach": "own",
                 "host": {
-                  "table": "staff",
+                  "table": "staff_payees",
                   "column": "payee_id",
                   "via": "payee_id"
                 }
@@ -27334,7 +27387,7 @@
               "read": {
                 "reach": "own",
                 "host": {
-                  "table": "staff",
+                  "table": "staff_payees",
                   "column": "payee_id",
                   "via": "payee_id"
                 }
@@ -27353,7 +27406,7 @@
               "read": {
                 "reach": "own",
                 "host": {
-                  "table": "staff",
+                  "table": "staff_payees",
                   "column": "payee_id",
                   "via": "payee_id"
                 }
@@ -27372,7 +27425,7 @@
               "read": {
                 "reach": "own",
                 "host": {
-                  "table": "staff",
+                  "table": "staff_payees",
                   "column": "payee_id",
                   "via": "payee_id"
                 }
@@ -27391,7 +27444,7 @@
               "read": {
                 "reach": "own",
                 "host": {
-                  "table": "staff",
+                  "table": "staff_payees",
                   "column": "payee_id",
                   "via": "payee_id"
                 }
@@ -27448,6 +27501,13 @@
               "reach": "own"
             },
             "update": {
+              "reach": "own"
+            }
+          }
+        },
+        "staff_payees": {
+          "rows": {
+            "read": {
               "reach": "own"
             }
           }
@@ -28009,6 +28069,7 @@
         "table:@affiliates:read",
         "table:@consents:read",
         "table:@staff:read",
+        "table:@staff_payees:read",
         "table:@courses:read",
         "table:@course_staff:read",
         "table:@offers:read",
@@ -28289,6 +28350,7 @@
         "table:@affiliates:read",
         "table:@consents:read",
         "table:@staff:read",
+        "table:@staff_payees:read",
         "table:@courses:read",
         "table:@course_staff:read",
         "table:@offers:read",
@@ -28339,6 +28401,9 @@
         "table:@fee_invoice_lines:read",
         "table:@fee_invoice_payments:read",
         "table:@fee_credit_notes:read",
+        "table:@staff_payees:create",
+        "table:@staff_payees:update",
+        "table:@staff_payees:delete",
         "table:@purchases:create",
         "table:@purchases:update",
         "table:@payments:create",
@@ -28589,6 +28654,7 @@
         "table:@affiliates:read",
         "table:@consents:read",
         "table:@staff:read",
+        "table:@staff_payees:read",
         "table:@courses:read",
         "table:@course_staff:read",
         "table:@offers:read",
@@ -28675,6 +28741,9 @@
         "table:@consents:create",
         "table:@consents:update",
         "table:@consents:delete",
+        "table:@staff_payees:create",
+        "table:@staff_payees:update",
+        "table:@staff_payees:delete",
         "table:@courses:create",
         "table:@courses:update",
         "table:@courses:delete",

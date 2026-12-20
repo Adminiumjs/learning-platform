@@ -94,6 +94,8 @@ export const BELONGS: Record<string, unknown[]> = {
   absence_notes: [{ via: "person_id" }],
   guardian_links: [{ via: "student_id" }],
   year_moves: [{ via: "person_id" }],
-  // A staff row is the person who signs in as it: an instructor's Earnings lines are reached through it (`roles.ts`).
+  // A staff row is the person who signs in as it; their payee link is theirs: an instructor's Earnings lines are reached
+  // through it (`roles.ts`).
   staff: [{ column: "user_id" }],
+  staff_payees: [{ column: "staff_id", person: "user_id" }],
 };

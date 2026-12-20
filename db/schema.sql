@@ -80,6 +80,7 @@ DROP TABLE IF EXISTS learning_platform_offer_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_offers CASCADE;
 DROP TABLE IF EXISTS learning_platform_course_staff CASCADE;
 DROP TABLE IF EXISTS learning_platform_courses CASCADE;
+DROP TABLE IF EXISTS learning_platform_staff_payees CASCADE;
 DROP TABLE IF EXISTS learning_platform_staff CASCADE;
 DROP TABLE IF EXISTS learning_platform_consents CASCADE;
 DROP TABLE IF EXISTS learning_platform_affiliates CASCADE;
@@ -209,7 +210,12 @@ CREATE TABLE learning_platform_staff (
   "bio" TEXT,
   "photo" VARCHAR(500),
   "tax_data_at" TIMESTAMPTZ,
-  "payout_note" VARCHAR(300),
+  "payout_note" VARCHAR(300)
+);
+
+CREATE TABLE learning_platform_staff_payees (
+  id SERIAL PRIMARY KEY,
+  "staff_id" INTEGER NOT NULL REFERENCES learning_platform_staff (id) UNIQUE,
   "payee_id" INTEGER
 );
 
@@ -1347,6 +1353,7 @@ CREATE INDEX idx_guardian_links_guardian_id ON learning_platform_guardian_links 
 CREATE INDEX idx_guardian_links_student_id ON learning_platform_guardian_links ("student_id");
 CREATE INDEX idx_affiliates_person_id ON learning_platform_affiliates ("person_id");
 CREATE INDEX idx_consents_person_id ON learning_platform_consents ("person_id");
+CREATE INDEX idx_staff_payees_staff_id ON learning_platform_staff_payees ("staff_id");
 CREATE INDEX idx_courses_instructor_id ON learning_platform_courses ("instructor_id");
 CREATE INDEX idx_course_staff_course_id ON learning_platform_course_staff ("course_id");
 CREATE INDEX idx_course_staff_staff_id ON learning_platform_course_staff ("staff_id");

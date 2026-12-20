@@ -243,7 +243,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   O6.engine("Add a correction", "Earnings' corrections, written by its own Earnings · finance role"),
   O6.t("Lines equal payments for the month", "payments"),
   O6.engine("Share rules", "Earnings' rules, read through roles[].tables", undefined, ["finance", "head", "instructor"]),
-  { screen: "O6", name: "An instructor's own lines and statement", roles: ["instructor"], engine: "Earnings' tables through staff.payee_id (roles[].tables, host)" },
+  { screen: "O6", name: "An instructor's own lines and statement", roles: ["instructor"], engine: "Earnings' tables through staff_payees (roles[].tables, host)" },
 
   O7.t("Report cards", "report_cards"),
   O7.t("Publish, in two steps", "report_cards", "update"),
