@@ -12,7 +12,7 @@ import { useEffect, useId, useState } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/messages.ts";
-import { addStatement, appendLine, earningsOf, fileCorrection, filePayout, fileStatement, loadEarnings, monthOf, rightsOf, sumOf, type Earnings as Block, type Line, type Statement } from "../../staff/earnings.ts";
+import { addStatement, appendLine, closeMonth, earningsOf, fileCorrection, filePayout, fileStatement, loadEarnings, monthOf, rightsOf, sumOf, type Earnings as Block, type Line, type Statement } from "../../staff/earnings.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table, type Tone } from "../../staff/parts.tsx";
@@ -253,7 +253,43 @@ function Board({ port, payout: startPayout = 0, payee: startPayee, affiliates, e
           {t("o6.rule")} {e.rule}
         </p>
       ) : null}
-      {e.checked.includes(month) ? (
+      {(e.open ?? []).length > 0 ? (
+        <Note tone="t-warn" icon="lock-open">
+          {t("o6.open", { n: (e.open ?? []).reduce((a, o) => a + o.count, 0) })}
+        </Note>
+      ) : null}
+      {rights.issue
+        ? (e.open ?? []).map((o) =>
+            o.over ? (
+              <Btn
+                key={o.month}
+                small
+                icon="lock"
+                onClick={() => {
+                  setProblem(null);
+                  closeMonth(port, o.month).then(
+                    (n) => {
+                      say(t("o6.closed", { month: monthName(o.month, locale), n }));
+                      refresh();
+                    },
+                    (err: unknown) => setProblem(err instanceof Error ? err.message : String(err)),
+                  );
+                }}
+              >
+                {t("o6.closeMonth", { month: monthName(o.month, locale) })}
+              </Btn>
+            ) : (
+              <p key={o.month} className="tiny">
+                {t("o6.closeFrom", { month: monthName(o.month, locale) })}
+              </p>
+            ),
+          )
+        : null}
+      {e.openChecks?.includes(month) ? (
+        <Note tone="t-warn" icon="scale">
+          {t("o6.openCheck", { month: monthName(month, locale).split(" ")[0]! })}
+        </Note>
+      ) : e.checked.includes(month) ? (
         <Note tone="t-pos" icon="scale">
           {t("o6.checked", { month: monthName(month, locale).split(" ")[0]! })}
         </Note>

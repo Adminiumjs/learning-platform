@@ -1530,6 +1530,11 @@
   "e8.allCourses": "Alle mine kurser",
   "o3.addressNote": "En ny e-mailadresse hos en af dem sender forbindelsen tilbage til inviteret: værgen bekræfter den nye adresse, og I tjekker igen.",
   "o6.byEarningsRole": "Opgørelser, udbetalinger, rettelser og andelsregler registreres i Honorarer af en, der har rollen “Earnings · finance”.",
-  "o6.sharesWait": "Et medlems andel efter gennemførte lektioner bogføres endnu ikke: hver måned bogføres som et salg af dens abonnement.",
-  "o6.differs": "Posteringer og betalinger afviger for {month}: {lines} bogført, {paid} betalt."
+  "o6.sharesWait": "Et medlems måned fordeles på de kurser, hvor medlemmet har gennemført lektioner, når økonomi lukker måneden; derefter vises den her som salg af de kurser.",
+  "o6.differs": "Posteringer og betalinger afviger for {month}: {lines} bogført, {paid} betalt.",
+  "o6.open": "{n} medlemsmåneder er stadig åbne. Ingen får betaling for en åben måned, før økonomi lukker den.",
+  "o6.closeMonth": "Luk {month}",
+  "o6.closeFrom": "{month} kan lukkes fra den første dag i næste måned.",
+  "o6.closed": "{month} lukket: {n} medlemsmåneder fordelt på deres kurser.",
+  "o6.openCheck": "{month} er åben: medlemmernes betalinger holdes uden for kontrollen, til måneden lukkes."
 }

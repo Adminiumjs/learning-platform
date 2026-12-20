@@ -49,6 +49,13 @@ export interface Earnings {
   checked: string[];
   /** Months where they differ, with both sums: the check on live data (the sample draws none). */
   differs?: Record<string, { lines: number; paid: number }>;
+  /**
+   * Members' months not yet closed (LA56), by the month their period starts: nobody is paid on them until finance closes
+   * the month. `over` once that month has ended on the school's calendar, the first day it may be closed.
+   */
+  open?: { month: string; count: number; over: boolean }[];
+  /** Months of the check holding a payment of a member's month still open: open, never a difference. */
+  openChecks?: string[];
   rule: string;
 }
 
@@ -99,28 +106,89 @@ const day = (v: unknown) => str(v).slice(0, 10);
  */
 const KIND_OF: Record<string, LineKind> = { share: "sale", restore: "sale", referral: "referral", refund: "refund", dispute: "refund", refused: "refused", correction: "correction", payout: "payout" };
 
+/** A member's month still open (LA56): made for a period's payment, not yet closed by finance. Nothing of it is posted. */
+export const openMonth = (m: Row): boolean => m["closed"] !== true && num(m["amount"]) > 0;
+
 /**
  * The monthly check: each month's sale lines of the school's own (a course's, a plan's) against the app's payments
  * taken that month, voided ones left out. Equal, the month is checked; else both sums are said. A payment that posts no
- * sale (a bundle's) shows as a difference: it is money Earnings has not heard of.
+ * sale (a bundle's) shows as a difference: it is money Earnings has not heard of. A member's month still open is left
+ * out of both: its month is open, never a difference, until finance closes it.
  */
-export function monthlyCheck(lines: Row[], payments: Row[]): { checked: string[]; differs: Record<string, { lines: number; paid: number }> } {
+export function monthlyCheck(lines: Row[], payments: Row[], memberMonths: Row[] = []): { checked: string[]; differs: Record<string, { lines: number; paid: number }>; openChecks: string[] } {
+  const stillOpen = new Set(memberMonths.filter(openMonth).map((m) => str(m["payment_id"])));
   const sums = new Map<string, { lines: number; paid: number }>();
   const at = (month: string) => sums.get(month) ?? (sums.set(month, { lines: 0, paid: 0 }), sums.get(month)!);
   const cents = (v: unknown) => Math.round(num(v) * 100);
+  const opened = new Set<string>();
   for (const l of lines) if (l["kind"] === "sale" && (l["payee_id"] === null || l["payee_id"] === undefined)) at(monthOf(day(l["on"]))).lines += cents(l["amount"]);
-  for (const p of payments) if (p["voided"] !== true && str(p["paid_at"]) !== "") at(monthOf(day(p["paid_at"]))).paid += cents(p["amount"]);
+  for (const p of payments) {
+    if (p["voided"] === true || str(p["paid_at"]) === "") continue;
+    if (stillOpen.has(str(p["id"]))) opened.add(monthOf(day(p["paid_at"])));
+    else at(monthOf(day(p["paid_at"]))).paid += cents(p["amount"]);
+  }
   const checked: string[] = [];
   const differs: Record<string, { lines: number; paid: number }> = {};
   for (const [month, sum] of [...sums].sort(([a], [b]) => a.localeCompare(b))) {
-    if (sum.lines === sum.paid) checked.push(month);
-    else differs[month] = { lines: sum.lines / 100, paid: sum.paid / 100 };
+    if (sum.lines !== sum.paid) differs[month] = { lines: sum.lines / 100, paid: sum.paid / 100 };
+    else if (!opened.has(month)) checked.push(month);
   }
-  return { checked, differs };
+  return { checked, differs, openChecks: [...opened].filter((m) => differs[m] === undefined).sort() };
+}
+
+/** The members' months still open, by month, and whether that month is over by `today` (the first day it may close). */
+export function openMonths(memberMonths: Row[], today: string): { month: string; count: number; over: boolean }[] {
+  const by = new Map<string, number>();
+  for (const m of memberMonths) if (openMonth(m)) by.set(monthOf(day(m["month"])), (by.get(monthOf(day(m["month"]))) ?? 0) + 1);
+  return [...by].sort(([a], [b]) => a.localeCompare(b)).map(([month, count]) => ({ month, count, over: month < monthOf(today) }));
+}
+
+/**
+ * Split `total` cents by `weights` into whole cents that add up to it exactly: each its floor, and the cents left over
+ * to the largest remainders (the first on a tie).
+ */
+export function splitCents(total: number, weights: number[]): number[] {
+  const all = weights.reduce((a, w) => a + w, 0);
+  if (all <= 0) return weights.map(() => 0);
+  const exact = weights.map((w) => (total * w) / all);
+  const out = exact.map((x) => Math.floor(x));
+  let left = total - out.reduce((a, x) => a + x, 0);
+  const order = exact.map((x, i) => [x - Math.floor(x), i] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (const [, i] of order) {
+    if (left <= 0) break;
+    out[i]! += 1;
+    left -= 1;
+  }
+  return out;
+}
+
+/**
+ * Finance's close of a month of members (O6, LA56): each member month of that month is shared among the courses the
+ * member completed lessons in, by lessons, to the cent (the VAT in it likewise); a month with no lesson completed is
+ * left to the plan. Closing it posts it all to Earnings, once, as lines of the member month, which a refund of its
+ * payment gives back. A member month already closed is never closed again.
+ */
+export async function closeMonth(port: StaffPort, month: string): Promise<number> {
+  const months = (await port.rows("member_months")).filter((m) => openMonth(m) && monthOf(day(m["month"])) === month);
+  if (months.length === 0) return 0;
+  const courseMonths = (await port.rows("course_months")).filter((c) => monthOf(day(c["month"])) === month && (c["member_month_id"] === null || c["member_month_id"] === undefined));
+  const cents = (v: unknown) => Math.round(num(v) * 100);
+  for (const m of months) {
+    const mine = courseMonths.filter((c) => str(c["person_id"]) === str(m["person_id"]) && num(c["lessons"]) > 0);
+    const amount = cents(m["amount"]);
+    const vat = cents(m["vat"]);
+    const weights = mine.map((c) => num(c["lessons"]));
+    const slices = splitCents(amount, weights);
+    const vats = splitCents(vat, weights);
+    for (const [i, c] of mine.entries()) await port.update("course_months", c["id"] as string | number, { member_month_id: m["id"], slice: slices[i]! / 100, slice_vat: vats[i]! / 100 });
+    const rest = mine.length === 0 ? { rest: amount / 100, rest_vat: vat / 100 } : {};
+    await port.update("member_months", m["id"] as string | number, { ...rest, closed: true });
+  }
+  return months.length;
 }
 
 /** Earnings' rows as O6 draws them: the payees this person reaches, their lines, their statements. */
-export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Row[]; payments?: Row[] }): Earnings {
+export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Row[]; payments?: Row[]; memberMonths?: Row[]; today?: string }): Earnings {
   const lines = rows.lines.flatMap((l): Line[] => {
     const kind = KIND_OF[str(l["kind"])];
     if (kind === undefined || l["payee_id"] === null || l["payee_id"] === undefined) return [];
@@ -130,10 +198,11 @@ export function earningsFrom(rows: { payees: Row[]; lines: Row[]; statements: Ro
   return {
     payees: rows.payees.map((p) => ({ id: str(p["id"]), name: str(p["name"]), tax: str(p["tax_number"]) === "" ? null : [str(p["tax_country"]), str(p["tax_number"])].filter((x) => x !== "").join(" ") })),
     lines,
-    // A member's share by completed lessons (Q22 A) is not posted yet (LA56): no shares on a live install.
+    // A member's share by completed lessons (Q22 A, LA56) is posted at the month's close, as sales of the courses: the
+    // payee's own lines say it (no member-by-member card on a live install).
     shares: [],
     statements: rows.statements.map((st) => ({ key: str(st["id"]), no: str(st["number"]) || `#${str(st["id"])}`, payee: str(st["payee_id"]), month: monthOf(day(st["period_to"])), issued: day(st["issued_on"]), kind: "Self-billed invoice", amount: num(st["total"]) })),
-    ...(rows.payments === undefined ? { checked: [] } : monthlyCheck(rows.lines, rows.payments)),
+    ...(rows.payments === undefined ? { checked: [] } : { ...monthlyCheck(rows.lines, rows.payments, rows.memberMonths ?? []), open: openMonths(rows.memberMonths ?? [], rows.today ?? "9999-12-31") }),
     rule: "",
   };
 }
@@ -146,7 +215,8 @@ export async function loadEarnings(port: StaffPort): Promise<Earnings | null> {
   const [payees, lines, statements] = await Promise.all([read("payees"), read("lines"), read("statements")]);
   // The check needs the school's payments: finance and the head read them, an instructor does not.
   const payments = port.me().can("payments", "read") ? await port.rows("payments") : undefined;
-  return earningsFrom({ payees, lines, statements, ...(payments === undefined ? {} : { payments }) });
+  const memberMonths = port.me().can("member_months", "read") ? await port.rows("member_months") : [];
+  return earningsFrom({ payees, lines, statements, memberMonths, today: port.today(), ...(payments === undefined ? {} : { payments }) });
 }
 
 /** The last day of a month (`YYYY-MM`): what a statement files up to. */

@@ -1530,6 +1530,11 @@
   "e8.allCourses": "我的所有课程",
   "o3.addressNote": "任一方更换电子邮件地址后，关联会回到“已邀请”：监护人需验证新地址，你们再核实一次。",
   "o6.byEarningsRole": "结算单、付款、更正和分成规则由拥有收益分成“Earnings · finance”角色的人在收益分成中记录。",
-  "o6.sharesWait": "按完成课时计算的会员分成尚未入账：每个月按其方案的一笔销售入账。",
-  "o6.differs": "{month}的明细与付款不一致：明细 {lines}，已付 {paid}。"
+  "o6.sharesWait": "财务结月时，会员的月份按其完成课程的情况分配到各课程；之后在此显示为这些课程的销售。",
+  "o6.differs": "{month}的明细与付款不一致：明细 {lines}，已付 {paid}。",
+  "o6.open": "还有 {n} 个会员月份未结。月份未结前，谁都不会因此得到付款，直到财务结月。",
+  "o6.closeMonth": "结 {month}",
+  "o6.closeFrom": "{month} 可从下个月第一天起结月。",
+  "o6.closed": "{month} 已结：{n} 个会员月份已分配到其课程。",
+  "o6.openCheck": "{month} 未结：会员付款在结月前不计入核对。"
 }

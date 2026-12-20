@@ -105,7 +105,7 @@ describe("E14 boards", () => {
 describe("E14 waits", () => {
   it("a certificate is issued by Adminium when an enrolment completes, with its code, issued_on and expires_on from the course's months, never where the course needs a check (D54, LA32; the contract proves it)", async () => {
     const { ISSUES } = await import("../../manifest/issues.ts");
-    expect(ISSUES).toEqual([
+    expect(ISSUES.filter((i) => i.make === "certificates")).toEqual([
       expect.objectContaining({
         when: { table: "enrolments", column: "complete", to: [1] },
         where: [{ column: "course_id.certificate_on", in: [true] }, { column: "course_id.certificate_needs_check", in: [false] }],

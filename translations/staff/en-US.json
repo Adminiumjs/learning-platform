@@ -1530,6 +1530,11 @@
   "e8.allCourses": "All my courses",
   "o3.addressNote": "A new e-mail address for either of them sends the link back to invited: the guardian proves the new address, and you check again.",
   "o6.byEarningsRole": "Statements, payouts, corrections and share rules are recorded in Earnings by someone who holds its “Earnings · finance” role.",
-  "o6.sharesWait": "A member’s share by completed lessons is not posted yet: each month is posted as a sale of its plan.",
-  "o6.differs": "Lines and payments differ for {month}: {lines} in lines, {paid} paid."
+  "o6.sharesWait": "A member's month is shared among the courses they completed lessons in when finance closes the month; it then shows here as sales of those courses.",
+  "o6.differs": "Lines and payments differ for {month}: {lines} in lines, {paid} paid.",
+  "o6.open": "{n} member months still open. Nobody is paid on an open month until finance closes it.",
+  "o6.closeMonth": "Close {month}",
+  "o6.closeFrom": "{month} can be closed from the first day of the next month.",
+  "o6.closed": "{month} closed: {n} member months shared among their courses.",
+  "o6.openCheck": "{month} is open: its members' payments are left out of the check until the month is closed."
 }

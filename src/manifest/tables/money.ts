@@ -22,7 +22,7 @@
  *   - D49: attribution only by a click on the school's own host, kept on the
  *     server; no commission on one's own address or card.
  */
-import { at, bool, choice, clientKey, createdAt, decimal, fk, id, int, money, opt, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, clientKey, createdAt, date, decimal, fk, id, int, money, opt, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
 import { EARNINGS } from "../add-ons.ts";
 import { l } from "../labels.ts";
 import { MAIL_KINDS, MAIL_LINKS } from "../mail.ts";
@@ -127,6 +127,14 @@ export const PAYMENTS: Table = table(
       ...opt,
       rules: { formula: { div: [{ mul: ["amount", { coalesce: ["vat_rate", 0] }] }, { add: [100, { coalesce: ["vat_rate", 0] }] }] } },
     }),
+    // A member's month (Q22 A, LA56): the period's kind, its member and first day, copied from the period. A month's
+    // payment is shared at finance's close by the member's completed lessons (`member_months`).
+    choice("period_kind", "Membership payment kind", { period: "Period", difference: "Upgrade difference", fee: "Joining fee", trial: "Free trial" }, {
+      ...opt,
+      rules: { copy: { via: "period_id", from: "kind" } },
+    }),
+    fk("member_id", "people", "Member", true, { rules: { copy: { via: "period_id", from: "person_id" } } }),
+    date("period_from", "Period from", { ...opt, rules: { copy: { via: "period_id", from: "starts_on" } } }),
   ],
   {
     keyField: "ref",
@@ -134,11 +142,9 @@ export const PAYMENTS: Table = table(
     // A course's sale, posted once to the Earnings ledger: the school's lines, each payee's share by Earnings' rules,
     // and the referrer's line (D48).
     //
-    // A membership's month is posted as a sale of its plan: the school's sale and VAT lines, so a month's lines equal
-    // its payments (O6's check), and whatever Earnings' rules say of the plan. The instructors' part shared by completed
-    // lessons (Q22 A) waits on LA56; when it lands, the month's per-course slices (each a sale of its course) and the
-    // leftover (a sale of the plan) replace this posting for payments made from then on, in the same release, so a
-    // month's money is posted once.
+    // A membership's month is shared by the member's completed lessons (Q22 A, LA56): its member month (`member_months`)
+    // posts at finance's close (O6), each course's slice a sale of its course, what no course took a sale of the plan.
+    // A month's payment made before 0.4.1 was posted whole as a plan sale when paid, and stays so.
     postings: [
       {
         id: "sale",
@@ -159,11 +165,12 @@ export const PAYMENTS: Table = table(
         map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "offer_id", label: "label", code: "referral_code" },
       },
       {
+        // An upgrade's difference or a joining fee: a sale of the plan when paid. A month's own payment is shared.
         id: "membership-sale",
         into: { addOn: "earnings", ledger: "earnings", action: "sale" },
         needs: EARNINGS,
         post: { on: { create: true } },
-        only: { column: "plan_id", set: true },
+        only: { column: "period_kind", in: ["difference", "fee"] },
         map: { amount: "amount", vat: "vat", fee: "fee", currency: "currency", on: "paid_at", what: "plan_id", label: "plan_label" },
       },
     ],
@@ -191,6 +198,8 @@ export const MONEY_EVENTS: Table = table(
     at("at", "When the money moved"),
     text("currency", 3, "Currency", opt),
     choice("source", "By", { staff: "Staff", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
+    // The member month of the payment (LA56): a refund of a member's month gives back what its close posted.
+    fk("member_month_id", "member_months", "Member month", true, { rules: { linkBy: { table: "member_months", on: [{ column: "payment_id", equals: "payment_id" }] } } }),
   ],
   {
     keep: KEPT_FOR_TAX,
@@ -203,6 +212,15 @@ export const MONEY_EVENTS: Table = table(
         needs: EARNINGS,
         post: { on: { create: true } },
         map: { kind: "kind", amount: "amount", at: "at", payment: "payment_id" },
+      },
+      {
+        // A member's month posted at its close (LA56): its lines are its member month's, given back the same way.
+        id: "member-event",
+        into: { addOn: "earnings", ledger: "earnings", action: "event" },
+        needs: EARNINGS,
+        post: { on: { create: true } },
+        only: { column: "member_month_id", set: true },
+        map: { kind: "kind", amount: "amount", at: "at", payment: "member_month_id" },
       },
     ],
   },

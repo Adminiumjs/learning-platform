@@ -17,7 +17,8 @@
  *     teaching shares back what was had. The engine's withdrawal by plan kind
  *     is plan 92's own ask (LA27); until then Adminium's D29 rule holds.
  */
-import { at, bool, choice, createdAt, date, fk, id, int, money, opt, table, text, KEPT_FOR_TAX, type Table } from "../columns.ts";
+import { at, bool, choice, createdAt, date, decimal, fk, id, int, money, opt, stampNow, table, text, KEPT_FOR_TAX, type Table } from "../columns.ts";
+import { EARNINGS } from "../add-ons.ts";
 import { l } from "../labels.ts";
 
 /** The plan periods Adminium bills by. */
@@ -116,6 +117,8 @@ export const MEMBERSHIP_PERIODS: Table = table(
     id,
     text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "MP-", length: 6 } } }),
     fk("membership_id", "memberships", "Membership"),
+    // The member, copied from the membership: whose completed lessons share the month's payment (LA56).
+    fk("person_id", "people", "Member", true, { rules: { copy: { via: "membership_id", from: "person_id" } } }),
     fk("plan_id", "membership_plans", "Plan", true),
     // The plan's name when the period was written: what its payment's sale is called in Earnings.
     text("plan_name", 80, "Plan's name", { ...opt, rules: { copy: { via: "plan_id", from: "name" } } }),
@@ -135,4 +138,111 @@ export const MEMBERSHIP_PERIODS: Table = table(
   { keyField: "ref", keep: KEPT_FOR_TAX },
 );
 
-export const MEMBERSHIP_TABLES: Table[] = [MEMBERSHIP_PLANS, PLAN_COURSES, MEMBERSHIPS, MEMBERSHIP_PERIODS];
+/**
+ * A member's month (Q22 A, LA56): one per payment of a membership's period, made by Adminium when the payment is
+ * written (`issues.ts`), with what was paid. Nothing is posted while it is open; finance's close (O6) shares it among
+ * the courses the member completed lessons in that month (`course_months`, each a sale of its course) and leaves what
+ * no course took to the plan (`rest`, a sale of the plan). Closed once: its lines are Earnings', and a refund of the
+ * payment gives them back (`money_events.member_month_id`). The payment itself is Adminium's and never changed.
+ */
+export const MEMBER_MONTHS: Table = table(
+  "member_months",
+  "Member month",
+  "Member months",
+  [
+    id,
+    fk("payment_id", "payments", "Membership payment", false, { unique: true }),
+    fk("person_id", "people", "Member"),
+    date("month", "Month"),
+    money("amount", "Amount"),
+    // The rate frozen on the payment, and the VAT in what was paid by it (amounts, not a VAT number: not personal).
+    decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { personal: false } }),
+    money("vat", "VAT in it", { ...opt, rules: { personal: false, formula: { div: [{ mul: ["amount", { coalesce: ["vat_rate", 0] }] }, { add: [100, { coalesce: ["vat_rate", 0] }] }] } } }),
+    money("fee", "Provider fee", opt),
+    text("currency", 3, "Currency", opt),
+    at("paid_at", "Paid"),
+    fk("plan_id", "membership_plans", "Plan", true),
+    text("plan_label", 80, "Plan", opt),
+    // Finance's close of the month (O6), once.
+    bool("closed", "Month closed", false),
+    at("closed_at", "Month closed at", { ...opt, rules: stampNow("closed", [true]) }),
+    // What no course took (a month with no lesson completed): a sale of the plan. Written at the close.
+    money("rest", "Left to the plan", opt),
+    money("rest_vat", "VAT in what is left", { ...opt, rules: { personal: false } }),
+  ],
+  {
+    postings: [
+      {
+        id: "member-rest",
+        into: { addOn: "earnings", ledger: "earnings", action: "sale" },
+        needs: EARNINGS,
+        post: { on: { column: "closed_at", set: true } },
+        only: { column: "rest", set: true },
+        map: { amount: "rest", vat: "rest_vat", fee: "fee", currency: "currency", on: "paid_at", what: "plan_id", label: "plan_label" },
+      },
+    ],
+  },
+);
+
+/**
+ * A member's course in a month (Q22 A, LA56): made by Adminium when the member completes their first lesson of the
+ * course that month (`issues.ts`, one per member, course and month, the month by the completion's moment on the
+ * school's calendar), and counting every lesson completed in it. Finance's month-end close (O6) names the member's
+ * month and writes the course's slice of its payment, by lessons; the slices post to Earnings as lines of that member
+ * month, so a refund of the payment gives them back. Nobody else writes one.
+ */
+export const COURSE_MONTHS: Table = table(
+  "course_months",
+  "Member's course month",
+  "Members' course months",
+  [
+    id,
+    fk("person_id", "people", "Member"),
+    fk("course_id", "courses", "Course"),
+    date("month", "Month"),
+    // The completion that made it (Adminium's).
+    fk("first_progress_id", "progress", "First lesson completed", true),
+    text("course_title", 160, "Course's title", { ...opt, rules: { copy: { via: "course_id", from: "title" } } }),
+    // The lessons completed in the month, counted by Adminium (each one's own row, `lesson_months`).
+    int("lessons", "Lessons completed", { default: 0, rules: { rollup: { from: "lesson_months", via: "course_month_id", count: true } } }),
+    // Written at the month's close (O6): the member month it shares, the slice and the VAT in it.
+    fk("member_month_id", "member_months", "Member month", true),
+    money("slice", "Share of the payment", opt),
+    money("slice_vat", "VAT in the share", { ...opt, rules: { personal: false } }),
+  ],
+  {
+    unique: [["person_id", "course_id", "month"]],
+    // The slice, at the close: a sale of the course, a line of its member month (so a refund of the payment finds it).
+    postings: [
+      {
+        id: "member-share",
+        into: { addOn: "earnings", ledger: "earnings", action: "sale" },
+        needs: EARNINGS,
+        via: "member_month_id",
+        post: { on: { column: "closed_at", set: true } },
+        only: { column: "slice", set: true },
+        map: { amount: "slice", vat: "slice_vat", currency: { parent: "currency" }, on: { parent: "paid_at" }, what: "course_id", label: "course_title" },
+      },
+    ],
+  },
+);
+
+/** A lesson a member completed, in its month (LA56): made by Adminium with the completion, counted by its course month. */
+export const LESSON_MONTHS: Table = table(
+  "lesson_months",
+  "Lesson completed in a month",
+  "Lessons completed by month",
+  [
+    id,
+    fk("progress_id", "progress", "Lesson progress", false, { unique: true }),
+    fk("person_id", "people", "Member"),
+    fk("course_id", "courses", "Course"),
+    date("month", "Month"),
+    // Matched by Adminium by member, course and month; never named by anyone.
+    fk("course_month_id", "course_months", "Course month", true, {
+      rules: { linkBy: { table: "course_months", on: [{ column: "person_id", equals: "person_id" }, { column: "course_id", equals: "course_id" }, { column: "month", equals: "month" }] } },
+    }),
+  ],
+);
+
+export const MEMBERSHIP_TABLES: Table[] = [MEMBERSHIP_PLANS, PLAN_COURSES, MEMBERSHIPS, MEMBERSHIP_PERIODS, MEMBER_MONTHS, COURSE_MONTHS, LESSON_MONTHS];

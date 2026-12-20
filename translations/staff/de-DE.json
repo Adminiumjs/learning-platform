@@ -1530,6 +1530,11 @@
   "e8.allCourses": "Alle meine Kurse",
   "o3.addressNote": "Eine neue E-Mail-Adresse bei einem der beiden setzt die Verknüpfung auf „eingeladen“ zurück: Der Erziehungsberechtigte bestätigt die neue Adresse, und Sie prüfen erneut.",
   "o6.byEarningsRole": "Abrechnungen, Auszahlungen, Korrekturen und Anteilsregeln erfasst in „Einnahmen Dritter“, wer dort die Rolle „Earnings · finance“ hat.",
-  "o6.sharesWait": "Der Anteil je Mitglied nach abgeschlossenen Lektionen wird noch nicht gebucht: Jeder Monat wird als Verkauf seines Tarifs gebucht.",
-  "o6.differs": "Buchungen und Zahlungen weichen für {month} ab: {lines} gebucht, {paid} gezahlt."
+  "o6.sharesWait": "Der Monat eines Mitglieds wird beim Monatsabschluss auf die Kurse verteilt, in denen es Lektionen abgeschlossen hat; danach erscheint er hier als Verkäufe dieser Kurse.",
+  "o6.differs": "Buchungen und Zahlungen weichen für {month} ab: {lines} gebucht, {paid} gezahlt.",
+  "o6.open": "{n} Mitgliedsmonate sind noch offen. Für einen offenen Monat wird niemand bezahlt, bis die Buchhaltung ihn abschließt.",
+  "o6.closeMonth": "{month} abschließen",
+  "o6.closeFrom": "{month} kann ab dem ersten Tag des Folgemonats abgeschlossen werden.",
+  "o6.closed": "{month} abgeschlossen: {n} Mitgliedsmonate auf ihre Kurse verteilt.",
+  "o6.openCheck": "{month} ist offen: Die Zahlungen der Mitglieder bleiben bis zum Monatsabschluss außerhalb der Prüfung."
 }

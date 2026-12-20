@@ -413,3 +413,17 @@ export const CHECK_ACCESS = [
     unlockBy: { header: true, column: "code", self: true, length: 10 },
   },
 ];
+
+/**
+ * An affiliate's own lines in Earnings, read from the school's pages (S23, LA54; Adminium 0.4.1's `publicReads`):
+ * Earnings' `lines` of the payee their own affiliate row links, through the one entry above that reads it (`mine`).
+ * Only Earnings' public columns, and never a write. Made while Earnings is here for the app.
+ */
+export const PUBLIC_READS = [
+  {
+    addOn: "earnings",
+    table: "lines",
+    select: ["id", "on", "kind", "label", "amount", "currency", "payable_on", "filed"],
+    through: { table: "affiliates", link: "payee_id", via: "payee_id" },
+  },
+];

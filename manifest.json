@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0",
+    "minAdminiumVersion": "0.4.1",
     "engines": [
       "sqlite",
       "postgres",
@@ -249,7 +249,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.49",
+        "range": "^1.0.50",
         "checked": false,
         "reason": {
           "en-US": "Instructors' and affiliates' shares, statements and payouts",
@@ -16822,6 +16822,120 @@
                 ]
               }
             }
+          },
+          {
+            "ref": "period_kind",
+            "type": "enum",
+            "enum": [
+              "period",
+              "difference",
+              "fee",
+              "trial"
+            ],
+            "label": {
+              "en-US": "Membership payment kind",
+              "de-DE": "Art der Mitgliedszahlung",
+              "fr-FR": "Type de paiement d'adhésion",
+              "da-DK": "Type medlemsbetaling",
+              "cs-CZ": "Druh členské platby",
+              "ar-EG": "نوع دفعة العضوية",
+              "zh-CN": "会员付款类型",
+              "zh-TW": "會員付款類型"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "period_id",
+                "from": "kind"
+              },
+              "enumLabels": {
+                "labels": {
+                  "period": {
+                    "en-US": "Period",
+                    "de-DE": "Zeitraum",
+                    "fr-FR": "Période",
+                    "da-DK": "Periode",
+                    "cs-CZ": "Období",
+                    "ar-EG": "الفترة",
+                    "zh-CN": "周期",
+                    "zh-TW": "週期"
+                  },
+                  "difference": {
+                    "en-US": "Upgrade difference",
+                    "de-DE": "Differenz beim Upgrade",
+                    "fr-FR": "Différence de surclassement",
+                    "da-DK": "Opgraderingsdifference",
+                    "cs-CZ": "Doplatek za přechod",
+                    "ar-EG": "فرق الترقية",
+                    "zh-CN": "升级差价",
+                    "zh-TW": "升級差額"
+                  },
+                  "fee": {
+                    "en-US": "Joining fee",
+                    "de-DE": "Aufnahmegebühr",
+                    "fr-FR": "Frais d'adhésion",
+                    "da-DK": "Indmeldelsesgebyr",
+                    "cs-CZ": "Vstupní poplatek",
+                    "ar-EG": "رسوم الانضمام",
+                    "zh-CN": "入会费",
+                    "zh-TW": "入會費"
+                  },
+                  "trial": {
+                    "en-US": "Free trial",
+                    "de-DE": "Kostenlose Testphase",
+                    "fr-FR": "Essai gratuit",
+                    "da-DK": "Gratis prøveperiode",
+                    "cs-CZ": "Zkušební doba zdarma",
+                    "ar-EG": "فترة تجريبية مجانية",
+                    "zh-CN": "免费试用",
+                    "zh-TW": "免費試用"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "member_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Membre",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "period_id",
+                "from": "person_id"
+              }
+            }
+          },
+          {
+            "ref": "period_from",
+            "type": "date",
+            "label": {
+              "en-US": "Period from",
+              "de-DE": "Zeitraum ab",
+              "fr-FR": "Période à partir du",
+              "da-DK": "Periode fra",
+              "cs-CZ": "Období od",
+              "ar-EG": "الفترة من",
+              "zh-CN": "期间开始",
+              "zh-TW": "期間開始"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "period_id",
+                "from": "starts_on"
+              }
+            }
           }
         ],
         "keyField": "ref",
@@ -16900,8 +17014,11 @@
               }
             },
             "only": {
-              "column": "plan_id",
-              "set": true
+              "column": "period_kind",
+              "in": [
+                "difference",
+                "fee"
+              ]
             },
             "map": {
               "amount": "amount",
@@ -17206,6 +17323,33 @@
                 }
               }
             }
+          },
+          {
+            "ref": "member_month_id",
+            "type": "fk",
+            "references": "member_months",
+            "label": {
+              "en-US": "Member month",
+              "de-DE": "Mitgliedsmonat",
+              "fr-FR": "Mois de membre",
+              "da-DK": "Medlemsmåned",
+              "cs-CZ": "Členský měsíc",
+              "ar-EG": "شهر العضو",
+              "zh-CN": "会员月份",
+              "zh-TW": "會員月份"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "member_months",
+                "on": [
+                  {
+                    "column": "payment_id",
+                    "equals": "payment_id"
+                  }
+                ]
+              }
+            }
           }
         ],
         "keep": {
@@ -17230,6 +17374,30 @@
               "amount": "amount",
               "at": "at",
               "payment": "payment_id"
+            }
+          },
+          {
+            "id": "member-event",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "event"
+            },
+            "needs": "earnings",
+            "post": {
+              "on": {
+                "create": true
+              }
+            },
+            "only": {
+              "column": "member_month_id",
+              "set": true
+            },
+            "map": {
+              "kind": "kind",
+              "amount": "amount",
+              "at": "at",
+              "payment": "member_month_id"
             }
           }
         ]
@@ -19871,6 +20039,28 @@
             }
           },
           {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Membre",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "person_id"
+              }
+            }
+          },
+          {
             "ref": "plan_id",
             "type": "fk",
             "references": "membership_plans",
@@ -20163,6 +20353,688 @@
         "keep": {
           "law": "tax"
         }
+      },
+      {
+        "ref": "member_months",
+        "label": {
+          "en-US": "Member month",
+          "de-DE": "Mitgliedsmonat",
+          "fr-FR": "Mois de membre",
+          "da-DK": "Medlemsmåned",
+          "cs-CZ": "Členský měsíc",
+          "ar-EG": "شهر العضو",
+          "zh-CN": "会员月份",
+          "zh-TW": "會員月份"
+        },
+        "labelPlural": {
+          "en-US": "Member months",
+          "de-DE": "Mitgliedsmonate",
+          "fr-FR": "Mois de membres",
+          "da-DK": "Medlemsmåneder",
+          "cs-CZ": "Členské měsíce",
+          "ar-EG": "أشهر الأعضاء",
+          "zh-CN": "会员月份",
+          "zh-TW": "會員月份"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "payment_id",
+            "type": "fk",
+            "references": "payments",
+            "label": {
+              "en-US": "Membership payment",
+              "de-DE": "Mitgliedschaftszahlung",
+              "fr-FR": "Paiement d'abonnement",
+              "da-DK": "Medlemskabsbetaling",
+              "cs-CZ": "Platba za členství",
+              "ar-EG": "دفعة العضوية",
+              "zh-CN": "会员付款",
+              "zh-TW": "會員方案付款"
+            },
+            "unique": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Membre",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            }
+          },
+          {
+            "ref": "month",
+            "type": "date",
+            "label": {
+              "en-US": "Month",
+              "de-DE": "Monat",
+              "fr-FR": "Mois",
+              "da-DK": "Måned",
+              "cs-CZ": "Měsíc",
+              "ar-EG": "الشهر",
+              "zh-CN": "月份",
+              "zh-TW": "月份"
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "money",
+            "label": {
+              "en-US": "Amount",
+              "de-DE": "Betrag",
+              "fr-FR": "Montant",
+              "da-DK": "Beløb",
+              "cs-CZ": "Částka",
+              "ar-EG": "المبلغ",
+              "zh-CN": "金额",
+              "zh-TW": "金額"
+            }
+          },
+          {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT rate (%)",
+              "de-DE": "MwSt.-Satz (%)",
+              "fr-FR": "Taux de TVA (%)",
+              "da-DK": "Momssats (%)",
+              "cs-CZ": "Sazba DPH (%)",
+              "ar-EG": "نسبة ضريبة القيمة المضافة (%)",
+              "zh-CN": "增值税税率（%）",
+              "zh-TW": "增值稅率（%）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "vat",
+            "type": "money",
+            "label": {
+              "en-US": "VAT in it",
+              "de-DE": "Enthaltene MwSt.",
+              "fr-FR": "TVA incluse",
+              "da-DK": "Moms heraf",
+              "cs-CZ": "DPH v tom",
+              "ar-EG": "الضريبة المضمّنة",
+              "zh-CN": "其中增值税",
+              "zh-TW": "其中營業稅"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "div": [
+                  {
+                    "mul": [
+                      "amount",
+                      {
+                        "coalesce": [
+                          "vat_rate",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      100,
+                      {
+                        "coalesce": [
+                          "vat_rate",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "fee",
+            "type": "money",
+            "label": {
+              "en-US": "Provider fee",
+              "de-DE": "Anbietergebühr",
+              "fr-FR": "Frais du prestataire",
+              "da-DK": "Udbyderens gebyr",
+              "cs-CZ": "Poplatek poskytovatele",
+              "ar-EG": "رسوم مزوّد الخدمة",
+              "zh-CN": "服务商手续费",
+              "zh-TW": "服務商手續費"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "幣別"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "paid_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Paid",
+              "de-DE": "Bezahlt",
+              "fr-FR": "Payé",
+              "da-DK": "Betalt",
+              "cs-CZ": "Zaplaceno",
+              "ar-EG": "مدفوع",
+              "zh-CN": "已付",
+              "zh-TW": "已付款"
+            }
+          },
+          {
+            "ref": "plan_id",
+            "type": "fk",
+            "references": "membership_plans",
+            "label": {
+              "en-US": "Plan",
+              "de-DE": "Tarif",
+              "fr-FR": "Formule",
+              "da-DK": "Abonnement",
+              "cs-CZ": "Tarif",
+              "ar-EG": "الخطة",
+              "zh-CN": "方案",
+              "zh-TW": "方案"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "plan_label",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Plan",
+              "de-DE": "Tarif",
+              "fr-FR": "Formule",
+              "da-DK": "Abonnement",
+              "cs-CZ": "Tarif",
+              "ar-EG": "الخطة",
+              "zh-CN": "方案",
+              "zh-TW": "方案"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "closed",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Month closed",
+              "de-DE": "Monat abgeschlossen",
+              "fr-FR": "Mois clôturé",
+              "da-DK": "Måned lukket",
+              "cs-CZ": "Měsíc uzavřen",
+              "ar-EG": "الشهر مغلق",
+              "zh-CN": "月份已结",
+              "zh-TW": "月份已結"
+            }
+          },
+          {
+            "ref": "closed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Month closed at",
+              "de-DE": "Monat abgeschlossen am",
+              "fr-FR": "Mois clôturé le",
+              "da-DK": "Måned lukket den",
+              "cs-CZ": "Měsíc uzavřen dne",
+              "ar-EG": "وقت إغلاق الشهر",
+              "zh-CN": "结月时间",
+              "zh-TW": "結月時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "closed",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "rest",
+            "type": "money",
+            "label": {
+              "en-US": "Left to the plan",
+              "de-DE": "Dem Tarif verbleibend",
+              "fr-FR": "Reste à la formule",
+              "da-DK": "Tilbage til abonnementet",
+              "cs-CZ": "Zbývá tarifu",
+              "ar-EG": "المتبقي للخطة",
+              "zh-CN": "留给方案的部分",
+              "zh-TW": "留給方案的部分"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "rest_vat",
+            "type": "money",
+            "label": {
+              "en-US": "VAT in what is left",
+              "de-DE": "MwSt. im Rest",
+              "fr-FR": "TVA dans le reste",
+              "da-DK": "Moms i resten",
+              "cs-CZ": "DPH ve zbytku",
+              "ar-EG": "ضريبة القيمة المضافة في المتبقي",
+              "zh-CN": "剩余部分中的增值税",
+              "zh-TW": "剩餘部分中的營業稅"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          }
+        ],
+        "postings": [
+          {
+            "id": "member-rest",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "sale"
+            },
+            "needs": "earnings",
+            "post": {
+              "on": {
+                "column": "closed_at",
+                "set": true
+              }
+            },
+            "only": {
+              "column": "rest",
+              "set": true
+            },
+            "map": {
+              "amount": "rest",
+              "vat": "rest_vat",
+              "fee": "fee",
+              "currency": "currency",
+              "on": "paid_at",
+              "what": "plan_id",
+              "label": "plan_label"
+            }
+          }
+        ]
+      },
+      {
+        "ref": "course_months",
+        "label": {
+          "en-US": "Member's course month",
+          "de-DE": "Kursmonat eines Mitglieds",
+          "fr-FR": "Mois de cours d'un membre",
+          "da-DK": "Et medlems kursusmåned",
+          "cs-CZ": "Měsíc kurzu člena",
+          "ar-EG": "شهر دورة العضو",
+          "zh-CN": "会员的课程月份",
+          "zh-TW": "會員的課程月份"
+        },
+        "labelPlural": {
+          "en-US": "Members' course months",
+          "de-DE": "Kursmonate der Mitglieder",
+          "fr-FR": "Mois de cours des membres",
+          "da-DK": "Medlemmers kursusmåneder",
+          "cs-CZ": "Měsíce kurzů členů",
+          "ar-EG": "أشهر دورات الأعضاء",
+          "zh-CN": "会员课程月份",
+          "zh-TW": "會員課程月份"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Membre",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course",
+              "de-DE": "Kurs",
+              "fr-FR": "Cours",
+              "da-DK": "Kursus",
+              "cs-CZ": "Kurz",
+              "ar-EG": "الدورة",
+              "zh-CN": "课程",
+              "zh-TW": "課程"
+            }
+          },
+          {
+            "ref": "month",
+            "type": "date",
+            "label": {
+              "en-US": "Month",
+              "de-DE": "Monat",
+              "fr-FR": "Mois",
+              "da-DK": "Måned",
+              "cs-CZ": "Měsíc",
+              "ar-EG": "الشهر",
+              "zh-CN": "月份",
+              "zh-TW": "月份"
+            }
+          },
+          {
+            "ref": "first_progress_id",
+            "type": "fk",
+            "references": "progress",
+            "label": {
+              "en-US": "First lesson completed",
+              "de-DE": "Erste abgeschlossene Lektion",
+              "fr-FR": "Première leçon terminée",
+              "da-DK": "Første gennemførte lektion",
+              "cs-CZ": "První dokončená lekce",
+              "ar-EG": "أول درس مكتمل",
+              "zh-CN": "完成的第一节课",
+              "zh-TW": "完成的第一堂課"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "course_title",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Course's title",
+              "de-DE": "Titel des Kurses",
+              "fr-FR": "Titre du cours",
+              "da-DK": "Kursets titel",
+              "cs-CZ": "Název kurzu",
+              "ar-EG": "عنوان الدورة",
+              "zh-CN": "课程名称",
+              "zh-TW": "課程名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "title"
+              }
+            }
+          },
+          {
+            "ref": "lessons",
+            "type": "int",
+            "label": {
+              "en-US": "Lessons completed",
+              "de-DE": "Abgeschlossene Lektionen",
+              "fr-FR": "Leçons terminées",
+              "da-DK": "Gennemførte lektioner",
+              "cs-CZ": "Dokončené lekce",
+              "ar-EG": "الدروس المكتملة",
+              "zh-CN": "已完成课时",
+              "zh-TW": "已完成單元"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "lesson_months",
+                "via": "course_month_id",
+                "count": true
+              }
+            }
+          },
+          {
+            "ref": "member_month_id",
+            "type": "fk",
+            "references": "member_months",
+            "label": {
+              "en-US": "Member month",
+              "de-DE": "Mitgliedsmonat",
+              "fr-FR": "Mois de membre",
+              "da-DK": "Medlemsmåned",
+              "cs-CZ": "Členský měsíc",
+              "ar-EG": "شهر العضو",
+              "zh-CN": "会员月份",
+              "zh-TW": "會員月份"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "slice",
+            "type": "money",
+            "label": {
+              "en-US": "Share of the payment",
+              "de-DE": "Anteil an der Zahlung",
+              "fr-FR": "Part du paiement",
+              "da-DK": "Andel af betalingen",
+              "cs-CZ": "Podíl na platbě",
+              "ar-EG": "حصة من الدفعة",
+              "zh-CN": "付款份额",
+              "zh-TW": "付款份額"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "slice_vat",
+            "type": "money",
+            "label": {
+              "en-US": "VAT in the share",
+              "de-DE": "MwSt. im Anteil",
+              "fr-FR": "TVA dans la part",
+              "da-DK": "Moms i andelen",
+              "cs-CZ": "DPH v podílu",
+              "ar-EG": "ضريبة القيمة المضافة في الحصة",
+              "zh-CN": "份额中的增值税",
+              "zh-TW": "份額中的營業稅"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          }
+        ],
+        "unique": [
+          [
+            "person_id",
+            "course_id",
+            "month"
+          ]
+        ],
+        "postings": [
+          {
+            "id": "member-share",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "sale"
+            },
+            "needs": "earnings",
+            "via": "member_month_id",
+            "post": {
+              "on": {
+                "column": "closed_at",
+                "set": true
+              }
+            },
+            "only": {
+              "column": "slice",
+              "set": true
+            },
+            "map": {
+              "amount": "slice",
+              "vat": "slice_vat",
+              "currency": {
+                "parent": "currency"
+              },
+              "on": {
+                "parent": "paid_at"
+              },
+              "what": "course_id",
+              "label": "course_title"
+            }
+          }
+        ]
+      },
+      {
+        "ref": "lesson_months",
+        "label": {
+          "en-US": "Lesson completed in a month",
+          "de-DE": "In einem Monat abgeschlossene Lektion",
+          "fr-FR": "Leçon terminée dans un mois",
+          "da-DK": "Lektion gennemført i en måned",
+          "cs-CZ": "Lekce dokončená v měsíci",
+          "ar-EG": "درس مكتمل في شهر",
+          "zh-CN": "某月完成的课",
+          "zh-TW": "某月完成的課"
+        },
+        "labelPlural": {
+          "en-US": "Lessons completed by month",
+          "de-DE": "Abgeschlossene Lektionen nach Monat",
+          "fr-FR": "Leçons terminées par mois",
+          "da-DK": "Gennemførte lektioner pr. måned",
+          "cs-CZ": "Dokončené lekce podle měsíce",
+          "ar-EG": "الدروس المكتملة حسب الشهر",
+          "zh-CN": "按月完成的课",
+          "zh-TW": "按月完成的課"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "progress_id",
+            "type": "fk",
+            "references": "progress",
+            "label": {
+              "en-US": "Lesson progress",
+              "de-DE": "Lektionsfortschritt",
+              "fr-FR": "Progression dans la leçon",
+              "da-DK": "Fremskridt i lektion",
+              "cs-CZ": "Postup v lekci",
+              "ar-EG": "التقدّم في الدرس",
+              "zh-CN": "课时进度",
+              "zh-TW": "單元進度"
+            },
+            "unique": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Membre",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            }
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course",
+              "de-DE": "Kurs",
+              "fr-FR": "Cours",
+              "da-DK": "Kursus",
+              "cs-CZ": "Kurz",
+              "ar-EG": "الدورة",
+              "zh-CN": "课程",
+              "zh-TW": "課程"
+            }
+          },
+          {
+            "ref": "month",
+            "type": "date",
+            "label": {
+              "en-US": "Month",
+              "de-DE": "Monat",
+              "fr-FR": "Mois",
+              "da-DK": "Måned",
+              "cs-CZ": "Měsíc",
+              "ar-EG": "الشهر",
+              "zh-CN": "月份",
+              "zh-TW": "月份"
+            }
+          },
+          {
+            "ref": "course_month_id",
+            "type": "fk",
+            "references": "course_months",
+            "label": {
+              "en-US": "Course month",
+              "de-DE": "Kursmonat",
+              "fr-FR": "Mois de cours",
+              "da-DK": "Kursusmåned",
+              "cs-CZ": "Měsíc kurzu",
+              "ar-EG": "شهر الدورة",
+              "zh-CN": "课程月份",
+              "zh-TW": "課程月份"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "course_months",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  },
+                  {
+                    "column": "course_id",
+                    "equals": "course_id"
+                  },
+                  {
+                    "column": "month",
+                    "equals": "month"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -23875,6 +24747,9 @@
         "table:@plan_courses:read",
         "table:@memberships:read",
         "table:@membership_periods:read",
+        "table:@member_months:read",
+        "table:@course_months:read",
+        "table:@lesson_months:read",
         "table:@people:create",
         "table:@people:update",
         "table:@people:delete",
@@ -24104,6 +24979,8 @@
         "table:@plan_courses:read",
         "table:@memberships:read",
         "table:@membership_periods:read",
+        "table:@member_months:read",
+        "table:@course_months:read",
         "table:@purchases:create",
         "table:@purchases:update",
         "table:@payments:create",
@@ -24124,9 +25001,13 @@
         "table:@seat_holders:read_pii",
         "table:@outbox:read_pii",
         "table:@staff:read_pii",
+        "table:@membership_periods:read_pii",
+        "table:@membership_periods:update",
         "payments:@:refund",
         "memberships:@:manage",
         "table:@memberships:update",
+        "table:@member_months:update",
+        "table:@course_months:update",
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
@@ -24187,6 +25068,20 @@
             "staff_note"
           ]
         },
+        "member_months": {
+          "writable": [
+            "closed",
+            "rest",
+            "rest_vat"
+          ]
+        },
+        "course_months": {
+          "writable": [
+            "member_month_id",
+            "slice",
+            "slice_vat"
+          ]
+        },
         "purchases": {
           "writable": [
             "client_key",
@@ -24232,6 +25127,19 @@
             "payment_ref",
             "provider",
             "voided"
+          ]
+        },
+        "membership_periods": {
+          "writable": [
+            "ref",
+            "membership_id",
+            "plan_id",
+            "kind",
+            "starts_on",
+            "ends_on",
+            "amount",
+            "due",
+            "state"
           ]
         }
       }
@@ -24313,6 +25221,9 @@
         "table:@plan_courses:read",
         "table:@memberships:read",
         "table:@membership_periods:read",
+        "table:@member_months:read",
+        "table:@course_months:read",
+        "table:@lesson_months:read",
         "table:@people:create",
         "table:@people:update",
         "table:@people:delete",
@@ -24504,6 +25415,15 @@
         "table:@plan_courses:create",
         "table:@plan_courses:update",
         "table:@plan_courses:delete",
+        "table:@member_months:create",
+        "table:@member_months:update",
+        "table:@member_months:delete",
+        "table:@course_months:create",
+        "table:@course_months:update",
+        "table:@course_months:delete",
+        "table:@lesson_months:create",
+        "table:@lesson_months:update",
+        "table:@lesson_months:delete",
         "holds:@:enrol",
         "memberships:@:manage",
         "table:@memberships:update",
@@ -24853,6 +25773,17 @@
             "payment_ref",
             "provider",
             "voided"
+          ]
+        },
+        "course_months": {
+          "writable": [
+            "person_id",
+            "course_id",
+            "month",
+            "first_progress_id",
+            "member_month_id",
+            "slice",
+            "slice_vat"
           ]
         }
       }
@@ -27304,6 +28235,27 @@
       }
     }
   ],
+  "publicReads": [
+    {
+      "addOn": "earnings",
+      "table": "lines",
+      "select": [
+        "id",
+        "on",
+        "kind",
+        "label",
+        "amount",
+        "currency",
+        "payable_on",
+        "filed"
+      ],
+      "through": {
+        "table": "affiliates",
+        "link": "payee_id",
+        "via": "payee_id"
+      }
+    }
+  ],
   "payments": {
     "payables": [
       {
@@ -27494,6 +28446,98 @@
         "expires_on": {
           "today": true,
           "months": "course_id.certificate_months"
+        }
+      }
+    },
+    {
+      "key": "course-month",
+      "when": {
+        "table": "progress",
+        "column": "reached",
+        "to": [
+          1
+        ]
+      },
+      "make": "course_months",
+      "link": "first_progress_id",
+      "per": [
+        "person_id",
+        "course_id",
+        "month"
+      ],
+      "values": {
+        "person_id": {
+          "from": "person_id"
+        },
+        "course_id": {
+          "from": "course_id"
+        },
+        "month": {
+          "monthOf": "completed_at"
+        }
+      }
+    },
+    {
+      "key": "lesson-month",
+      "when": {
+        "table": "progress",
+        "column": "reached",
+        "to": [
+          1
+        ]
+      },
+      "make": "lesson_months",
+      "link": "progress_id",
+      "values": {
+        "person_id": {
+          "from": "person_id"
+        },
+        "course_id": {
+          "from": "course_id"
+        },
+        "month": {
+          "monthOf": "completed_at"
+        }
+      }
+    },
+    {
+      "key": "member-month",
+      "when": {
+        "table": "payments",
+        "column": "period_kind",
+        "to": [
+          "period"
+        ]
+      },
+      "make": "member_months",
+      "link": "payment_id",
+      "values": {
+        "person_id": {
+          "from": "member_id"
+        },
+        "month": {
+          "monthOf": "period_from"
+        },
+        "amount": {
+          "from": "amount"
+        },
+        "vat_rate": {
+          "from": "vat_rate"
+        },
+        "fee": {
+          "from": "fee"
+        },
+        "currency": {
+          "from": "currency"
+        },
+        "paid_at": {
+          "from": "paid_at"
+        },
+        "plan_id": {
+          "from": "plan_id"
+        },
+        "plan_label": {
+          "from": "plan_label"
         }
       }
     }

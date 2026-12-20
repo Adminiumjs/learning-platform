@@ -1530,6 +1530,11 @@
   "e8.allCourses": "我的所有課程",
   "o3.addressNote": "任一方更換電子郵件地址後，連結會回到「已邀請」：監護人需驗證新地址，你們再核實一次。",
   "o6.byEarningsRole": "結算單、付款、更正和分成規則由擁有收益分成「Earnings · finance」角色的人在收益分成中記錄。",
-  "o6.sharesWait": "按完成課時計算的會員分成尚未入帳：每個月按其方案的一筆銷售入帳。",
-  "o6.differs": "{month}的明細與付款不一致：明細 {lines}，已付 {paid}。"
+  "o6.sharesWait": "財務結月時，會員的月份按其完成課程的情況分配到各課程；之後在此顯示為這些課程的銷售。",
+  "o6.differs": "{month}的明細與付款不一致：明細 {lines}，已付 {paid}。",
+  "o6.open": "還有 {n} 個會員月份未結。月份未結前，誰都不會因此得到付款，直到財務結月。",
+  "o6.closeMonth": "結 {month}",
+  "o6.closeFrom": "{month} 可從下個月第一天起結月。",
+  "o6.closed": "{month} 已結：{n} 個會員月份已分配到其課程。",
+  "o6.openCheck": "{month} 未結：會員付款在結月前不計入核對。"
 }

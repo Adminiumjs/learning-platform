@@ -22,7 +22,7 @@ import { ISSUES } from "./issues.ts";
 import { emailTemplates } from "./emails.ts";
 import { AUTOMATIONS, digestTemplate } from "./digest.ts";
 import { outbox } from "./mail.ts";
-import { CHECK_ACCESS, PUBLIC_ACCESS } from "./public.ts";
+import { CHECK_ACCESS, PUBLIC_ACCESS, PUBLIC_READS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
@@ -35,7 +35,7 @@ export const VERSION = "0.2.0";
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.0";
+export const MIN_ADMINIUM = "0.4.1";
 
 /**
  * The school's legal texts, kept by Adminium and written by the owner in Studio (P8 C): the band links only those
@@ -87,6 +87,7 @@ export function buildManifest(): Record<string, unknown> {
     people: PEOPLE,
     recordClasses: RECORD_CLASSES,
     publicAccess: [...PUBLIC_ACCESS, ...CHECK_ACCESS],
+    publicReads: PUBLIC_READS,
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     issues: ISSUES,

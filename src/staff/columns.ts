@@ -69,15 +69,18 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   conversation_messages: {id:"n",created_at:"t",conversation_id:"n",read_at:"t"},
   reviews_seen: {id:"n",course_id:"n",created_at:"t"},
   purchases: {id:"n",created_at:"t",buyer_id:"n",learner_id:"n",offer_id:"n",price:"n",net:"n",vat:"n",vat_rate:"n",parts:"n",parts_paid:"n",start_now_at:"t",affiliate_id:"n",approval_id:"n",course_id:"n"},
-  payments: {id:"n",created_at:"t",purchase_id:"n",period_id:"n",amount:"n",part:"n",paid_at:"t",fee:"n",refunded:"n",voided:"b",course_id:"n",vat_rate:"n",vat:"n",plan_id:"n",offer_id:"n"},
-  money_events: {id:"n",created_at:"t",payment_id:"n",amount:"n",at:"t"},
+  payments: {id:"n",created_at:"t",purchase_id:"n",period_id:"n",amount:"n",part:"n",paid_at:"t",fee:"n",refunded:"n",voided:"b",course_id:"n",offer_id:"n",vat_rate:"n",plan_id:"n",vat:"n",member_id:"n",period_from:"d"},
+  money_events: {id:"n",created_at:"t",payment_id:"n",amount:"n",at:"t",member_month_id:"n"},
   withdrawals: {id:"n",created_at:"t",purchase_id:"n",person_id:"n",received_at:"t",refund_by:"t",sessions_had:"n",sessions_of:"n",kept:"n",refund:"n",refunded_at:"t"},
   referrals: {id:"n",created_at:"t",affiliate_id:"n",person_id:"n",purchase_id:"n",payable_at:"t"},
   outbox: {id:"n",person_id:"n",course_id:"n",purchase_id:"n",enrolment_id:"n",withdrawal_id:"n",membership_id:"n",release_id:"n",change_id:"n",recording_id:"n",grade_id:"n",post_id:"n",announcement_id:"n",certificate_id:"n",report_card_id:"n",attendance_id:"n",guardian_link_id:"n",approval_id:"n",seat_holder_id:"n",waiting_id:"n",application_id:"n",due_at:"t",sent_at:"t",created_at:"t",session_id:"n",class_id:"n",assignment_id:"n",peer_review_id:"n",report_id:"n"},
   membership_plans: {id:"n",created_at:"t",price:"n",period_count:"n",credits:"n",trial_days:"n",trial_notice_hours:"n",joining_fee:"n",max_periods:"n",minimum_periods:"n",active:"b",sort:"n"},
   plan_courses: {id:"n",plan_id:"n",course_id:"n"},
   memberships: {id:"n",person_id:"n",plan_id:"n",next_plan_id:"n",paid_through:"d",renews_at:"t",trial_ends_at:"t",pauses_at:"t",price_moves_at:"t",terms_accepted_at:"t",early_start:"b",joined_at:"t"},
-  membership_periods: {id:"n",membership_id:"n",plan_id:"n",starts_on:"d",ends_on:"d",amount:"n",due:"n",created_at:"t"},
+  membership_periods: {id:"n",membership_id:"n",person_id:"n",plan_id:"n",starts_on:"d",ends_on:"d",amount:"n",due:"n",created_at:"t"},
+  member_months: {id:"n",payment_id:"n",person_id:"n",month:"d",amount:"n",vat_rate:"n",vat:"n",fee:"n",paid_at:"t",plan_id:"n",closed:"b",closed_at:"t",rest:"n",rest_vat:"n"},
+  course_months: {id:"n",person_id:"n",course_id:"n",month:"d",first_progress_id:"n",lessons:"n",member_month_id:"n",slice:"n",slice_vat:"n"},
+  lesson_months: {id:"n",progress_id:"n",person_id:"n",course_id:"n",month:"d",course_month_id:"n"},
 };
 
 /**

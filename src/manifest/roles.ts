@@ -60,6 +60,8 @@ const SCHOOLWORK = new Set([
   "report_cards",
   "report_card_lines",
   "progress",
+  // Each lesson a member completed, by month (LA56): finance reads only the course month's count.
+  "lesson_months",
   "year_moves",
   "rooms",
   "room_members",
@@ -350,12 +352,20 @@ const WRITTEN_ROLES = [
       ...CONTACT_PII.map(pii),
       // How an instructor or an affiliate is paid (D58).
       pii("staff"),
+      // A refund given outside of a member's period is recorded on the period (Payments' record-refund, LA55): it
+      // needs the period's address and the right to change the record; every column of a period is Adminium's, so the
+      // right changes none of them.
+      pii("membership_periods"),
+      ...grant("membership_periods", "update"),
       "payments:@:refund",
       ...MEMBER_WORK,
+      // The month's close (O6, LA56): a member month is closed, its course months given their slices, nothing else.
+      ...grant("member_months", "update"),
+      ...grant("course_months", "update"),
       ...pages("purchases", "payments", "withdrawals", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
     tables: earningsRead(EARNINGS_TABLES),
-    limits: MEMBER_LIMITS,
+    limits: { ...MEMBER_LIMITS, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
   },
   {
     key: "head",

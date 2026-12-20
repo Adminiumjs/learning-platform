@@ -1530,6 +1530,11 @@
   "e8.allCourses": "Všechny moje kurzy",
   "o3.addressNote": "Nová e-mailová adresa u kteréhokoli z nich vrátí propojení do stavu pozváno: zákonný zástupce ověří novou adresu a vy to znovu zkontrolujete.",
   "o6.byEarningsRole": "Vyúčtování, výplaty, opravy a pravidla podílů zapisuje v Odměnách ten, kdo má jejich roli „Earnings · finance“.",
-  "o6.sharesWait": "Podíl člena podle dokončených lekcí se zatím nezaúčtovává: každý měsíc se zaúčtuje jako prodej jeho tarifu.",
-  "o6.differs": "Položky a platby se za {month} liší: {lines} v položkách, {paid} zaplaceno."
+  "o6.sharesWait": "Měsíc člena se při uzavření měsíce rozdělí mezi kurzy, v nichž dokončil lekce; pak se zde zobrazí jako prodeje těchto kurzů.",
+  "o6.differs": "Položky a platby se za {month} liší: {lines} v položkách, {paid} zaplaceno.",
+  "o6.open": "{n} členských měsíců je stále otevřeno. Za otevřený měsíc nikdo nedostane zaplaceno, dokud ho účetní neuzavře.",
+  "o6.closeMonth": "Uzavřít {month}",
+  "o6.closeFrom": "{month} lze uzavřít od prvního dne následujícího měsíce.",
+  "o6.closed": "{month} uzavřen: {n} členských měsíců rozděleno mezi jejich kurzy.",
+  "o6.openCheck": "{month} je otevřený: platby členů se do kontroly nezapočítávají, dokud měsíc není uzavřen."
 }

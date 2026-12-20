@@ -137,6 +137,19 @@ const wait4 = async (): Promise<never> => {
  * The learner's port on a live install. `raw` sends the doors the client has no method for (a guardian's links, a seat
  * taken, the calendar feed, the session code: `doors.ts`); without it those doors wait as before.
  */
+/** A day of Earnings' (`YYYY-MM-DD`) as a moment the screens read back as the same day in any school's zone. */
+const noonOf = (day: unknown): string => `${String(day).slice(0, 10)}T12:00:00Z`;
+
+/**
+ * An affiliate's own lines in Earnings (LA54), through the app's `publicReads` on `lines`: read by the entry on the
+ * key whose columns are Earnings' public ones. Null while the key has none (Earnings not here, or switched off).
+ */
+async function earnedLines(bare: PublicClient, client: PublicClient): Promise<Row[] | null> {
+  const refs = typeof bare.config === "function" ? (await bare.config().catch(() => null))?.refs : undefined;
+  const ref = refs === undefined ? undefined : Object.entries(refs).find(([r, c]) => /lines_read(_\d+)?$/.test(r) && c.actions.includes("read") && c.expose.includes("payable_on"))?.[0];
+  return ref === undefined ? null : listAll(client, ref);
+}
+
 export function publicSource(bare: PublicClient, raw: RawDoors | null = null): LearnerPort {
   const client = named(bare);
   const doors = liveDoors(client, raw, Date.now);
@@ -301,14 +314,24 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     referrals: async (): Promise<ReferralsView | null> => {
       const aff = (await listAll(client, "affiliates")).find((a) => a["state"] === "active");
       if (aff === undefined) return null;
-      const lines = await listAll(client, "referrals");
+      const [lines, earned] = await Promise.all([listAll(client, "referrals"), earnedLines(bare, client)]);
+      const refusal = (r: Row) => ({ id: String(r["id"]), on: String(r["created_at"]), own: true, title: null, amount: null, payableFrom: null, why: strOf(r["refused_why"]) });
       return {
         link: referralLink(String(aff["code"])),
-        // The amount is a payee line of the ledger, staff-only: the sample draws it.
-        lines: lines
-          .filter((r) => r["state"] !== "clicked")
-          .sort(byNewest)
-          .map((r) => ({ id: String(r["id"]), on: String(r["created_at"]), own: r["state"] === "refused", title: null, amount: null, payableFrom: strOf(r["payable_at"]), why: strOf(r["refused_why"]) })),
+        // With Earnings' read of their own lines (LA54): each line Earnings wrote for their payee, with its amount and
+        // the day it is payable, beside the referrals that earned nothing. Without it, the referrals alone, no amounts.
+        lines:
+          earned === null
+            ? lines
+                .filter((r) => r["state"] !== "clicked")
+                .sort(byNewest)
+                .map((r) => (r["state"] === "refused" ? refusal(r) : { id: String(r["id"]), on: String(r["created_at"]), own: false, title: null, amount: null, payableFrom: strOf(r["payable_at"]), why: null }))
+            : [
+                ...lines.filter((r) => r["state"] === "refused").map(refusal),
+                ...earned
+                  .filter((l) => l["kind"] !== "payout")
+                  .map((l) => ({ id: `e${String(l["id"])}`, on: noonOf(l["on"]), own: false, title: strOf(l["label"]), amount: Number(l["amount"]), payableFrom: l["payable_on"] == null ? null : noonOf(l["payable_on"]), why: null })),
+              ].sort((x, y) => y.on.localeCompare(x.on)),
         taxGiven: aff["tax_data_at"] != null,
       };
     },

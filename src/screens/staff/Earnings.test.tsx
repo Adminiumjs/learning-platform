@@ -99,3 +99,36 @@ describe("O6 boards", () => {
     expect(out).not.toContain("Record payout");
   });
 });
+
+describe("O6's open members' months (LA56)", () => {
+  const open = (persona: "beatriz" | "head") => {
+    const port = sampleStaff(persona);
+    const e = earningsOf(port)!;
+    e.open = [
+      { month: "2026-09", count: 2, over: true },
+      { month: "2026-12", count: 1, over: false },
+    ];
+    e.openChecks = ["2026-09"];
+    staff.set({ port, school: "Tessera Languages" });
+    return renderToStaticMarkup(
+      <I18nProvider>
+        <Earnings port={port} />
+      </I18nProvider>,
+    );
+  };
+  it("says how many are open and that nobody is paid on them; finance with Earnings' role closes a month that is over", () => {
+    const out = open("beatriz");
+    expect(out).toContain("3 member months still open. Nobody is paid on an open month until finance closes it.");
+    expect(out).toContain("Close September 2026");
+    expect(out).not.toContain("Close December 2026");
+    expect(out).toContain("December 2026 can be closed from the first day of the next month.");
+    // The check calls the month open, never checked and never a difference.
+    expect(out).toContain("September is open: its members&#x27; payments are left out of the check until the month is closed.");
+    expect(out).not.toContain("Lines equal payments for September");
+  });
+  it("draws no Close button for someone without Earnings' role, and still says the months are open", () => {
+    const out = open("head");
+    expect(out).toContain("3 member months still open.");
+    expect(out).not.toContain("Close September 2026");
+  });
+});

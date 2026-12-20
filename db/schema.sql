@@ -5,11 +5,14 @@
 -- by hand: change the manifest and regenerate. src/data/sample-drift.test.ts
 -- fails when this file and the manifest disagree.
 
+DROP TABLE IF EXISTS learning_platform_lesson_months CASCADE;
+DROP TABLE IF EXISTS learning_platform_course_months CASCADE;
 DROP TABLE IF EXISTS learning_platform_plan_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_outbox CASCADE;
 DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
 DROP TABLE IF EXISTS learning_platform_withdrawals CASCADE;
 DROP TABLE IF EXISTS learning_platform_money_events CASCADE;
+DROP TABLE IF EXISTS learning_platform_member_months CASCADE;
 DROP TABLE IF EXISTS learning_platform_payments CASCADE;
 DROP TABLE IF EXISTS learning_platform_membership_periods CASCADE;
 DROP TABLE IF EXISTS learning_platform_reviews_seen CASCADE;
@@ -979,6 +982,7 @@ CREATE TABLE learning_platform_membership_periods (
   id SERIAL PRIMARY KEY,
   "ref" VARCHAR(12) UNIQUE,
   "membership_id" INTEGER NOT NULL REFERENCES learning_platform_memberships (id),
+  "person_id" INTEGER REFERENCES learning_platform_people (id),
   "plan_id" INTEGER REFERENCES learning_platform_membership_plans (id),
   "plan_name" VARCHAR(80),
   "kind" TEXT NOT NULL DEFAULT 'period' CHECK ("kind" IN ('period', 'difference', 'fee', 'trial')),
@@ -1017,7 +1021,29 @@ CREATE TABLE learning_platform_payments (
   "vat_rate" NUMERIC(18, 2),
   "plan_id" INTEGER REFERENCES learning_platform_membership_plans (id),
   "plan_label" VARCHAR(80),
-  "vat" NUMERIC(12, 2)
+  "vat" NUMERIC(12, 2),
+  "period_kind" TEXT CHECK ("period_kind" IN ('period', 'difference', 'fee', 'trial')),
+  "member_id" INTEGER REFERENCES learning_platform_people (id),
+  "period_from" DATE
+);
+
+CREATE TABLE learning_platform_member_months (
+  id SERIAL PRIMARY KEY,
+  "payment_id" INTEGER NOT NULL REFERENCES learning_platform_payments (id) UNIQUE,
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "month" DATE NOT NULL,
+  "amount" NUMERIC(12, 2) NOT NULL,
+  "vat_rate" NUMERIC(18, 2),
+  "vat" NUMERIC(12, 2),
+  "fee" NUMERIC(12, 2),
+  "currency" VARCHAR(3),
+  "paid_at" TIMESTAMPTZ NOT NULL,
+  "plan_id" INTEGER REFERENCES learning_platform_membership_plans (id),
+  "plan_label" VARCHAR(80),
+  "closed" BOOLEAN NOT NULL DEFAULT FALSE,
+  "closed_at" TIMESTAMPTZ,
+  "rest" NUMERIC(12, 2),
+  "rest_vat" NUMERIC(12, 2)
 );
 
 CREATE TABLE learning_platform_money_events (
@@ -1029,7 +1055,8 @@ CREATE TABLE learning_platform_money_events (
   "amount" NUMERIC(12, 2) NOT NULL,
   "at" TIMESTAMPTZ NOT NULL,
   "currency" VARCHAR(3),
-  "source" TEXT CHECK ("source" IN ('staff', 'member', 'app', 'auto', 'provider', 'dispute'))
+  "source" TEXT CHECK ("source" IN ('staff', 'member', 'app', 'auto', 'provider', 'dispute')),
+  "member_month_id" INTEGER REFERENCES learning_platform_member_months (id)
 );
 
 CREATE TABLE learning_platform_withdrawals (
@@ -1104,6 +1131,29 @@ CREATE TABLE learning_platform_plan_courses (
   "plan_id" INTEGER NOT NULL REFERENCES learning_platform_membership_plans (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   UNIQUE ("plan_id", "course_id")
+);
+
+CREATE TABLE learning_platform_course_months (
+  id SERIAL PRIMARY KEY,
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "month" DATE NOT NULL,
+  "first_progress_id" INTEGER REFERENCES learning_platform_progress (id),
+  "course_title" VARCHAR(160),
+  "lessons" INTEGER NOT NULL DEFAULT 0,
+  "member_month_id" INTEGER REFERENCES learning_platform_member_months (id),
+  "slice" NUMERIC(12, 2),
+  "slice_vat" NUMERIC(12, 2),
+  UNIQUE ("person_id", "course_id", "month")
+);
+
+CREATE TABLE learning_platform_lesson_months (
+  id SERIAL PRIMARY KEY,
+  "progress_id" INTEGER NOT NULL REFERENCES learning_platform_progress (id) UNIQUE,
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "month" DATE NOT NULL,
+  "course_month_id" INTEGER REFERENCES learning_platform_course_months (id)
 );
 
 CREATE INDEX idx_guardian_links_guardian_id ON learning_platform_guardian_links ("guardian_id");
@@ -1253,13 +1303,19 @@ CREATE INDEX idx_conversations_course_id ON learning_platform_conversations ("co
 CREATE INDEX idx_conversation_messages_conversation_id ON learning_platform_conversation_messages ("conversation_id");
 CREATE INDEX idx_reviews_seen_course_id ON learning_platform_reviews_seen ("course_id");
 CREATE INDEX idx_membership_periods_membership_id ON learning_platform_membership_periods ("membership_id");
+CREATE INDEX idx_membership_periods_person_id ON learning_platform_membership_periods ("person_id");
 CREATE INDEX idx_membership_periods_plan_id ON learning_platform_membership_periods ("plan_id");
 CREATE INDEX idx_payments_purchase_id ON learning_platform_payments ("purchase_id");
 CREATE INDEX idx_payments_period_id ON learning_platform_payments ("period_id");
 CREATE INDEX idx_payments_course_id ON learning_platform_payments ("course_id");
 CREATE INDEX idx_payments_offer_id ON learning_platform_payments ("offer_id");
 CREATE INDEX idx_payments_plan_id ON learning_platform_payments ("plan_id");
+CREATE INDEX idx_payments_member_id ON learning_platform_payments ("member_id");
+CREATE INDEX idx_member_months_payment_id ON learning_platform_member_months ("payment_id");
+CREATE INDEX idx_member_months_person_id ON learning_platform_member_months ("person_id");
+CREATE INDEX idx_member_months_plan_id ON learning_platform_member_months ("plan_id");
 CREATE INDEX idx_money_events_payment_id ON learning_platform_money_events ("payment_id");
+CREATE INDEX idx_money_events_member_month_id ON learning_platform_money_events ("member_month_id");
 CREATE INDEX idx_withdrawals_purchase_id ON learning_platform_withdrawals ("purchase_id");
 CREATE INDEX idx_withdrawals_person_id ON learning_platform_withdrawals ("person_id");
 CREATE INDEX idx_referrals_affiliate_id ON learning_platform_referrals ("affiliate_id");
@@ -1292,3 +1348,11 @@ CREATE INDEX idx_outbox_peer_review_id ON learning_platform_outbox ("peer_review
 CREATE INDEX idx_outbox_report_id ON learning_platform_outbox ("report_id");
 CREATE INDEX idx_plan_courses_plan_id ON learning_platform_plan_courses ("plan_id");
 CREATE INDEX idx_plan_courses_course_id ON learning_platform_plan_courses ("course_id");
+CREATE INDEX idx_course_months_person_id ON learning_platform_course_months ("person_id");
+CREATE INDEX idx_course_months_course_id ON learning_platform_course_months ("course_id");
+CREATE INDEX idx_course_months_first_progress_id ON learning_platform_course_months ("first_progress_id");
+CREATE INDEX idx_course_months_member_month_id ON learning_platform_course_months ("member_month_id");
+CREATE INDEX idx_lesson_months_progress_id ON learning_platform_lesson_months ("progress_id");
+CREATE INDEX idx_lesson_months_person_id ON learning_platform_lesson_months ("person_id");
+CREATE INDEX idx_lesson_months_course_id ON learning_platform_lesson_months ("course_id");
+CREATE INDEX idx_lesson_months_course_month_id ON learning_platform_lesson_months ("course_month_id");
