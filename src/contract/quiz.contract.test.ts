@@ -118,7 +118,8 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
       it.todo(
         "LA34: the teacher makes a quiz in Forms and links it: Adminium gives a quiz's maker its reach (0.4.0-rc.18), but Forms 1.0.51 lets an app's role only read its forms (`appGrants`: read, eight columns), so no teacher makes or changes one through the app",
       );
-      it.todo("LA37: Forms' way back (`form=<key>`, Forms 1.0.48) reaches the app's frame inside the dashboard: a browser walk, not a contract");
+      // LA37 is in Adminium 0.4.2 (the dashboard opens a framed app with its address's query, `AppFrame`'s `frameQuery`);
+      // E5 reads Forms' `form=<key>` (QuizSettings.tsx): its walk is a browser's, not a contract's.
     });
   });
 });
