@@ -47723,6 +47723,10 @@
     "addOns": {
       "earnings": {
         "file": "seeds/learning-platform.earnings.sample.json"
+      },
+      "forms": {
+        "file": "seeds/learning-platform.forms.sample.json",
+        "quizKeys": "seeds/learning-platform.quiz-keys.json"
       }
     }
   }

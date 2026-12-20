@@ -50,7 +50,7 @@ export type Bundle = Packed & { key: string; version: string };
  * `edit` changes the manifest first (a forged entry the install must refuse).
  */
 export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void } = {}): Bundle {
-  const manifest = JSON.parse(readFileSync(join(REPO, "manifest.json"), "utf8")) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string }> } };
+  const manifest = JSON.parse(readFileSync(join(REPO, "manifest.json"), "utf8")) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string; quizKeys?: string }> } };
   options.edit?.(manifest as unknown as Record<string, unknown>);
   const version = options.version ?? manifest.version;
   const files: Record<string, Buffer> = {
@@ -61,7 +61,11 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
   };
   if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
   // The sample's rows for an add-on (Earnings', LA58) ship beside it.
-  for (const section of Object.values(manifest.sampleData?.addOns ?? {})) files[section.file] = readFileSync(join(REPO, section.file));
+  for (const section of Object.values(manifest.sampleData?.addOns ?? {})) {
+    files[section.file] = readFileSync(join(REPO, section.file));
+    // A section's quiz keys (Forms) come in a file of their own.
+    if (section.quizKeys !== undefined) files[section.quizKeys] = readFileSync(join(REPO, section.quizKeys));
+  }
   return { ...bundle(files), key: manifest.key, version };
 }
 

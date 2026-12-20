@@ -842,6 +842,53 @@ INSERT INTO learning_platform_seat_holders ("id", "created_at", "seat_id", "pers
   (7, '2026-10-13T08:20:00.000Z'::timestamptz, 1, NULL, 'gloria.s@example.com', '2026-10-02T10:30:00.000Z'::timestamptz, '2026-10-03T08:00:00.000Z'::timestamptz, NULL, NULL),
   (8, '2026-10-13T08:20:00.000Z'::timestamptz, 1, NULL, 'new.colleague@example.com', '2026-10-12T09:00:00.000Z'::timestamptz, NULL, NULL, NULL);
 
+INSERT INTO learning_platform_fee_invoices ("id", "number_seq", "number", "status", "issued_on", "terms", "due_on", "currency", "tax_name", "tax_rate", "buyer_tax_id", "tax_note", "tax_note_text", "lines_tax", "subtotal", "tax", "total", "paid", "balance", "refunded", "credited", "creditable", "ladder", "sent_at", "void_reason", "voided_at", "voided_by", "from_quote_id", "share_pct", "title", "buyer_id", "student_id", "class_id", "course_id", "term_id", "place_id", "pause_overdue", "owed", "pause_counts") VALUES
+  (1, NULL, 'TSR-2026-0141', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 12, 2, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (2, NULL, 'TSR-2026-0142', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 13, 3, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (3, NULL, 'TSR-2026-0143', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 30, 30, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (4, NULL, 'TSR-2026-0144', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 31, 31, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (5, NULL, 'TSR-2026-0145', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 32, 32, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (6, NULL, 'TSR-2026-0146', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 33, 33, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (7, NULL, 'TSR-2026-0147', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 34, 34, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (8, NULL, 'TSR-2026-0148', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 35, 35, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (9, NULL, 'TSR-2026-0149', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 36, 36, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (10, NULL, 'TSR-2026-0150', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 37, 37, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (11, NULL, 'TSR-2026-0151', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 38, 38, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (12, NULL, 'TSR-2026-0152', 'sent', '2026-09-15', 'net30', '2026-10-16', 'EUR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'Teen B1 · Term 1 fee', 39, 39, 2, 8, NULL, NULL, FALSE, NULL, 0),
+  (13, NULL, 'TSR-2026-0130', 'sent', '2026-09-15', 'net30', '2026-10-15', 'EUR', NULL, NULL, 'ESB00000000SAMPLE', 'reverse-charge', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-15T08:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, '10 seats · Work English', 11, NULL, NULL, NULL, NULL, NULL, FALSE, NULL, 0);
+
+INSERT INTO learning_platform_fee_invoice_lines ("id", "document_id", "position", "description", "qty", "rate", "discount_kind", "discount", "currency", "quote_id", "share_pct", "tax_rate", "exempt_reason", "amount", "tax") VALUES
+  (1, 1, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (2, 2, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (3, 3, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (4, 4, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (5, 5, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (6, 6, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (7, 7, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (8, 8, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (9, 9, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (10, 10, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (11, 11, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (12, 12, 1, 'Teen B1 · Term 1 fee', 1, 360, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (13, 13, 1, '10 seats · Work English', 10, 99, 'amount', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+INSERT INTO learning_platform_fee_invoice_payments ("id", "document_id", "number_seq", "number", "amount", "refunded_amount", "net_amount", "currency", "method", "method_note", "payment_ref", "provider", "approval_code", "card_last4", "paid_on", "recorded_by", "recorded_at", "voided", "void_reason", "voided_by", "voided_at") VALUES
+  (1, 1, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-25', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (2, 2, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (3, 4, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (4, 5, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (5, 6, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (6, 7, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (7, 8, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (8, 9, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (9, 10, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (10, 11, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (11, 12, NULL, NULL, 360, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-09-18', NULL, NULL, FALSE, NULL, NULL, NULL),
+  (12, 13, NULL, NULL, 990, 0, NULL, NULL, 'bank-transfer', NULL, NULL, NULL, NULL, NULL, '2026-10-02', NULL, NULL, FALSE, NULL, NULL, NULL);
+
+INSERT INTO learning_platform_fee_credit_notes ("id", "document_id", "number_seq", "number", "status", "issued_on", "amount", "currency", "invoice_number", "reason", "payment_id", "refund_ref", "recorded_by", "recorded_at", "buyer_id") VALUES
+  (1, 2, NULL, 'TSR-CN-2026-0004', 'issued', '2026-10-02', 120, NULL, NULL, 'Started two weeks late (Mon 28 Sep)', 2, NULL, NULL, NULL, NULL);
+
 INSERT INTO learning_platform_waiting_list ("id", "created_at", "course_id", "class_id", "person_id", "state", "offered_at", "offer_ends_at") VALUES
   (1, '2026-09-20T09:00:00.000Z'::timestamptz, 10, 4, 27, 'waiting', NULL, NULL),
   (2, '2026-09-20T10:00:00.000Z'::timestamptz, 10, 4, 22, 'waiting', NULL, NULL),
@@ -1112,6 +1159,10 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_enrolments', 'id'), (SELECT MAX(id) FROM learning_platform_enrolments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_seats', 'id'), (SELECT MAX(id) FROM learning_platform_seats));
   PERFORM setval(pg_get_serial_sequence('learning_platform_seat_holders', 'id'), (SELECT MAX(id) FROM learning_platform_seat_holders));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_fee_invoices', 'id'), (SELECT MAX(id) FROM learning_platform_fee_invoices));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_fee_invoice_lines', 'id'), (SELECT MAX(id) FROM learning_platform_fee_invoice_lines));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_fee_invoice_payments', 'id'), (SELECT MAX(id) FROM learning_platform_fee_invoice_payments));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_fee_credit_notes', 'id'), (SELECT MAX(id) FROM learning_platform_fee_credit_notes));
   PERFORM setval(pg_get_serial_sequence('learning_platform_waiting_list', 'id'), (SELECT MAX(id) FROM learning_platform_waiting_list));
   PERFORM setval(pg_get_serial_sequence('learning_platform_progress', 'id'), (SELECT MAX(id) FROM learning_platform_progress));
   PERFORM setval(pg_get_serial_sequence('learning_platform_approvals', 'id'), (SELECT MAX(id) FROM learning_platform_approvals));

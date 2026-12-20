@@ -11,7 +11,7 @@
  * what the engine has not built yet (LA1–LA21): a word the engine does not know
  * stays out of this file until the rc that carries it.
  */
-import { EARNINGS_SAMPLE_FILE, SAMPLE_FILE, samplePeople } from "../data/sample.ts";
+import { EARNINGS_SAMPLE_FILE, FORMS_SAMPLE_FILE, QUIZ_KEYS_FILE, SAMPLE_FILE, samplePeople } from "../data/sample.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
@@ -99,7 +99,7 @@ export function buildManifest(): Record<string, unknown> {
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
     // Its members are recorded as Adminium's own test memberships, so O10's actions work on them (LA28).
     // Earnings' rows for the sample (LA58): its payees and rules, so the sample's payments post through them.
-    sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true, addOns: { earnings: { file: EARNINGS_SAMPLE_FILE } } },
+    sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true, addOns: { earnings: { file: EARNINGS_SAMPLE_FILE }, forms: { file: FORMS_SAMPLE_FILE, quizKeys: QUIZ_KEYS_FILE } } },
   };
 }
 

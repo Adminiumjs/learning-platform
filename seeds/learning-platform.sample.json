@@ -13192,6 +13192,648 @@
       ]
     },
     {
+      "ref": "fee_invoices",
+      "rows": [
+        {
+          "@label": "fee:TSR-2026-0141",
+          "number_seq": null,
+          "number": "TSR-2026-0141",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:carla"
+          },
+          "student_id": {
+            "@ref": "person:leo"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0142",
+          "number_seq": null,
+          "number": "TSR-2026-0142",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:rita"
+          },
+          "student_id": {
+            "@ref": "person:maya"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0143",
+          "number_seq": null,
+          "number": "TSR-2026-0143",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:duarte-sousa"
+          },
+          "student_id": {
+            "@ref": "person:duarte-sousa"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0144",
+          "number_seq": null,
+          "number": "TSR-2026-0144",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:matilde-rocha"
+          },
+          "student_id": {
+            "@ref": "person:matilde-rocha"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0145",
+          "number_seq": null,
+          "number": "TSR-2026-0145",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:goncalo-pinto"
+          },
+          "student_id": {
+            "@ref": "person:goncalo-pinto"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0146",
+          "number_seq": null,
+          "number": "TSR-2026-0146",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:carolina-nunes"
+          },
+          "student_id": {
+            "@ref": "person:carolina-nunes"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0147",
+          "number_seq": null,
+          "number": "TSR-2026-0147",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:rodrigo-vieira"
+          },
+          "student_id": {
+            "@ref": "person:rodrigo-vieira"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0148",
+          "number_seq": null,
+          "number": "TSR-2026-0148",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:lara-mendes"
+          },
+          "student_id": {
+            "@ref": "person:lara-mendes"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0149",
+          "number_seq": null,
+          "number": "TSR-2026-0149",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:afonso-correia"
+          },
+          "student_id": {
+            "@ref": "person:afonso-correia"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0150",
+          "number_seq": null,
+          "number": "TSR-2026-0150",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:mariana-silva"
+          },
+          "student_id": {
+            "@ref": "person:mariana-silva"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0151",
+          "number_seq": null,
+          "number": "TSR-2026-0151",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:salvador-moreira"
+          },
+          "student_id": {
+            "@ref": "person:salvador-moreira"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0152",
+          "number_seq": null,
+          "number": "TSR-2026-0152",
+          "title": "Teen B1 · Term 1 fee",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-16",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:yasmin-aziz"
+          },
+          "student_id": {
+            "@ref": "person:yasmin-aziz"
+          },
+          "course_id": {
+            "@ref": "course:c8"
+          },
+          "class_id": {
+            "@ref": "class:c8"
+          }
+        },
+        {
+          "@label": "fee:TSR-2026-0130",
+          "number_seq": null,
+          "number": "TSR-2026-0130",
+          "title": "10 seats · Work English",
+          "status": "sent",
+          "issued_on": "2026-09-15",
+          "terms": "net30",
+          "due_on": "2026-10-15",
+          "sent_at": {
+            "@day": -28,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "currency": "EUR",
+          "buyer_id": {
+            "@ref": "person:nuno"
+          },
+          "student_id": null,
+          "course_id": null,
+          "class_id": null,
+          "tax_note": "reverse-charge",
+          "buyer_tax_id": "ESB00000000SAMPLE"
+        }
+      ]
+    },
+    {
+      "ref": "fee_invoice_lines",
+      "rows": [
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0141"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0142"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0143"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0144"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0145"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0146"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0147"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0148"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0149"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0150"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0151"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0152"
+          },
+          "position": 1,
+          "description": "Teen B1 · Term 1 fee",
+          "qty": 1,
+          "rate": 360
+        },
+        {
+          "document_id": {
+            "@ref": "fee:TSR-2026-0130"
+          },
+          "position": 1,
+          "description": "10 seats · Work English",
+          "qty": 10,
+          "rate": 99
+        }
+      ]
+    },
+    {
+      "ref": "fee_invoice_payments",
+      "rows": [
+        {
+          "@label": "fee-paid:TSR-2026-0141",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0141"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-25",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0142",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0142"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0144",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0144"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0145",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0145"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0146",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0146"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0147",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0147"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0148",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0148"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0149",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0149"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0150",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0150"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0151",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0151"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0152",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0152"
+          },
+          "amount": 360,
+          "method": "bank-transfer",
+          "paid_on": "2026-09-18",
+          "voided": false
+        },
+        {
+          "@label": "fee-paid:TSR-2026-0130",
+          "number_seq": null,
+          "document_id": {
+            "@ref": "fee:TSR-2026-0130"
+          },
+          "amount": 990,
+          "method": "bank-transfer",
+          "paid_on": "2026-10-02",
+          "voided": false
+        }
+      ]
+    },
+    {
+      "ref": "fee_credit_notes",
+      "rows": [
+        {
+          "number_seq": null,
+          "number": "TSR-CN-2026-0004",
+          "document_id": {
+            "@ref": "fee:TSR-2026-0142"
+          },
+          "payment_id": {
+            "@ref": "fee-paid:TSR-2026-0142"
+          },
+          "amount": 120,
+          "reason": "Started two weeks late (Mon 28 Sep)",
+          "issued_on": "2026-10-02"
+        }
+      ]
+    },
+    {
       "ref": "waiting_list",
       "rows": [
         {

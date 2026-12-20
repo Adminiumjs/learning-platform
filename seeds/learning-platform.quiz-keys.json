@@ -1,0 +1,28 @@
+{
+  "format": "adminium.quiz-keys/1",
+  "keys": {
+    "form:quiz-a1": {
+      "v": 1,
+      "questions": {
+        "qthanks": {
+          "kind": "one",
+          "right": "a"
+        },
+        "qser": {
+          "kind": "short",
+          "accepted": [
+            "sou"
+          ]
+        },
+        "qnumbers": {
+          "kind": "several",
+          "right": [
+            "um",
+            "dois"
+          ]
+        }
+      },
+      "pass": 60
+    }
+  }
+}

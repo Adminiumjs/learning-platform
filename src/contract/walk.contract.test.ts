@@ -189,7 +189,9 @@ describe.skipIf(why !== null || !sqlite[1])(`the live walk on a built Adminium${
     await read("S10 Study rooms", "Aylin", () => aylin.rooms());
     await read("S11 Assignment", "Aylin", async () => [work, ...(await Promise.all(work.filter((w) => w.kind === "work").slice(0, 1).map((w) => aylin.work(w.id))))]);
     await read("S12 Peer review", "Aylin", async () => Promise.all(work.filter((w) => w.kind === "peer").slice(0, 1).map((w) => aylin.peerReview(w.id))));
-    await read("S13 Quiz or exam", "Aylin", async () => Promise.all(work.filter((w) => w.kind === "quiz").slice(0, 1).map((w) => aylin.quiz(w.id))));
+    // A quiz opens from its course (the work list holds work and peer feedback): the sample's, on a course Aylin holds.
+    const quizzes = (await owner.rows("assignments")).filter((a) => a["kind"] === "quiz" && held.some((h) => h.courseId === str(a["course_id"])));
+    await read("S13 Quiz or exam", "Aylin", async () => Promise.all(quizzes.slice(0, 1).map((q) => aylin.quiz(str(q["id"])))));
     await read("S14 Grades", "Aylin", async () => [await aylin.grades(), await aylin.reportCards(), await aylin.certificates()]);
     await read("S15 Schedule", "Aylin", async () => [agenda, await aylin.calendarFeed()]);
     await read("S16 Live class", "Aylin", async () => (liveItem === undefined ? null : aylin.liveSession(liveItem.id)));

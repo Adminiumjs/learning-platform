@@ -1,0 +1,218 @@
+{
+  "format": "adminium.sample/1",
+  "app": "learning-platform",
+  "addOn": "forms",
+  "weekAnchor": "tue",
+  "tables": [
+    {
+      "ref": "forms",
+      "rows": [
+        {
+          "@label": "form:quiz-a1",
+          "id": "4a7d2c91-3b6e-4f0a-9c58-2e1b7d3f6a40",
+          "name": "Portuguese A1 check",
+          "slug": "portuguese-a1-check",
+          "kind": "quiz",
+          "state": "live",
+          "definition": {
+            "v": 1,
+            "kind": "quiz",
+            "languages": [
+              "en-US"
+            ],
+            "defaultLanguage": "en-US",
+            "title": {
+              "en-US": "Portuguese A1 check"
+            },
+            "questions": [
+              {
+                "id": "qthanks",
+                "kind": "one",
+                "label": {
+                  "en-US": "“Thank you” in Portuguese?"
+                },
+                "choices": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en-US": "Obrigado"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en-US": "Por favor"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en-US": "Bom dia"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "qser",
+                "kind": "short",
+                "label": {
+                  "en-US": "“Eu ___ de Lisboa” (to be, I am)?"
+                }
+              },
+              {
+                "id": "qnumbers",
+                "kind": "several",
+                "label": {
+                  "en-US": "Which are numbers?"
+                },
+                "choices": [
+                  {
+                    "id": "um",
+                    "label": {
+                      "en-US": "um"
+                    }
+                  },
+                  {
+                    "id": "dois",
+                    "label": {
+                      "en-US": "dois"
+                    }
+                  },
+                  {
+                    "id": "casa",
+                    "label": {
+                      "en-US": "casa"
+                    }
+                  }
+                ]
+              }
+            ],
+            "ending": {
+              "kind": "words",
+              "words": {
+                "en-US": "Handed in. Your result shows once it is scored."
+              }
+            }
+          },
+          "settings": {},
+          "published": {
+            "definition": {
+              "v": 1,
+              "kind": "quiz",
+              "languages": [
+                "en-US"
+              ],
+              "defaultLanguage": "en-US",
+              "title": {
+                "en-US": "Portuguese A1 check"
+              },
+              "questions": [
+                {
+                  "id": "qthanks",
+                  "kind": "one",
+                  "label": {
+                    "en-US": "“Thank you” in Portuguese?"
+                  },
+                  "choices": [
+                    {
+                      "id": "a",
+                      "label": {
+                        "en-US": "Obrigado"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "label": {
+                        "en-US": "Por favor"
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "label": {
+                        "en-US": "Bom dia"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "qser",
+                  "kind": "short",
+                  "label": {
+                    "en-US": "“Eu ___ de Lisboa” (to be, I am)?"
+                  }
+                },
+                {
+                  "id": "qnumbers",
+                  "kind": "several",
+                  "label": {
+                    "en-US": "Which are numbers?"
+                  },
+                  "choices": [
+                    {
+                      "id": "um",
+                      "label": {
+                        "en-US": "um"
+                      }
+                    },
+                    {
+                      "id": "dois",
+                      "label": {
+                        "en-US": "dois"
+                      }
+                    },
+                    {
+                      "id": "casa",
+                      "label": {
+                        "en-US": "casa"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "ending": {
+                "kind": "words",
+                "words": {
+                  "en-US": "Handed in. Your result shows once it is scored."
+                }
+              }
+            },
+            "settings": {}
+          },
+          "published_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "09:00"
+          },
+          "updated_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "09:00"
+          }
+        }
+      ]
+    },
+    {
+      "ref": "assignments",
+      "own": true,
+      "rows": [
+        {
+          "course_id": {
+            "@ref": "course:c1"
+          },
+          "kind": "quiz",
+          "title": "Portuguese A1 check",
+          "form_id": {
+            "@ref": "form:quiz-a1"
+          },
+          "attempts": 2,
+          "reveal": "after_hand_in",
+          "opens_at": {
+            "@day": -42,
+            "@week": true,
+            "@time": "09:00"
+          }
+        }
+      ]
+    }
+  ]
+}

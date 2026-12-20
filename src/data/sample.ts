@@ -36,6 +36,9 @@ export const SAMPLE_FILE = "seeds/learning-platform.sample.json";
 export const ELLA_CODE = "AF-EFSCHR2026";
 /** The sample's rows for the Earnings add-on (LA58): its payees and their share rules, added with the sample. */
 export const EARNINGS_SAMPLE_FILE = "seeds/learning-platform.earnings.sample.json";
+/** The sample's rows for Forms (a quiz, S13) and the quiz's key, in a file of its own as Adminium keeps keys apart. */
+export const FORMS_SAMPLE_FILE = "seeds/learning-platform.forms.sample.json";
+export const QUIZ_KEYS_FILE = "seeds/learning-platform.quiz-keys.json";
 
 type Value = string | number | boolean | null | Record<string, unknown> | unknown[];
 export type SampleRow = Record<string, Value>;
@@ -877,6 +880,48 @@ export function buildSample(): SampleBundle {
     })),
     { seat_id: ref("seats:harbourline"), email: "new.colleague@example.com", invited_at: wall(seats.invitePending.sent, "10:00") },
   ]);
+  // ── fees (O5, the Fees part; left out with it where Invoices is not here) ──
+  // The comps' invoices on the Invoices shape: Teen B1's twelve term fees, each billed to the student's guardian where
+  // the student has one and to the student otherwise, eleven paid by bank transfer; Harbourline's ten seats, reverse
+  // charge; and Maya's credit note for her two weeks late. Adminium works out each total and balance as it adds them.
+  type Fee = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; seats?: number; perSeat?: number; reverseCharge?: boolean };
+  const guardianOf = (student: string) => (D.GUARDIAN_LINKS as Link[]).find((l) => l.student === keyOf(student) || l.student === student)?.guardian;
+  const fees = D.INVOICES as Fee[];
+  const feeLabel = (no: string) => `fee:${no}`;
+  put(
+    "fee_invoices",
+    fees.map((f) => ({
+      "@label": feeLabel(f.no),
+      // Off the real series: the comps' own numbers.
+      number_seq: null,
+      number: f.no,
+      title: f.what,
+      status: "sent",
+      issued_on: "2026-09-15",
+      terms: "net30",
+      due_on: f.due ?? "2026-10-15",
+      sent_at: wall("2026-09-15", "09:00"),
+      currency: S.currency,
+      buyer_id: f.student === undefined ? personRef("nuno") : personRef(guardianOf(f.student) ?? f.student),
+      student_id: f.student === undefined ? null : personRef(f.student),
+      course_id: f.student === undefined ? null : ref("course:c8"),
+      class_id: f.student === undefined ? null : ref("class:c8"),
+      ...(f.reverseCharge === true ? { tax_note: "reverse-charge", buyer_tax_id: (D.person("nuno") as { vat: string }).vat.replace(/[^A-Z0-9]/g, "") } : {}),
+    })),
+  );
+  put(
+    "fee_invoice_lines",
+    fees.map((f) => ({ document_id: ref(feeLabel(f.no)), position: 1, description: f.what, qty: f.seats ?? 1, rate: euros(f.perSeat ?? f.amount) })),
+  );
+  put(
+    "fee_invoice_payments",
+    fees.filter((f) => f.state === "paid").map((f) => ({ "@label": `fee-paid:${f.no}`, number_seq: null, document_id: ref(feeLabel(f.no)), amount: euros(f.amount), method: "bank-transfer", paid_on: f.paid ?? "2026-09-18", voided: false })),
+  );
+  put(
+    "fee_credit_notes",
+    (D.CREDIT_NOTES as { no: string; invoice: string; amount: number; date: string; why: string }[]).map((c) => ({ number_seq: null, number: c.no, document_id: ref(feeLabel(c.invoice)), payment_id: ref(`fee-paid:${c.invoice}`), amount: euros(c.amount), reason: c.why, issued_on: c.date })),
+  );
+
   const c10 = COURSES.find((c) => c.id === "c10")!;
   put(
     "waiting_list",
@@ -1187,3 +1232,80 @@ export function buildEarningsSample(): { format: string; app: string; addOn: str
     ],
   };
 }
+
+/**
+ * The sample's rows for Forms (S13): one published quiz, "Portuguese A1 check", and the quiz on Portuguese for
+ * Newcomers (A1) that hosts it (an assignment of the app's, brought with the form it names). Its key comes in
+ * `QUIZ_KEYS_FILE`, by the form's label, and Adminium serves it while both are sample rows.
+ */
+const QUIZ_LABEL = "form:quiz-a1";
+export function buildFormsSample(): { format: string; app: string; addOn: string; weekAnchor: "tue"; tables: SampleTable[] } {
+  const en = (v: string) => ({ "en-US": v });
+  const definition = {
+    v: 1,
+    kind: "quiz",
+    languages: ["en-US"],
+    defaultLanguage: "en-US",
+    title: en("Portuguese A1 check"),
+    questions: [
+      { id: "qthanks", kind: "one", label: en("“Thank you” in Portuguese?"), choices: [{ id: "a", label: en("Obrigado") }, { id: "b", label: en("Por favor") }, { id: "c", label: en("Bom dia") }] },
+      { id: "qser", kind: "short", label: en("“Eu ___ de Lisboa” (to be, I am)?") },
+      { id: "qnumbers", kind: "several", label: en("Which are numbers?"), choices: [{ id: "um", label: en("um") }, { id: "dois", label: en("dois") }, { id: "casa", label: en("casa") }] },
+    ],
+    ending: { kind: "words", words: en("Handed in. Your result shows once it is scored.") },
+  };
+  return {
+    format: "adminium.sample/1",
+    app: "learning-platform",
+    addOn: "forms",
+    // Its days count from the same Tuesday as the app's own rows.
+    weekAnchor: "tue",
+    tables: [
+      {
+        ref: "forms",
+        rows: [
+          {
+            "@label": QUIZ_LABEL,
+            id: "4a7d2c91-3b6e-4f0a-9c58-2e1b7d3f6a40",
+            name: "Portuguese A1 check",
+            slug: "portuguese-a1-check",
+            kind: "quiz",
+            state: "live",
+            definition,
+            settings: {},
+            published: { definition, settings: {} },
+            published_at: wall("2026-09-01", "09:00"),
+            updated_at: wall("2026-09-01", "09:00"),
+          },
+        ],
+      },
+      {
+        ref: "assignments",
+        own: true,
+        rows: [
+          {
+            course_id: ref("course:c1"),
+            kind: "quiz",
+            title: "Portuguese A1 check",
+            form_id: ref(QUIZ_LABEL),
+            attempts: 2,
+            reveal: "after_hand_in",
+            opens_at: wall("2026-09-01", "09:00"),
+          },
+        ],
+      },
+    ],
+  } as { format: string; app: string; addOn: string; weekAnchor: "tue"; tables: SampleTable[] };
+}
+
+/** The sample quiz's answer key (`adminium.quiz-keys/1`), by its form's label. */
+export const buildQuizKeys = () => ({
+  format: "adminium.quiz-keys/1",
+  keys: {
+    [QUIZ_LABEL]: {
+      v: 1,
+      questions: { qthanks: { kind: "one", right: "a" }, qser: { kind: "short", accepted: ["sou"] }, qnumbers: { kind: "several", right: ["um", "dois"] } },
+      pass: 60,
+    },
+  },
+});

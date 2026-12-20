@@ -100,6 +100,21 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         const formsDoor = await fetch(`${at.server.base}/api/v1/public/forms/unit-5-check-${engine}`).then((r) => r.status);
         expect([401, 403, 404]).toContain(formsDoor);
       }, 240_000);
+      it("the sample brings a quiz: Aylin takes Portuguese A1 check on a fresh install, scored by the sample's key", async () => {
+        const owner = await at.port("owner");
+        const quiz = (await owner.rows("assignments")).find((a) => a["kind"] === "quiz" && a["title"] === "Portuguese A1 check")!;
+        expect(quiz, "the sample's quiz").toBeDefined();
+        const school = await openSchool(at);
+        const aylin = await signIn(at, school, await reachable(at, "Aylin Demir"));
+        const go = await aylin.port.startAttempt(str(quiz["id"]));
+        if ("refused" in go) throw new Error(`refused: ${go.refused}`);
+        expect(go.questions.map((q) => q.kind)).toEqual(["single", "short", "multiple"]);
+        await aylin.port.saveAnswer(go.attempt.id, 1, 0);
+        await aylin.port.saveAnswer(go.attempt.id, 2, "sou");
+        await aylin.port.saveAnswer(go.attempt.id, 3, [0, 1]);
+        const scored = await aylin.port.handInAttempt(go.attempt.id);
+        expect([scored.state, scored.score, scored.scoreOf]).toEqual(["scored", 3, 3]);
+      }, 240_000);
       it.todo(
         "LA34: the teacher makes a quiz in Forms and links it: Adminium gives a quiz's maker its reach (0.4.0-rc.18), but Forms 1.0.51 lets an app's role only read its forms (`appGrants`: read, eight columns), so no teacher makes or changes one through the app",
       );
