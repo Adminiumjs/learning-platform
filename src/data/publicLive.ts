@@ -301,14 +301,16 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
 
     // S8 (LA1–LA3): a lesson of a course the learner holds, its media by a signed link, their place and notes.
     lesson: async (lessonId): Promise<LessonView> => {
-      const lesson = await client.get<Row>("lessons", lessonId);
+      // A visitor reads an open course's lessons and media with no sign-in (S2c); a learner, what they hold.
+      const visitor = (await client.signedInAs()) === null;
+      const lesson = await client.get<Row>(visitor ? "lessons#open" : "lessons", lessonId);
       const courseId = id(lesson["course_id"]);
       const [held, outline, modules, media, mine, courses] = await Promise.all([
-        rows(client, "lessons"),
+        rows(client, visitor ? "lessons#open" : "lessons"),
         rows(client, "lessons#outline"),
         rows(client, "modules"),
-        rows(client, "lesson_media"),
-        rows(client, "progress"),
+        rows(client, visitor ? "lesson_media#open" : "lesson_media"),
+        visitor ? Promise.resolve([] as Row[]) : rows(client, "progress"),
         rows(client, "courses"),
       ]);
       const done = new Set(mine.filter((p) => p["completed_at"] != null || p["marked_done_at"] != null).map((p) => id(p["lesson_id"])));
@@ -324,7 +326,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         .filter((l) => id(l["module_id"]) === id(lesson["module_id"]))
         .map((l) => ({ id: id(l["id"]), title: str(l["title"]) ?? "", state: id(l["id"]) === lessonId ? "now" : done.has(id(l["id"])) ? "done" : open.has(id(l["id"])) ? "open" : "locked", opensAt: str(l["opens_at"]) }));
       const nextLocked = all.slice(at + 1).find((l) => !open.has(id(l["id"])));
-      const link = async (row: Row | undefined) => (row === undefined || str(row["file"]) === null ? null : (await client.mediaLink("lesson_media", id(row["id"]), "file")).url);
+      const link = async (row: Row | undefined) => (row === undefined || str(row["file"]) === null ? null : (await client.mediaLink(visitor ? "lesson_media#open" : "lesson_media", id(row["id"]), "file")).url);
       const video = media.find((m) => m["kind"] === "video" || m["kind"] === "audio");
       const captions = media.find((m) => m["kind"] === "captions");
       const progress = mine.find((p) => id(p["lesson_id"]) === lessonId);

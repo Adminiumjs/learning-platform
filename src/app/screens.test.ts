@@ -32,10 +32,10 @@ describe("screens and their doors", () => {
   it("the catalogue is served today: S1, S2, S3, S17 and S18 are offered on a connected build", () => {
     for (const view of ["home", "course", "compare", "programmes", "saved"] as const) expect(offered(view, "public"), view).toBe(true);
   });
-  it("S2 draws its outline on a connected build (LA24); an open course's start waits on its open lessons entry", () => {
+  it("S2 draws its outline on a connected build (LA24); an open course starts with no sign-in (S2c)", () => {
     for (const name of Object.values(SCREEN_PARTS).flatMap((p) => Object.values(p ?? {}))) expect(DOORS.some((d) => d.name === name), name).toBe(true);
     expect(partOffered("course", "outline", "public")).toBe(true);
-    expect(partOffered("course", "openStart", "public")).toBe(false);
+    expect(partOffered("course", "openStart", "public")).toBe(true);
     expect(partOffered("course", "outline", "sample")).toBe(true);
   });
   it("a course's id is one path segment, never a slash", () => {

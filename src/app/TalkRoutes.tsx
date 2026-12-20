@@ -47,18 +47,26 @@ function useReport(port: LearnerPort) {
   return { sheet, open: (postId: string) => setPost(postId) };
 }
 
-export function LessonRoute({ port, school, lessonId }: { port: LearnerPort; school: School; lessonId: string }) {
+/**
+ * S8. A visitor on an open course (S2c) reads the lesson with no sign-in: nothing of theirs is kept, so their notes,
+ * questions and ticks ask them to sign in first ("Sign in only if you want your progress kept").
+ */
+export function LessonRoute({ port, school, lessonId, visitor = false }: { port: LearnerPort; school: School; lessonId: string; visitor?: boolean }) {
   const [tab, setTab] = useState<LessonTab>("notes");
   const [tick, setTick] = useState(0);
   const [sending, setSending] = useState<string | null>(null);
   const lesson = useAsync(() => port.lesson(lessonId), [port, lessonId, tick]);
-  const notes = useAsync(() => port.notes(lessonId), [port, lessonId, tick]);
+  const notes = useAsync(async () => (visitor ? [] : port.notes(lessonId)), [port, lessonId, tick, visitor]);
   const l = ready(lesson);
-  const questions = useAsync(async () => (l === null || tab !== "questions" ? null : (await port.posts(l.courseId, "lesson")).filter((p) => p.lessonId === lessonId)), [port, l?.courseId, lessonId, tab, tick]);
+  const questions = useAsync(async () => (l === null || tab !== "questions" ? null : visitor ? [] : (await port.posts(l.courseId, "lesson")).filter((p) => p.lessonId === lessonId)), [port, l?.courseId, lessonId, tab, tick, visitor]);
   const report = useReport(port);
   if (lesson.status === "error" || lesson.status === "waiting") return <NotFound onCourses={() => go("learning")} />;
   if (l === null) return <Loading />;
   const write = (key: string, run: Promise<unknown>, toast?: string) => {
+    if (visitor) {
+      go("signin");
+      return;
+    }
     setSending(key);
     run
       .then(() => {
@@ -78,13 +86,13 @@ export function LessonRoute({ port, school, lessonId }: { port: LearnerPort; sch
         sending={sending}
         onTab={setTab}
         onOpen={(id) => go("lesson", id)}
-        onPosition={(s) => void port.savePosition(lessonId, s).catch(() => undefined)}
-        onMarkDone={(done) => write("done", port.markDone(lessonId, done))}
-        onAddNote={(at, body) => write("note", port.addNote(lessonId, at, body))}
-        onEditNote={(id, body) => write("note", port.editNote(id, body))}
-        onDeleteNote={(id) => write("note", port.deleteNote(id))}
-        onAsk={(body) => write("ask", port.ask(l.courseId, lessonId, body), "talk.asked")}
-        onReply={(post, body) => write(`reply-${post.id}`, port.reply(post.id, body), "talk.replied")}
+        onPosition={(s) => (visitor ? undefined : void port.savePosition(lessonId, s).catch(() => undefined))}
+        onMarkDone={(done) => write("done", visitor ? Promise.resolve() : port.markDone(lessonId, done))}
+        onAddNote={(at, body) => write("note", visitor ? Promise.resolve() : port.addNote(lessonId, at, body))}
+        onEditNote={(id, body) => write("note", visitor ? Promise.resolve() : port.editNote(id, body))}
+        onDeleteNote={(id) => write("note", visitor ? Promise.resolve() : port.deleteNote(id))}
+        onAsk={(body) => write("ask", visitor ? Promise.resolve() : port.ask(l.courseId, lessonId, body), "talk.asked")}
+        onReply={(post, body) => write(`reply-${post.id}`, visitor ? Promise.resolve() : port.reply(post.id, body), "talk.replied")}
         onReport={(post: Post) => report.open(post.id)}
       />
       {report.sheet}

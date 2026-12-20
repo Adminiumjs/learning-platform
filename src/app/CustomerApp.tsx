@@ -232,6 +232,10 @@ export function CustomerApp() {
             places={value(places)}
             can={can}
             onEnrol={(way) => toEnrol(course.id, way)}
+            onStart={course.open && partOffered("course", "openStart", port.source) ? () => {
+              const first = outline.status === "ready" ? outline.value.flatMap((m) => m.lessons)[0] : undefined;
+              if (first !== undefined) go("lesson", first.id);
+            } : undefined}
             onPlan={(planId) => {
               setPickedPlan(planId);
               go("membership");
@@ -515,7 +519,9 @@ export function CustomerApp() {
         );
       }
       case "lesson":
-        if (me === null || rest === null) return <NotFound onCourses={() => go("home")} />;
+        if (rest === null) return <NotFound onCourses={() => go("home")} />;
+        // A visitor reads an open course's lessons (S2c); the server answers only those.
+        if (me === null) return partOffered("course", "openStart", port.source) ? <LessonRoute port={port} school={school} lessonId={rest} visitor /> : <NotFound onCourses={() => go("home")} />;
         return <LessonRoute port={port} school={school} lessonId={rest} />;
       case "class":
         if (me === null) return <NotFound onCourses={() => go("home")} />;

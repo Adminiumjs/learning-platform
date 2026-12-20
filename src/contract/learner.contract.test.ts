@@ -238,6 +238,31 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await visitor.checkCertificate(str(cert["code"]))).toMatchObject({ name: "Aylin Demir", initials: false });
         }, 180_000);
 
+        it("S2c: a visitor reads an open course's lessons with no sign-in, and never a lesson of a course that is not open", async () => {
+          const { createPublicClient } = await import("@adminiumjs/public-client");
+          const { publicSource } = await import("../data/publicSource.ts");
+          const bare = createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!;
+          const visitor = publicSource(bare);
+          const open = course("Café Portuguese");
+          expect(open["open"]).toBe(true);
+          const first = lessonsOf("Café Portuguese").find((l) => l["opens_at"] == null || str(l["opens_at"]) <= new Date().toISOString())!;
+          const read = await visitor.lesson(str(first["id"]));
+          expect([read.title, read.courseId]).toEqual([str(first["title"]), str(open["id"])]);
+          expect(read.body ?? "").toBe(str(first["body"]));
+          // A closed course's lesson, by its own key, through the open entry: not there.
+          const closed = lessonsOf("Portuguese for Newcomers (A1)").find((l) => l["preview"] !== true)!;
+          expect(await refusal(visitor.lesson(str(closed["id"])))).not.toBe("allowed");
+          const openRef = Object.entries((await bare.config()).refs).find(([, c]) => c.expose.includes("course_open") && c.expose.includes("body"))![0];
+          const listed = (await bare.list<Row>(openRef, { limit: 200 })).data;
+          expect(listed.length).toBeGreaterThan(0);
+          expect(listed.every((l) => str(l["course_id"]) === str(open["id"]))).toBe(true);
+          // The school closes the course: its lessons are no one's to read without a place.
+          const owner = await at.port("owner");
+          await owner.update("courses", open["id"], { open: false });
+          expect((await bare.list<Row>(openRef, { limit: 200 })).data).toEqual([]);
+          await owner.update("courses", open["id"], { open: true });
+        }, 180_000);
+
         it("a visitor reads a published course's outline, never a lesson body but a preview's", async () => {
           const { createPublicClient } = await import("@adminiumjs/public-client");
           const { publicSource } = await import("../data/publicSource.ts");

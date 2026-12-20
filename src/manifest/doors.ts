@@ -11,8 +11,6 @@
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
  *   parts         a course paid online in parts: the app's own (each part due in turn, the course open between them, closed
  *                 when a part is missed); Adminium moves a purchase to paid only once nothing is due;
- *   open-lessons  an open course read with no sign-in (S2 open): an open lessons entry and its media (LA3 serves
- *                 anonymous links for open entries);
  *   affiliate-tax   the affiliate's tax details form (D58), staff-read;
  */
 export type Door =
@@ -33,7 +31,7 @@ export const DOORS: Door[] = [
   V.entry("Programme page (S3)", "programmes"),
   V.engine("Membership plans (S4)", "memberships.available"),
   V.entry("Compare the ways in (S18)", "offers"),
-  V.waits("Open course, no sign-in (S2 open)", "open-lessons"),
+  V.entry("Open course, no sign-in (S2 open)", "lessons"),
   V.entry("Certificate check (S22)", "certificates"),
   V.engine("Legal notice", "legal pages"),
   V.engine("Privacy", "legal pages"),
@@ -125,7 +123,7 @@ export const DOORS: Door[] = [
   F.waits("Tax details", "affiliate-tax"),
 ];
 
-export const WAIT_REASONS = ["LA26", "parts", "open-lessons", "affiliate-tax"];
+export const WAIT_REASONS = ["LA26", "parts", "affiliate-tax"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

@@ -305,7 +305,8 @@ CREATE TABLE learning_platform_lessons (
   "minutes" INTEGER,
   "preview" BOOLEAN NOT NULL DEFAULT FALSE,
   "opens_at" TIMESTAMPTZ,
-  "needs_check" BOOLEAN NOT NULL DEFAULT FALSE
+  "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
+  "course_open" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE learning_platform_lesson_media (
@@ -313,6 +314,7 @@ CREATE TABLE learning_platform_lesson_media (
   "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
+  "course_open" BOOLEAN NOT NULL DEFAULT FALSE,
   "kind" TEXT NOT NULL CHECK ("kind" IN ('video', 'video_link', 'audio', 'captions', 'file')),
   "file" VARCHAR(500),
   "link" VARCHAR(500),

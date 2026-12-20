@@ -24,7 +24,11 @@ export const VARIANTS: Record<string, Variant> = {
   // A held course's lessons (`gates.ts`), a published course's outline, and its preview bodies (LA24).
   lessons: { has: ["needs_check"] },
   "lessons#outline": { has: ["module_id", "preview"], lacks: ["body"] },
-  "lessons#preview": { has: ["body"], lacks: ["needs_check"] },
+  "lessons#preview": { has: ["body"], lacks: ["needs_check", "course_open"] },
+  // An open course's lessons and media, read with no sign-in (S2c).
+  "lessons#open": { has: ["body", "course_open"] },
+  lesson_media: { lacks: ["course_open"] },
+  "lesson_media#open": { has: ["course_open"] },
   // The learner's own class places, and a course's classes' places taken (LA24).
   class_members: { has: ["extra_time"] },
   "class_members#places": { lacks: ["extra_time", "joined_on"] },

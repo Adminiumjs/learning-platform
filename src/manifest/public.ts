@@ -96,6 +96,29 @@ export const PUBLIC_ACCESS = [
     filters: [{ column: "preview", op: "eq", value: true }],
     visibleWith: { table: "courses", via: "course_id", entry: "catalogue" },
   },
+  // S2c, S8: an open course's lessons and their media, read by anyone with no sign-in (open courses are published
+  // ones: the catalogue's), each lesson on its day. The media are played by a signed link Adminium hands any visitor
+  // for an entry with no claim (LA3).
+  {
+    table: "lessons",
+    name: "open_lessons",
+    methods: ["GET"],
+    select: ["id", "course_id", "module_id", "title", "position", "kind", "body", "minutes", "preview", "opens_at", "course_open"],
+    filters: [
+      { column: "course_open", op: "eq", value: true },
+      { column: "opens_at", op: "not-after-now", orEmpty: true },
+    ],
+    visibleWith: { table: "courses", via: "course_id", entry: "catalogue" },
+  },
+  {
+    table: "lesson_media",
+    name: "open_media",
+    methods: ["GET"],
+    select: ["id", "lesson_id", "kind", "file", "link", "captions_language", "seconds", "position", "course_open"],
+    filters: [{ column: "course_open", op: "eq", value: true }],
+    visibleWith: { table: "lessons", via: "lesson_id", entry: "open_lessons" },
+    media: ["file"],
+  },
   // S2 and S5's waiting list (LA24): a course's classes and how many places each has taken, never who took them.
   { table: "classes", methods: ["GET"], select: ["id", "course_id", "name", "places", "state", "term_id"], visibleWith: { table: "courses", via: "course_id", entry: "catalogue" } },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "left_on"], visibleWith: { table: "classes", via: "class_id" } },

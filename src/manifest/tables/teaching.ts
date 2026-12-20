@@ -237,6 +237,8 @@ export const LESSONS: Table = table(
     at("opens_at", "Opens", opt),
     // A passed check completes it (D46).
     bool("needs_check", "Completed by a passed check", false),
+    // An open course (S2c): read by anyone with no sign-in, kept in step with the course's own switch.
+    bool("course_open", "Open course", false, { rules: { copy: { via: "course_id", from: "open", mode: "always", follow: true } } }),
   ],
   { keyField: "title" },
 );
@@ -255,6 +257,8 @@ export const LESSON_MEDIA: Table = table(
     fk("lesson_id", "lessons", "Lesson"),
     fk("course_id", "courses", "Course"),
     courseState(),
+    // An open course (S2c): read by anyone with no sign-in, kept in step with the course's own switch.
+    bool("course_open", "Open course", false, { rules: { copy: { via: "course_id", from: "open", mode: "always", follow: true } } }),
     choice("kind", "Kind", { video: "Video", video_link: "Video link", audio: "Audio", captions: "Captions", file: "File" }),
     text("file", 500, "File", { ...opt, rules: { file: { accept: ["mp4", "webm", "mp3", "wav", "ogg", "m4a", "vtt", "pdf", "office", "zip", "text"], maxBytes: 100 * 1024 * 1024 } } }),
     text("link", 500, "Link", { ...opt, rules: { validation: { format: "url" } } }),
