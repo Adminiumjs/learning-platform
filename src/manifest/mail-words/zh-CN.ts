@@ -277,4 +277,38 @@ export const ZH_CN: MailWords = {
     heading: "{COURSE} 已审核",
     body: "学校已查看 {COURSE}。打开课程，查看它是已发布还是退回给你修改。",
   },
+  "invoice-sent": {
+    subject: "来自 {SCHOOL} 的发票 {NO}",
+    preview: "{TOTAL}，请于 {DUE} 前支付。",
+    heading: "您的发票 {NO}",
+    body: "这是发票 {NO}，金额 {TOTAL}，请于 {DUE} 前支付。",
+    button: "在线支付",
+  },
+  "invoice-rung-1": {
+    subject: "提醒：发票 {NO}",
+    preview: "仍有 {BALANCE} 未付。",
+    heading: "关于发票 {NO} 的提醒",
+    body: "发票 {NO} 已于 {DUE} 到期，仍有 {BALANCE} 未付。如果您已付款，谢谢，请忽略本邮件。",
+    button: "在线支付",
+  },
+  "invoice-rung-2": {
+    subject: "发票 {NO} 已逾期",
+    preview: "仍有 {BALANCE} 未付。",
+    heading: "发票 {NO} 已逾期",
+    body: "发票 {NO} 已于 {DUE} 到期，仍有 {BALANCE} 未付。请尽快付款，如有问题请回复本邮件。",
+    button: "在线支付",
+  },
+  "invoice-rung-3": {
+    subject: "最后提醒：发票 {NO}",
+    preview: "仍有 {BALANCE} 未付。",
+    heading: "关于发票 {NO} 的最后提醒",
+    body: "发票 {NO} 已于 {DUE} 到期，仍有 {BALANCE} 未付。请立即付款，或回复本邮件与我们联系。",
+    button: "在线支付",
+  },
+  "payment-receipt": {
+    subject: "已收到付款：{AMOUNT}",
+    preview: "用于发票 {NO}。谢谢。",
+    heading: "感谢您的付款",
+    body: "我们已于 {DAY} 收到发票 {NO} 的 {AMOUNT}。",
+  },
 };

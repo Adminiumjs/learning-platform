@@ -33,7 +33,7 @@ export interface StaffMe {
 export interface SampleExtra {
   /** Who has a second factor set, by staff `user_id` (O4). */
   factor: Record<string, boolean>;
-  /** The school's invoices (the Invoices add-on, CR-INV-1/2): O5, and O8's "Fees outstanding". Amounts in units. */
+  /** The school's invoices (the Invoices add-on, CR-INV-1/2): O5, and O8's "Fees outstanding". Amounts in units. On live, O5 reads them from the Fees tables (`fees.ts`). */
   /**
    * Plan 90's members as the comp draws them (LA28: a sample can't write Adminium's member rows), in the tables' own
    * shape: memberships with the member's name, their periods, and the courses a lapsed member's credits had opened.

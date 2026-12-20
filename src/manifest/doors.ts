@@ -15,7 +15,8 @@
  *                 anonymous links for open entries);
  *   referral-click  the visitor's `/r/<code>` click kept on the server with its consent (D49);
  *   affiliate-tax   the affiliate's tax details form (D58), staff-read;
- *   invoices      the Invoices add-on's `invoice@1` tables (T12);
+ *   invoices      the invoices a person is billed, on their money page: an entry on the Fees part's tables (the
+ *                 Invoices shape, `tables/fees.ts`), not built;
  */
 export type Door =
   | { group: string; name: string; table: string; method: "GET" | "POST" | "PATCH" }
@@ -237,11 +238,11 @@ export const STAFF_DOORS: StaffDoor[] = [
   O4.t("Hand over a teacher's courses", "course_staff", "update"),
   O4.t("Hand over a teacher's classes", "class_staff", "update"),
 
-  O5.waits("Invoices per student or class", "invoices"),
-  O5.t("Record an outside payment", "payments", "create"),
-  O5.waits("Credit note on a refund", "CR-INV-1"),
-  O5.waits("B2B: VAT number and reverse charge", "CR-INV-2"),
-  O5.waits("Pause access while a fee is overdue (D38)", "invoices"),
+  O5.t("Invoices per student or class", "fee_invoices"),
+  O5.t("Record an outside payment", "fee_invoice_payments", "create"),
+  O5.t("Credit note on a refund", "fee_credit_notes", "create"),
+  O5.t("B2B: VAT number and reverse charge", "fee_invoices", "update"),
+  O5.waits("Pause access while a fee is overdue (D38)", "pause-overdue"),
 
   O6.engine("Ledger lines, append-only", "Earnings' lines, posted by payments and money events, read through roles[].tables"),
   O6.waits("The membership share per member", "membership-share"),
@@ -267,7 +268,7 @@ export const STAFF_DOORS: StaffDoor[] = [
   // Finance reads no attendance and no grades (T19b A8): its O8 has neither card.
   O8.t("Attendance per session", "attendance", "read", ["office", "head"]),
   O8.t("Results by class", "grades", "read", ["office", "head"]),
-  O8.waits("Fees outstanding", "invoices"),
+  O8.waits("Fees outstanding", "fees-report"),
 
   O9.owner("School settings", "settings", "update"),
   O9.engine("Records kept, and why", "the manifest's record classes"),
@@ -383,5 +384,7 @@ export const STAFF_DOORS: StaffDoor[] = [
  * the address's search into an app's frame (Forms comes back with `form=<key>`; `AppSurfacePage` passes the path only).
  * `membership-share`: the app's credit posting of each member's share by completed lessons (Earnings' `credit`), not
  * built yet; `earnings-check`: the month's lines held against its payments, which Earnings does not report.
+ * `pause-overdue`: D38's switch, a gate condition on a student's overdue fee invoice, not built; `fees-report`: O8's
+ * fees outstanding read from the Fees tables, not built.
  */
-export const STAFF_WAIT_REASONS = ["import-screen", "invoices", "CR-INV-1", "CR-INV-2", "membership-share", "earnings-check", "LA34", "LA37"];
+export const STAFF_WAIT_REASONS = ["import-screen", "pause-overdue", "fees-report", "membership-share", "earnings-check", "LA34", "LA37"];

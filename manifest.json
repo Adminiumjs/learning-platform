@@ -112,6 +112,21 @@
         "zh-TW": "年級、班級與辦公室"
       },
       "default": "off"
+    },
+    {
+      "id": "fees",
+      "label": {
+        "en-US": "Fees and invoices",
+        "de-DE": "Gebühren und Rechnungen",
+        "fr-FR": "Frais et factures",
+        "da-DK": "Gebyrer og fakturaer",
+        "cs-CZ": "Poplatky a faktury",
+        "ar-EG": "الرسوم والفواتير",
+        "zh-CN": "费用和发票",
+        "zh-TW": "費用與發票"
+      },
+      "default": "on",
+      "feature": "fees"
     }
   ],
   "navGroups": [
@@ -310,6 +325,22 @@
         },
         "requires": [
           "earnings"
+        ]
+      },
+      {
+        "id": "fees",
+        "label": {
+          "en-US": "Fees and invoices",
+          "de-DE": "Gebühren und Rechnungen",
+          "fr-FR": "Frais et factures",
+          "da-DK": "Gebyrer og fakturaer",
+          "cs-CZ": "Poplatky a faktury",
+          "ar-EG": "الرسوم والفواتير",
+          "zh-CN": "费用和发票",
+          "zh-TW": "費用與發票"
+        },
+        "requires": [
+          "invoices"
         ]
       }
     ]
@@ -18597,7 +18628,12 @@
               "questions_waiting",
               "to_grade",
               "post_reported",
-              "course_reviewed"
+              "course_reviewed",
+              "invoice-sent",
+              "invoice-rung-1",
+              "invoice-rung-2",
+              "invoice-rung-3",
+              "payment-receipt"
             ],
             "label": {
               "en-US": "Kind",
@@ -18981,6 +19017,56 @@
                     "ar-EG": "تمت مراجعة الدورة",
                     "zh-CN": "课程已审核",
                     "zh-TW": "課程已審核"
+                  },
+                  "invoice-sent": {
+                    "en-US": "Invoice sent",
+                    "de-DE": "Rechnung versendet",
+                    "fr-FR": "Facture envoyée",
+                    "da-DK": "Faktura sendt",
+                    "cs-CZ": "Faktura odeslána",
+                    "ar-EG": "تم إرسال الفاتورة",
+                    "zh-CN": "发票已发送",
+                    "zh-TW": "發票已寄出"
+                  },
+                  "invoice-rung-1": {
+                    "en-US": "Invoice reminder",
+                    "de-DE": "Rechnungserinnerung",
+                    "fr-FR": "Rappel de facture",
+                    "da-DK": "Fakturapåmindelse",
+                    "cs-CZ": "Připomínka faktury",
+                    "ar-EG": "تذكير بالفاتورة",
+                    "zh-CN": "发票提醒",
+                    "zh-TW": "發票提醒"
+                  },
+                  "invoice-rung-2": {
+                    "en-US": "Invoice overdue",
+                    "de-DE": "Rechnung überfällig",
+                    "fr-FR": "Facture en retard",
+                    "da-DK": "Faktura forfalden",
+                    "cs-CZ": "Faktura po splatnosti",
+                    "ar-EG": "فاتورة متأخرة",
+                    "zh-CN": "发票逾期",
+                    "zh-TW": "發票逾期"
+                  },
+                  "invoice-rung-3": {
+                    "en-US": "Invoice last reminder",
+                    "de-DE": "Letzte Rechnungserinnerung",
+                    "fr-FR": "Dernier rappel de facture",
+                    "da-DK": "Sidste fakturapåmindelse",
+                    "cs-CZ": "Poslední připomínka faktury",
+                    "ar-EG": "تذكير أخير بالفاتورة",
+                    "zh-CN": "发票最后提醒",
+                    "zh-TW": "發票最後提醒"
+                  },
+                  "payment-receipt": {
+                    "en-US": "Payment receipt",
+                    "de-DE": "Zahlungsbeleg",
+                    "fr-FR": "Reçu de paiement",
+                    "da-DK": "Betalingskvittering",
+                    "cs-CZ": "Potvrzení platby",
+                    "ar-EG": "إيصال الدفع",
+                    "zh-CN": "付款收据",
+                    "zh-TW": "付款收據"
                   }
                 }
               }
@@ -19387,6 +19473,38 @@
             "nullable": true
           },
           {
+            "ref": "invoice_id",
+            "type": "fk",
+            "references": "fee_invoices",
+            "label": {
+              "en-US": "Invoice",
+              "de-DE": "Rechnung",
+              "fr-FR": "Facture",
+              "da-DK": "Faktura",
+              "cs-CZ": "Faktura",
+              "ar-EG": "الفاتورة",
+              "zh-CN": "发票",
+              "zh-TW": "發票"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "payment_id",
+            "type": "fk",
+            "references": "fee_invoice_payments",
+            "label": {
+              "en-US": "Invoice payment",
+              "de-DE": "Rechnungszahlung",
+              "fr-FR": "Paiement de facture",
+              "da-DK": "Fakturabetaling",
+              "cs-CZ": "Platba faktury",
+              "ar-EG": "دفعة الفاتورة",
+              "zh-CN": "发票付款",
+              "zh-TW": "發票付款"
+            },
+            "nullable": true
+          },
+          {
             "ref": "to_address",
             "type": "text",
             "maxLength": 254,
@@ -19516,6 +19634,69 @@
               "ar-EG": "السبب",
               "zh-CN": "原因",
               "zh-TW": "原因"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "skip_reason",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Why not sent",
+              "de-DE": "Warum nicht gesendet",
+              "fr-FR": "Pourquoi non envoyé",
+              "da-DK": "Hvorfor ikke sendt",
+              "cs-CZ": "Proč neodesláno",
+              "ar-EG": "سبب عدم الإرسال",
+              "zh-CN": "未发送原因",
+              "zh-TW": "未寄出原因"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "subject_override",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Subject sent",
+              "de-DE": "Gesendeter Betreff",
+              "fr-FR": "Objet envoyé",
+              "da-DK": "Sendt emne",
+              "cs-CZ": "Odeslaný předmět",
+              "ar-EG": "الموضوع المرسل",
+              "zh-CN": "发送的主题",
+              "zh-TW": "寄出的主旨"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "body_override",
+            "type": "text",
+            "label": {
+              "en-US": "Words sent",
+              "de-DE": "Gesendeter Text",
+              "fr-FR": "Texte envoyé",
+              "da-DK": "Sendt tekst",
+              "cs-CZ": "Odeslaný text",
+              "ar-EG": "النص المرسل",
+              "zh-CN": "发送的文字",
+              "zh-TW": "寄出的文字"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "approved_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Approved by",
+              "de-DE": "Freigegeben von",
+              "fr-FR": "Approuvé par",
+              "da-DK": "Godkendt af",
+              "cs-CZ": "Schválil",
+              "ar-EG": "وافق عليه",
+              "zh-CN": "批准人",
+              "zh-TW": "核准人"
             },
             "nullable": true
           },
@@ -21643,6 +21824,1700 @@
             }
           }
         ]
+      },
+      {
+        "ref": "fee_quotes",
+        "label": {
+          "en-US": "Quote",
+          "de-DE": "Angebot",
+          "fr-FR": "Devis",
+          "da-DK": "Tilbud",
+          "cs-CZ": "Nabídka",
+          "ar-EG": "عرض سعر",
+          "zh-CN": "报价",
+          "zh-TW": "報價"
+        },
+        "labelPlural": {
+          "en-US": "Quotes",
+          "de-DE": "Angebote",
+          "fr-FR": "Devis",
+          "da-DK": "Tilbud",
+          "cs-CZ": "Nabídky",
+          "ar-EG": "عروض الأسعار",
+          "zh-CN": "报价",
+          "zh-TW": "報價"
+        },
+        "module": "fees",
+        "builtOn": "invoices/quote@1",
+        "part": "document",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "startSetting": {
+                  "addOn": "invoices",
+                  "setting": "number_start_quote"
+                }
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 24,
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "format": {
+                "from": "number_seq",
+                "prefixSetting": {
+                  "addOn": "invoices",
+                  "setting": "prefix_quote"
+                },
+                "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "status",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "sent",
+              "accepted",
+              "declined",
+              "withdrawn"
+            ],
+            "default": "draft"
+          },
+          {
+            "ref": "valid_until",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": "connection.currency"
+              }
+            }
+          },
+          {
+            "ref": "tax_name",
+            "type": "text",
+            "maxLength": 40,
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "tax_name"
+                }
+              }
+            }
+          },
+          {
+            "ref": "tax_rate",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "default_tax_rate"
+                }
+              }
+            }
+          },
+          {
+            "ref": "subtotal",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_quote_lines",
+                "via": "document_id",
+                "sum": "amount"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "round": {
+                  "div": [
+                    {
+                      "mul": [
+                        "subtotal",
+                        {
+                          "coalesce": [
+                            "tax_rate",
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    100
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "total",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "subtotal",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "sent_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "sent"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "decided_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "accepted",
+                    "declined",
+                    "withdrawn"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "withdraw_reason",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true
+          }
+        ],
+        "states": {
+          "column": "status",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              {
+                "to": "sent",
+                "requires": {
+                  "children": {
+                    "fee_quote_lines": 1
+                  },
+                  "where": [
+                    {
+                      "column": "total",
+                      "gt": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "sent": [
+              "accepted",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "lock": {
+            "when": [
+              "sent",
+              "accepted",
+              "declined",
+              "withdrawn"
+            ],
+            "except": [
+              "valid_until",
+              "decided_at",
+              "withdraw_reason"
+            ]
+          },
+          "children": {
+            "fee_quote_lines": {
+              "via": "document_id",
+              "lock": true
+            }
+          },
+          "onlyLater": [
+            "valid_until"
+          ]
+        }
+      },
+      {
+        "ref": "fee_quote_lines",
+        "label": {
+          "en-US": "Quote line",
+          "de-DE": "Angebotsposition",
+          "fr-FR": "Ligne de devis",
+          "da-DK": "Tilbudslinje",
+          "cs-CZ": "Řádek nabídky",
+          "ar-EG": "بند عرض السعر",
+          "zh-CN": "报价行",
+          "zh-TW": "報價明細"
+        },
+        "labelPlural": {
+          "en-US": "Quote lines",
+          "de-DE": "Angebotspositionen",
+          "fr-FR": "Lignes de devis",
+          "da-DK": "Tilbudslinjer",
+          "cs-CZ": "Řádky nabídky",
+          "ar-EG": "بنود عرض السعر",
+          "zh-CN": "报价行",
+          "zh-TW": "報價明細"
+        },
+        "module": "fees",
+        "builtOn": "invoices/quote@1",
+        "part": "lines",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "document_id",
+            "type": "fk",
+            "references": "fee_quotes"
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "default": 0
+          },
+          {
+            "ref": "description",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true
+          },
+          {
+            "ref": "qty",
+            "type": "decimal",
+            "scale": 3,
+            "default": 1
+          },
+          {
+            "ref": "rate",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true
+          },
+          {
+            "ref": "discount_kind",
+            "type": "enum",
+            "enum": [
+              "amount",
+              "percent"
+            ],
+            "default": "amount"
+          },
+          {
+            "ref": "discount",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "currency",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "max": [
+                  0,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "discount_kind",
+                          "percent"
+                        ]
+                      },
+                      {
+                        "mul": [
+                          "qty",
+                          "rate",
+                          {
+                            "sub": [
+                              1,
+                              {
+                                "div": [
+                                  {
+                                    "coalesce": [
+                                      "discount",
+                                      0
+                                    ]
+                                  },
+                                  100
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "sub": [
+                          {
+                            "mul": [
+                              "qty",
+                              "rate"
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "discount",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "fee_invoices",
+        "label": {
+          "en-US": "Invoice",
+          "de-DE": "Rechnung",
+          "fr-FR": "Facture",
+          "da-DK": "Faktura",
+          "cs-CZ": "Faktura",
+          "ar-EG": "الفاتورة",
+          "zh-CN": "发票",
+          "zh-TW": "發票"
+        },
+        "labelPlural": {
+          "en-US": "Invoices",
+          "de-DE": "Rechnungen",
+          "fr-FR": "Factures",
+          "da-DK": "Fakturaer",
+          "cs-CZ": "Faktury",
+          "ar-EG": "الفواتير",
+          "zh-CN": "发票",
+          "zh-TW": "發票"
+        },
+        "module": "fees",
+        "builtOn": "invoices/invoice@3",
+        "part": "document",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "startSetting": {
+                  "addOn": "invoices",
+                  "setting": "number_start_invoice"
+                }
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 24,
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "format": {
+                "from": "number_seq",
+                "prefixSetting": {
+                  "addOn": "invoices",
+                  "setting": "prefix_invoice"
+                },
+                "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "status",
+            "type": "enum",
+            "enum": [
+              "draft",
+              "sent",
+              "void"
+            ],
+            "default": "draft"
+          },
+          {
+            "ref": "issued_on",
+            "type": "date",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "sent"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "terms",
+            "type": "enum",
+            "enum": [
+              "net7",
+              "net14",
+              "net30",
+              "on-receipt"
+            ],
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "default_terms"
+                }
+              }
+            }
+          },
+          {
+            "ref": "due_on",
+            "type": "date",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "issued_on",
+                    "days": "terms",
+                    "map": {
+                      "net7": 7,
+                      "net14": 14,
+                      "net30": 30,
+                      "on-receipt": 0
+                    }
+                  }
+                },
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "sent"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": "connection.currency"
+              }
+            }
+          },
+          {
+            "ref": "tax_name",
+            "type": "text",
+            "maxLength": 40,
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "tax_name"
+                }
+              }
+            }
+          },
+          {
+            "ref": "tax_rate",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "default_tax_rate"
+                }
+              }
+            }
+          },
+          {
+            "ref": "buyer_tax_id",
+            "type": "text",
+            "maxLength": 32,
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "tax_note",
+                "in": [
+                  "reverse-charge"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tax_note",
+            "type": "enum",
+            "enum": [
+              "reverse-charge",
+              "exempt"
+            ],
+            "nullable": true
+          },
+          {
+            "ref": "tax_note_text",
+            "type": "text",
+            "maxLength": 300,
+            "nullable": true
+          },
+          {
+            "ref": "lines_tax",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_invoice_lines",
+                "via": "document_id",
+                "sum": "tax"
+              }
+            }
+          },
+          {
+            "ref": "subtotal",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_invoice_lines",
+                "via": "document_id",
+                "sum": "amount"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "tax_note"
+                  },
+                  {
+                    "coalesce": [
+                      "lines_tax",
+                      0
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "total",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "subtotal",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "paid",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_invoice_payments",
+                "via": "document_id",
+                "sum": "amount",
+                "where": {
+                  "column": "voided",
+                  "eq": false
+                },
+                "balance": {
+                  "column": "balance",
+                  "of": "total"
+                },
+                "cap": true
+              }
+            }
+          },
+          {
+            "ref": "balance",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true
+          },
+          {
+            "ref": "refunded",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_invoice_payments",
+                "via": "document_id",
+                "sum": "refunded_amount",
+                "where": {
+                  "column": "voided",
+                  "eq": false
+                }
+              }
+            }
+          },
+          {
+            "ref": "credited",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_credit_notes",
+                "via": "document_id",
+                "sum": "amount",
+                "balance": {
+                  "column": "creditable",
+                  "of": "paid"
+                },
+                "cap": true
+              }
+            }
+          },
+          {
+            "ref": "creditable",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true
+          },
+          {
+            "ref": "ladder",
+            "type": "enum",
+            "enum": [
+              "gentle",
+              "standard",
+              "firm"
+            ],
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "default_ladder"
+                }
+              }
+            }
+          },
+          {
+            "ref": "sent_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "sent"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "void_reason",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true
+          },
+          {
+            "ref": "voided_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "void"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "voided_by",
+            "type": "text",
+            "maxLength": 120,
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "void"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "from_quote_id",
+            "type": "fk",
+            "references": "fee_quotes",
+            "nullable": true
+          },
+          {
+            "ref": "share_pct",
+            "type": "decimal",
+            "scale": 2,
+            "nullable": true
+          },
+          {
+            "ref": "buyer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Billed to",
+              "de-DE": "Rechnung an",
+              "fr-FR": "Facturé à",
+              "da-DK": "Faktureres til",
+              "cs-CZ": "Fakturováno komu",
+              "ar-EG": "فاتورة إلى",
+              "zh-CN": "开票对象",
+              "zh-TW": "開票對象"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "student_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Student",
+              "de-DE": "Lernende Person",
+              "fr-FR": "Élève",
+              "da-DK": "Elev",
+              "cs-CZ": "Student",
+              "ar-EG": "الطالب",
+              "zh-CN": "学生",
+              "zh-TW": "學生"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "class_id",
+            "type": "fk",
+            "references": "classes",
+            "label": {
+              "en-US": "Class",
+              "de-DE": "Klasse",
+              "fr-FR": "Classe",
+              "da-DK": "Hold",
+              "cs-CZ": "Třída",
+              "ar-EG": "الصف",
+              "zh-CN": "班级",
+              "zh-TW": "班級"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course",
+              "de-DE": "Kurs",
+              "fr-FR": "Cours",
+              "da-DK": "Kursus",
+              "cs-CZ": "Kurz",
+              "ar-EG": "الدورة",
+              "zh-CN": "课程",
+              "zh-TW": "課程"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "term_id",
+            "type": "fk",
+            "references": "terms",
+            "label": {
+              "en-US": "Term",
+              "de-DE": "Halbjahr",
+              "fr-FR": "Trimestre",
+              "da-DK": "Semester",
+              "cs-CZ": "Pololetí",
+              "ar-EG": "الفصل الدراسي",
+              "zh-CN": "学期",
+              "zh-TW": "學期"
+            },
+            "nullable": true
+          }
+        ],
+        "states": {
+          "column": "status",
+          "initial": "draft",
+          "moves": {
+            "draft": [
+              {
+                "to": "sent",
+                "requires": {
+                  "children": {
+                    "fee_invoice_lines": 1
+                  },
+                  "where": [
+                    {
+                      "column": "total",
+                      "gt": 0
+                    }
+                  ]
+                }
+              },
+              "void"
+            ],
+            "sent": [
+              {
+                "to": "void",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "paid",
+                      "eq": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "lock": {
+            "when": [
+              "sent",
+              "void"
+            ],
+            "except": [
+              "due_on",
+              "ladder",
+              "void_reason"
+            ]
+          },
+          "children": {
+            "fee_invoice_lines": {
+              "via": "document_id",
+              "lock": true
+            },
+            "fee_invoice_payments": {
+              "via": "document_id",
+              "parentIn": [
+                "sent"
+              ]
+            },
+            "fee_credit_notes": {
+              "via": "document_id",
+              "createIn": [
+                "sent"
+              ],
+              "lockLinked": {
+                "payment_id": [
+                  "amount",
+                  "voided"
+                ]
+              }
+            }
+          },
+          "noDelete": {
+            "when": "numbered"
+          }
+        },
+        "keyField": "number"
+      },
+      {
+        "ref": "fee_invoice_lines",
+        "label": {
+          "en-US": "Invoice line",
+          "de-DE": "Rechnungsposition",
+          "fr-FR": "Ligne de facture",
+          "da-DK": "Fakturalinje",
+          "cs-CZ": "Řádek faktury",
+          "ar-EG": "بند الفاتورة",
+          "zh-CN": "发票行",
+          "zh-TW": "發票明細"
+        },
+        "labelPlural": {
+          "en-US": "Invoice lines",
+          "de-DE": "Rechnungspositionen",
+          "fr-FR": "Lignes de facture",
+          "da-DK": "Fakturalinjer",
+          "cs-CZ": "Řádky faktury",
+          "ar-EG": "بنود الفاتورة",
+          "zh-CN": "发票行",
+          "zh-TW": "發票明細"
+        },
+        "module": "fees",
+        "builtOn": "invoices/invoice@3",
+        "part": "lines",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "document_id",
+            "type": "fk",
+            "references": "fee_invoices"
+          },
+          {
+            "ref": "position",
+            "type": "int",
+            "default": 0
+          },
+          {
+            "ref": "description",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true
+          },
+          {
+            "ref": "qty",
+            "type": "decimal",
+            "scale": 3,
+            "default": 1
+          },
+          {
+            "ref": "rate",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "quote_id",
+                "from": "subtotal",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "discount_kind",
+            "type": "enum",
+            "enum": [
+              "amount",
+              "percent"
+            ],
+            "default": "amount"
+          },
+          {
+            "ref": "discount",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "currency",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "quote_id",
+            "type": "fk",
+            "references": "fee_quotes",
+            "nullable": true
+          },
+          {
+            "ref": "share_pct",
+            "type": "decimal",
+            "scale": 2,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "share_pct",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "tax_rate",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "tax_rate"
+              },
+              "default": {
+                "from": {
+                  "addOn": "invoices",
+                  "setting": "default_tax_rate"
+                }
+              },
+              "validation": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "ref": "exempt_reason",
+            "type": "text",
+            "maxLength": 200,
+            "nullable": true
+          },
+          {
+            "ref": "amount",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "quote_id"
+                  },
+                  {
+                    "max": [
+                      0,
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "discount_kind",
+                              "percent"
+                            ]
+                          },
+                          {
+                            "mul": [
+                              "qty",
+                              "rate",
+                              {
+                                "sub": [
+                                  1,
+                                  {
+                                    "div": [
+                                      {
+                                        "coalesce": [
+                                          "discount",
+                                          0
+                                        ]
+                                      },
+                                      100
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "sub": [
+                              {
+                                "mul": [
+                                  "qty",
+                                  "rate"
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "discount",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "round": {
+                      "div": [
+                        {
+                          "mul": [
+                            "rate",
+                            "share_pct"
+                          ]
+                        },
+                        100
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "exempt_reason"
+                  },
+                  {
+                    "round": {
+                      "div": [
+                        {
+                          "mul": [
+                            {
+                              "coalesce": [
+                                "amount",
+                                0
+                              ]
+                            },
+                            {
+                              "coalesce": [
+                                "tax_rate",
+                                0
+                              ]
+                            }
+                          ]
+                        },
+                        100
+                      ]
+                    }
+                  },
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "fee_invoice_payments",
+        "label": {
+          "en-US": "Invoice payment",
+          "de-DE": "Rechnungszahlung",
+          "fr-FR": "Paiement de facture",
+          "da-DK": "Fakturabetaling",
+          "cs-CZ": "Platba faktury",
+          "ar-EG": "دفعة الفاتورة",
+          "zh-CN": "发票付款",
+          "zh-TW": "發票付款"
+        },
+        "labelPlural": {
+          "en-US": "Invoice payments",
+          "de-DE": "Rechnungszahlungen",
+          "fr-FR": "Paiements de facture",
+          "da-DK": "Fakturabetalinger",
+          "cs-CZ": "Platby faktur",
+          "ar-EG": "دفعات الفواتير",
+          "zh-CN": "发票付款",
+          "zh-TW": "發票付款"
+        },
+        "module": "fees",
+        "builtOn": "invoices/invoice@3",
+        "part": "payments",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "document_id",
+            "type": "fk",
+            "references": "fee_invoices"
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "startSetting": {
+                  "addOn": "invoices",
+                  "setting": "number_start_receipt"
+                }
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 24,
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "format": {
+                "from": "number_seq",
+                "prefixSetting": {
+                  "addOn": "invoices",
+                  "setting": "prefix_receipt"
+                },
+                "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "decimal",
+            "scale": "currency",
+            "rules": {
+              "validation": {
+                "min": 0.001
+              }
+            }
+          },
+          {
+            "ref": "refunded_amount",
+            "type": "decimal",
+            "scale": "currency",
+            "default": 0,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "net_amount",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "sub": [
+                  "amount",
+                  {
+                    "coalesce": [
+                      "refunded_amount",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "currency",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "method",
+            "type": "enum",
+            "enum": [
+              "bank-transfer",
+              "card",
+              "cheque",
+              "cash",
+              "other",
+              "online"
+            ],
+            "default": "bank-transfer"
+          },
+          {
+            "ref": "method_note",
+            "type": "text",
+            "maxLength": 120,
+            "nullable": true
+          },
+          {
+            "ref": "payment_ref",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true
+          },
+          {
+            "ref": "provider",
+            "type": "text",
+            "maxLength": 40,
+            "nullable": true
+          },
+          {
+            "ref": "approval_code",
+            "type": "text",
+            "maxLength": 12,
+            "nullable": true
+          },
+          {
+            "ref": "card_last4",
+            "type": "text",
+            "maxLength": 4,
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "minLength": 4,
+                "maxLength": 4
+              }
+            }
+          },
+          {
+            "ref": "paid_on",
+            "type": "date"
+          },
+          {
+            "ref": "recorded_by",
+            "type": "text",
+            "maxLength": 120,
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "recorded_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "voided",
+            "type": "bool",
+            "default": false
+          },
+          {
+            "ref": "void_reason",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true
+          },
+          {
+            "ref": "voided_by",
+            "type": "text",
+            "maxLength": 120,
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "voided",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "voided_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "voided",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "fee_credit_notes",
+        "label": {
+          "en-US": "Credit note",
+          "de-DE": "Gutschrift",
+          "fr-FR": "Avoir",
+          "da-DK": "Kreditnota",
+          "cs-CZ": "Dobropis",
+          "ar-EG": "إشعار دائن",
+          "zh-CN": "贷记单",
+          "zh-TW": "折讓單"
+        },
+        "labelPlural": {
+          "en-US": "Credit notes",
+          "de-DE": "Gutschriften",
+          "fr-FR": "Avoirs",
+          "da-DK": "Kreditnotaer",
+          "cs-CZ": "Dobropisy",
+          "ar-EG": "الإشعارات الدائنة",
+          "zh-CN": "贷记单",
+          "zh-TW": "折讓單"
+        },
+        "module": "fees",
+        "builtOn": "invoices/invoice@3",
+        "part": "credits",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "document_id",
+            "type": "fk",
+            "references": "fee_invoices"
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "startSetting": {
+                  "addOn": "invoices",
+                  "setting": "number_start_credit_note"
+                }
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 24,
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "format": {
+                "from": "number_seq",
+                "prefixSetting": {
+                  "addOn": "invoices",
+                  "setting": "prefix_credit_note"
+                },
+                "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "status",
+            "type": "enum",
+            "enum": [
+              "issued"
+            ],
+            "default": "issued"
+          },
+          {
+            "ref": "issued_on",
+            "type": "date",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "amount",
+            "type": "decimal",
+            "scale": "currency",
+            "rules": {
+              "validation": {
+                "min": 0.001
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "currency",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "invoice_number",
+            "type": "text",
+            "maxLength": 24,
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "number",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "reason",
+            "type": "text",
+            "maxLength": 300,
+            "nullable": true
+          },
+          {
+            "ref": "payment_id",
+            "type": "fk",
+            "references": "fee_invoice_payments",
+            "nullable": true
+          },
+          {
+            "ref": "refund_ref",
+            "type": "text",
+            "maxLength": 80,
+            "nullable": true,
+            "unique": true
+          },
+          {
+            "ref": "recorded_by",
+            "type": "text",
+            "maxLength": 120,
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "recorded_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          }
+        ],
+        "states": {
+          "column": "status",
+          "initial": "issued",
+          "moves": {
+            "issued": []
+          },
+          "lock": {
+            "when": [
+              "issued"
+            ]
+          },
+          "noDelete": {
+            "when": "numbered"
+          }
+        }
       }
     ]
   },
@@ -25397,6 +27272,12 @@
         "table:@member_months:read",
         "table:@course_months:read",
         "table:@lesson_months:read",
+        "table:@fee_quotes:read",
+        "table:@fee_quote_lines:read",
+        "table:@fee_invoices:read",
+        "table:@fee_invoice_lines:read",
+        "table:@fee_invoice_payments:read",
+        "table:@fee_credit_notes:read",
         "table:@people:create",
         "table:@people:update",
         "table:@people:delete",
@@ -25645,6 +27526,12 @@
         "table:@membership_periods:read",
         "table:@member_months:read",
         "table:@course_months:read",
+        "table:@fee_quotes:read",
+        "table:@fee_quote_lines:read",
+        "table:@fee_invoices:read",
+        "table:@fee_invoice_lines:read",
+        "table:@fee_invoice_payments:read",
+        "table:@fee_credit_notes:read",
         "table:@purchases:create",
         "table:@purchases:update",
         "table:@payments:create",
@@ -25661,6 +27548,15 @@
         "table:@plan_courses:create",
         "table:@plan_courses:update",
         "table:@plan_courses:delete",
+        "table:@fee_invoices:create",
+        "table:@fee_invoices:update",
+        "table:@fee_invoice_lines:create",
+        "table:@fee_invoice_lines:update",
+        "table:@fee_invoice_lines:delete",
+        "table:@fee_invoice_payments:create",
+        "table:@fee_invoice_payments:update",
+        "table:@fee_credit_notes:create",
+        "table:@fee_credit_notes:update",
         "table:@people:read_pii",
         "table:@seat_holders:read_pii",
         "table:@outbox:read_pii",
@@ -25804,6 +27700,48 @@
             "due",
             "state"
           ]
+        },
+        "fee_invoice_lines": {
+          "writable": [
+            "document_id",
+            "position",
+            "description",
+            "qty",
+            "discount_kind",
+            "discount",
+            "quote_id",
+            "exempt_reason"
+          ]
+        },
+        "fee_invoice_payments": {
+          "writable": [
+            "document_id",
+            "number_seq",
+            "number",
+            "amount",
+            "refunded_amount",
+            "method",
+            "method_note",
+            "payment_ref",
+            "provider",
+            "approval_code",
+            "card_last4",
+            "paid_on",
+            "voided",
+            "void_reason"
+          ]
+        },
+        "fee_credit_notes": {
+          "writable": [
+            "document_id",
+            "number_seq",
+            "number",
+            "status",
+            "amount",
+            "reason",
+            "payment_id",
+            "refund_ref"
+          ]
         }
       }
     },
@@ -25887,6 +27825,12 @@
         "table:@member_months:read",
         "table:@course_months:read",
         "table:@lesson_months:read",
+        "table:@fee_quotes:read",
+        "table:@fee_quote_lines:read",
+        "table:@fee_invoices:read",
+        "table:@fee_invoice_lines:read",
+        "table:@fee_invoice_payments:read",
+        "table:@fee_credit_notes:read",
         "table:@people:create",
         "table:@people:update",
         "table:@people:delete",
@@ -26087,6 +28031,21 @@
         "table:@lesson_months:create",
         "table:@lesson_months:update",
         "table:@lesson_months:delete",
+        "table:@fee_quotes:create",
+        "table:@fee_quotes:update",
+        "table:@fee_quotes:delete",
+        "table:@fee_quote_lines:create",
+        "table:@fee_quote_lines:update",
+        "table:@fee_quote_lines:delete",
+        "table:@fee_invoices:create",
+        "table:@fee_invoices:update",
+        "table:@fee_invoice_lines:create",
+        "table:@fee_invoice_lines:update",
+        "table:@fee_invoice_lines:delete",
+        "table:@fee_invoice_payments:create",
+        "table:@fee_invoice_payments:update",
+        "table:@fee_credit_notes:create",
+        "table:@fee_credit_notes:update",
         "holds:@:enrol",
         "memberships:@:manage",
         "table:@memberships:update",
@@ -26464,6 +28423,59 @@
             "member_month_id",
             "slice",
             "slice_vat"
+          ]
+        },
+        "fee_quote_lines": {
+          "writable": [
+            "document_id",
+            "position",
+            "description",
+            "qty",
+            "rate",
+            "discount_kind",
+            "discount"
+          ]
+        },
+        "fee_invoice_lines": {
+          "writable": [
+            "document_id",
+            "position",
+            "description",
+            "qty",
+            "discount_kind",
+            "discount",
+            "quote_id",
+            "exempt_reason"
+          ]
+        },
+        "fee_invoice_payments": {
+          "writable": [
+            "document_id",
+            "number_seq",
+            "number",
+            "amount",
+            "refunded_amount",
+            "method",
+            "method_note",
+            "payment_ref",
+            "provider",
+            "approval_code",
+            "card_last4",
+            "paid_on",
+            "voided",
+            "void_reason"
+          ]
+        },
+        "fee_credit_notes": {
+          "writable": [
+            "document_id",
+            "number_seq",
+            "number",
+            "status",
+            "amount",
+            "reason",
+            "payment_id",
+            "refund_ref"
           ]
         }
       }
@@ -29377,6 +31389,12 @@
         ],
         "returnTo": "/account/money",
         "receipt": "engine"
+      },
+      {
+        "table": "fee_invoices",
+        "shape": true,
+        "returnTo": "/account/money",
+        "receipt": "engine"
       }
     ]
   },
@@ -29763,7 +31781,11 @@
       "due": "due_at",
       "sentAt": "sent_at",
       "error": "error",
-      "repeatKey": "repeat_key"
+      "repeatKey": "repeat_key",
+      "skipReason": "skip_reason",
+      "subjectOverride": "subject_override",
+      "bodyOverride": "body_override",
+      "approvedBy": "approved_by"
     },
     "links": {
       "course": "course_id",
@@ -29789,7 +31811,9 @@
       "class": "class_id",
       "assignment": "assignment_id",
       "peer_review": "peer_review_id",
-      "report": "report_id"
+      "report": "report_id",
+      "invoice": "invoice_id",
+      "payment": "payment_id"
     },
     "recipient": {
       "via": "person_id",
@@ -29846,7 +31870,12 @@
       "questions_waiting": "learning-platform-questions-waiting",
       "to_grade": "learning-platform-to-grade",
       "post_reported": "learning-platform-post-reported",
-      "course_reviewed": "learning-platform-course-reviewed"
+      "course_reviewed": "learning-platform-course-reviewed",
+      "invoice-sent": "learning-platform-invoice-sent",
+      "invoice-rung-1": "learning-platform-invoice-rung-1",
+      "invoice-rung-2": "learning-platform-invoice-rung-2",
+      "invoice-rung-3": "learning-platform-invoice-rung-3",
+      "payment-receipt": "learning-platform-payment-receipt"
     },
     "classes": {
       "enrolled": "service",
@@ -29885,9 +31914,169 @@
       "questions_waiting": "service",
       "to_grade": "service",
       "post_reported": "service",
-      "course_reviewed": "service"
+      "course_reviewed": "service",
+      "invoice-sent": "service",
+      "invoice-rung-1": "service",
+      "invoice-rung-2": "service",
+      "invoice-rung-3": "service",
+      "payment-receipt": "service"
     },
     "producers": [
+      {
+        "module": "fees",
+        "kind": "invoice-sent",
+        "link": "invoice_id",
+        "onChange": {
+          "table": "fee_invoices",
+          "column": "status",
+          "to": "sent"
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "fee_invoices",
+              "from": "id",
+              "to": "buyer_id"
+            }
+          ]
+        }
+      },
+      {
+        "module": "fees",
+        "kind": "invoice-rung-1",
+        "link": "invoice_id",
+        "onChange": {
+          "table": "fee_invoices",
+          "column": "status",
+          "to": "sent"
+        },
+        "hold": true,
+        "due": {
+          "date": "due_on",
+          "days": 3,
+          "at": "09:00"
+        },
+        "supersede": "rungs",
+        "dropWhen": [
+          {
+            "column": "balance",
+            "lte": 0,
+            "reason": "paid"
+          },
+          {
+            "column": "status",
+            "eq": "void",
+            "reason": "void"
+          }
+        ],
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "fee_invoices",
+              "from": "id",
+              "to": "buyer_id"
+            }
+          ]
+        }
+      },
+      {
+        "module": "fees",
+        "kind": "invoice-rung-2",
+        "link": "invoice_id",
+        "onChange": {
+          "table": "fee_invoices",
+          "column": "status",
+          "to": "sent"
+        },
+        "hold": true,
+        "due": {
+          "date": "due_on",
+          "days": 14,
+          "at": "09:00"
+        },
+        "supersede": "rungs",
+        "dropWhen": [
+          {
+            "column": "balance",
+            "lte": 0,
+            "reason": "paid"
+          },
+          {
+            "column": "status",
+            "eq": "void",
+            "reason": "void"
+          }
+        ],
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "fee_invoices",
+              "from": "id",
+              "to": "buyer_id"
+            }
+          ]
+        }
+      },
+      {
+        "module": "fees",
+        "kind": "invoice-rung-3",
+        "link": "invoice_id",
+        "onChange": {
+          "table": "fee_invoices",
+          "column": "status",
+          "to": "sent"
+        },
+        "hold": true,
+        "due": {
+          "date": "due_on",
+          "days": 30,
+          "at": "09:00"
+        },
+        "supersede": "rungs",
+        "dropWhen": [
+          {
+            "column": "balance",
+            "lte": 0,
+            "reason": "paid"
+          },
+          {
+            "column": "status",
+            "eq": "void",
+            "reason": "void"
+          }
+        ],
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "fee_invoices",
+              "from": "id",
+              "to": "buyer_id"
+            }
+          ]
+        }
+      },
+      {
+        "module": "fees",
+        "kind": "payment-receipt",
+        "link": "payment_id",
+        "onCreate": {
+          "table": "fee_invoice_payments"
+        },
+        "each": {
+          "from": "document_id",
+          "through": [
+            {
+              "table": "fee_invoices",
+              "from": "id",
+              "to": "buyer_id"
+            }
+          ]
+        }
+      },
       {
         "kind": "enrolled",
         "link": "enrolment_id",
@@ -41373,6 +43562,1628 @@
             }
           ],
           "footer": "{{practice.school_name}} · {{practice.address}}\n你收到這封郵件的原因：你在 {{practice.school_name}} 任教。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-invoice-sent",
+      "name": "invoice-sent",
+      "locales": {
+        "en-US": {
+          "subject": "Invoice {{invoice.number}} from {{practice.school_name}}",
+          "preheader": "{{invoice.total.money}}, due by {{invoice.due_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your invoice {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Here is invoice {{invoice.number}} for {{invoice.total.money}}, due by {{invoice.due_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Your invoice {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Pay online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Rechnung {{invoice.number}} von {{practice.school_name}}",
+          "preheader": "{{invoice.total.money}}, fällig bis {{invoice.due_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihre Rechnung {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hier ist Rechnung {{invoice.number}} über {{invoice.total.money}}, fällig bis {{invoice.due_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Ihre Rechnung {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Online bezahlen",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Facture {{invoice.number}} de {{practice.school_name}}",
+          "preheader": "{{invoice.total.money}}, à régler avant le {{invoice.due_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Votre facture {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Voici la facture {{invoice.number}} de {{invoice.total.money}}, à régler avant le {{invoice.due_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Votre facture {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Payer en ligne",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Faktura {{invoice.number}} fra {{practice.school_name}}",
+          "preheader": "{{invoice.total.money}}, forfalder {{invoice.due_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Din faktura {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Her er faktura {{invoice.number}} på {{invoice.total.money}}, som forfalder {{invoice.due_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Din faktura {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Betal online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Faktura {{invoice.number}} od {{practice.school_name}}",
+          "preheader": "{{invoice.total.money}}, splatná do {{invoice.due_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vaše faktura {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Posíláme fakturu {{invoice.number}} na {{invoice.total.money}}, splatnou do {{invoice.due_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Vaše faktura {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Zaplatit online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "الفاتورة {{invoice.number}} من {{practice.school_name}}",
+          "preheader": "{{invoice.total.money}}، مستحقة حتى {{invoice.due_on}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "فاتورتك {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "إليك الفاتورة {{invoice.number}} بمبلغ {{invoice.total.money}}، مستحقة حتى {{invoice.due_on}}."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "فاتورتك {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "ادفع عبر الإنترنت",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "来自 {{practice.school_name}} 的发票 {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}，请于 {{invoice.due_on}} 前支付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您的发票 {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "这是发票 {{invoice.number}}，金额 {{invoice.total.money}}，请于 {{invoice.due_on}} 前支付。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "您的发票 {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "在线支付",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "來自 {{practice.school_name}} 的發票 {{invoice.number}}",
+          "preheader": "{{invoice.total.money}}，請於 {{invoice.due_on}} 前付款。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "您的發票 {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "這是發票 {{invoice.number}}，金額 {{invoice.total.money}}，請於 {{invoice.due_on}} 前付款。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "您的發票 {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "線上付款",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-invoice-rung-1",
+      "name": "invoice-rung-1",
+      "locales": {
+        "en-US": {
+          "subject": "A reminder: invoice {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} is still open.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A reminder about invoice {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Invoice {{invoice.number}} was due on {{invoice.due_on}}, and {{invoice.balance.money}} is still open. If you have paid already, thank you: please ignore this e-mail."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "A reminder about invoice {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Pay online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Erinnerung: Rechnung {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} sind noch offen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Eine Erinnerung zu Rechnung {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Rechnung {{invoice.number}} war am {{invoice.due_on}} fällig, {{invoice.balance.money}} sind noch offen. Wenn Sie schon bezahlt haben, danke: Dann ignorieren Sie diese E-Mail bitte."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Eine Erinnerung zu Rechnung {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Online bezahlen",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Rappel : facture {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} restent à régler.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Un rappel pour la facture {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "La facture {{invoice.number}} était due le {{invoice.due_on}}, et {{invoice.balance.money}} restent à régler. Si vous avez déjà payé, merci : ignorez cet e-mail."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Un rappel pour la facture {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Payer en ligne",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Påmindelse: faktura {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} er stadig ubetalt.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "En påmindelse om faktura {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Faktura {{invoice.number}} forfaldt {{invoice.due_on}}, og {{invoice.balance.money}} er stadig ubetalt. Har du allerede betalt, så tak: se bort fra denne e-mail."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "En påmindelse om faktura {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Betal online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Připomínka: faktura {{invoice.number}}",
+          "preheader": "Zbývá uhradit {{invoice.balance.money}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Připomínka faktury {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Faktura {{invoice.number}} byla splatná {{invoice.due_on}} a zbývá uhradit {{invoice.balance.money}}. Pokud jste již zaplatili, děkujeme: tento e-mail prosím ignorujte."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Připomínka faktury {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Zaplatit online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "تذكير: الفاتورة {{invoice.number}}",
+          "preheader": "ما زال {{invoice.balance.money}} غير مدفوع.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "تذكير بالفاتورة {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "كانت الفاتورة {{invoice.number}} مستحقة في {{invoice.due_on}}، وما زال {{invoice.balance.money}} غير مدفوع. إن كنت قد دفعت بالفعل فشكرًا لك، ويمكنك تجاهل هذه الرسالة."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "تذكير بالفاتورة {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "ادفع عبر الإنترنت",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "提醒：发票 {{invoice.number}}",
+          "preheader": "仍有 {{invoice.balance.money}} 未付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "关于发票 {{invoice.number}} 的提醒"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "发票 {{invoice.number}} 已于 {{invoice.due_on}} 到期，仍有 {{invoice.balance.money}} 未付。如果您已付款，谢谢，请忽略本邮件。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "关于发票 {{invoice.number}} 的提醒",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "在线支付",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "提醒：發票 {{invoice.number}}",
+          "preheader": "仍有 {{invoice.balance.money}} 未付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "關於發票 {{invoice.number}} 的提醒"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "發票 {{invoice.number}} 已於 {{invoice.due_on}} 到期，仍有 {{invoice.balance.money}} 未付。如果您已付款，謝謝，請忽略本郵件。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "關於發票 {{invoice.number}} 的提醒",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "線上付款",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-invoice-rung-2",
+      "name": "invoice-rung-2",
+      "locales": {
+        "en-US": {
+          "subject": "Invoice {{invoice.number}} is overdue",
+          "preheader": "{{invoice.balance.money}} is still open.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Invoice {{invoice.number}} is overdue"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Invoice {{invoice.number}} was due on {{invoice.due_on}}. {{invoice.balance.money}} is still open. Please pay it, or reply to this e-mail if something is wrong."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Invoice {{invoice.number}} is overdue",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Pay online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Rechnung {{invoice.number}} ist überfällig",
+          "preheader": "{{invoice.balance.money}} sind noch offen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Rechnung {{invoice.number}} ist überfällig"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Rechnung {{invoice.number}} war am {{invoice.due_on}} fällig. {{invoice.balance.money}} sind noch offen. Bitte bezahlen Sie sie, oder antworten Sie auf diese E-Mail, wenn etwas nicht stimmt."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Rechnung {{invoice.number}} ist überfällig",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Online bezahlen",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "La facture {{invoice.number}} est en retard",
+          "preheader": "{{invoice.balance.money}} restent à régler.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "La facture {{invoice.number}} est en retard"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "La facture {{invoice.number}} était due le {{invoice.due_on}}. {{invoice.balance.money}} restent à régler. Merci de la payer, ou de répondre à cet e-mail si quelque chose ne va pas."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "La facture {{invoice.number}} est en retard",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Payer en ligne",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Faktura {{invoice.number}} er forfalden",
+          "preheader": "{{invoice.balance.money}} er stadig ubetalt.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Faktura {{invoice.number}} er forfalden"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Faktura {{invoice.number}} forfaldt {{invoice.due_on}}. {{invoice.balance.money}} er stadig ubetalt. Betal den venligst, eller svar på denne e-mail, hvis noget er forkert."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Faktura {{invoice.number}} er forfalden",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Betal online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Faktura {{invoice.number}} je po splatnosti",
+          "preheader": "Zbývá uhradit {{invoice.balance.money}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Faktura {{invoice.number}} je po splatnosti"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Faktura {{invoice.number}} byla splatná {{invoice.due_on}}. Zbývá uhradit {{invoice.balance.money}}. Prosíme o úhradu, nebo odpovězte na tento e-mail, pokud něco nesedí."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Faktura {{invoice.number}} je po splatnosti",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Zaplatit online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "الفاتورة {{invoice.number}} متأخرة",
+          "preheader": "ما زال {{invoice.balance.money}} غير مدفوع.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "الفاتورة {{invoice.number}} متأخرة"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "كانت الفاتورة {{invoice.number}} مستحقة في {{invoice.due_on}}. ما زال {{invoice.balance.money}} غير مدفوع. يرجى دفعها، أو الرد على هذه الرسالة إن كان هناك خطأ."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "الفاتورة {{invoice.number}} متأخرة",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "ادفع عبر الإنترنت",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "发票 {{invoice.number}} 已逾期",
+          "preheader": "仍有 {{invoice.balance.money}} 未付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "发票 {{invoice.number}} 已逾期"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "发票 {{invoice.number}} 已于 {{invoice.due_on}} 到期，仍有 {{invoice.balance.money}} 未付。请尽快付款，如有问题请回复本邮件。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "发票 {{invoice.number}} 已逾期",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "在线支付",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "發票 {{invoice.number}} 已逾期",
+          "preheader": "仍有 {{invoice.balance.money}} 未付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "發票 {{invoice.number}} 已逾期"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "發票 {{invoice.number}} 已於 {{invoice.due_on}} 到期，仍有 {{invoice.balance.money}} 未付。請盡快付款，如有問題請回覆本郵件。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "發票 {{invoice.number}} 已逾期",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "線上付款",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-invoice-rung-3",
+      "name": "invoice-rung-3",
+      "locales": {
+        "en-US": {
+          "subject": "Last reminder: invoice {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} is still open.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Last reminder about invoice {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Invoice {{invoice.number}} was due on {{invoice.due_on}}, and {{invoice.balance.money}} is still open. Please pay it now, or reply to this e-mail to talk to us."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Last reminder about invoice {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Pay online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Letzte Erinnerung: Rechnung {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} sind noch offen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Letzte Erinnerung zu Rechnung {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Rechnung {{invoice.number}} war am {{invoice.due_on}} fällig, {{invoice.balance.money}} sind noch offen. Bitte bezahlen Sie jetzt, oder antworten Sie auf diese E-Mail, um mit uns zu sprechen."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Letzte Erinnerung zu Rechnung {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Online bezahlen",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Dernier rappel : facture {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} restent à régler.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Dernier rappel pour la facture {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "La facture {{invoice.number}} était due le {{invoice.due_on}}, et {{invoice.balance.money}} restent à régler. Merci de payer maintenant, ou de répondre à cet e-mail pour nous en parler."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Dernier rappel pour la facture {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Payer en ligne",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Sidste påmindelse: faktura {{invoice.number}}",
+          "preheader": "{{invoice.balance.money}} er stadig ubetalt.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Sidste påmindelse om faktura {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Faktura {{invoice.number}} forfaldt {{invoice.due_on}}, og {{invoice.balance.money}} er stadig ubetalt. Betal venligst nu, eller svar på denne e-mail for at tale med os."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Sidste påmindelse om faktura {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Betal online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Poslední připomínka: faktura {{invoice.number}}",
+          "preheader": "Zbývá uhradit {{invoice.balance.money}}.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Poslední připomínka faktury {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Faktura {{invoice.number}} byla splatná {{invoice.due_on}} a zbývá uhradit {{invoice.balance.money}}. Prosíme o úhradu nyní, nebo nám odpovězte na tento e-mail."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "Poslední připomínka faktury {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Zaplatit online",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "تذكير أخير: الفاتورة {{invoice.number}}",
+          "preheader": "ما زال {{invoice.balance.money}} غير مدفوع.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "تذكير أخير بالفاتورة {{invoice.number}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "كانت الفاتورة {{invoice.number}} مستحقة في {{invoice.due_on}}، وما زال {{invoice.balance.money}} غير مدفوع. يرجى الدفع الآن، أو الرد على هذه الرسالة للتحدث معنا."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "تذكير أخير بالفاتورة {{invoice.number}}",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "ادفع عبر الإنترنت",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "最后提醒：发票 {{invoice.number}}",
+          "preheader": "仍有 {{invoice.balance.money}} 未付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "关于发票 {{invoice.number}} 的最后提醒"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "发票 {{invoice.number}} 已于 {{invoice.due_on}} 到期，仍有 {{invoice.balance.money}} 未付。请立即付款，或回复本邮件与我们联系。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "关于发票 {{invoice.number}} 的最后提醒",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "在线支付",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "最後提醒：發票 {{invoice.number}}",
+          "preheader": "仍有 {{invoice.balance.money}} 未付。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "關於發票 {{invoice.number}} 的最後提醒"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "發票 {{invoice.number}} 已於 {{invoice.due_on}} 到期，仍有 {{invoice.balance.money}} 未付。請立即付款，或回覆本郵件與我們聯絡。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "money",
+              "data": {
+                "kicker": "{{invoice.number}}",
+                "lines": [
+                  {
+                    "label": "關於發票 {{invoice.number}} 的最後提醒",
+                    "amount": "{{invoice.balance.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "線上付款",
+                "url": "{{booking_url}}account/money"
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-payment-receipt",
+      "name": "payment-receipt",
+      "locales": {
+        "en-US": {
+          "subject": "Payment received: {{payment.amount.money}}",
+          "preheader": "For invoice {{payment.document.number}}. Thank you.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Thank you for your payment"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "We received {{payment.amount.money}} for invoice {{payment.document.number}} on {{payment.paid_on}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: you have an account with {{practice.school_name}}."
+        },
+        "de-DE": {
+          "subject": "Zahlung erhalten: {{payment.amount.money}}",
+          "preheader": "Für Rechnung {{payment.document.number}}. Vielen Dank.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vielen Dank für Ihre Zahlung"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Wir haben am {{payment.paid_on}} {{payment.amount.money}} für Rechnung {{payment.document.number}} erhalten."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Sie haben ein Konto bei {{practice.school_name}}."
+        },
+        "fr-FR": {
+          "subject": "Paiement reçu : {{payment.amount.money}}",
+          "preheader": "Pour la facture {{payment.document.number}}. Merci.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Merci pour votre paiement"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Nous avons reçu {{payment.amount.money}} pour la facture {{payment.document.number}} le {{payment.paid_on}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : vous avez un compte chez {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Betaling modtaget: {{payment.amount.money}}",
+          "preheader": "For faktura {{payment.document.number}}. Tak.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Tak for din betaling"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Vi modtog {{payment.amount.money}} for faktura {{payment.document.number}} den {{payment.paid_on}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: du har en konto hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Platba přijata: {{payment.amount.money}}",
+          "preheader": "Za fakturu {{payment.document.number}}. Děkujeme.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Děkujeme za platbu"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dne {{payment.paid_on}} jsme přijali {{payment.amount.money}} za fakturu {{payment.document.number}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: máte účet ve škole {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "تم استلام الدفعة: {{payment.amount.money}}",
+          "preheader": "عن الفاتورة {{payment.document.number}}. شكرًا لك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "شكرًا على دفعتك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "استلمنا {{payment.amount.money}} عن الفاتورة {{payment.document.number}} في {{payment.paid_on}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: لديك حساب لدى {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "已收到付款：{{payment.amount.money}}",
+          "preheader": "用于发票 {{payment.document.number}}。谢谢。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "感谢您的付款"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "我们已于 {{payment.paid_on}} 收到发票 {{payment.document.number}} 的 {{payment.amount.money}}。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为您在 {{practice.school_name}} 有账号。"
+        },
+        "zh-TW": {
+          "subject": "已收到付款：{{payment.amount.money}}",
+          "preheader": "用於發票 {{payment.document.number}}。謝謝。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "感謝您的付款"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "我們已於 {{payment.paid_on}} 收到發票 {{payment.document.number}} 的 {{payment.amount.money}}。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
         }
       }
     },

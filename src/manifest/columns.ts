@@ -45,6 +45,9 @@ export interface Table {
   belongs?: unknown[];
   /** A go at a quiz is the quiz door's (Adminium's `quiz` word on the attempts table, LA4). */
   quiz?: Record<string, unknown>;
+  /** A table built on an add-on's shape (`invoices/invoice@3`), and which part of it. */
+  builtOn?: string;
+  part?: string;
   columns: Column[];
 }
 

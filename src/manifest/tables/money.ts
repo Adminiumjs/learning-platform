@@ -316,6 +316,11 @@ export const OUTBOX: Table = table(
       tones: { queued: "info", held: "warn", sent: "pos", failed: "danger", skipped: "neutral" },
     }),
     text("error", 300, "Why", opt),
+    // A held message (an invoice's reminders): why it was skipped, finance's own words in its place, who approved it.
+    text("skip_reason", 40, "Why not sent", opt),
+    text("subject_override", 300, "Subject sent", opt),
+    longText("body_override", "Words sent"),
+    text("approved_by", 120, "Approved by", opt),
     at("due_at", "Due at", opt),
     at("sent_at", "Sent at", opt),
     // Adminium's digest of a producer's `repeat` value: one message per change heard of.

@@ -277,4 +277,38 @@ export const DA_DK: MailWords = {
     heading: "{COURSE} er blevet gennemgået",
     body: "Skolen har set på {COURSE}. Åbn det for at se, om det er udgivet eller sendt tilbage til dig med ændringer.",
   },
+  "invoice-sent": {
+    subject: "Faktura {NO} fra {SCHOOL}",
+    preview: "{TOTAL}, forfalder {DUE}.",
+    heading: "Din faktura {NO}",
+    body: "Her er faktura {NO} på {TOTAL}, som forfalder {DUE}.",
+    button: "Betal online",
+  },
+  "invoice-rung-1": {
+    subject: "Påmindelse: faktura {NO}",
+    preview: "{BALANCE} er stadig ubetalt.",
+    heading: "En påmindelse om faktura {NO}",
+    body: "Faktura {NO} forfaldt {DUE}, og {BALANCE} er stadig ubetalt. Har du allerede betalt, så tak: se bort fra denne e-mail.",
+    button: "Betal online",
+  },
+  "invoice-rung-2": {
+    subject: "Faktura {NO} er forfalden",
+    preview: "{BALANCE} er stadig ubetalt.",
+    heading: "Faktura {NO} er forfalden",
+    body: "Faktura {NO} forfaldt {DUE}. {BALANCE} er stadig ubetalt. Betal den venligst, eller svar på denne e-mail, hvis noget er forkert.",
+    button: "Betal online",
+  },
+  "invoice-rung-3": {
+    subject: "Sidste påmindelse: faktura {NO}",
+    preview: "{BALANCE} er stadig ubetalt.",
+    heading: "Sidste påmindelse om faktura {NO}",
+    body: "Faktura {NO} forfaldt {DUE}, og {BALANCE} er stadig ubetalt. Betal venligst nu, eller svar på denne e-mail for at tale med os.",
+    button: "Betal online",
+  },
+  "payment-receipt": {
+    subject: "Betaling modtaget: {AMOUNT}",
+    preview: "For faktura {NO}. Tak.",
+    heading: "Tak for din betaling",
+    body: "Vi modtog {AMOUNT} for faktura {NO} den {DAY}.",
+  },
 };

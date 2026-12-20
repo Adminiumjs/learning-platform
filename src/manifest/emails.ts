@@ -22,6 +22,9 @@ const COMMON: Marks = {
   "{YEARS}": "{{practice.keep_years}}",
 };
 
+/** An invoice's marks (the Invoices shape's columns). */
+const INVOICE: Marks = { "{NO}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{BALANCE}": "{{invoice.balance.money}}", "{DUE}": "{{invoice.due_on}}" };
+
 /** Each kind's marks: the variables its words may name. */
 const MARKS: Record<MailKind, Marks> = {
   enrolled: { "{COURSE}": "{{course.title}}", "{WHEN}": "{{purchase.start_now_at.date}}, {{purchase.start_now_at.time}}" },
@@ -67,6 +70,11 @@ const MARKS: Record<MailKind, Marks> = {
   to_grade: { "{COURSE}": "{{course.title}}", "{COUNT}": "{{course.to_grade}}" },
   post_reported: { "{COURSE}": "{{report.post.course.title}}", "{REASON}": "{{report.reason}}" },
   course_reviewed: { "{COURSE}": "{{course.title}}" },
+  "invoice-sent": INVOICE,
+  "invoice-rung-1": INVOICE,
+  "invoice-rung-2": INVOICE,
+  "invoice-rung-3": INVOICE,
+  "payment-receipt": { "{NO}": "{{payment.document.number}}", "{AMOUNT}": "{{payment.amount.money}}", "{DAY}": "{{payment.paid_on}}" },
 };
 
 /** The kinds that go to staff (LA42): their footer says they teach here. */
@@ -193,6 +201,15 @@ function blocks(kind: MailKind, w: MailWords): Block[] {
       return [heading(w.application_received.heading), para("body", w.application_received.body)];
     case "application_decided":
       return [heading(w.application_decided.heading), para("body", w.application_decided.body), button(w.application_decided.button, page("account"))];
+    case "invoice-sent":
+    case "invoice-rung-1":
+    case "invoice-rung-2":
+    case "invoice-rung-3": {
+      const k = w[kind];
+      return [heading(k.heading), para("body", k.body), card("money", "{NO}", [k.heading, "{BALANCE}"]), button(k.button, page("account/money"))];
+    }
+    case "payment-receipt":
+      return [heading(w["payment-receipt"].heading), para("body", w["payment-receipt"].body)];
     case "post_hidden":
       return [heading(w.post_hidden.heading), para("body", w.post_hidden.body)];
     case "class_tomorrow": {

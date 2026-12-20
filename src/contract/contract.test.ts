@@ -31,7 +31,8 @@ const KEY = "learning-platform";
 const PREFIX = "learning_platform_";
 
 const sample = buildSample();
-const TABLES = (JSON.parse(readFileSync(new URL("../../manifest.json", import.meta.url), "utf8")) as { requiredSchema: { tables: unknown[] } }).requiredSchema.tables.length;
+// Every table but the Fees part's: they are built on the Invoices shape, and this install brings no Invoices.
+const TABLES = (JSON.parse(readFileSync(new URL("../../manifest.json", import.meta.url), "utf8")) as { requiredSchema: { tables: { module?: string }[] } }).requiredSchema.tables.filter((t) => t.module !== "fees").length;
 const sampleCounts = Object.fromEntries(sample.tables.map((t) => [t.ref, t.rows.length]));
 
 interface Install {
@@ -100,7 +101,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         for (const addOn of plan.addOns) expect(addOn.need, addOn.key).not.toBe("requires");
       }, 120_000);
 
-      it("installs from nothing: every table made, no rule skipped", async () => {
+      it("installs from nothing: every table made (the Fees part's left out without Invoices), no rule skipped", async () => {
         const app = appBundle();
         const body = { key: app.key, version: app.version, connectionId: at.connectionId };
         const plan = ok(await at.staff.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", body)).plan;

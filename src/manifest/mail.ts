@@ -81,6 +81,12 @@ export const MAIL_KINDS = {
   to_grade: "Work to mark",
   post_reported: "Post reported",
   course_reviewed: "Course reviewed",
+  // The Invoices shape's own (`invoices/invoice@3`): an app built on it sends each of them (O5, the Fees part).
+  "invoice-sent": "Invoice sent",
+  "invoice-rung-1": "Invoice reminder",
+  "invoice-rung-2": "Invoice overdue",
+  "invoice-rung-3": "Invoice last reminder",
+  "payment-receipt": "Payment receipt",
 } as const;
 export type MailKind = keyof typeof MAIL_KINDS;
 export const KINDS = Object.keys(MAIL_KINDS) as MailKind[];
@@ -117,6 +123,8 @@ export const MAIL_LINKS = {
   assignment: ["assignment_id", "assignments", "Assignment"],
   peer_review: ["peer_review_id", "peer_reviews", "Peer feedback"],
   report: ["report_id", "reports", "Report"],
+  invoice: ["invoice_id", "fee_invoices", "Invoice"],
+  payment: ["payment_id", "fee_invoice_payments", "Invoice payment"],
 } as const;
 type LinkName = keyof typeof MAIL_LINKS;
 const col = (link: LinkName) => MAIL_LINKS[link][0];
@@ -159,8 +167,43 @@ const MEMBER_PRODUCERS = [
   { kind: "member_price", link: col("membership"), onChange: { table: "memberships", columns: ["price_moves_at"], changed: true, where: { column: "price_moves_at", isNull: false } }, repeat: true },
 ] as const;
 
+/**
+ * The Invoices shape's mails, as the shape's outbox writes them (`invoices/invoice@3`), each to whom the invoice bills:
+ * the invoice when it is sent, three reminders held for finance to approve or skip (a later one overtakes an earlier,
+ * paying or voiding drops them), and a receipt for each payment. In the Fees part, as the tables are. The printed
+ * invoice is not attached: a template is in every install, and its link to the invoice only in one with Invoices.
+ */
+const BILLED = { table: "fee_invoices", from: "id", to: "buyer_id" };
+const SENT = onMove("fee_invoices", "status", "sent");
+const STANDARD_LADDER = [3, 14, 30];
+const rung = (index: number) => ({
+  module: "fees",
+  kind: `invoice-rung-${String(index + 1)}` as const,
+  link: col("invoice"),
+  ...SENT,
+  hold: true,
+  // Invoices' standard ladder. Its `ladders` setting can't be read here: Adminium 0.4.2's outbox check wants Invoices
+  // required by the whole app for a producer to read one of its settings, and passes over the producer's part (the
+  // tables' rules don't). So an invoice's own `ladder` picks nothing yet.
+  due: { date: "due_on", days: STANDARD_LADDER[index]!, at: "09:00" },
+  supersede: "rungs",
+  dropWhen: [
+    { column: "balance", lte: 0, reason: "paid" },
+    { column: "status", eq: "void", reason: "void" },
+  ],
+  ...each("id", BILLED),
+});
+const FEE_PRODUCERS = [
+  { module: "fees", kind: "invoice-sent", link: col("invoice"), ...SENT, ...each("id", BILLED) },
+  rung(0),
+  rung(1),
+  rung(2),
+  { module: "fees", kind: "payment-receipt", link: col("payment"), ...onCreate("fee_invoice_payments"), ...each("document_id", BILLED) },
+] as const;
+
 /** Every producer the school's mails need (LA44 switches the ones on deletable tables on; `PRODUCERS` is what ships). */
 export const ALL_PRODUCERS = [
+  ...FEE_PRODUCERS,
   // Buying.
   { kind: "enrolled", link: col("enrolment"), ...onCreate("enrolments", { column: "way", in: ["free", "paid", "parts", "bundle", "membership", "credit", "seat"] }) },
   { kind: "withdrawal_received", link: col("withdrawal"), ...onCreate("withdrawals") },
@@ -278,7 +321,20 @@ export const MAIL_WAITS = {} as const;
 export function outbox() {
   return {
     table: "outbox",
-    columns: { kind: "kind", status: "status", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", error: "error", repeatKey: "repeat_key" },
+    columns: {
+      kind: "kind",
+      status: "status",
+      to: "to_address",
+      language: "language",
+      due: "due_at",
+      sentAt: "sent_at",
+      error: "error",
+      repeatKey: "repeat_key",
+      skipReason: "skip_reason",
+      subjectOverride: "subject_override",
+      bodyOverride: "body_override",
+      approvedBy: "approved_by",
+    },
     links: Object.fromEntries(Object.entries(MAIL_LINKS).map(([name, [column]]) => [name, column])),
     recipient: { via: "person_id", table: "people", email: "email", name: "name", language: "language", bounced: "bounced_at" },
     settings: { table: "settings", name: "school_name", phone: "phone", replyTo: "email" },

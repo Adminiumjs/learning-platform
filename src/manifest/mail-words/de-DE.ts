@@ -277,4 +277,38 @@ export const DE_DE: MailWords = {
     heading: "{COURSE} wurde geprüft",
     body: "Die Schule hat {COURSE} angesehen. Öffnen Sie ihn, um zu sehen, ob er veröffentlicht ist oder zur Überarbeitung bei Ihnen liegt.",
   },
+  "invoice-sent": {
+    subject: "Rechnung {NO} von {SCHOOL}",
+    preview: "{TOTAL}, fällig bis {DUE}.",
+    heading: "Ihre Rechnung {NO}",
+    body: "Hier ist Rechnung {NO} über {TOTAL}, fällig bis {DUE}.",
+    button: "Online bezahlen",
+  },
+  "invoice-rung-1": {
+    subject: "Erinnerung: Rechnung {NO}",
+    preview: "{BALANCE} sind noch offen.",
+    heading: "Eine Erinnerung zu Rechnung {NO}",
+    body: "Rechnung {NO} war am {DUE} fällig, {BALANCE} sind noch offen. Wenn Sie schon bezahlt haben, danke: Dann ignorieren Sie diese E-Mail bitte.",
+    button: "Online bezahlen",
+  },
+  "invoice-rung-2": {
+    subject: "Rechnung {NO} ist überfällig",
+    preview: "{BALANCE} sind noch offen.",
+    heading: "Rechnung {NO} ist überfällig",
+    body: "Rechnung {NO} war am {DUE} fällig. {BALANCE} sind noch offen. Bitte bezahlen Sie sie, oder antworten Sie auf diese E-Mail, wenn etwas nicht stimmt.",
+    button: "Online bezahlen",
+  },
+  "invoice-rung-3": {
+    subject: "Letzte Erinnerung: Rechnung {NO}",
+    preview: "{BALANCE} sind noch offen.",
+    heading: "Letzte Erinnerung zu Rechnung {NO}",
+    body: "Rechnung {NO} war am {DUE} fällig, {BALANCE} sind noch offen. Bitte bezahlen Sie jetzt, oder antworten Sie auf diese E-Mail, um mit uns zu sprechen.",
+    button: "Online bezahlen",
+  },
+  "payment-receipt": {
+    subject: "Zahlung erhalten: {AMOUNT}",
+    preview: "Für Rechnung {NO}. Vielen Dank.",
+    heading: "Vielen Dank für Ihre Zahlung",
+    body: "Wir haben am {DAY} {AMOUNT} für Rechnung {NO} erhalten.",
+  },
 };

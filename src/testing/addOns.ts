@@ -13,6 +13,7 @@ import type { PackedAddOn } from "./staffInstall.ts";
 
 export const FORMS_ADD_ON = process.env["FORMS_ADD_ON"] ?? join(homedir(), "Work", "projects", "add-ons", "packages", "forms");
 export const EARNINGS_ADD_ON = process.env["EARNINGS_ADD_ON"] ?? join(homedir(), "Work", "projects", "add-ons", "packages", "earnings");
+export const INVOICES_ADD_ON = process.env["INVOICES_ADD_ON"] ?? join(homedir(), "Work", "projects", "add-ons", "packages", "invoices");
 
 /** Why an add-on can't be packed from `root` here, or null. */
 function addOnMissing(name: string, root: string, variable: string): string | null {
@@ -24,6 +25,8 @@ function addOnMissing(name: string, root: string, variable: string): string | nu
 export const formsMissing = (): string | null => addOnMissing("Forms", FORMS_ADD_ON, "FORMS_ADD_ON");
 /** Why the Earnings add-on can't be packed here, or null. */
 export const earningsMissing = (): string | null => addOnMissing("Earnings", EARNINGS_ADD_ON, "EARNINGS_ADD_ON");
+/** Why the Invoices add-on can't be packed here, or null. */
+export const invoicesMissing = (): string | null => addOnMissing("Invoices", INVOICES_ADD_ON, "INVOICES_ADD_ON");
 
 export function packAddOn(root: string): PackedAddOn {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as Record<string, unknown> & { name: string; version: string; files: string[] };

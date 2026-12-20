@@ -5,10 +5,16 @@
 -- by hand: change the manifest and regenerate. src/data/sample-drift.test.ts
 -- fails when this file and the manifest disagree.
 
+DROP TABLE IF EXISTS learning_platform_fee_credit_notes CASCADE;
+DROP TABLE IF EXISTS learning_platform_fee_invoice_lines CASCADE;
+DROP TABLE IF EXISTS learning_platform_fee_quote_lines CASCADE;
 DROP TABLE IF EXISTS learning_platform_lesson_months CASCADE;
 DROP TABLE IF EXISTS learning_platform_course_months CASCADE;
 DROP TABLE IF EXISTS learning_platform_plan_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_outbox CASCADE;
+DROP TABLE IF EXISTS learning_platform_fee_invoice_payments CASCADE;
+DROP TABLE IF EXISTS learning_platform_fee_invoices CASCADE;
+DROP TABLE IF EXISTS learning_platform_fee_quotes CASCADE;
 DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
 DROP TABLE IF EXISTS learning_platform_withdrawals CASCADE;
 DROP TABLE IF EXISTS learning_platform_money_events CASCADE;
@@ -1102,9 +1108,87 @@ CREATE TABLE learning_platform_referrals (
   "payable_at" TIMESTAMPTZ
 );
 
+CREATE TABLE learning_platform_fee_quotes (
+  id SERIAL PRIMARY KEY,
+  "number_seq" INTEGER,
+  "number" VARCHAR(24) UNIQUE,
+  "status" TEXT NOT NULL DEFAULT 'draft' CHECK ("status" IN ('draft', 'sent', 'accepted', 'declined', 'withdrawn')),
+  "valid_until" DATE,
+  "currency" VARCHAR(3),
+  "tax_name" VARCHAR(40),
+  "tax_rate" NUMERIC(18, 3),
+  "subtotal" NUMERIC(18, currency),
+  "tax" NUMERIC(18, currency),
+  "total" NUMERIC(18, currency),
+  "sent_at" TIMESTAMPTZ,
+  "decided_at" TIMESTAMPTZ,
+  "withdraw_reason" VARCHAR(500)
+);
+
+CREATE TABLE learning_platform_fee_invoices (
+  id SERIAL PRIMARY KEY,
+  "number_seq" INTEGER,
+  "number" VARCHAR(24) UNIQUE,
+  "status" TEXT NOT NULL DEFAULT 'draft' CHECK ("status" IN ('draft', 'sent', 'void')),
+  "issued_on" DATE,
+  "terms" TEXT CHECK ("terms" IN ('net7', 'net14', 'net30', 'on-receipt')),
+  "due_on" DATE,
+  "currency" VARCHAR(3),
+  "tax_name" VARCHAR(40),
+  "tax_rate" NUMERIC(18, 3),
+  "buyer_tax_id" VARCHAR(32),
+  "tax_note" TEXT CHECK ("tax_note" IN ('reverse-charge', 'exempt')),
+  "tax_note_text" VARCHAR(300),
+  "lines_tax" NUMERIC(18, currency),
+  "subtotal" NUMERIC(18, currency),
+  "tax" NUMERIC(18, currency),
+  "total" NUMERIC(18, currency),
+  "paid" NUMERIC(18, currency),
+  "balance" NUMERIC(18, currency),
+  "refunded" NUMERIC(18, currency),
+  "credited" NUMERIC(18, currency),
+  "creditable" NUMERIC(18, currency),
+  "ladder" TEXT CHECK ("ladder" IN ('gentle', 'standard', 'firm')),
+  "sent_at" TIMESTAMPTZ,
+  "void_reason" VARCHAR(500),
+  "voided_at" TIMESTAMPTZ,
+  "voided_by" VARCHAR(120),
+  "from_quote_id" INTEGER REFERENCES learning_platform_fee_quotes (id),
+  "share_pct" NUMERIC(18, 2),
+  "buyer_id" INTEGER REFERENCES learning_platform_people (id),
+  "student_id" INTEGER REFERENCES learning_platform_people (id),
+  "class_id" INTEGER REFERENCES learning_platform_classes (id),
+  "course_id" INTEGER REFERENCES learning_platform_courses (id),
+  "term_id" INTEGER REFERENCES learning_platform_terms (id)
+);
+
+CREATE TABLE learning_platform_fee_invoice_payments (
+  id SERIAL PRIMARY KEY,
+  "document_id" INTEGER NOT NULL REFERENCES learning_platform_fee_invoices (id),
+  "number_seq" INTEGER,
+  "number" VARCHAR(24) UNIQUE,
+  "amount" NUMERIC(18, currency) NOT NULL,
+  "refunded_amount" NUMERIC(18, currency) NOT NULL DEFAULT 0,
+  "net_amount" NUMERIC(18, currency),
+  "currency" VARCHAR(3),
+  "method" TEXT NOT NULL DEFAULT 'bank-transfer' CHECK ("method" IN ('bank-transfer', 'card', 'cheque', 'cash', 'other', 'online')),
+  "method_note" VARCHAR(120),
+  "payment_ref" VARCHAR(64) UNIQUE,
+  "provider" VARCHAR(40),
+  "approval_code" VARCHAR(12),
+  "card_last4" VARCHAR(4),
+  "paid_on" DATE NOT NULL,
+  "recorded_by" VARCHAR(120),
+  "recorded_at" TIMESTAMPTZ,
+  "voided" BOOLEAN NOT NULL DEFAULT FALSE,
+  "void_reason" VARCHAR(500),
+  "voided_by" VARCHAR(120),
+  "voided_at" TIMESTAMPTZ
+);
+
 CREATE TABLE learning_platform_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed', 'invoice-sent', 'invoice-rung-1', 'invoice-rung-2', 'invoice-rung-3', 'payment-receipt')),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
@@ -1130,10 +1214,16 @@ CREATE TABLE learning_platform_outbox (
   "assignment_id" INTEGER REFERENCES learning_platform_assignments (id),
   "peer_review_id" INTEGER REFERENCES learning_platform_peer_reviews (id),
   "report_id" INTEGER REFERENCES learning_platform_reports (id),
+  "invoice_id" INTEGER REFERENCES learning_platform_fee_invoices (id),
+  "payment_id" INTEGER REFERENCES learning_platform_fee_invoice_payments (id),
   "to_address" VARCHAR(254),
   "language" VARCHAR(16),
   "status" TEXT NOT NULL DEFAULT 'queued' CHECK ("status" IN ('queued', 'held', 'sent', 'failed', 'skipped')),
   "error" VARCHAR(300),
+  "skip_reason" VARCHAR(40),
+  "subject_override" VARCHAR(300),
+  "body_override" TEXT,
+  "approved_by" VARCHAR(120),
   "due_at" TIMESTAMPTZ,
   "sent_at" TIMESTAMPTZ,
   "repeat_key" VARCHAR(64),
@@ -1170,6 +1260,54 @@ CREATE TABLE learning_platform_lesson_months (
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "month" DATE NOT NULL,
   "course_month_id" INTEGER REFERENCES learning_platform_course_months (id)
+);
+
+CREATE TABLE learning_platform_fee_quote_lines (
+  id SERIAL PRIMARY KEY,
+  "document_id" INTEGER NOT NULL REFERENCES learning_platform_fee_quotes (id),
+  "position" INTEGER NOT NULL DEFAULT 0,
+  "description" VARCHAR(500),
+  "qty" NUMERIC(18, 3) NOT NULL DEFAULT 1,
+  "rate" NUMERIC(18, currency),
+  "discount_kind" TEXT NOT NULL DEFAULT 'amount' CHECK ("discount_kind" IN ('amount', 'percent')),
+  "discount" NUMERIC(18, 3),
+  "currency" VARCHAR(3),
+  "amount" NUMERIC(18, currency)
+);
+
+CREATE TABLE learning_platform_fee_invoice_lines (
+  id SERIAL PRIMARY KEY,
+  "document_id" INTEGER NOT NULL REFERENCES learning_platform_fee_invoices (id),
+  "position" INTEGER NOT NULL DEFAULT 0,
+  "description" VARCHAR(500),
+  "qty" NUMERIC(18, 3) NOT NULL DEFAULT 1,
+  "rate" NUMERIC(18, currency),
+  "discount_kind" TEXT NOT NULL DEFAULT 'amount' CHECK ("discount_kind" IN ('amount', 'percent')),
+  "discount" NUMERIC(18, 3),
+  "currency" VARCHAR(3),
+  "quote_id" INTEGER REFERENCES learning_platform_fee_quotes (id),
+  "share_pct" NUMERIC(18, 2),
+  "tax_rate" NUMERIC(18, 3),
+  "exempt_reason" VARCHAR(200),
+  "amount" NUMERIC(18, currency),
+  "tax" NUMERIC(18, currency)
+);
+
+CREATE TABLE learning_platform_fee_credit_notes (
+  id SERIAL PRIMARY KEY,
+  "document_id" INTEGER NOT NULL REFERENCES learning_platform_fee_invoices (id),
+  "number_seq" INTEGER,
+  "number" VARCHAR(24) UNIQUE,
+  "status" TEXT NOT NULL DEFAULT 'issued' CHECK ("status" IN ('issued')),
+  "issued_on" DATE,
+  "amount" NUMERIC(18, currency) NOT NULL,
+  "currency" VARCHAR(3),
+  "invoice_number" VARCHAR(24),
+  "reason" VARCHAR(300),
+  "payment_id" INTEGER REFERENCES learning_platform_fee_invoice_payments (id),
+  "refund_ref" VARCHAR(80) UNIQUE,
+  "recorded_by" VARCHAR(120),
+  "recorded_at" TIMESTAMPTZ
 );
 
 CREATE INDEX idx_guardian_links_guardian_id ON learning_platform_guardian_links ("guardian_id");
@@ -1338,6 +1476,13 @@ CREATE INDEX idx_withdrawals_person_id ON learning_platform_withdrawals ("person
 CREATE INDEX idx_referrals_affiliate_id ON learning_platform_referrals ("affiliate_id");
 CREATE INDEX idx_referrals_person_id ON learning_platform_referrals ("person_id");
 CREATE INDEX idx_referrals_purchase_id ON learning_platform_referrals ("purchase_id");
+CREATE INDEX idx_fee_invoices_from_quote_id ON learning_platform_fee_invoices ("from_quote_id");
+CREATE INDEX idx_fee_invoices_buyer_id ON learning_platform_fee_invoices ("buyer_id");
+CREATE INDEX idx_fee_invoices_student_id ON learning_platform_fee_invoices ("student_id");
+CREATE INDEX idx_fee_invoices_class_id ON learning_platform_fee_invoices ("class_id");
+CREATE INDEX idx_fee_invoices_course_id ON learning_platform_fee_invoices ("course_id");
+CREATE INDEX idx_fee_invoices_term_id ON learning_platform_fee_invoices ("term_id");
+CREATE INDEX idx_fee_invoice_payments_document_id ON learning_platform_fee_invoice_payments ("document_id");
 CREATE INDEX idx_outbox_person_id ON learning_platform_outbox ("person_id");
 CREATE INDEX idx_outbox_course_id ON learning_platform_outbox ("course_id");
 CREATE INDEX idx_outbox_purchase_id ON learning_platform_outbox ("purchase_id");
@@ -1363,6 +1508,8 @@ CREATE INDEX idx_outbox_class_id ON learning_platform_outbox ("class_id");
 CREATE INDEX idx_outbox_assignment_id ON learning_platform_outbox ("assignment_id");
 CREATE INDEX idx_outbox_peer_review_id ON learning_platform_outbox ("peer_review_id");
 CREATE INDEX idx_outbox_report_id ON learning_platform_outbox ("report_id");
+CREATE INDEX idx_outbox_invoice_id ON learning_platform_outbox ("invoice_id");
+CREATE INDEX idx_outbox_payment_id ON learning_platform_outbox ("payment_id");
 CREATE INDEX idx_plan_courses_plan_id ON learning_platform_plan_courses ("plan_id");
 CREATE INDEX idx_plan_courses_course_id ON learning_platform_plan_courses ("course_id");
 CREATE INDEX idx_course_months_person_id ON learning_platform_course_months ("person_id");
@@ -1373,3 +1520,8 @@ CREATE INDEX idx_lesson_months_progress_id ON learning_platform_lesson_months ("
 CREATE INDEX idx_lesson_months_person_id ON learning_platform_lesson_months ("person_id");
 CREATE INDEX idx_lesson_months_course_id ON learning_platform_lesson_months ("course_id");
 CREATE INDEX idx_lesson_months_course_month_id ON learning_platform_lesson_months ("course_month_id");
+CREATE INDEX idx_fee_quote_lines_document_id ON learning_platform_fee_quote_lines ("document_id");
+CREATE INDEX idx_fee_invoice_lines_document_id ON learning_platform_fee_invoice_lines ("document_id");
+CREATE INDEX idx_fee_invoice_lines_quote_id ON learning_platform_fee_invoice_lines ("quote_id");
+CREATE INDEX idx_fee_credit_notes_document_id ON learning_platform_fee_credit_notes ("document_id");
+CREATE INDEX idx_fee_credit_notes_payment_id ON learning_platform_fee_credit_notes ("payment_id");

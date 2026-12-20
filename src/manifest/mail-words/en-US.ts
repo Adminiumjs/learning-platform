@@ -289,6 +289,40 @@ export const EN_US = {
     heading: "{COURSE} was reviewed",
     body: "The school looked at {COURSE}. Open it to see whether it is published or back with you for changes.",
   },
+  "invoice-sent": {
+    subject: "Invoice {NO} from {SCHOOL}",
+    preview: "{TOTAL}, due by {DUE}.",
+    heading: "Your invoice {NO}",
+    body: "Here is invoice {NO} for {TOTAL}, due by {DUE}.",
+    button: "Pay online",
+  },
+  "invoice-rung-1": {
+    subject: "A reminder: invoice {NO}",
+    preview: "{BALANCE} is still open.",
+    heading: "A reminder about invoice {NO}",
+    body: "Invoice {NO} was due on {DUE}, and {BALANCE} is still open. If you have paid already, thank you: please ignore this e-mail.",
+    button: "Pay online",
+  },
+  "invoice-rung-2": {
+    subject: "Invoice {NO} is overdue",
+    preview: "{BALANCE} is still open.",
+    heading: "Invoice {NO} is overdue",
+    body: "Invoice {NO} was due on {DUE}. {BALANCE} is still open. Please pay it, or reply to this e-mail if something is wrong.",
+    button: "Pay online",
+  },
+  "invoice-rung-3": {
+    subject: "Last reminder: invoice {NO}",
+    preview: "{BALANCE} is still open.",
+    heading: "Last reminder about invoice {NO}",
+    body: "Invoice {NO} was due on {DUE}, and {BALANCE} is still open. Please pay it now, or reply to this e-mail to talk to us.",
+    button: "Pay online",
+  },
+  "payment-receipt": {
+    subject: "Payment received: {AMOUNT}",
+    preview: "For invoice {NO}. Thank you.",
+    heading: "Thank you for your payment",
+    body: "We received {AMOUNT} for invoice {NO} on {DAY}.",
+  },
 };
 
 export type MailWords = typeof EN_US;

@@ -164,7 +164,7 @@ const OFFICE_WRITES = [
   "conversation_messages",
   "announcements",
 ];
-const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "referrals", "affiliates", "membership_plans", "plan_courses"];
+const FINANCE_WRITES = ["purchases", "payments", "withdrawals", "referrals", "affiliates", "membership_plans", "plan_courses", "fee_invoices", "fee_invoice_lines", "fee_invoice_payments", "fee_credit_notes"];
 /**
  * A membership and its periods are Adminium's (`memberships.ts`): staff write
  * a note on a member and nothing else of either table, and do the front
@@ -182,7 +182,7 @@ export const MEMBER_LIMITS = { memberships: { writable: ["staff_note"] } };
 export const HOLDS_ENROL = "holds:@:enrol";
 const MEMBER_WORK = ["memberships:@:manage", ...grant("memberships", "update")];
 /** Nobody deletes the money, the outbox or a certificate: they are voided, ended or revoked. */
-const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans"]);
+const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans", "fee_invoices", "fee_invoice_payments", "fee_credit_notes"]);
 const writes = (tables: string[]) => tables.flatMap((t) => grant(t, "create", "update", ...(NEVER_DELETED.has(t) ? [] : ["delete"])));
 
 /** The students' contact details a role works with: the office and finance write to people; teachers read names only. */

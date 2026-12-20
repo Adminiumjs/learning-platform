@@ -9,4 +9,6 @@ export const MODULES = [
   { id: "creator", label: l("Courses sold one by one"), default: "on" },
   { id: "academy", label: l("Programmes with teachers"), default: "off" },
   { id: "school", label: l("Years, classes and an office"), default: "off" },
+  // The school's invoices and credit notes (O5), on the Invoices add-on's shape: there while Invoices is.
+  { id: "fees", label: l("Fees and invoices"), default: "on", feature: "fees" },
 ];

@@ -277,4 +277,38 @@ export const FR_FR: MailWords = {
     heading: "{COURSE} a été examiné",
     body: "L’établissement a regardé {COURSE}. Ouvrez-le pour voir s’il est publié ou s’il vous revient pour des modifications.",
   },
+  "invoice-sent": {
+    subject: "Facture {NO} de {SCHOOL}",
+    preview: "{TOTAL}, à régler avant le {DUE}.",
+    heading: "Votre facture {NO}",
+    body: "Voici la facture {NO} de {TOTAL}, à régler avant le {DUE}.",
+    button: "Payer en ligne",
+  },
+  "invoice-rung-1": {
+    subject: "Rappel : facture {NO}",
+    preview: "{BALANCE} restent à régler.",
+    heading: "Un rappel pour la facture {NO}",
+    body: "La facture {NO} était due le {DUE}, et {BALANCE} restent à régler. Si vous avez déjà payé, merci : ignorez cet e-mail.",
+    button: "Payer en ligne",
+  },
+  "invoice-rung-2": {
+    subject: "La facture {NO} est en retard",
+    preview: "{BALANCE} restent à régler.",
+    heading: "La facture {NO} est en retard",
+    body: "La facture {NO} était due le {DUE}. {BALANCE} restent à régler. Merci de la payer, ou de répondre à cet e-mail si quelque chose ne va pas.",
+    button: "Payer en ligne",
+  },
+  "invoice-rung-3": {
+    subject: "Dernier rappel : facture {NO}",
+    preview: "{BALANCE} restent à régler.",
+    heading: "Dernier rappel pour la facture {NO}",
+    body: "La facture {NO} était due le {DUE}, et {BALANCE} restent à régler. Merci de payer maintenant, ou de répondre à cet e-mail pour nous en parler.",
+    button: "Payer en ligne",
+  },
+  "payment-receipt": {
+    subject: "Paiement reçu : {AMOUNT}",
+    preview: "Pour la facture {NO}. Merci.",
+    heading: "Merci pour votre paiement",
+    body: "Nous avons reçu {AMOUNT} pour la facture {NO} le {DAY}.",
+  },
 };

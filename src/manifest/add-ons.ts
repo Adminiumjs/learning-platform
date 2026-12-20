@@ -6,8 +6,8 @@
  *   Forms & surveys   quiz questions (LA4, CR-FORMS-1), application forms and
  *                     course reviews (plan 91's moderated reviews).
  *   Invoices          fees and company-seat invoices, credit notes on a refund
- *                     (CR-INV-1); linked in a later slice, on its `invoice@1`
- *                     shape.
+ *                     (CR-INV-1, CR-INV-2): the Fees part's tables are built
+ *                     on its `invoice@3` shape (`tables/fees.ts`).
  *   Earnings          the ledger for instructors and affiliates (Q23 A, D48):
  *                     each payment posts its sale, each money event its
  *                     refund or dispute; staff and affiliates link to their
@@ -27,6 +27,7 @@ export const OFFERS_RANGE = "^1.0.49";
 export const EARNINGS_RANGE = "^1.0.51";
 
 export const QUIZZES = "quizzes";
+export const FEES = "fees";
 export const APPLICATIONS = "applications";
 /** The postings into the Earnings ledger: live only while Earnings is here. */
 export const EARNINGS = "earnings";
@@ -42,5 +43,6 @@ export const ADD_ONS = {
     { id: QUIZZES, label: l("Quizzes"), requires: ["forms"] },
     { id: APPLICATIONS, label: l("Applications"), requires: ["forms"] },
     { id: EARNINGS, label: l("Shares and payouts"), requires: ["earnings"] },
+    { id: FEES, label: l("Fees and invoices"), requires: ["invoices"] },
   ],
 };

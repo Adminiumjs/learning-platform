@@ -1,20 +1,22 @@
 /**
  * O5 Fees (the school; finance and the head; comp P5 O5, `designs/plan-92/build/p5.mjs:72–80`). A class's term
  * invoices, an outside payment recorded against one, the pause-access switch (D38), a credit note on a refund
- * (CR-INV-1) and a B2B invoice with reverse charge (CR-INV-2). Invoices are the Invoices add-on's: on the sample they
- * are the comps' (`extra.invoices`); on live the screen waits, and says so. The payment itself is a `payments` row,
- * the office's and finance's own. Map: `workplan/92-t16/12-o5.md`.
+ * (CR-INV-1) and a B2B invoice with reverse charge (CR-INV-2). On the sample they are the comps' (`extra.invoices`),
+ * the payment a `payments` row. On live they are the Fees part's tables on the Invoices add-on's `invoice@3` shape
+ * (`staff/fees.ts`): the sent invoices and the credit notes, and a payment recorded as a row of the invoice's payments,
+ * which lowers its balance; without Invoices the part is off and the screen says so. Map: `workplan/92-t16/12-o5.md`.
  */
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Check } from "../../components/ui.tsx";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
-import { Btn, Card, Chip, Dialog, Field, Note, NotYet, Table } from "../../staff/parts.tsx";
+import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
 import type { SampleExtra, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
+import { filePayment, loadFees, type FeesBlock } from "../../staff/fees.ts";
 
 type Invoice = SampleExtra["invoices"][number];
 export type Way = "bank" | "cash" | "other";
@@ -35,6 +37,13 @@ export const totals = (list: Invoice[]) => ({ n: list.length, amount: Math.round
 export async function recordPayment(port: StaffPort, inv: Invoice, way: Way, on: string, t: T): Promise<void> {
   if (inv.state === "paid") throw new Error(t("o5.alreadyPaid", { no: inv.no }));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > port.today()) throw new Error(t("o6.payDay"));
+  // Live: the invoice's own payments (the Invoices shape); the balance falls as it is written.
+  const key = (inv as Invoice & { key?: string }).key;
+  if (port.source !== "sample" && key !== undefined) {
+    await filePayment(port, key, inv.amount, way, on);
+    Object.assign(inv, { state: "paid", paid: on, way: t("o5.recordedWay", { way: t(WAY_KEY[way]).toLowerCase() }), recordedBy: port.me().id });
+    return;
+  }
   const invoices = port.extra?.invoices;
   if (invoices === undefined) throw new Error(t("o5.addOn"));
   await port.create("payments", { amount: inv.amount, currency: port.currency(), method: way, paid_at: `${on}T12:00:00.000Z` });
@@ -47,8 +56,28 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   const [, setTick] = useState(0);
   const [recording, setRecording] = useState<string | null>(startRecord);
   const [more, setMore] = useState(false);
-  const extra = port.extra;
+  // The sample's block at once; the Fees tables on live (null while the Fees part is off), read again after a write.
+  const [live, setLive] = useState<FeesBlock | null | undefined>(port.source === "sample" ? null : undefined);
+  const [reads, setReads] = useState(0);
+  useEffect(() => {
+    if (port.source === "sample") return;
+    let gone = false;
+    loadFees(port).then(
+      (block) => !gone && setLive(block),
+      () => !gone && setLive(null),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [port, reads]);
+  const extra = port.source === "sample" ? port.extra : live === undefined ? undefined : live === null ? null : ({ ...port.extra, ...live } as NonNullable<typeof port.extra>);
   const title = t("staffnav.fees");
+  if (extra === undefined)
+    return (
+      <Page title={title}>
+        <Loading />
+      </Page>
+    );
   if (extra === null)
     return (
       <Page title={title}>
@@ -61,7 +90,8 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   const zone = port.zone();
   const money = (n: number) => <span className="m">{fmtMoney(n, port.currency())}</span>;
   const me = port.me();
-  const canRecord = me.can("payments", "create");
+  // On live a payment is a row of the invoice's payments (the Invoices shape); on the sample a `payments` row.
+  const canRecord = port.source === "sample" ? me.can("payments", "create") : me.can("fee_invoice_payments", "create");
   const groups = feeGroups(extra.invoices);
   const term = groups[0]?.what.split(" · ")[1]?.replace(/ fee$/, "") ?? "";
   const picker = <Picker label={t("o8.term")} value="t" options={[{ key: "t", label: `2026/27 · ${term}` }]} onPick={() => undefined} />;
@@ -157,7 +187,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
         </div>
         {side}
       </div>
-      {inv !== undefined ? <RecordDialog port={port} inv={inv} onClose={() => setRecording(null)} onDone={() => setTick((n) => n + 1)} /> : null}
+      {inv !== undefined ? <RecordDialog port={port} inv={inv} onClose={() => setRecording(null)} onDone={() => (port.source === "sample" ? setTick((n) => n + 1) : setReads((n) => n + 1))} /> : null}
     </Page>
   );
 }

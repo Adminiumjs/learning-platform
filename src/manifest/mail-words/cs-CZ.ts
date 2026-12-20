@@ -277,4 +277,38 @@ export const CS_CZ: MailWords = {
     heading: "Kurz {COURSE} byl posouzen",
     body: "Škola si prohlédla kurz {COURSE}. Otevřete ho a uvidíte, zda je zveřejněn, nebo vrácen k úpravám.",
   },
+  "invoice-sent": {
+    subject: "Faktura {NO} od {SCHOOL}",
+    preview: "{TOTAL}, splatná do {DUE}.",
+    heading: "Vaše faktura {NO}",
+    body: "Posíláme fakturu {NO} na {TOTAL}, splatnou do {DUE}.",
+    button: "Zaplatit online",
+  },
+  "invoice-rung-1": {
+    subject: "Připomínka: faktura {NO}",
+    preview: "Zbývá uhradit {BALANCE}.",
+    heading: "Připomínka faktury {NO}",
+    body: "Faktura {NO} byla splatná {DUE} a zbývá uhradit {BALANCE}. Pokud jste již zaplatili, děkujeme: tento e-mail prosím ignorujte.",
+    button: "Zaplatit online",
+  },
+  "invoice-rung-2": {
+    subject: "Faktura {NO} je po splatnosti",
+    preview: "Zbývá uhradit {BALANCE}.",
+    heading: "Faktura {NO} je po splatnosti",
+    body: "Faktura {NO} byla splatná {DUE}. Zbývá uhradit {BALANCE}. Prosíme o úhradu, nebo odpovězte na tento e-mail, pokud něco nesedí.",
+    button: "Zaplatit online",
+  },
+  "invoice-rung-3": {
+    subject: "Poslední připomínka: faktura {NO}",
+    preview: "Zbývá uhradit {BALANCE}.",
+    heading: "Poslední připomínka faktury {NO}",
+    body: "Faktura {NO} byla splatná {DUE} a zbývá uhradit {BALANCE}. Prosíme o úhradu nyní, nebo nám odpovězte na tento e-mail.",
+    button: "Zaplatit online",
+  },
+  "payment-receipt": {
+    subject: "Platba přijata: {AMOUNT}",
+    preview: "Za fakturu {NO}. Děkujeme.",
+    heading: "Děkujeme za platbu",
+    body: "Dne {DAY} jsme přijali {AMOUNT} za fakturu {NO}.",
+  },
 };
