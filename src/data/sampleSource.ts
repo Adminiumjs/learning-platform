@@ -596,6 +596,10 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       if (i >= 0) invitedNow.splice(i, 1);
       else removedNow.add(holderId);
     },
+    saveTax: async (d) => {
+      const aff = (rows["affiliates"] ?? []).find((a) => a["person_id"] === signedIn());
+      if (aff !== undefined) Object.assign(aff, { tax_name: d.name, tax_country: d.country, tax_id: d.id, tax_address: d.address, tax_business: d.business, tax_data_at: new Date(moment()).toISOString() });
+    },
     referrals: async (): Promise<ReferralsView | null> => {
       const who = signedIn();
       const aff = (rows["affiliates"] ?? []).find((a) => a["person_id"] === who && a["state"] === "active");

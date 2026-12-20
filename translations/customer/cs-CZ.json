@@ -975,5 +975,15 @@
   "money.pausedNow": "Přístup je pozastaven, dokud to nebude zaplaceno. Pokrok zůstává.",
   "money.pausesOn": "Pokud to nebude zaplaceno do {day}, přístup se pozastaví.",
   "money.creditNote": "Dobropis {no}: {amount}",
-  "legal.consentFailed": "Odkaz se nepodařilo zaznamenat. Můžete se přesto rozhlédnout."
+  "legal.consentFailed": "Odkaz se nepodařilo zaznamenat. Můžete se přesto rozhlédnout.",
+  "ref.taxTitle": "Daňové údaje",
+  "ref.taxWhy": "Potřebujeme je před první výplatou. Vidí je jen finanční oddělení školy.",
+  "ref.taxName": "Jméno na faktuře (vy nebo vaše firma)",
+  "ref.taxCountry": "Země, kde platíte daně (dvě písmena, např. CZ)",
+  "ref.taxId": "Daňové číslo",
+  "ref.taxAddress": "Adresa",
+  "ref.taxBusiness": "Fakturuji jako firma (plátce DPH)",
+  "ref.taxSave": "Uložit daňové údaje",
+  "ref.taxSaved": "Daňové údaje uloženy.",
+  "ref.changeTax": "Změnit daňové údaje"
 }

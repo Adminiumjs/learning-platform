@@ -3,11 +3,13 @@
  * who bought), and what is needed before the first payout.
  *
  * Served (`affiliates`, `referrals`, and with Earnings the affiliate's own
- * lines through their row, LA54, with each one's amount and payable day). Tax
- * details wait on the affiliate's tax form (`affiliate-tax`).
+ * lines through their row, LA54, with each one's amount and payable day), and
+ * their tax details on their own row (D58), asked before the first payout.
  */
+import { useState } from "react";
+
 import { Btn, Chip, Field, Mono, Note } from "../../../components/ui.tsx";
-import type { ReferralsView } from "../../../data/port.ts";
+import type { ReferralsView, TaxDetails } from "../../../data/port.ts";
 import { dayOf, money, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 
@@ -19,9 +21,49 @@ export interface ReferralsProps {
   canTax: boolean;
   onCopy: () => void;
   onTax: () => void;
+  /** The form is open (after "Add tax details"), and its save. */
+  taxOpen?: boolean;
+  sending?: boolean;
+  onSaveTax?: (details: TaxDetails) => void;
 }
 
-export default function Referrals({ zone, currency, name, view, canTax, onCopy, onTax }: ReferralsProps) {
+/** D58: who is paid, where they pay tax, their number and address; nothing is paid out before them. */
+export function TaxForm({ given, sending, onSave }: { given: TaxDetails | undefined; sending: boolean; onSave: (details: TaxDetails) => void }) {
+  const { t } = useI18n();
+  const [d, setD] = useState<TaxDetails>(given ?? { name: "", country: "", id: "", address: "", business: false });
+  const ready = d.name.trim() !== "" && /^[A-Za-z]{2}$/.test(d.country.trim()) && d.id.trim() !== "" && d.address.trim() !== "";
+  const field = (key: "name" | "country" | "id" | "address", label: string, more: { maxLength: number; autoComplete?: string }) => (
+    <Field id={`tax-${key}`} label={label}>
+      <input id={`tax-${key}`} className="in" value={d[key]} maxLength={more.maxLength} autoComplete={more.autoComplete} onChange={(e) => setD({ ...d, [key]: e.currentTarget.value })} />
+    </Field>
+  );
+  return (
+    <form
+      className="col"
+      style={{ gap: 10 }}
+      aria-label={t("ref.taxTitle")}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) onSave(d);
+      }}
+    >
+      <p className="tiny">{t("ref.taxWhy")}</p>
+      {field("name", t("ref.taxName"), { maxLength: 140, autoComplete: "name" })}
+      {field("country", t("ref.taxCountry"), { maxLength: 2, autoComplete: "country" })}
+      {field("id", t("ref.taxId"), { maxLength: 40 })}
+      {field("address", t("ref.taxAddress"), { maxLength: 300, autoComplete: "street-address" })}
+      <label className="row" style={{ gap: 8 }}>
+        <input type="checkbox" checked={d.business} onChange={(e) => setD({ ...d, business: e.currentTarget.checked })} />
+        <span>{t("ref.taxBusiness")}</span>
+      </label>
+      <Btn kind="primary" type="submit" disabled={!ready || sending} aria-busy={sending}>
+        {t("ref.taxSave")}
+      </Btn>
+    </form>
+  );
+}
+
+export default function Referrals({ zone, currency, name, view, canTax, onCopy, onTax, taxOpen = false, sending = false, onSaveTax }: ReferralsProps) {
   const { t, locale } = useI18n();
   const day = (iso: string) => dayOf(locale, zonedDay(iso, zone));
   const showAmount = view.lines.some((l) => l.amount !== null);
@@ -87,10 +129,19 @@ export default function Referrals({ zone, currency, name, view, canTax, onCopy, 
       <h2 className="h3" id="rf-payout">
         {t("ref.beforePayout")}
       </h2>
-      {view.taxGiven ? (
-        <Note tone="t-pos" icon="circle-check">
-          {t("ref.taxGiven")}
-        </Note>
+      {taxOpen && onSaveTax !== undefined ? (
+        <TaxForm given={view.tax} sending={sending} onSave={onSaveTax} />
+      ) : view.taxGiven ? (
+        <>
+          <Note tone="t-pos" icon="circle-check">
+            {t("ref.taxGiven")}
+          </Note>
+          {canTax ? (
+            <Btn small className="wide" onClick={onTax}>
+              {t("ref.changeTax")}
+            </Btn>
+          ) : null}
+        </>
       ) : (
         <>
           <Note tone="t-warn" icon="receipt">

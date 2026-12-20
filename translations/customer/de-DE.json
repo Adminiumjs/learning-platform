@@ -975,5 +975,15 @@
   "money.pausedNow": "Der Zugang ist pausiert, bis dies bezahlt ist. Der Fortschritt bleibt erhalten.",
   "money.pausesOn": "Der Zugang wird pausiert, wenn dies nicht bis {day} bezahlt ist.",
   "money.creditNote": "Gutschrift {no}: {amount}",
-  "legal.consentFailed": "Wir konnten den Link nicht vermerken. Sie können sich trotzdem umsehen."
+  "legal.consentFailed": "Wir konnten den Link nicht vermerken. Sie können sich trotzdem umsehen.",
+  "ref.taxTitle": "Steuerangaben",
+  "ref.taxWhy": "Wir brauchen sie vor Ihrer ersten Auszahlung. Nur die Finanzabteilung der Schule sieht sie.",
+  "ref.taxName": "Name auf der Rechnung (Sie oder Ihre Firma)",
+  "ref.taxCountry": "Land, in dem Sie Steuern zahlen (zwei Buchstaben, z. B. DE)",
+  "ref.taxId": "Steuernummer",
+  "ref.taxAddress": "Adresse",
+  "ref.taxBusiness": "Ich rechne als Unternehmen ab (umsatzsteuerpflichtig)",
+  "ref.taxSave": "Steuerangaben speichern",
+  "ref.taxSaved": "Steuerangaben gespeichert.",
+  "ref.changeTax": "Steuerangaben ändern"
 }

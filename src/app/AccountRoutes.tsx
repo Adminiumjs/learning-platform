@@ -264,6 +264,8 @@ export function TeamRoute({ port, school }: { port: LearnerPort; school: School 
 export function ReferralsRoute({ port, school, me }: { port: LearnerPort; school: School; me: Me }) {
   const { t } = useI18n();
   const view = useAsync(() => port.referrals(), [port]);
+  const [taxOpen, setTaxOpen] = useState(false);
+  const [sending, setSending] = useState(false);
   if (view.status === "error") return <CantReach school={school.name} onRetry={view.reload} />;
   if (view.status === "ready" && view.value === null) return <NothingYet icon="link" title={t("ref.title")} text={t("ref.none")} />;
   const v = ready(view);
@@ -274,9 +276,22 @@ export function ReferralsRoute({ port, school, me }: { port: LearnerPort; school
       currency={school.currency}
       name={me.name ?? ""}
       view={v}
-      canTax={false}
+      canTax={partOffered("referrals", "tax", port.source)}
       onCopy={() => void navigator.clipboard?.writeText(v.link).then(() => app.set({ toast: "ref.copied" }), failed)}
-      onTax={() => undefined}
+      onTax={() => setTaxOpen(true)}
+      taxOpen={taxOpen}
+      sending={sending}
+      onSaveTax={(d) => {
+        setSending(true);
+        port
+          .saveTax(d)
+          .then(() => {
+            setTaxOpen(false);
+            view.reload();
+            app.set({ toast: "ref.taxSaved" });
+          }, failed)
+          .finally(() => setSending(false));
+      }}
     />
   );
 }

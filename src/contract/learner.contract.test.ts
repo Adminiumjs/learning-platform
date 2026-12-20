@@ -651,6 +651,24 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 240_000);
       });
 
+      describe("D58: an affiliate's tax details (S23)", () => {
+        it("the affiliate gives them on their own row, Adminium stamps when, finance reads them; nobody else writes them", async () => {
+          const ella = await as("Ella Fischer");
+          expect((await ella.port.referrals())!.taxGiven).toBe(false);
+          await ella.port.saveTax({ name: "Ella Fischer", country: "de", id: "DE123456789", address: "Hauptstraße 1, 10115 Berlin", business: false });
+          const view = (await ella.port.referrals())!;
+          expect([view.taxGiven, view.tax]).toEqual([true, { name: "Ella Fischer", country: "DE", id: "DE123456789", address: "Hauptstraße 1, 10115 Berlin", business: false }]);
+          const finance = await at.port("finance");
+          const row = (await finance.rows("affiliates")).find((a) => a["tax_id"] === "DE123456789")!;
+          expect([row["tax_country"], str(row["tax_data_at"]) !== ""]).toEqual(["DE", true]);
+          // Another learner reaches no affiliate row to write; a country that is no two letters is refused.
+          const rita = await as("Rita Costa");
+          const ref = refFor((await rita.client.config()).refs, "affiliates", "update");
+          if (ref !== null) expect(await refusal(rita.client.update(ref, str(row["id"]), { tax_id: "X" }))).not.toBe("allowed");
+          expect(await refusal(ella.port.saveTax({ name: "Ella", country: "DEU", id: "1", address: "x", business: false }))).not.toBe("allowed");
+        }, 180_000);
+      });
+
       describe("D49: the referral link (S23)", () => {
         it("the link's name is read by its code alone; the click is kept only on Allow; a purchase that names it is the affiliate's", async () => {
           const { createPublicClient } = await import("@adminiumjs/public-client");

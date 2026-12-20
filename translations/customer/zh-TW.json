@@ -975,5 +975,15 @@
   "money.pausedNow": "在付清之前存取已暫停。學習進度會保留。",
   "money.pausesOn": "如未在 {day} 前付清，存取將暫停。",
   "money.creditNote": "折讓單 {no}：{amount}",
-  "legal.consentFailed": "未能記錄該連結。您仍可繼續瀏覽。"
+  "legal.consentFailed": "未能記錄該連結。您仍可繼續瀏覽。",
+  "ref.taxTitle": "稅務資料",
+  "ref.taxWhy": "首次付款前我們需要這些資料。只有學校財務團隊可以看到。",
+  "ref.taxName": "發票上的名稱（您或您的企業）",
+  "ref.taxCountry": "您納稅的國家（兩個字母，如 TW）",
+  "ref.taxId": "稅號",
+  "ref.taxAddress": "地址",
+  "ref.taxBusiness": "我以企業身分開票（已登記營業稅）",
+  "ref.taxSave": "儲存稅務資料",
+  "ref.taxSaved": "稅務資料已儲存。",
+  "ref.changeTax": "變更稅務資料"
 }

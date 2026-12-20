@@ -975,5 +975,15 @@
   "money.pausedNow": "Access is paused until this is paid. Progress is kept.",
   "money.pausesOn": "Access pauses if this isn't paid by {day}.",
   "money.creditNote": "Credit note {no}: {amount}",
-  "legal.consentFailed": "We couldn't note the link. You can still look around."
+  "legal.consentFailed": "We couldn't note the link. You can still look around.",
+  "ref.taxTitle": "Tax details",
+  "ref.taxWhy": "We need these before your first payout. Only the school's finance team sees them.",
+  "ref.taxName": "Name on the invoice (you or your business)",
+  "ref.taxCountry": "Country where you pay tax (two letters, e.g. DE)",
+  "ref.taxId": "Tax number",
+  "ref.taxAddress": "Address",
+  "ref.taxBusiness": "I invoice as a business (VAT registered)",
+  "ref.taxSave": "Save tax details",
+  "ref.taxSaved": "Tax details saved.",
+  "ref.changeTax": "Change tax details"
 }

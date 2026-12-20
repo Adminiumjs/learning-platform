@@ -9,7 +9,6 @@
  *
  * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
  *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
- *   affiliate-tax   the affiliate's tax details form (D58), staff-read;
  */
 export type Door =
   | { group: string; name: string; table: string; method: "GET" | "POST" | "PATCH" }
@@ -118,10 +117,10 @@ export const DOORS: Door[] = [
   G.entry("Weekly summary", "attendance"),
 
   F.entry("Referrals (S23)", "referrals"),
-  F.waits("Tax details", "affiliate-tax"),
+  F.entry("Tax details", "affiliates", "PATCH"),
 ];
 
-export const WAIT_REASONS = ["LA26", "affiliate-tax"];
+export const WAIT_REASONS = ["LA26"];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 

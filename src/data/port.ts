@@ -287,6 +287,8 @@ export interface LearnerPort {
   removeSeat(holderId: string): Promise<void>;
   /** S23 the learner's referral link and lines: with Earnings, each line Earnings wrote for them, with its amount (LA54). */
   referrals(): Promise<ReferralsView | null>;
+  /** S23 the affiliate's tax details (D58), on their own row. */
+  saveTax(details: TaxDetails): Promise<void>;
 
   // ── results (slice 6: S14, S14r, S22) ──
   /** S14: the released marks of each course the learner holds, on its scale. Served (`grades`, their items and categories). */
@@ -611,6 +613,17 @@ export interface ReferralsView {
   /** `title`: the course sold, where the source can say (never who bought). */
   lines: { id: string; on: string; own: boolean; title: string | null; amount: number | null; payableFrom: string | null; why: string | null }[];
   taxGiven: boolean;
+  /** The tax details they gave (D58), to read back and change. */
+  tax?: TaxDetails;
+}
+
+/** An affiliate's tax details (D58), asked before the first payout. */
+export interface TaxDetails {
+  name: string;
+  country: string;
+  id: string;
+  address: string;
+  business: boolean;
 }
 
 export interface CourseGrades {

@@ -80,8 +80,8 @@ INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id",
   (4, '2026-10-10T17:00:00.000Z'::timestamptz, 14, 4, NULL, 'invited', 'guardian', '2026-10-10T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   (5, '2026-09-03T17:00:00.000Z'::timestamptz, 15, 4, NULL, 'ended', 'guardian', '2026-09-03T17:30:00.000Z'::timestamptz, '2026-09-04T11:00:00.000Z'::timestamptz, NULL, NULL, NULL, '2026-09-20T16:00:00.000Z'::timestamptz, NULL, 'student');
 
-INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code", "person_name", "link_name", "state", "rate", "tax_data_at", "payout_note", "payee_id") VALUES
-  (1, '2026-09-15T09:00:00.000Z'::timestamptz, 16, 'AF-EFSCHR2026', NULL, NULL, 'active', 20, NULL, NULL, NULL);
+INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code", "person_name", "link_name", "state", "rate", "tax_name", "tax_country", "tax_id", "tax_address", "tax_business", "tax_data_at", "payout_note", "payee_id") VALUES
+  (1, '2026-09-15T09:00:00.000Z'::timestamptz, 16, 'AF-EFSCHR2026', NULL, NULL, 'active', 20, NULL, NULL, NULL, NULL, FALSE, NULL, NULL, NULL);
 
 INSERT INTO learning_platform_consents ("id", "created_at", "person_id", "purpose", "given_at", "withdrawn_at", "text_version") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 1, 'certificate_name', '2026-09-28T17:10:00.000Z'::timestamptz, NULL, '2');

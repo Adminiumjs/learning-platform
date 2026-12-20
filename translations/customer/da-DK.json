@@ -975,5 +975,15 @@
   "money.pausedNow": "Adgangen er sat på pause, indtil dette er betalt. Fremskridt gemmes.",
   "money.pausesOn": "Adgangen sættes på pause, hvis dette ikke er betalt senest {day}.",
   "money.creditNote": "Kreditnota {no}: {amount}",
-  "legal.consentFailed": "Vi kunne ikke notere linket. Du kan stadig se dig omkring."
+  "legal.consentFailed": "Vi kunne ikke notere linket. Du kan stadig se dig omkring.",
+  "ref.taxTitle": "Skatteoplysninger",
+  "ref.taxWhy": "Vi skal bruge dem før din første udbetaling. Kun skolens økonomiafdeling ser dem.",
+  "ref.taxName": "Navn på fakturaen (dig eller din virksomhed)",
+  "ref.taxCountry": "Land hvor du betaler skat (to bogstaver, fx DK)",
+  "ref.taxId": "Skattenummer",
+  "ref.taxAddress": "Adresse",
+  "ref.taxBusiness": "Jeg fakturerer som virksomhed (momsregistreret)",
+  "ref.taxSave": "Gem skatteoplysninger",
+  "ref.taxSaved": "Skatteoplysninger gemt.",
+  "ref.changeTax": "Ret skatteoplysninger"
 }

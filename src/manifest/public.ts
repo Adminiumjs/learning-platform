@@ -497,7 +497,15 @@ export const PUBLIC_ACCESS = [
   },
 
   // ── affiliates (S23) ───────────────────────────────────────────────────────
-  { table: "affiliates", name: "my_affiliate", methods: ["GET"], select: ["id", "code", "state", "rate", "tax_data_at"], ...mine },
+  // S23: the affiliate's own row, and their tax details (D58), written by them before the first payout.
+  {
+    table: "affiliates",
+    name: "my_affiliate",
+    methods: ["GET", "PATCH"],
+    select: ["id", "code", "state", "rate", "tax_data_at", "tax_name", "tax_country", "tax_id", "tax_address", "tax_business"],
+    writable: ["tax_name", "tax_country", "tax_id", "tax_address", "tax_business"],
+    ...mine,
+  },
   { table: "referrals", methods: ["GET"], select: ["id", "state", "refused_why", "payable_at", "created_at"], visibleWith: { table: "affiliates", via: "affiliate_id", entry: "my_affiliate" }, level: "verified" },
   // The referral link (D49): `/r/<code>` reads the name it shows by that code alone, and only once the visitor allows
   // it is the click kept, on the server, and the cookie set after. A purchase names the buyer's own click.

@@ -178,6 +178,11 @@ CREATE TABLE learning_platform_affiliates (
   "link_name" VARCHAR(80),
   "state" TEXT NOT NULL DEFAULT 'applied' CHECK ("state" IN ('applied', 'active', 'paused', 'ended')),
   "rate" NUMERIC(18, 2),
+  "tax_name" VARCHAR(140),
+  "tax_country" VARCHAR(2),
+  "tax_id" VARCHAR(40),
+  "tax_address" VARCHAR(300),
+  "tax_business" BOOLEAN NOT NULL DEFAULT FALSE,
   "tax_data_at" TIMESTAMPTZ,
   "payout_note" VARCHAR(300),
   "payee_id" INTEGER

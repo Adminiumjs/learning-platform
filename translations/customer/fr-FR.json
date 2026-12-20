@@ -975,5 +975,15 @@
   "money.pausedNow": "L’accès est suspendu jusqu’au paiement. La progression est conservée.",
   "money.pausesOn": "L’accès sera suspendu si ce n’est pas payé d’ici le {day}.",
   "money.creditNote": "Avoir {no} : {amount}",
-  "legal.consentFailed": "Nous n’avons pas pu noter le lien. Vous pouvez quand même visiter."
+  "legal.consentFailed": "Nous n’avons pas pu noter le lien. Vous pouvez quand même visiter.",
+  "ref.taxTitle": "Informations fiscales",
+  "ref.taxWhy": "Nous en avons besoin avant votre premier versement. Seule l’équipe financière de l’école les voit.",
+  "ref.taxName": "Nom sur la facture (vous ou votre entreprise)",
+  "ref.taxCountry": "Pays où vous payez vos impôts (deux lettres, ex. FR)",
+  "ref.taxId": "Numéro fiscal",
+  "ref.taxAddress": "Adresse",
+  "ref.taxBusiness": "Je facture en tant qu’entreprise (assujetti à la TVA)",
+  "ref.taxSave": "Enregistrer",
+  "ref.taxSaved": "Informations fiscales enregistrées.",
+  "ref.changeTax": "Modifier les informations fiscales"
 }

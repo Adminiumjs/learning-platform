@@ -2428,6 +2428,100 @@
             "nullable": true
           },
           {
+            "ref": "tax_name",
+            "type": "text",
+            "maxLength": 140,
+            "label": {
+              "en-US": "Tax name (person or business)",
+              "de-DE": "Steuerlicher Name (Person oder Firma)",
+              "fr-FR": "Nom fiscal (personne ou entreprise)",
+              "da-DK": "Skattenavn (person eller virksomhed)",
+              "cs-CZ": "Daňové jméno (osoba nebo firma)",
+              "ar-EG": "الاسم الضريبي (شخص أو شركة)",
+              "zh-CN": "税务名称（个人或企业）",
+              "zh-TW": "稅務名稱（個人或企業）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "tax_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Tax country",
+              "de-DE": "Steuerland",
+              "fr-FR": "Pays fiscal",
+              "da-DK": "Skatteland",
+              "cs-CZ": "Daňová země",
+              "ar-EG": "بلد الضريبة",
+              "zh-CN": "税务国家",
+              "zh-TW": "稅務國家"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "minLength": 2,
+                "maxLength": 2
+              }
+            }
+          },
+          {
+            "ref": "tax_id",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Tax number",
+              "de-DE": "Steuernummer",
+              "fr-FR": "Numéro fiscal",
+              "da-DK": "Skattenummer",
+              "cs-CZ": "Daňové číslo",
+              "ar-EG": "الرقم الضريبي",
+              "zh-CN": "税号",
+              "zh-TW": "稅號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "tax_address",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Tax address",
+              "de-DE": "Steueradresse",
+              "fr-FR": "Adresse fiscale",
+              "da-DK": "Skatteadresse",
+              "cs-CZ": "Daňová adresa",
+              "ar-EG": "العنوان الضريبي",
+              "zh-CN": "税务地址",
+              "zh-TW": "稅務地址"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "tax_business",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Invoices as a business (VAT registered)",
+              "de-DE": "Rechnet als Unternehmen (umsatzsteuerpflichtig)",
+              "fr-FR": "Facture en tant qu’entreprise (assujetti à la TVA)",
+              "da-DK": "Fakturerer som virksomhed (momsregistreret)",
+              "cs-CZ": "Fakturuje jako firma (plátce DPH)",
+              "ar-EG": "يصدر فواتير كشركة (مسجل في ضريبة القيمة المضافة)",
+              "zh-CN": "以企业身份开票（已登记增值税）",
+              "zh-TW": "以企業身分開票（已登記營業稅）"
+            }
+          },
+          {
             "ref": "tax_data_at",
             "type": "timestamptz",
             "label": {
@@ -2440,7 +2534,21 @@
               "zh-CN": "已收到税务信息",
               "zh-TW": "已收到稅務資料"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "columns": [
+                    "tax_name",
+                    "tax_country",
+                    "tax_id",
+                    "tax_address",
+                    "tax_business"
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "payout_note",
@@ -27961,6 +28069,7 @@
         "table:@outbox:read_pii",
         "table:@staff:read_pii",
         "table:@purchases:read_pii",
+        "table:@affiliates:read_pii",
         "table:@membership_periods:read_pii",
         "table:@membership_periods:update",
         "payments:@:refund",
@@ -28048,7 +28157,11 @@
             "code",
             "state",
             "rate",
-            "tax_data_at",
+            "tax_name",
+            "tax_country",
+            "tax_id",
+            "tax_address",
+            "tax_business",
             "payout_note",
             "payee_id"
           ]
@@ -28578,7 +28691,11 @@
             "code",
             "state",
             "rate",
-            "tax_data_at",
+            "tax_name",
+            "tax_country",
+            "tax_id",
+            "tax_address",
+            "tax_business",
             "payout_note",
             "payee_id"
           ]
@@ -31773,14 +31890,27 @@
       "table": "affiliates",
       "name": "my_affiliate",
       "methods": [
-        "GET"
+        "GET",
+        "PATCH"
       ],
       "select": [
         "id",
         "code",
         "state",
         "rate",
-        "tax_data_at"
+        "tax_data_at",
+        "tax_name",
+        "tax_country",
+        "tax_id",
+        "tax_address",
+        "tax_business"
+      ],
+      "writable": [
+        "tax_name",
+        "tax_country",
+        "tax_id",
+        "tax_address",
+        "tax_business"
       ],
       "claimedBy": {
         "table": "people",

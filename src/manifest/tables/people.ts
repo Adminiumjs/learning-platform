@@ -184,7 +184,13 @@ export const AFFILIATES: Table = table(
     text("link_name", 80, "Name on the link", { ...opt, rules: { formula: { shortName: "person_name" } } }),
     choice("state", "Status", { applied: "Applied", active: "Active", paused: "Paused", ended: "Ended" }, { default: "applied", tones: { applied: "info", active: "pos", paused: "warn", ended: "neutral" } }),
     decimal("rate", "Commission (%)", 2, opt),
-    at("tax_data_at", "Tax details received", opt),
+    // Their tax details (D58), asked before the first payout: given on S23 by the affiliate, read by finance (O6).
+    text("tax_name", 140, "Tax name (person or business)", { ...opt, rules: { personal: true } }),
+    text("tax_country", 2, "Tax country", { ...opt, rules: { validation: { minLength: 2, maxLength: 2 } } }),
+    text("tax_id", 40, "Tax number", { ...opt, rules: { personal: true } }),
+    text("tax_address", 300, "Tax address", { ...opt, rules: { personal: true } }),
+    bool("tax_business", "Invoices as a business (VAT registered)", false),
+    at("tax_data_at", "Tax details received", { ...opt, rules: { stamp: { set: "now", on: { columns: ["tax_name", "tax_country", "tax_id", "tax_address", "tax_business"] } } } }),
     text("payout_note", 300, "How they are paid", opt),
     // Their payee in the Earnings add-on (D48): the referral lines a sale through their code writes.
     int("payee_id", "Earnings payee", { ...opt, rules: { addOnLink: { addOn: "earnings", table: "payees" } } }),

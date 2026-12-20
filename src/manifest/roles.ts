@@ -364,6 +364,8 @@ const WRITTEN_ROLES = [
       pii("staff"),
       // A purchase's payer (the pay page's address): finance records a payment or a refund on it by hand (D4).
       pii("purchases"),
+      // An affiliate's tax details (D58), for the payout.
+      pii("affiliates"),
       // A refund given outside of a member's period is recorded on the period (Payments' record-refund, LA55): it
       // needs the period's address and the right to change the record; every column of a period is Adminium's, so the
       // right changes none of them.

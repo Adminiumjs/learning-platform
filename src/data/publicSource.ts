@@ -343,6 +343,11 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       return { version: l.version, publishedAt: l.publishedAt, texts };
     },
     accountRoles: async () => ({ team: (await listAll(client, "seats").catch(() => [] as Row[])).length > 0, affiliate: (await listAll(client, "affiliates")).some((a) => a["state"] === "active") }),
+    saveTax: async (d) => {
+      const aff = (await listAll(client, "affiliates")).find((a) => a["state"] === "active");
+      if (aff === undefined) return;
+      await client.update("affiliates", String(aff["id"]), { tax_name: d.name.trim(), tax_country: d.country.trim().toUpperCase(), tax_id: d.id.trim(), tax_address: d.address.trim(), tax_business: d.business }).catch(rethrow);
+    },
     referrals: async (): Promise<ReferralsView | null> => {
       const aff = (await listAll(client, "affiliates")).find((a) => a["state"] === "active");
       if (aff === undefined) return null;
@@ -365,6 +370,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
                   .map((l) => ({ id: `e${String(l["id"])}`, on: noonOf(l["on"]), own: false, title: strOf(l["label"]), amount: Number(l["amount"]), payableFrom: l["payable_on"] == null ? null : noonOf(l["payable_on"]), why: null })),
               ].sort((x, y) => y.on.localeCompare(x.on)),
         taxGiven: aff["tax_data_at"] != null,
+        tax: { name: strOf(aff["tax_name"]) ?? "", country: strOf(aff["tax_country"]) ?? "", id: strOf(aff["tax_id"]) ?? "", address: strOf(aff["tax_address"]) ?? "", business: aff["tax_business"] === true },
       };
     },
     joinPlan: async (planId, lang, consent) => {
