@@ -12,6 +12,7 @@ import { Tabs } from "../../components/Tabs.tsx";
 import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../components/ui.tsx";
 import type { ClassChange, GuardianInvite, School, WardCard, WardView, WardWeek } from "../../data/port.ts";
 import { dayOf, dayTimeOf, money, spanOf, timeOf, zonedDay } from "../../i18n/format.ts";
+import { InvoiceNotes } from "../customer/account/Money.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import ReportCard from "../customer/results/ReportCard.tsx";
 import { markWords } from "../customer/results/Grades.tsx";
@@ -231,6 +232,9 @@ export function Students({ school, ward, canNote, sending, onApprove, onAbsence,
                   <span className="grow">{i.what}</span>
                   <Mono>{money(locale, school.currency, i.amount)}</Mono>
                   <Chip tone={i.state === "paid" ? "t-pos" : "t-warn"}>{i.state === "paid" ? t("money.paidChip") : t("money.dueChip")}</Chip>
+                  <div style={{ flexBasis: "100%" }}>
+                    <InvoiceNotes invoice={i} zone={school.zone} currency={school.currency} />
+                  </div>
                 </div>
               ))}
             </section>

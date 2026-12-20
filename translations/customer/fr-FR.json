@@ -971,5 +971,9 @@
   "way.start": "Commencer",
   "enrol.member": "Votre abonnement {plan} ouvre ce cours. Il reste ouvert tant que votre abonnement est en cours ; s'il prend fin, le cours se ferme et votre progression est conservée.",
   "enrol.memberStart": "Commencer le cours",
-  "enrol.notCovered": "Votre abonnement n'ouvre pas ce cours."
+  "enrol.notCovered": "Votre abonnement n'ouvre pas ce cours.",
+  "money.pausedNow": "L’accès est suspendu jusqu’au paiement. La progression est conservée.",
+  "money.pausesOn": "L’accès sera suspendu si ce n’est pas payé d’ici le {day}.",
+  "money.creditNote": "Avoir {no} : {amount}",
+  "legal.consentFailed": "Nous n’avons pas pu noter le lien. Vous pouvez quand même visiter."
 }

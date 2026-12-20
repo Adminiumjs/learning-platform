@@ -191,7 +191,16 @@ export function CustomerApp() {
         return (
           <>
             {referrer.status === "ready" && referrer.value !== null && consent === null ? (
-              <ReferralConsent school={school.name} name={referrer.value} onAllow={() => setConsent("allowed")} onRefuse={() => setConsent("refused")} />
+              <ReferralConsent
+                school={school.name}
+                name={referrer.value}
+                onAllow={() => {
+                  // D49: the click is kept on the server, then the cookie naming it is set; nothing before Allow.
+                  setConsent("allowed");
+                  if (refCode !== null) port.allowReferral(refCode).catch(() => app.set({ toast: "legal.consentFailed" }));
+                }}
+                onRefuse={() => setConsent("refused")}
+              />
             ) : null}
           <Courses
             cat={catalogue}

@@ -971,5 +971,9 @@
   "way.start": "Start",
   "enrol.member": "Dit {plan}-medlemskab åbner dette kursus. Det er åbent, så længe dit medlemskab løber; ophører det, lukker kurset, og dine fremskridt gemmes.",
   "enrol.memberStart": "Start kurset",
-  "enrol.notCovered": "Dit medlemskab åbner ikke dette kursus."
+  "enrol.notCovered": "Dit medlemskab åbner ikke dette kursus.",
+  "money.pausedNow": "Adgangen er sat på pause, indtil dette er betalt. Fremskridt gemmes.",
+  "money.pausesOn": "Adgangen sættes på pause, hvis dette ikke er betalt senest {day}.",
+  "money.creditNote": "Kreditnota {no}: {amount}",
+  "legal.consentFailed": "Vi kunne ikke notere linket. Du kan stadig se dig omkring."
 }

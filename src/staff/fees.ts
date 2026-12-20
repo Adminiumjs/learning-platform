@@ -5,7 +5,7 @@
  */
 import type { Row, SampleExtra, StaffPort } from "./port.ts";
 
-type Invoice = SampleExtra["invoices"][number] & { key?: string };
+type Invoice = SampleExtra["invoices"][number] & { key?: string; pause?: boolean; balance?: number; term?: string | null };
 type CreditNote = SampleExtra["creditNotes"][number];
 export interface FeesBlock {
   invoices: Invoice[];
@@ -55,6 +55,9 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
         recordedBy: paidUp ? str(last?.["recorded_by"]) : null,
         place: null,
         vatNo: str(i["buyer_tax_id"]),
+        pause: i["pause_overdue"] === true || i["pause_overdue"] === 1,
+        balance: num(i["balance"]),
+        term: str(i["term_id"]),
       };
     }),
     creditNotes: credits.map((c) => ({
@@ -64,8 +67,18 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       date: day(c["issued_on"]) ?? "",
       why: str(c["reason"]) ?? "",
     })),
-    pauseOverdue: false,
+    pauseOverdue: sent.some((i) => i["pause_overdue"] === true || i["pause_overdue"] === 1),
   };
+}
+
+/** D38 on live: the fee's invoices pause access while overdue, or stop pausing (the switch stays writable once sent). */
+export const pauseFees = (port: StaffPort, invoiceKeys: string[], on: boolean) => Promise.all(invoiceKeys.map((key) => port.update("fee_invoices", key, { pause_overdue: on })));
+
+/** O8's fees outstanding on live: what is still to pay on the term's sent invoices (all of them when none names a term). */
+export function outstanding(invoices: readonly Invoice[], termId: string | null): { amount: number; invoices: Invoice[] } {
+  const named = invoices.some((i) => i.term !== undefined && i.term !== null);
+  const due = invoices.filter((i) => i.state === "due" && (!named || termId === null || i.term === termId));
+  return { amount: due.reduce((a, i) => a + (i.balance ?? i.amount), 0), invoices: due };
 }
 
 /** Live: a payment made outside, written to the invoice's payments; the shape lowers its balance. */

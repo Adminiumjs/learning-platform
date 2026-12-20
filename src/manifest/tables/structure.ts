@@ -145,6 +145,9 @@ export const CLASS_MEMBERS: Table = table(
     date("left_on", "Left", opt),
     // Extra time on timed work (LA4), set by staff.
     int("extra_time", "Extra time (%)", opt),
+    // D38: the latest due day of the place's fees that pause access and are not paid (`fee_invoices.pause_counts`).
+    // Empty while there is none; the gate opens the place only while it is empty or not yet past.
+    date("fee_due_on", "Fee due (access paused after)", { ...opt, rules: { rollup: { from: "fee_invoices", via: "place_id", latest: { of: "due_on", by: "due_on" }, where: { column: "pause_counts", eq: 1 } } } }),
   ],
   { unique: [["class_id", "person_id"]] },
 );

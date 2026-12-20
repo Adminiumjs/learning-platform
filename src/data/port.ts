@@ -260,7 +260,7 @@ export interface LearnerPort {
   withdrawals(): Promise<WithdrawalView[]>;
   /** S20s Withdraw now. Waits on LA26. */
   withdraw(purchaseId: string): Promise<WithdrawalView>;
-  /** S20m Invoices addressed to the learner. Waits on the Invoices add-on (`invoices`). */
+  /** S20m Invoices addressed to the learner, with their credit notes: the Fees part's, read by the person's own row. */
   invoices(): Promise<MyInvoice[]>;
   /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */
   cancelMembership(id: string, lang: string): Promise<string | null>;
@@ -275,8 +275,10 @@ export interface LearnerPort {
    * on LA14.
    */
   legal(): Promise<LegalShelf>;
-  /** D the first name behind a referral link (`/r/<code>`), for the visitor's consent line; null for no such link. Waits on the click kept on the server (`referral-click`). */
+  /** D49 the name behind a referral link (`/r/<code>`), for the visitor's consent line; null for no such link. */
   referrer(code: string): Promise<string | null>;
+  /** D49 the visitor allowed it: the click is kept on the server, then the cookie that names it is set. */
+  allowReferral(code: string): Promise<void>;
   /** Whether the learner bought seats (S21) or refers people (S23): the avatar menu's extra items. */
   accountRoles(): Promise<{ team: boolean; affiliate: boolean }>;
   /** S21 the seats a company bought (LA6). */
@@ -588,6 +590,12 @@ export interface MyInvoice {
   state: "paid" | "due";
   due: string | null;
   paid: string | null;
+  /** Live: what is still to pay, the student it is for (a person key), and the credit notes on it. */
+  balance?: number;
+  student?: string | null;
+  credits?: { no: string; amount: number; date: string | null; why: string | null }[];
+  /** D38: unpaid, and the school pauses the student's access once it is past its due day, until it is paid. */
+  pauses?: boolean;
 }
 
 export interface TeamView {

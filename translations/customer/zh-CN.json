@@ -971,5 +971,9 @@
   "way.start": "开始",
   "enrol.member": "您的 {plan} 会员资格可开启此课程。会员有效期间课程保持开放；会员结束后课程关闭，学习进度会保留。",
   "enrol.memberStart": "开始课程",
-  "enrol.notCovered": "您的会员资格无法开启此课程。"
+  "enrol.notCovered": "您的会员资格无法开启此课程。",
+  "money.pausedNow": "在付清之前访问已暂停。学习进度会保留。",
+  "money.pausesOn": "如未在 {day} 前付清，访问将暂停。",
+  "money.creditNote": "贷记单 {no}：{amount}",
+  "legal.consentFailed": "未能记录该链接。您仍可继续浏览。"
 }

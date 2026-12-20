@@ -971,5 +971,9 @@
   "way.start": "Starten",
   "enrol.member": "Ihre Mitgliedschaft {plan} öffnet diesen Kurs. Er bleibt offen, solange Ihre Mitgliedschaft läuft; endet sie, schließt der Kurs und Ihr Fortschritt bleibt erhalten.",
   "enrol.memberStart": "Kurs starten",
-  "enrol.notCovered": "Ihre Mitgliedschaft öffnet diesen Kurs nicht."
+  "enrol.notCovered": "Ihre Mitgliedschaft öffnet diesen Kurs nicht.",
+  "money.pausedNow": "Der Zugang ist pausiert, bis dies bezahlt ist. Der Fortschritt bleibt erhalten.",
+  "money.pausesOn": "Der Zugang wird pausiert, wenn dies nicht bis {day} bezahlt ist.",
+  "money.creditNote": "Gutschrift {no}: {amount}",
+  "legal.consentFailed": "Wir konnten den Link nicht vermerken. Sie können sich trotzdem umsehen."
 }

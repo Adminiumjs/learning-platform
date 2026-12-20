@@ -13,6 +13,7 @@ import type { Row } from "./catalogue.ts";
 import { DoorError, refFor, type RawDoors } from "./doors.ts";
 import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
 import { WaitingDoor } from "./port.ts";
+import { myInvoices } from "./publicFees.ts";
 import { lastWeek, weekOf } from "../lib/week.ts";
 
 const MOST = 200;
@@ -220,7 +221,8 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         approvals: approvals.filter((a) => a["state"] === "waiting").map((a) => ({ id: id(a["id"]), title: "", price: 0, currency: "EUR", askedAt: String(a["created_at"] ?? "") })),
         attendance: attendance.map((a) => ({ on: "", mark: (["present", "absent", "excused", "late"].includes(String(a["mark"])) ? a["mark"] : "present") as "present", note: null, mine: false })),
         absenceNotes: notes.map((n) => ({ id: id(n["id"]), from: String(n["from_on"]), to: String(n["to_on"] ?? n["from_on"]), reason: String(n["reason"]), sentAt: String(n["created_at"] ?? ""), seenBy: n["seen_at"] == null ? null : "" })),
-        invoices: [],
+        // The invoices this guardian is billed for the student, with why access is paused (D38).
+        invoices: (await myInvoices(client)).filter((i) => i.student === studentId),
         conversations: [],
         teacher: null,
       };

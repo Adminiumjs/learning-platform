@@ -880,7 +880,7 @@
           "person_id": {
             "@ref": "person:ella"
           },
-          "code": "AF-ELLA2026",
+          "code": "AF-EFSCHR2026",
           "state": "active",
           "rate": 20
         }
@@ -9766,6 +9766,47 @@
       ]
     },
     {
+      "ref": "referrals",
+      "rows": [
+        {
+          "@label": "referral:hugo",
+          "created_at": {
+            "@day": -6,
+            "@week": true,
+            "@time": "09:40"
+          },
+          "affiliate_id": {
+            "@ref": "affiliate:ella"
+          },
+          "person_id": {
+            "@ref": "person:hugo"
+          },
+          "state": "bought",
+          "payable_at": {
+            "@day": 24,
+            "@week": true,
+            "@time": "00:00"
+          }
+        },
+        {
+          "@label": "referral:ella",
+          "created_at": {
+            "@day": -8,
+            "@week": true,
+            "@time": "09:40"
+          },
+          "affiliate_id": {
+            "@ref": "affiliate:ella"
+          },
+          "person_id": {
+            "@ref": "person:ella"
+          },
+          "state": "refused",
+          "refused_why": "No commission on your own purchase"
+        }
+      ]
+    },
+    {
       "ref": "purchases",
       "rows": [
         {
@@ -9804,6 +9845,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -133,
@@ -9843,6 +9885,7 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "part_paid",
           "paid_at": {
             "@day": -30,
@@ -9882,6 +9925,7 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "part_paid",
           "paid_at": {
             "@day": -42,
@@ -9925,6 +9969,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "withdrawn",
           "paid_at": {
             "@day": -36,
@@ -9968,6 +10013,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -39,
@@ -10011,6 +10057,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -34,
@@ -10054,6 +10101,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -31,
@@ -10097,6 +10145,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -28,
@@ -10140,6 +10189,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -25,
@@ -10179,6 +10229,7 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "refunded",
           "paid_at": {
             "@day": -22,
@@ -10222,6 +10273,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -12,
@@ -10265,6 +10317,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -5,
@@ -10305,6 +10358,9 @@
           "legal_version": "2",
           "affiliate_id": {
             "@ref": "affiliate:ella"
+          },
+          "referral_id": {
+            "@ref": "referral:hugo"
           },
           "state": "paid",
           "paid_at": {
@@ -10349,6 +10405,7 @@
           },
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "paid",
           "paid_at": {
             "@day": -8,
@@ -10388,6 +10445,7 @@
           "start_now_at": null,
           "legal_version": "2",
           "affiliate_id": null,
+          "referral_id": null,
           "state": "withdrawn",
           "paid_at": {
             "@day": -4,
@@ -10856,51 +10914,6 @@
             "@time": "10:00"
           },
           "state": "refunded"
-        }
-      ]
-    },
-    {
-      "ref": "referrals",
-      "rows": [
-        {
-          "created_at": {
-            "@day": -6,
-            "@week": true,
-            "@time": "09:40"
-          },
-          "affiliate_id": {
-            "@ref": "affiliate:ella"
-          },
-          "person_id": {
-            "@ref": "person:hugo"
-          },
-          "purchase_id": {
-            "@ref": "purchase:hugo:c2"
-          },
-          "state": "bought",
-          "payable_at": {
-            "@day": 24,
-            "@week": true,
-            "@time": "00:00"
-          }
-        },
-        {
-          "created_at": {
-            "@day": -8,
-            "@week": true,
-            "@time": "09:40"
-          },
-          "affiliate_id": {
-            "@ref": "affiliate:ella"
-          },
-          "person_id": {
-            "@ref": "person:ella"
-          },
-          "purchase_id": {
-            "@ref": "purchase:ella:c2"
-          },
-          "state": "refused",
-          "refused_why": "No commission on your own purchase"
         }
       ]
     },

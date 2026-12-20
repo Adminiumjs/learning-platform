@@ -5,8 +5,9 @@
  * withdrawal steps for a purchase still inside its 14 days.
  *
  * Served today: purchases and withdrawals already asked (`purchases`,
- * `withdrawals`), the membership through Adminium. Invoices wait on the
- * Invoices add-on, withdrawing on LA26: a part that waits says so.
+ * `withdrawals`), the membership through Adminium, and the invoices that bill
+ * the person with their credit notes (the Fees part, on the Invoices add-on's
+ * shape), each with D38's pause. Withdrawing waits on LA26 and says so.
  */
 import { useState } from "react";
 
@@ -303,6 +304,29 @@ function Membership({ zone, currency, member, sending, onCancel, onUndo, onChang
   );
 }
 
+/** Under an invoice: D38's pause (paused now, or when it would be) and the credit notes on it. */
+export function InvoiceNotes({ invoice, zone, currency }: { invoice: MyInvoice; zone: string; currency: string }) {
+  const { t, locale } = useI18n();
+  const day = useDay(zone);
+  const today = zonedDay(new Date().toISOString(), zone);
+  const paused = invoice.pauses === true && invoice.due !== null && invoice.due < today;
+  return (
+    <>
+      {invoice.pauses === true && invoice.due !== null ? (
+        <Note tone={paused ? "t-warn" : "t-n"} icon={paused ? "lock" : "info"}>
+          {paused ? t("money.pausedNow") : t("money.pausesOn", { day: day(invoice.due) })}
+        </Note>
+      ) : null}
+      {(invoice.credits ?? []).map((c) => (
+        <p key={c.no} className="tiny">
+          {t("money.creditNote", { no: c.no, amount: money(locale, currency, c.amount) })}
+          {c.why !== null ? ` · ${c.why}` : ""}
+        </p>
+      ))}
+    </>
+  );
+}
+
 function Invoices({ zone, currency, invoices }: Pick<MoneyProps, "zone" | "currency" | "invoices">) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
@@ -335,7 +359,10 @@ function Invoices({ zone, currency, invoices }: Pick<MoneyProps, "zone" | "curre
                 <th scope="row">
                   <Mono>{i.no}</Mono>
                 </th>
-                <td>{i.what}</td>
+                <td>
+                  {i.what}
+                  <InvoiceNotes invoice={i} zone={zone} currency={currency} />
+                </td>
                 <td>
                   <Mono>{money(locale, currency, i.amount)}</Mono>
                 </td>

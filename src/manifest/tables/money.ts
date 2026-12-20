@@ -70,7 +70,11 @@ export const PURCHASES: Table = table(
     // The legal texts the purchase was placed under: the version the page showed, kept and stamped by Adminium.
     text("legal_version", 40, "Legal texts", { ...opt, rules: { legalVersion: { acceptedAt: "legal_accepted_at" } } }),
     at("legal_accepted_at", "Legal texts accepted", opt),
-    fk("affiliate_id", "affiliates", "Came through affiliate", true),
+    // The click it came through (D49): the buyer's own click, kept on the server once they allowed the link's cookie
+    // on `/r/<code>`; never a click through their own link (no commission on one's own purchase). Its affiliate is the
+    // purchase's, unless the school names one.
+    fk("referral_id", "referrals", "Came through link", true, { rules: { linkable: { where: [{ column: "own", eq: 0 }] } } }),
+    { ...fk("affiliate_id", "affiliates", "Came through affiliate", true), rules: { copy: { via: "referral_id", from: "affiliate_id" } } },
     fk("approval_id", "approvals", "Guardian approval", true),
     // What the Earnings ledger is handed of the sale (D48): the course sold, its name, the referrer's code.
     fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "offer_id", from: "course_id" } } }),
@@ -291,7 +295,17 @@ export const REFERRALS: Table = table(
     createdAt,
     fk("affiliate_id", "affiliates", "Affiliate"),
     fk("person_id", "people", "Person", true),
-    fk("purchase_id", "purchases", "Purchase", true),
+    // Whose click it is (the visitor signed in, or the buyer at checkout), and whether it is through their own link.
+    // What came of it is the purchase that names it (`purchases.referral_id`).
+    fk("affiliate_person_id", "people", "Affiliate's person", true, { rules: { copy: { via: "affiliate_id", from: "person_id", mode: "always" } } }),
+    // The same person on both sides: both keys copied as numbers (a formula counts with no link), compared both ways
+    // (`eq` compares a column with a value).
+    int("affiliate_person_n", "Affiliate's person (key)", { ...opt, rules: { copy: { via: "affiliate_person_id", from: "id", mode: "always" } } }),
+    int("clicker_n", "Clicked by (key)", { ...opt, rules: { copy: { via: "person_id", from: "id", mode: "always" } } }),
+    int("own", "Through their own link", {
+      default: 0,
+      rules: { formula: { if: [{ and: [{ gte: ["affiliate_person_n", "clicker_n"] }, { lte: ["affiliate_person_n", "clicker_n"] }] }, 1, 0] } },
+    }),
     choice("state", "Status", { clicked: "Clicked", bought: "Bought", refused: "No commission" }, { default: "clicked", tones: { clicked: "info", bought: "pos", refused: "neutral" } }),
     text("refused_why", 140, "Why no commission", opt),
     // Payable after the hold (D49).

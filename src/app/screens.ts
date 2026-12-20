@@ -63,13 +63,13 @@ export const SCREEN_PARTS: Partial<Record<CustomerView, Record<string, string>>>
   schedule: { feed: "Calendar feed (ICS)", reset: "Reset the feed link" },
   // S16's "ask the teacher" is a post in the course's talk (LA35): the panel is offered without it.
   live: { ask: "Ask the teacher, live" },
-  // S20's parts that wait: who follows (LA10), devices (LA13), the download (LA25); S20m's invoices and withdrawing (LA26); S23's tax details.
+  // S20's parts, each offered by its door: who follows (LA10), devices (LA13), the download (LA25); S20m's invoices (the Fees part) and withdrawing (LA26); S23's tax details.
   account: { follow: "Accept, decline or end a guardian link", devices: "Devices", download: "Download my data" },
   money: { invoices: "Invoices", withdraw: "Withdraw (confirm)" },
   referrals: { tax: "Tax details" },
   student: { absence: "Absence note" },
   legal: { accessibility: "Accessibility" },
-  // A visitor from an affiliate's link: the cookie's consent line (D, S23) waits on the click kept on the server (`referral-click`).
+  // A visitor from an affiliate's link: the cookie's consent line (D49, S23); Allow keeps the click on the server.
   home: { consent: "Referral consent (S23)" },
 };
 

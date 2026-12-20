@@ -544,6 +544,8 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const name = str((rows["people"] ?? []).find((x) => x["id"] === aff?.["person_id"])?.["name"]);
       return aff === undefined || name === null ? null : name.split(" ")[0]!;
     },
+    // The sample keeps no clicks: Allow only closes the line.
+    allowReferral: async () => undefined,
     legal: async (): Promise<LegalShelf> => {
       const md = (sections: readonly (readonly [string, string])[]) => sections.map(([h, p]) => `## ${h}\n\n${p}`).join("\n\n");
       const S = D.SCHOOL as { name: string; address: string; email: string; phone: string };
@@ -608,7 +610,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
           .map((r) => {
             const own = r["state"] === "refused";
             const line = ledger.find((l) => l.kind === (own ? "refused" : "referral") && l.date === String(r["created_at"]).slice(0, 10));
-            const sold = (rows["purchases"] ?? []).find((p) => p["id"] === r["purchase_id"]);
+            const sold = (rows["purchases"] ?? []).find((p) => p["referral_id"] === r["id"]);
             const title = sold === undefined ? null : str(offerOf(String(sold["offer_id"]))?.["title"]);
             return { id: String(r["id"]), on: String(r["created_at"]), own, title, amount: line === undefined ? null : line.amount / 100, payableFrom: str(r["payable_at"]), why: str(r["refused_why"]) };
           }),

@@ -971,5 +971,9 @@
   "way.start": "Start",
   "enrol.member": "Your {plan} membership opens this course. It stays open while your membership is current; if it ends, the course closes and your progress is kept.",
   "enrol.memberStart": "Start the course",
-  "enrol.notCovered": "Your membership does not open this course."
+  "enrol.notCovered": "Your membership does not open this course.",
+  "money.pausedNow": "Access is paused until this is paid. Progress is kept.",
+  "money.pausesOn": "Access pauses if this isn't paid by {day}.",
+  "money.creditNote": "Credit note {no}: {amount}",
+  "legal.consentFailed": "We couldn't note the link. You can still look around."
 }

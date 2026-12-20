@@ -97,11 +97,20 @@ export function courseSources(row: "course_id" | "id") {
   ];
 }
 
+/**
+ * A place in a class that opens what the class holds: not left, and no fee that pauses access past its due day (D38).
+ * Paid, the fee drops out and the place opens again at once; nothing of the student's work is touched.
+ */
+const IN_PLACE = [
+  { column: "left_on", empty: true },
+  { column: "fee_due_on", notBefore: "today", orEmpty: true },
+];
+
 /** A class's lessons (LA1 per-class release): each once the class's own release has come, while the learner is in it. */
 const CLASS_RELEASE = {
   table: "class_members",
   by: "person_id",
-  where: [{ column: "left_on", empty: true }],
+  where: IN_PLACE,
   match: { column: "class_id", row: "id", through: [{ table: "class_releases", from: "class_id", to: "lesson_id", where: [{ column: "opens_at", notAfter: "now" }] }] },
 };
 
@@ -124,7 +133,7 @@ export const LESSON_GATE = { rows: [...courseSources("course_id"), CLASS_RELEASE
 export const HELD_COURSES = {
   rows: [
     ...courseSources("id"),
-    { table: "class_members", by: "person_id", where: [{ column: "left_on", empty: true }], match: { column: "class_id", row: "id", through: [{ table: "classes", from: "id", to: "course_id" }] } },
+    { table: "class_members", by: "person_id", where: IN_PLACE, match: { column: "class_id", row: "id", through: [{ table: "classes", from: "id", to: "course_id" }] } },
   ],
 };
 /** A row of a course the learner holds (LA35). */
@@ -172,7 +181,7 @@ export const GATED_ACCESS = [
 ];
 
 /** A class the learner is in and has not left: the gate of its sessions (S15, S16, D24). */
-const IN_CLASS = { rows: [{ table: "class_members", by: "person_id", where: [{ column: "left_on", empty: true }], match: { column: "class_id", row: "class_id" } }] };
+const IN_CLASS = { rows: [{ table: "class_members", by: "person_id", where: IN_PLACE, match: { column: "class_id", row: "class_id" } }] };
 
 export const CLASS_ACCESS = [
   // S15, S16: the sessions of the learner's classes; the code is never shown, filtered or searched (LA20).

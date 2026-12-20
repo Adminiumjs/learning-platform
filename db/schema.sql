@@ -15,7 +15,6 @@ DROP TABLE IF EXISTS learning_platform_outbox CASCADE;
 DROP TABLE IF EXISTS learning_platform_fee_invoice_payments CASCADE;
 DROP TABLE IF EXISTS learning_platform_fee_invoices CASCADE;
 DROP TABLE IF EXISTS learning_platform_fee_quotes CASCADE;
-DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
 DROP TABLE IF EXISTS learning_platform_withdrawals CASCADE;
 DROP TABLE IF EXISTS learning_platform_money_events CASCADE;
 DROP TABLE IF EXISTS learning_platform_member_months CASCADE;
@@ -44,6 +43,7 @@ DROP TABLE IF EXISTS learning_platform_seat_holders CASCADE;
 DROP TABLE IF EXISTS learning_platform_seats CASCADE;
 DROP TABLE IF EXISTS learning_platform_purchases CASCADE;
 DROP TABLE IF EXISTS learning_platform_approvals CASCADE;
+DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
 DROP TABLE IF EXISTS learning_platform_report_card_lines CASCADE;
 DROP TABLE IF EXISTS learning_platform_report_cards CASCADE;
 DROP TABLE IF EXISTS learning_platform_applications CASCADE;
@@ -174,6 +174,8 @@ CREATE TABLE learning_platform_affiliates (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id) UNIQUE,
   "code" VARCHAR(16) NOT NULL UNIQUE,
+  "person_name" VARCHAR(200),
+  "link_name" VARCHAR(80),
   "state" TEXT NOT NULL DEFAULT 'applied' CHECK ("state" IN ('applied', 'active', 'paused', 'ended')),
   "rate" NUMERIC(18, 2),
   "tax_data_at" TIMESTAMPTZ,
@@ -521,6 +523,7 @@ CREATE TABLE learning_platform_class_members (
   "joined_on" DATE,
   "left_on" DATE,
   "extra_time" INTEGER,
+  "fee_due_on" DATE,
   UNIQUE ("class_id", "person_id")
 );
 
@@ -668,6 +671,20 @@ CREATE TABLE learning_platform_report_card_lines (
   "position" INTEGER NOT NULL DEFAULT 1
 );
 
+CREATE TABLE learning_platform_referrals (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "affiliate_id" INTEGER NOT NULL REFERENCES learning_platform_affiliates (id),
+  "person_id" INTEGER REFERENCES learning_platform_people (id),
+  "affiliate_person_id" INTEGER REFERENCES learning_platform_people (id),
+  "affiliate_person_n" INTEGER,
+  "clicker_n" INTEGER,
+  "own" INTEGER NOT NULL DEFAULT 0,
+  "state" TEXT NOT NULL DEFAULT 'clicked' CHECK ("state" IN ('clicked', 'bought', 'refused')),
+  "refused_why" VARCHAR(140),
+  "payable_at" TIMESTAMPTZ
+);
+
 CREATE TABLE learning_platform_approvals (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -708,6 +725,7 @@ CREATE TABLE learning_platform_purchases (
   "start_now_at" TIMESTAMPTZ,
   "legal_version" VARCHAR(40),
   "legal_accepted_at" TIMESTAMPTZ,
+  "referral_id" INTEGER REFERENCES learning_platform_referrals (id),
   "affiliate_id" INTEGER REFERENCES learning_platform_affiliates (id),
   "approval_id" INTEGER REFERENCES learning_platform_approvals (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
@@ -1097,17 +1115,6 @@ CREATE TABLE learning_platform_withdrawals (
   "state" TEXT NOT NULL DEFAULT 'received' CHECK ("state" IN ('received', 'refunded', 'refused'))
 );
 
-CREATE TABLE learning_platform_referrals (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "affiliate_id" INTEGER NOT NULL REFERENCES learning_platform_affiliates (id),
-  "person_id" INTEGER REFERENCES learning_platform_people (id),
-  "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
-  "state" TEXT NOT NULL DEFAULT 'clicked' CHECK ("state" IN ('clicked', 'bought', 'refused')),
-  "refused_why" VARCHAR(140),
-  "payable_at" TIMESTAMPTZ
-);
-
 CREATE TABLE learning_platform_fee_quotes (
   id SERIAL PRIMARY KEY,
   "number_seq" INTEGER,
@@ -1155,11 +1162,16 @@ CREATE TABLE learning_platform_fee_invoices (
   "voided_by" VARCHAR(120),
   "from_quote_id" INTEGER REFERENCES learning_platform_fee_quotes (id),
   "share_pct" NUMERIC(18, 2),
+  "title" VARCHAR(120),
   "buyer_id" INTEGER REFERENCES learning_platform_people (id),
   "student_id" INTEGER REFERENCES learning_platform_people (id),
   "class_id" INTEGER REFERENCES learning_platform_classes (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
-  "term_id" INTEGER REFERENCES learning_platform_terms (id)
+  "term_id" INTEGER REFERENCES learning_platform_terms (id),
+  "place_id" INTEGER REFERENCES learning_platform_class_members (id),
+  "pause_overdue" BOOLEAN NOT NULL DEFAULT FALSE,
+  "owed" NUMERIC(18, currency),
+  "pause_counts" INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE learning_platform_fee_invoice_payments (
@@ -1307,7 +1319,8 @@ CREATE TABLE learning_platform_fee_credit_notes (
   "payment_id" INTEGER REFERENCES learning_platform_fee_invoice_payments (id),
   "refund_ref" VARCHAR(80) UNIQUE,
   "recorded_by" VARCHAR(120),
-  "recorded_at" TIMESTAMPTZ
+  "recorded_at" TIMESTAMPTZ,
+  "buyer_id" INTEGER REFERENCES learning_platform_people (id)
 );
 
 CREATE INDEX idx_guardian_links_guardian_id ON learning_platform_guardian_links ("guardian_id");
@@ -1391,6 +1404,9 @@ CREATE INDEX idx_report_cards_class_id ON learning_platform_report_cards ("class
 CREATE INDEX idx_report_cards_term_id ON learning_platform_report_cards ("term_id");
 CREATE INDEX idx_report_card_lines_report_card_id ON learning_platform_report_card_lines ("report_card_id");
 CREATE INDEX idx_report_card_lines_class_id ON learning_platform_report_card_lines ("class_id");
+CREATE INDEX idx_referrals_affiliate_id ON learning_platform_referrals ("affiliate_id");
+CREATE INDEX idx_referrals_person_id ON learning_platform_referrals ("person_id");
+CREATE INDEX idx_referrals_affiliate_person_id ON learning_platform_referrals ("affiliate_person_id");
 CREATE INDEX idx_approvals_student_id ON learning_platform_approvals ("student_id");
 CREATE INDEX idx_approvals_asked_guardian_id ON learning_platform_approvals ("asked_guardian_id");
 CREATE INDEX idx_approvals_guardian_id ON learning_platform_approvals ("guardian_id");
@@ -1399,6 +1415,7 @@ CREATE INDEX idx_approvals_course_id ON learning_platform_approvals ("course_id"
 CREATE INDEX idx_purchases_buyer_id ON learning_platform_purchases ("buyer_id");
 CREATE INDEX idx_purchases_learner_id ON learning_platform_purchases ("learner_id");
 CREATE INDEX idx_purchases_offer_id ON learning_platform_purchases ("offer_id");
+CREATE INDEX idx_purchases_referral_id ON learning_platform_purchases ("referral_id");
 CREATE INDEX idx_purchases_affiliate_id ON learning_platform_purchases ("affiliate_id");
 CREATE INDEX idx_purchases_approval_id ON learning_platform_purchases ("approval_id");
 CREATE INDEX idx_purchases_course_id ON learning_platform_purchases ("course_id");
@@ -1473,15 +1490,13 @@ CREATE INDEX idx_money_events_payment_id ON learning_platform_money_events ("pay
 CREATE INDEX idx_money_events_member_month_id ON learning_platform_money_events ("member_month_id");
 CREATE INDEX idx_withdrawals_purchase_id ON learning_platform_withdrawals ("purchase_id");
 CREATE INDEX idx_withdrawals_person_id ON learning_platform_withdrawals ("person_id");
-CREATE INDEX idx_referrals_affiliate_id ON learning_platform_referrals ("affiliate_id");
-CREATE INDEX idx_referrals_person_id ON learning_platform_referrals ("person_id");
-CREATE INDEX idx_referrals_purchase_id ON learning_platform_referrals ("purchase_id");
 CREATE INDEX idx_fee_invoices_from_quote_id ON learning_platform_fee_invoices ("from_quote_id");
 CREATE INDEX idx_fee_invoices_buyer_id ON learning_platform_fee_invoices ("buyer_id");
 CREATE INDEX idx_fee_invoices_student_id ON learning_platform_fee_invoices ("student_id");
 CREATE INDEX idx_fee_invoices_class_id ON learning_platform_fee_invoices ("class_id");
 CREATE INDEX idx_fee_invoices_course_id ON learning_platform_fee_invoices ("course_id");
 CREATE INDEX idx_fee_invoices_term_id ON learning_platform_fee_invoices ("term_id");
+CREATE INDEX idx_fee_invoices_place_id ON learning_platform_fee_invoices ("place_id");
 CREATE INDEX idx_fee_invoice_payments_document_id ON learning_platform_fee_invoice_payments ("document_id");
 CREATE INDEX idx_outbox_person_id ON learning_platform_outbox ("person_id");
 CREATE INDEX idx_outbox_course_id ON learning_platform_outbox ("course_id");
@@ -1525,3 +1540,4 @@ CREATE INDEX idx_fee_invoice_lines_document_id ON learning_platform_fee_invoice_
 CREATE INDEX idx_fee_invoice_lines_quote_id ON learning_platform_fee_invoice_lines ("quote_id");
 CREATE INDEX idx_fee_credit_notes_document_id ON learning_platform_fee_credit_notes ("document_id");
 CREATE INDEX idx_fee_credit_notes_payment_id ON learning_platform_fee_credit_notes ("payment_id");
+CREATE INDEX idx_fee_credit_notes_buyer_id ON learning_platform_fee_credit_notes ("buyer_id");

@@ -176,7 +176,12 @@ export const AFFILIATES: Table = table(
     id,
     createdAt,
     fk("person_id", "people", "Person", false, { unique: true }),
-    text("code", 16, "Link code", { unique: true, rules: { code: { prefix: "AF-", length: 8 } } }),
+    // Ten characters after its prefix: the code alone opens the link's name to a stranger (D49), so it is long enough
+    // that trying codes finds none (Adminium's own floor for a code that opens its row).
+    text("code", 16, "Link code", { unique: true, rules: { code: { prefix: "AF-", length: 10 } } }),
+    // What the link's consent line calls them ("Ella F."): their name, shortened. The full name is never served.
+    text("person_name", 200, "Name", { ...opt, rules: { copy: { via: "person_id", from: "name", mode: "always", follow: true } } }),
+    text("link_name", 80, "Name on the link", { ...opt, rules: { formula: { shortName: "person_name" } } }),
     choice("state", "Status", { applied: "Applied", active: "Active", paused: "Paused", ended: "Ended" }, { default: "applied", tones: { applied: "info", active: "pos", paused: "warn", ended: "neutral" } }),
     decimal("rate", "Commission (%)", 2, opt),
     at("tax_data_at", "Tax details received", opt),

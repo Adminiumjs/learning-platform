@@ -11,6 +11,7 @@ import type { MessageKey } from "../../i18n/messages.ts";
 import { WAY_ROWS, type Figures, type ReportScope } from "../../reports/o8.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { Card, Failed, Kpi, Loading, Mono, Small, Table } from "../../staff/parts.tsx";
+import { loadFees, outstanding, type FeesBlock } from "../../staff/fees.ts";
 import { fmtMoney } from "../../staff/format.ts";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { currentTerm } from "../../staff/terms.ts";
@@ -112,8 +113,22 @@ export default function Reports({ port, preload, figures: given }: ScreenProps &
 function ReportsBody({ port, data, term, scope, figures, picker, title, onClass }: { port: StaffPort; data: ReportData; term: Row; scope: Scope; figures: Figures; picker: React.ReactNode; title: string; onClass: (id: number) => void }) {
   const { t } = useI18n();
   const money = (n: number) => fmtMoney(n, port.currency());
-  const invoices = port.extra?.invoices ?? null;
-  const due = invoices?.filter((i) => i.state === "due") ?? [];
+  // The sample's invoices at once; on live the Fees part's (`staff/fees.ts`), null while it is off (no Invoices).
+  const [live, setLive] = useState<FeesBlock | null | undefined>(port.source === "sample" ? null : undefined);
+  useEffect(() => {
+    if (port.source === "sample") return;
+    let gone = false;
+    loadFees(port).then(
+      (b) => !gone && setLive(b),
+      () => !gone && setLive(null),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [port]);
+  const invoices = port.source === "sample" ? (port.extra?.invoices ?? null) : (live?.invoices ?? null);
+  const owed = invoices === null ? null : outstanding(invoices, port.source === "sample" ? null : str(term["id"]));
+  const due = owed?.invoices ?? [];
   const classes = data.classes.filter((c) => c["term_id"] === term["id"]);
   const className = (id: number) => str(data.classes.find((c) => Number(c["id"]) === id)?.["name"]);
 
@@ -198,7 +213,7 @@ function ReportsBody({ port, data, term, scope, figures, picker, title, onClass 
         {invoices === null ? (
           <Kpi label={t("o8.feesDue")} value="—" sub={t("o8.feesWaits")} />
         ) : (
-          <Kpi label={t("o8.feesDue")} value={money(due.reduce((a, i) => a + i.amount, 0))} sub={t(due.length === 1 ? "o8.invoices1" : "o8.invoicesN", { n: due.length, what: due.length === 1 ? (due[0]!.what.split(" · ")[0] ?? "") : "" })} />
+          <Kpi label={t("o8.feesDue")} value={money(owed?.amount ?? 0)} sub={t(due.length === 1 ? "o8.invoices1" : "o8.invoicesN", { n: due.length, what: due.length === 1 ? (due[0]!.what.split(" · ")[0] ?? "") : "" })} />
         )}
         <Kpi label={t("o8.completion")} value={<Small n={figures.completion} />} sub={t("o8.finished")} />
       </div>

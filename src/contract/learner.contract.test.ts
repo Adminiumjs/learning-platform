@@ -576,6 +576,70 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 240_000);
       });
 
+      describe("D49: the referral link (S23)", () => {
+        it("the link's name is read by its code alone; the click is kept only on Allow; a purchase that names it is the affiliate's", async () => {
+          const { createPublicClient } = await import("@adminiumjs/public-client");
+          const { publicSource } = await import("../data/publicSource.ts");
+          const { ELLA_CODE } = await import("../data/sample.ts");
+          const owner = await at.port("owner");
+          const ella = (await owner.rows("affiliates")).find((a) => a["code"] === ELLA_CODE)!;
+          expect(ella, "the sample's affiliate keeps its code").toBeDefined();
+          const clicks = async () => (await owner.rows("referrals")).filter((r) => str(r["affiliate_id"]) === str(ella["id"]));
+          const before = (await clicks()).length;
+          const bare = createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!;
+          const visitor = publicSource(bare);
+          expect(await visitor.referrer(ELLA_CODE)).toBe("Ella");
+          expect(await visitor.referrer("AF-ZZZZZZZZZZ")).toBeNull();
+          expect(await visitor.referrer("AF-SHORT")).toBeNull();
+          // The row its code opens says only the name on the link: never her full name, her code or anyone else's row.
+          const linkRef = Object.entries((await bare.config()).refs).find(([, c]) => c.expose.includes("link_name"))![0];
+          const opened = (await bare.list<Row>(linkRef, { code: ELLA_CODE, limit: 5 })).data;
+          expect(opened.map((r) => Object.keys(r).sort())).toEqual([["id", "link_name"]]);
+          expect(opened[0]!["link_name"]).toBe("Ella F.");
+          // Without its code, the entry opens no row.
+          expect(await bare.list<Row>(linkRef, { limit: 5 }).then((r) => r.data.length, () => 0)).toBe(0);
+          // Nothing is kept before Allow; Allow keeps one click, on the server.
+          expect((await clicks()).length).toBe(before);
+          await visitor.allowReferral(ELLA_CODE);
+          const after = await clicks();
+          expect(after.length).toBe(before + 1);
+          const stranger = after.sort((a, b) => Number(b["id"]) - Number(a["id"]))[0]!;
+          expect([stranger["state"], stranger["person_id"] ?? null]).toEqual(["clicked", null]);
+          // At checkout the buyer's own click is named: a stranger's is out of their reach, and their own link's earns them nothing.
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));
+          const rehearsing: School = {
+            key: school.key,
+            fetch: (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+              const headers = new Headers(init.headers);
+              for (const [k, v] of Object.entries(at.owner.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
+              return school.fetch(input, { ...init, headers });
+            }) as typeof fetch,
+          };
+          const offerFor = async (name: string) => {
+            const person = str((await owner.rows("people")).find((p) => p["name"] === name)!["id"]);
+            const held = new Set((await owner.rows("enrolments")).filter((e) => str(e["person_id"]) === person).map((e) => str(e["course_id"])));
+            return (await owner.rows("offers")).find((o) => o["state"] === "on_sale" && o["bundle"] !== true && o["seats"] !== true && Number(o["price"]) > 0 && o["course_id"] != null && !held.has(str(o["course_id"])))!;
+          };
+          const buyRef = async (l: Learner) => Object.entries((await l.client.config()).refs).find(([r, c]) => /purchases(_[a-z0-9]+)*$/.test(r) && c.actions.includes("create"))![0];
+          const clickRef = async (l: Learner) => Object.entries((await l.client.config()).refs).find(([r, c]) => /referrals(_[a-z0-9]+)*$/.test(r) && c.actions.includes("create"))![0];
+          const hugo = await signIn(at, rehearsing, await reachable(at, "Hugo Martins"));
+          const offer = await offerFor("Hugo Martins");
+          expect(await refusal(hugo.client.create(await buyRef(hugo), { offer_id: offer["id"], referral_id: stranger["id"] }))).not.toBe("allowed");
+          const his = await hugo.client.create<Row>(await clickRef(hugo), { affiliate_id: ella["id"] });
+          const mine = (await owner.rows("referrals")).find((r) => str(r["id"]) === str(his["id"]))!;
+          expect([str(mine["person_id"]) !== "", Number(mine["own"])]).toEqual([true, 0]);
+          const made = await hugo.client.create<Row>(await buyRef(hugo), { offer_id: offer["id"], referral_id: his["id"] });
+          const row = (await owner.rows("purchases")).find((p) => str(p["id"]) === str(made["id"]))!;
+          expect([str(row["referral_id"]), str(row["affiliate_id"]), str(row["affiliate_code"])]).toEqual([str(his["id"]), str(ella["id"]), ELLA_CODE]);
+          // Ella through her own link: the click is kept, marked her own, and no purchase may name it (D49).
+          const ellaL = await signIn(at, rehearsing, await reachable(at, "Ella Fischer"));
+          const own = await ellaL.client.create<Row>(await clickRef(ellaL), { affiliate_id: ella["id"] });
+          const ownRow = (await owner.rows("referrals")).find((r) => str(r["id"]) === str(own["id"]))!;
+          expect([str(ownRow["person_id"]), str(ownRow["affiliate_person_id"]), Number(ownRow["own"])], JSON.stringify(ownRow)).toEqual([str(ella["person_id"]), str(ella["person_id"]), 1]);
+          expect(await refusal(ellaL.client.create(await buyRef(ellaL), { offer_id: (await offerFor("Ella Fischer"))["id"], referral_id: own["id"] }))).not.toBe("allowed");
+        }, 240_000);
+      });
+
       describe("the purchase door: a course bought online, and a guardian's approve-and-pay (S5, D39)", () => {
         it("a learner buys a course at its offer's price and it opens once paid; a minor's own purchase has no pay link, the guardian's yes does", async () => {
           ok(await at.owner.put("/api/v1/payments/rehearsal", { on: true }));

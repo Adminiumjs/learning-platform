@@ -16,7 +16,7 @@ import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
 import type { SampleExtra, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
-import { filePayment, loadFees, type FeesBlock } from "../../staff/fees.ts";
+import { filePayment, loadFees, pauseFees, type FeesBlock } from "../../staff/fees.ts";
 
 type Invoice = SampleExtra["invoices"][number];
 export type Way = "bank" | "cash" | "other";
@@ -128,8 +128,20 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
         ) : null}
         <Check
           id={`${id}-pause`}
-          checked={extra.pauseOverdue}
+          checked={port.source === "sample" ? extra.pauseOverdue : g.invoices.length > 0 && g.invoices.every((i) => (i as { pause?: boolean }).pause === true)}
           onChange={(on) => {
+            if (port.source !== "sample") {
+              // Live: each of the fee's invoices (D38); the student's place pauses past the due day while one is unpaid.
+              const keys = g.invoices.map((i) => (i as { key?: string }).key).filter((k): k is string => k !== undefined);
+              pauseFees(port, keys, on).then(
+                () => {
+                  setReads((n) => n + 1);
+                  say(on ? t("o5.pauseOn") : t("o5.pauseOff"));
+                },
+                (e: unknown) => say(e instanceof Error ? e.message : String(e)),
+              );
+              return;
+            }
             extra.pauseOverdue = on;
             setTick((n) => n + 1);
             say(on ? t("o5.pauseOn") : t("o5.pauseOff"));

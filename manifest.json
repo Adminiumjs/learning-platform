@@ -2289,7 +2289,52 @@
             "rules": {
               "code": {
                 "prefix": "AF-",
-                "length": 8
+                "length": 10
+              }
+            }
+          },
+          {
+            "ref": "person_name",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "link_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name on the link",
+              "de-DE": "Name auf dem Link",
+              "fr-FR": "Nom sur le lien",
+              "da-DK": "Navn på linket",
+              "cs-CZ": "Jméno na odkazu",
+              "ar-EG": "الاسم على الرابط",
+              "zh-CN": "链接上的名字",
+              "zh-TW": "連結上的名字"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "shortName": "person_name"
               }
             }
           },
@@ -8713,6 +8758,35 @@
               "zh-TW": "延長時間（%）"
             },
             "nullable": true
+          },
+          {
+            "ref": "fee_due_on",
+            "type": "date",
+            "label": {
+              "en-US": "Fee due (access paused after)",
+              "de-DE": "Gebühr fällig (danach Zugang pausiert)",
+              "fr-FR": "Frais dus (accès suspendu ensuite)",
+              "da-DK": "Gebyr forfalder (adgang sat på pause derefter)",
+              "cs-CZ": "Poplatek splatný (poté pozastavený přístup)",
+              "ar-EG": "استحقاق الرسوم (يُوقف الوصول بعده)",
+              "zh-CN": "费用到期（之后暂停访问）",
+              "zh-TW": "費用到期（之後暫停存取）"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "fee_invoices",
+                "via": "place_id",
+                "latest": {
+                  "of": "due_on",
+                  "by": "due_on"
+                },
+                "where": {
+                  "column": "pause_counts",
+                  "eq": 1
+                }
+              }
+            }
           }
         ],
         "unique": [
@@ -15875,10 +15949,10 @@
               "de-DE": "Für",
               "fr-FR": "Pour",
               "da-DK": "For",
-              "cs-CZ": "Pro",
-              "ar-EG": "لـ",
-              "zh-CN": "对应",
-              "zh-TW": "對象"
+              "cs-CZ": "Za",
+              "ar-EG": "مقابل",
+              "zh-CN": "用途",
+              "zh-TW": "用途"
             },
             "nullable": true
           },
@@ -16407,6 +16481,32 @@
             "nullable": true
           },
           {
+            "ref": "referral_id",
+            "type": "fk",
+            "references": "referrals",
+            "label": {
+              "en-US": "Came through link",
+              "de-DE": "Über Link gekommen",
+              "fr-FR": "Arrivé par un lien",
+              "da-DK": "Kom via link",
+              "cs-CZ": "Přišel přes odkaz",
+              "ar-EG": "جاء عبر رابط",
+              "zh-CN": "通过链接而来",
+              "zh-TW": "透過連結而來"
+            },
+            "nullable": true,
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "own",
+                    "eq": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "affiliate_id",
             "type": "fk",
             "references": "affiliates",
@@ -16420,7 +16520,13 @@
               "zh-CN": "通过推广员而来",
               "zh-TW": "經由推廣夥伴而來"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "referral_id",
+                "from": "affiliate_id"
+              }
+            }
           },
           {
             "ref": "approval_id",
@@ -18437,20 +18543,110 @@
             "nullable": true
           },
           {
-            "ref": "purchase_id",
+            "ref": "affiliate_person_id",
             "type": "fk",
-            "references": "purchases",
+            "references": "people",
             "label": {
-              "en-US": "Purchase",
-              "de-DE": "Kauf",
-              "fr-FR": "Achat",
-              "da-DK": "Køb",
-              "cs-CZ": "Nákup",
-              "ar-EG": "عملية الشراء",
-              "zh-CN": "购买",
-              "zh-TW": "購買"
+              "en-US": "Affiliate's person",
+              "de-DE": "Person des Affiliates",
+              "fr-FR": "Personne de l’affilié",
+              "da-DK": "Affiliatens person",
+              "cs-CZ": "Osoba affiliate",
+              "ar-EG": "شخص المسوِّق",
+              "zh-CN": "推广者本人",
+              "zh-TW": "推廣者本人"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "affiliate_id",
+                "from": "person_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "affiliate_person_n",
+            "type": "int",
+            "label": {
+              "en-US": "Affiliate's person (key)",
+              "de-DE": "Person des Affiliates (Schlüssel)",
+              "fr-FR": "Personne de l’affilié (clé)",
+              "da-DK": "Affiliatens person (nøgle)",
+              "cs-CZ": "Osoba affiliate (klíč)",
+              "ar-EG": "شخص المسوِّق (المفتاح)",
+              "zh-CN": "推广者本人（键）",
+              "zh-TW": "推廣者本人（鍵）"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "affiliate_person_id",
+                "from": "id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "clicker_n",
+            "type": "int",
+            "label": {
+              "en-US": "Clicked by (key)",
+              "de-DE": "Geklickt von (Schlüssel)",
+              "fr-FR": "Cliqué par (clé)",
+              "da-DK": "Klikket af (nøgle)",
+              "cs-CZ": "Klikl (klíč)",
+              "ar-EG": "نقر عليه (المفتاح)",
+              "zh-CN": "点击者（键）",
+              "zh-TW": "點擊者（鍵）"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "own",
+            "type": "int",
+            "label": {
+              "en-US": "Through their own link",
+              "de-DE": "Über den eigenen Link",
+              "fr-FR": "Par son propre lien",
+              "da-DK": "Via eget link",
+              "cs-CZ": "Přes vlastní odkaz",
+              "ar-EG": "عبر رابطه الخاص",
+              "zh-CN": "通过自己的链接",
+              "zh-TW": "透過自己的連結"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gte": [
+                          "affiliate_person_n",
+                          "clicker_n"
+                        ]
+                      },
+                      {
+                        "lte": [
+                          "affiliate_person_n",
+                          "clicker_n"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           },
           {
             "ref": "state",
@@ -22676,6 +22872,22 @@
             "nullable": true
           },
           {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "For",
+              "de-DE": "Für",
+              "fr-FR": "Pour",
+              "da-DK": "For",
+              "cs-CZ": "Za",
+              "ar-EG": "مقابل",
+              "zh-CN": "用途",
+              "zh-TW": "用途"
+            },
+            "nullable": true
+          },
+          {
             "ref": "buyer_id",
             "type": "fk",
             "references": "people",
@@ -22754,6 +22966,106 @@
               "zh-TW": "學期"
             },
             "nullable": true
+          },
+          {
+            "ref": "place_id",
+            "type": "fk",
+            "references": "class_members",
+            "label": {
+              "en-US": "Place",
+              "de-DE": "Platz",
+              "fr-FR": "Place",
+              "da-DK": "Plads",
+              "cs-CZ": "Místo",
+              "ar-EG": "المقعد",
+              "zh-CN": "名额",
+              "zh-TW": "名額"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "pause_overdue",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Pause access while overdue",
+              "de-DE": "Zugang bei Zahlungsverzug pausieren",
+              "fr-FR": "Suspendre l’accès en cas de retard",
+              "da-DK": "Sæt adgang på pause ved forfald",
+              "cs-CZ": "Pozastavit přístup po splatnosti",
+              "ar-EG": "إيقاف الوصول مؤقتًا عند التأخر",
+              "zh-CN": "逾期时暂停访问",
+              "zh-TW": "逾期時暫停存取"
+            }
+          },
+          {
+            "ref": "owed",
+            "type": "decimal",
+            "scale": "currency",
+            "label": {
+              "en-US": "Still owed",
+              "de-DE": "Noch offen",
+              "fr-FR": "Reste dû",
+              "da-DK": "Stadig skyldig",
+              "cs-CZ": "Zbývá uhradit",
+              "ar-EG": "المتبقي",
+              "zh-CN": "尚欠",
+              "zh-TW": "尚欠"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "sub": [
+                  "total",
+                  "paid"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "pause_counts",
+            "type": "int",
+            "label": {
+              "en-US": "Pauses access",
+              "de-DE": "Pausiert den Zugang",
+              "fr-FR": "Suspend l’accès",
+              "da-DK": "Sætter adgang på pause",
+              "cs-CZ": "Pozastavuje přístup",
+              "ar-EG": "يوقف الوصول",
+              "zh-CN": "暂停访问",
+              "zh-TW": "暫停存取"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "pause_overdue",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "status",
+                          "sent"
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "owed",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           }
         ],
         "states": {
@@ -22799,7 +23111,8 @@
             "except": [
               "due_on",
               "ladder",
-              "void_reason"
+              "void_reason",
+              "pause_overdue"
             ]
           },
           "children": {
@@ -23499,6 +23812,30 @@
               "stamp": {
                 "set": "now",
                 "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "buyer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Billed to",
+              "de-DE": "Rechnung an",
+              "fr-FR": "Facturé à",
+              "da-DK": "Faktureres til",
+              "cs-CZ": "Fakturováno komu",
+              "ar-EG": "فاتورة إلى",
+              "zh-CN": "开票对象",
+              "zh-TW": "開票對象"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "document_id",
+                "from": "buyer_id",
+                "mode": "always",
+                "follow": true
               }
             }
           }
@@ -27643,6 +27980,17 @@
             "slice_vat"
           ]
         },
+        "affiliates": {
+          "writable": [
+            "person_id",
+            "code",
+            "state",
+            "rate",
+            "tax_data_at",
+            "payout_note",
+            "payee_id"
+          ]
+        },
         "purchases": {
           "writable": [
             "client_key",
@@ -27662,7 +28010,7 @@
             "start_now",
             "legal_version",
             "legal_accepted_at",
-            "affiliate_id",
+            "referral_id",
             "approval_id",
             "opens_way",
             "opens_by",
@@ -27686,6 +28034,15 @@
             "payment_ref",
             "provider",
             "voided"
+          ]
+        },
+        "referrals": {
+          "writable": [
+            "affiliate_id",
+            "person_id",
+            "state",
+            "refused_why",
+            "payable_at"
           ]
         },
         "membership_periods": {
@@ -28153,6 +28510,17 @@
             "ended_by"
           ]
         },
+        "affiliates": {
+          "writable": [
+            "person_id",
+            "code",
+            "state",
+            "rate",
+            "tax_data_at",
+            "payout_note",
+            "payee_id"
+          ]
+        },
         "modules": {
           "writable": [
             "course_id",
@@ -28388,7 +28756,7 @@
             "start_now",
             "legal_version",
             "legal_accepted_at",
-            "affiliate_id",
+            "referral_id",
             "approval_id",
             "opens_way",
             "opens_by",
@@ -28412,6 +28780,15 @@
             "payment_ref",
             "provider",
             "voided"
+          ]
+        },
+        "referrals": {
+          "writable": [
+            "affiliate_id",
+            "person_id",
+            "state",
+            "refused_why",
+            "payable_at"
           ]
         },
         "course_months": {
@@ -29022,6 +29399,11 @@
               {
                 "column": "left_on",
                 "empty": true
+              },
+              {
+                "column": "fee_due_on",
+                "notBefore": "today",
+                "orEmpty": true
               }
             ],
             "match": {
@@ -29193,6 +29575,11 @@
               {
                 "column": "left_on",
                 "empty": true
+              },
+              {
+                "column": "fee_due_on",
+                "notBefore": "today",
+                "orEmpty": true
               }
             ],
             "match": {
@@ -30486,7 +30873,8 @@
         "offer_id",
         "start_now",
         "buyer_country",
-        "legal_version"
+        "legal_version",
+        "referral_id"
       ],
       "claimedBy": {
         "table": "people",
@@ -30800,6 +31188,11 @@
               {
                 "column": "left_on",
                 "empty": true
+              },
+              {
+                "column": "fee_due_on",
+                "notBefore": "today",
+                "orEmpty": true
               }
             ],
             "match": {
@@ -30889,6 +31282,66 @@
           "entry": "held"
         }
       }
+    },
+    {
+      "table": "fee_invoices",
+      "name": "my_invoices",
+      "module": "fees",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "number",
+        "title",
+        "status",
+        "issued_on",
+        "due_on",
+        "total",
+        "paid",
+        "balance",
+        "credited",
+        "currency",
+        "student_id",
+        "pause_overdue",
+        "pause_counts"
+      ],
+      "filters": [
+        {
+          "column": "status",
+          "op": "in",
+          "value": [
+            "sent",
+            "void"
+          ]
+        }
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "buyer_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "fee_credit_notes",
+      "name": "my_credit_notes",
+      "module": "fees",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "number",
+        "document_id",
+        "issued_on",
+        "amount",
+        "reason"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "buyer_id"
+      },
+      "level": "verified"
     },
     {
       "table": "announcements",
@@ -31184,6 +31637,7 @@
     },
     {
       "table": "affiliates",
+      "name": "my_affiliate",
       "methods": [
         "GET"
       ],
@@ -31214,7 +31668,73 @@
       ],
       "visibleWith": {
         "table": "affiliates",
-        "via": "affiliate_id"
+        "via": "affiliate_id",
+        "entry": "my_affiliate"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "affiliates",
+      "name": "link",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "link_name"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "active"
+        }
+      ],
+      "unlockBy": {
+        "header": true,
+        "column": "code",
+        "self": true,
+        "length": 10
+      }
+    },
+    {
+      "table": "referrals",
+      "name": "click",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "affiliate_id"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id",
+        "optional": true
+      },
+      "level": "verified",
+      "anonymous": {
+        "perIpHour": 10,
+        "perKeyHour": 1000
+      }
+    },
+    {
+      "table": "referrals",
+      "name": "my_clicks",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "affiliate_id",
+        "own",
+        "created_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
       },
       "level": "verified"
     },
@@ -31255,6 +31775,7 @@
       ],
       "through": {
         "table": "affiliates",
+        "entry": "my_affiliate",
         "link": "payee_id",
         "via": "payee_id"
       }

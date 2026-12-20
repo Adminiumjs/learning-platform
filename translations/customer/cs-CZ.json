@@ -971,5 +971,9 @@
   "way.start": "Začít",
   "enrol.member": "Vaše členství {plan} otevírá tento kurz. Zůstane otevřený, dokud členství platí; když skončí, kurz se zavře a váš postup zůstane uložen.",
   "enrol.memberStart": "Začít kurz",
-  "enrol.notCovered": "Vaše členství tento kurz neotevírá."
+  "enrol.notCovered": "Vaše členství tento kurz neotevírá.",
+  "money.pausedNow": "Přístup je pozastaven, dokud to nebude zaplaceno. Pokrok zůstává.",
+  "money.pausesOn": "Pokud to nebude zaplaceno do {day}, přístup se pozastaví.",
+  "money.creditNote": "Dobropis {no}: {amount}",
+  "legal.consentFailed": "Odkaz se nepodařilo zaznamenat. Můžete se přesto rozhlédnout."
 }

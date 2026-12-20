@@ -11,6 +11,8 @@ import { named, refFor, type RawDoors } from "./doors.ts";
 import { liveDoors } from "./publicLive.ts";
 import { liveTalk } from "./publicTalk.ts";
 import { liveQuiz } from "./publicQuiz.ts";
+import { myInvoices } from "./publicFees.ts";
+import { referralCookie, setReferralCookie } from "./referralCookie.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
@@ -152,6 +154,36 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
   const talk = liveTalk(client);
   // S6 (LA13): "keep me signed in" is answered before the code is checked, so the server keeps the device.
   let remember = false;
+  // D49: the signed-in buyer's click for a link they allowed, kept now when the one they made was a stranger's.
+  const myClick = async (affiliateId: string | null): Promise<string | null> => {
+    if (affiliateId === null) return null;
+    const mine = async () => (await listAll(client, "referrals#mine").catch(() => [] as Row[])).filter((r) => String(r["affiliate_id"]) === affiliateId);
+    let clicks = await mine();
+    if (clicks.length === 0) {
+      await client.create<Row>("referrals#click", { affiliate_id: affiliateId }).catch(() => null);
+      clicks = await mine();
+    }
+    const click = clicks.find((r) => Number(r["own"]) !== 1);
+    return click === undefined ? null : String(click["id"]);
+  };
+  // D49: a referral link's row, opened by its own code; none for a code that opens nothing.
+  const links = new Map<string, Promise<{ id: string; name: string } | null>>();
+  const linkOf = (code: string) => {
+    const key = code.trim().toUpperCase();
+    let found = links.get(key);
+    if (found === undefined) {
+      found = client.list<Row>("affiliates#link", { code: key, limit: 1 }).then(
+        ({ data }) => (data[0] === undefined ? null : { id: String(data[0]["id"]), name: String(data[0]["link_name"] ?? "").split(" ")[0]! }),
+        (e: unknown) => {
+          const status = (e as { status?: number }).status;
+          if (status === 404 || status === 403 || status === 400) return null;
+          throw e;
+        },
+      );
+      links.set(key, found);
+    }
+    return found;
+  };
   return {
     source: "public",
     school: async () => {
@@ -291,11 +323,15 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     withdraw: async () => {
       throw new WaitingDoor(["LA26"]);
     },
-    invoices: async () => {
-      throw new WaitingDoor(["invoices"]);
-    },
-    referrer: async () => {
-      throw new WaitingDoor(["referral-click"]);
+    invoices: () => myInvoices(client),
+    // D49: the link's name, read by its code alone (the code opens only its own row); the click kept only on Allow.
+    referrer: async (code) => (await linkOf(code))?.name ?? null,
+    allowReferral: async (code) => {
+      const link = await linkOf(code);
+      if (link === null) return;
+      // The visitor's own when they are signed in; a stranger's click otherwise, and theirs at checkout.
+      await client.create<Row>("referrals#click", { affiliate_id: link.id }).catch(rethrow);
+      setReferralCookie(link.id);
     },
     legal: async () => {
       const l = await client.legal();
@@ -458,7 +494,10 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         const column = legal?.legalVersion?.[buy];
         const shown = column !== undefined && legal?.version != null ? { [column]: String(legal.version) } : {};
         const startNow = req.startNow ? { start_now: offer?.["kind"] === "recorded" || offer?.["kind"] === undefined ? "digital" : "service" } : {};
-        const made = await bare.create<Row>(buy, { offer_id: req.offerId, ...shown, ...startNow }).catch(rethrow);
+        // The click this browser came through (D49): the buyer's own for the link they allowed, kept now if it was a
+        // stranger's then; never one through their own link.
+        const click = await myClick(referralCookie());
+        const made = await bare.create<Row>(buy, { offer_id: req.offerId, ...shown, ...startNow, ...(click === null ? {} : { referral_id: click }) }).catch(rethrow);
         const { payUrl } = await bare.payments.start(refFor(refs, "purchases", "read") ?? "purchases", String(made["id"])).catch(rethrow);
         return { kind: "page", url: payUrl };
       }

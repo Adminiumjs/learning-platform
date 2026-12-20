@@ -9,7 +9,7 @@
  */
 import shape from "../shapes/invoices-invoice-3.json" with { type: "json" };
 import quoteShape from "../shapes/invoices-quote-1.json" with { type: "json" };
-import { fk, type Column, type Table } from "../columns.ts";
+import { bool, fk, int, opt, text, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
 
 /** The shape's parts, and the app's table for each. */
@@ -37,29 +37,55 @@ const named = namer(FEE_TABLES, { "quote@1/document": QUOTE_TABLES.document });
 const quoteNamed = namer(QUOTE_TABLES);
 
 const parts = shape.parts as unknown as Record<Part, { columns: Column[]; states?: Record<string, unknown> }>;
-const partOf = (part: Part, ref: string, label: string, plural: string, own: Column[] = [], more: Partial<Table> = {}): Table => ({
-  ref,
-  label: l(label),
-  labelPlural: l(plural),
-  module: "fees",
-  builtOn: "invoices/invoice@3",
-  part,
-  columns: [...(named(parts[part].columns) as Column[]), ...own],
-  ...(parts[part].states === undefined ? {} : { states: named(parts[part].states) as Record<string, unknown> }),
-  ...more,
-});
+/** The part's states, with the app's own columns that stay writable on a sent invoice (`lock.except`). */
+function statesOf(part: Part, writable: string[]): Record<string, unknown> | undefined {
+  const states = parts[part].states === undefined ? undefined : (named(parts[part].states) as Record<string, unknown> & { lock?: { except?: string[] } });
+  if (states === undefined || writable.length === 0 || states.lock === undefined) return states;
+  return { ...states, lock: { ...states.lock, except: [...(states.lock.except ?? []), ...writable] } };
+}
+const partOf = (part: Part, ref: string, label: string, plural: string, own: Column[] = [], more: Partial<Table> = {}, writable: string[] = []): Table => {
+  const states = statesOf(part, writable);
+  return {
+    ref,
+    label: l(label),
+    labelPlural: l(plural),
+    module: "fees",
+    builtOn: "invoices/invoice@3",
+    part,
+    columns: [...(named(parts[part].columns) as Column[]), ...own],
+    ...(states === undefined ? {} : { states }),
+    ...more,
+  };
+};
 
 export const FEE_INVOICES: Table = partOf("document", FEE_TABLES.document, "Invoice", "Invoices", [
+  // What it is for, as the payer reads it on their money page ("Teen B1 · Term 1 fee").
+  text("title", 120, "For", opt),
   // Whom it bills and for whom (a guardian or a company pays for a student, D39, D41), and what it is a fee of.
   fk("buyer_id", "people", "Billed to", true),
   fk("student_id", "people", "Student", true),
   fk("class_id", "classes", "Class", true),
   fk("course_id", "courses", "Course", true),
   fk("term_id", "terms", "Term", true),
-], { keyField: "number" });
+  // D38: the student's place in the class the fee is for, and the school's switch. While it is on and the invoice is
+  // sent and not paid, the place counts it (`class_members.fee_due_on`): past its due day the place opens nothing,
+  // and the moment it is paid the place opens again. Progress is never touched. The switch stays writable once sent.
+  fk("place_id", "class_members", "Place", true),
+  bool("pause_overdue", "Pause access while overdue", false),
+  // What is still owed, from the total and what was paid: Adminium 0.4.2 works a formula out again when the rollup's
+  // own column (`paid`) moves, not when its second one (`balance`) does.
+  { ref: "owed", type: "decimal", scale: "currency", label: l("Still owed"), nullable: true, rules: { formula: { sub: ["total", "paid"] } } } as unknown as Column,
+  int("pause_counts", "Pauses access", {
+    default: 0,
+    rules: { formula: { if: [{ and: [{ eq: ["pause_overdue", true] }, { eq: ["status", "sent"] }, { neq: ["owed", 0] }] }, 1, 0] } },
+  }),
+], { keyField: "number" }, ["pause_overdue"]);
 export const FEE_INVOICE_LINES: Table = partOf("lines", FEE_TABLES.lines, "Invoice line", "Invoice lines");
 export const FEE_INVOICE_PAYMENTS: Table = partOf("payments", FEE_TABLES.payments, "Invoice payment", "Invoice payments");
-export const FEE_CREDIT_NOTES: Table = partOf("credits", FEE_TABLES.credits, "Credit note", "Credit notes");
+// Whom the credit note's invoice bills, kept on it so the payer reads their own credit notes by their own row.
+export const FEE_CREDIT_NOTES: Table = partOf("credits", FEE_TABLES.credits, "Credit note", "Credit notes", [
+  { ...fk("buyer_id", "people", "Billed to", true), rules: { copy: { via: "document_id", from: "buyer_id", mode: "always", follow: true } } },
+]);
 
 const quoteParts = quoteShape.parts as unknown as Record<"document" | "lines", { columns: Column[]; states?: Record<string, unknown> }>;
 const quotePartOf = (part: "document" | "lines", label: string, plural: string, more: Partial<Table> = {}): Table => ({

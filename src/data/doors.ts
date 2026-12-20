@@ -28,6 +28,13 @@ export const VARIANTS: Record<string, Variant> = {
   // The learner's own class places, and a course's classes' places taken (LA24).
   class_members: { has: ["extra_time"] },
   "class_members#places": { lacks: ["extra_time", "joined_on"] },
+  // The affiliate's own row (S23), and a referral link's name read by its code (D49).
+  affiliates: { has: ["code"] },
+  "affiliates#link": { has: ["link_name"] },
+  // The affiliate's referrals (S23), and the person's own clicks (D49).
+  referrals: { has: ["refused_why"] },
+  "referrals#mine": { has: ["own"] },
+  "referrals#click": { lacks: ["refused_why", "own"] },
   // The learner's own attendance, and the code door (LA20).
   attendance: { has: ["class_id"] },
   "attendance#code": { has: ["recorded_notice_at"] },

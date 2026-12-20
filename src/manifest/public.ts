@@ -346,7 +346,7 @@ export const PUBLIC_ACCESS = [
     name: "buy",
     methods: ["POST"],
     select: ["id", "ref", "offer_id", "price", "currency", "due", "state"],
-    writable: ["offer_id", "start_now", "buyer_country", "legal_version"],
+    writable: ["offer_id", "start_now", "buyer_country", "legal_version", "referral_id"],
     claimedBy: { table: "people", column: "buyer_id" },
     level: "verified",
     humanCheck: true,
@@ -383,6 +383,27 @@ export const PUBLIC_ACCESS = [
     writable: ["course_id", "lesson_id", "room_id", "parent_id", "body"],
     ...mine,
     ...heldBy(),
+  },
+  // S20m and G1 (the Fees part, O5): the invoices that bill this person, sent or void (never a draft), and the credit
+  // notes on them, each read by the person's own row; a guardian who pays reads why a student's access is paused (D38).
+  {
+    table: "fee_invoices",
+    name: "my_invoices",
+    module: "fees",
+    methods: ["GET"],
+    select: ["id", "number", "title", "status", "issued_on", "due_on", "total", "paid", "balance", "credited", "currency", "student_id", "pause_overdue", "pause_counts"],
+    filters: [{ column: "status", op: "in", value: ["sent", "void"] }],
+    claimedBy: { table: "people", column: "buyer_id" },
+    level: "verified",
+  },
+  {
+    table: "fee_credit_notes",
+    name: "my_credit_notes",
+    module: "fees",
+    methods: ["GET"],
+    select: ["id", "number", "document_id", "issued_on", "amount", "reason"],
+    claimedBy: { table: "people", column: "buyer_id" },
+    level: "verified",
   },
   // S7's notices (T14): an announcement sent to a course the learner holds, or to a class they are in (not left). A
   // draft is nobody's. A guardian is sent a copy by e-mail (LA44): a guardian's session reads through no course gate.
@@ -453,8 +474,30 @@ export const PUBLIC_ACCESS = [
   },
 
   // ── affiliates (S23) ───────────────────────────────────────────────────────
-  { table: "affiliates", methods: ["GET"], select: ["id", "code", "state", "rate", "tax_data_at"], ...mine },
-  { table: "referrals", methods: ["GET"], select: ["id", "state", "refused_why", "payable_at", "created_at"], ...under("affiliates", "affiliate_id") },
+  { table: "affiliates", name: "my_affiliate", methods: ["GET"], select: ["id", "code", "state", "rate", "tax_data_at"], ...mine },
+  { table: "referrals", methods: ["GET"], select: ["id", "state", "refused_why", "payable_at", "created_at"], visibleWith: { table: "affiliates", via: "affiliate_id", entry: "my_affiliate" }, level: "verified" },
+  // The referral link (D49): `/r/<code>` reads the name it shows by that code alone, and only once the visitor allows
+  // it is the click kept, on the server, and the cookie set after. A purchase names the buyer's own click.
+  {
+    table: "affiliates",
+    name: "link",
+    methods: ["GET"],
+    select: ["id", "link_name"],
+    filters: [{ column: "state", op: "eq", value: "active" }],
+    unlockBy: { header: true, column: "code", self: true, length: 10 },
+  },
+  {
+    table: "referrals",
+    name: "click",
+    methods: ["POST"],
+    select: ["id"],
+    writable: ["affiliate_id"],
+    // The visitor's own once they are signed in: the click their purchase names.
+    claimedBy: { table: "people", column: "person_id", optional: true },
+    level: "verified",
+    anonymous: { perIpHour: 10, perKeyHour: 1000 },
+  },
+  { table: "referrals", name: "my_clicks", methods: ["GET"], select: ["id", "affiliate_id", "own", "created_at"], ...mine },
 ];
 
 /**
@@ -483,6 +526,6 @@ export const PUBLIC_READS = [
     addOn: "earnings",
     table: "lines",
     select: ["id", "on", "kind", "label", "amount", "currency", "payable_on", "filed"],
-    through: { table: "affiliates", link: "payee_id", via: "payee_id" },
+    through: { table: "affiliates", entry: "my_affiliate", link: "payee_id", via: "payee_id" },
   },
 ];

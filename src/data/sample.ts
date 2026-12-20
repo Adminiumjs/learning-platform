@@ -33,7 +33,7 @@ import * as D from "./school-data.js";
 export const SAMPLE_FORMAT = "adminium.sample/1";
 export const SAMPLE_FILE = "seeds/learning-platform.sample.json";
 /** Ella's link code, the sample's own: the affiliate row and her payee in Earnings name each other by it. */
-export const ELLA_CODE = "AF-ELLA2026";
+export const ELLA_CODE = "AF-EFSCHR2026";
 /** The sample's rows for the Earnings add-on (LA58): its payees and their share rules, added with the sample. */
 export const EARNINGS_SAMPLE_FILE = "seeds/learning-platform.earnings.sample.json";
 
@@ -623,6 +623,13 @@ export function buildSample(): SampleBundle {
   const purchases = new Map<string, Payment[]>();
   for (const p of payments) purchases.set(`${keyOf(p.person)}:${p.what}`, [...(purchases.get(`${keyOf(p.person)}:${p.what}`) ?? []), p]);
   const purchaseLabel = (person: string, courseId: string) => `purchase:${keyOf(person)}:${courseId}`;
+  // Ella's link's clicks (D49): Hugo's, and Ella's own (no commission); kept before the purchases that name them.
+  const hugo = payments.find((p) => p.person === "hugo")!;
+  const ellaOwn = payments.find((p) => p.person === "ella")!;
+  put("referrals", [
+    { "@label": "referral:hugo", created_at: wall(hugo.date, "09:40"), affiliate_id: ref("affiliate:ella"), person_id: personRef("hugo"), state: "bought", payable_at: wall(D.addDays(hugo.date, 30) as string, "00:00") },
+    { "@label": "referral:ella", created_at: wall(ellaOwn.date, "09:40"), affiliate_id: ref("affiliate:ella"), person_id: personRef("ella"), state: "refused", refused_why: "No commission on your own purchase" },
+  ]);
   put(
     "purchases",
     [...purchases.values()].map((list) => {
@@ -660,6 +667,8 @@ export function buildSample(): SampleBundle {
         legal_version: "2",
         // No commission on one's own purchase (D49): Ella's own came through her link, and names no affiliate.
         affiliate_id: first.affiliate === undefined || first.affiliate === keyOf(first.person) ? null : ref(`affiliate:${first.affiliate}`),
+        // The click it came through, kept on the server (D49): Hugo's and Ella's own came through Ella's link.
+        referral_id: first.affiliate === undefined || first.affiliate === keyOf(first.person) ? null : ref(`referral:${keyOf(first.person)}`),
         state: withdrawn ? "withdrawn" : refunded ? "refunded" : c.parts !== undefined && list.length < c.parts.n ? "part_paid" : "paid",
         // When it was paid (a payment stamps it; the sample is history, so it says it): a bundle opens only once paid.
         paid_at: wall(first.date, first.time ?? "10:00"),
@@ -705,12 +714,6 @@ export function buildSample(): SampleBundle {
     })),
   );
   // The share rules (D.SHARE_RULES) are Earnings' own (`rules`), not the app's: the sample adds none (LA28).
-  const hugo = payments.find((p) => p.person === "hugo")!;
-  const ellaOwn = payments.find((p) => p.person === "ella")!;
-  put("referrals", [
-    { created_at: wall(hugo.date, "09:40"), affiliate_id: ref("affiliate:ella"), person_id: personRef("hugo"), purchase_id: ref(purchaseLabel("hugo", hugo.what)), state: "bought", payable_at: wall(D.addDays(hugo.date, 30) as string, "00:00") },
-    { created_at: wall(ellaOwn.date, "09:40"), affiliate_id: ref("affiliate:ella"), person_id: personRef("ella"), purchase_id: ref(purchaseLabel("ella", ellaOwn.what)), state: "refused", refused_why: "No commission on your own purchase" },
-  ]);
 
   // ── memberships: the plans and what they open (the members wait: see the header) ──
   interface Plan { id: string; name: string; price: number; covers?: string[]; credits?: number; text: string }

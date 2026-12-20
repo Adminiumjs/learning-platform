@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { offered, partOffered } from "../../../app/screens.ts";
-import { WaitingDoor, type LegalShelf } from "../../../data/port.ts";
+import type { LegalShelf } from "../../../data/port.ts";
 import { publicSource } from "../../../data/publicSource.ts";
 import { ELLA_CODE } from "../../../data/sample.ts";
 import { sampleSource } from "../../../data/sampleSource.ts";
@@ -59,13 +59,29 @@ describe("D the privacy lines", () => {
     expect(text(html(<PrivacyLine>We keep it.</PrivacyLine>))).toBe("We keep it. Privacy");
     expect(text(html(<LegalLinks.Provider value={{ kinds: ["terms"], open: nop }}><PrivacyLine>We keep it.</PrivacyLine></LegalLinks.Provider>))).toBe("We keep it.");
   });
-  it("the referral visitor's consent: the cookie only with a yes (the click kept on the server: `referral-click`)", async () => {
+  it("the referral visitor's consent: the cookie only with a yes, after the click is kept on the server (D49)", async () => {
     expect(text(html(<ReferralConsent school="Tessera Languages" name="Ella" onAllow={nop} onRefuse={nop} />))).toContain("Tessera Languages knows you came from Ella's page. We set a cookie only if you allow it.AllowNo cookie");
     expect(await sampleSource().referrer(ELLA_CODE)).toBe("Ella");
     expect(await sampleSource().referrer("nobody")).toBeNull();
-    const e = await publicSource({} as never).referrer("ella-f").catch((x: unknown) => x);
-    expect(e instanceof WaitingDoor ? e.waits : e).toEqual(["referral-click"]);
-    expect(partOffered("home", "consent", "public")).toBe(false);
+    expect(partOffered("home", "consent", "public")).toBe(true);
+    // Live: the name is read by the code alone, and nothing is written until Allow.
+    const calls: string[] = [];
+    const fake = {
+      list: async (ref: string, q: { code?: string }) => {
+        calls.push(`list ${ref} ${String(q.code)}`);
+        return q.code === ELLA_CODE ? { data: [{ id: 7, link_name: "Ella F." }] } : Promise.reject(Object.assign(new Error("no"), { status: 404 }));
+      },
+      create: async (ref: string, values: Record<string, unknown>) => {
+        calls.push(`create ${ref} ${JSON.stringify(values)}`);
+        return { id: 31 };
+      },
+    } as never;
+    const live = publicSource(fake);
+    expect(await live.referrer(ELLA_CODE.toLowerCase())).toBe("Ella");
+    expect(await live.referrer("AF-NOBODY12345")).toBeNull();
+    expect(calls.some((c) => c.startsWith("create"))).toBe(false);
+    await live.allowReferral(ELLA_CODE);
+    expect(calls.filter((c) => c.startsWith("create"))).toEqual(['create referrals {"affiliate_id":"7"}']);
   });
 });
 

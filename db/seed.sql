@@ -80,8 +80,8 @@ INSERT INTO learning_platform_guardian_links ("id", "created_at", "guardian_id",
   (4, '2026-10-10T17:00:00.000Z'::timestamptz, 14, 4, NULL, 'invited', 'guardian', '2026-10-10T17:30:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   (5, '2026-09-03T17:00:00.000Z'::timestamptz, 15, 4, NULL, 'ended', 'guardian', '2026-09-03T17:30:00.000Z'::timestamptz, '2026-09-04T11:00:00.000Z'::timestamptz, NULL, NULL, NULL, '2026-09-20T16:00:00.000Z'::timestamptz, NULL, 'student');
 
-INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code", "state", "rate", "tax_data_at", "payout_note", "payee_id") VALUES
-  (1, '2026-09-15T09:00:00.000Z'::timestamptz, 16, 'AF-ELLA2026', 'active', 20, NULL, NULL, NULL);
+INSERT INTO learning_platform_affiliates ("id", "created_at", "person_id", "code", "person_name", "link_name", "state", "rate", "tax_data_at", "payout_note", "payee_id") VALUES
+  (1, '2026-09-15T09:00:00.000Z'::timestamptz, 16, 'AF-EFSCHR2026', NULL, NULL, 'active', 20, NULL, NULL, NULL);
 
 INSERT INTO learning_platform_consents ("id", "created_at", "person_id", "purpose", "given_at", "withdrawn_at", "text_version") VALUES
   (1, '2026-10-13T08:20:00.000Z'::timestamptz, 1, 'certificate_name', '2026-09-28T17:10:00.000Z'::timestamptz, NULL, '2');
@@ -311,55 +311,55 @@ INSERT INTO learning_platform_classes ("id", "created_at", "name", "course_id", 
   (3, '2026-09-01T09:00:00.000Z'::timestamptz, 'Teen B2', 9, 2, 3, 'Room 3', NULL, NULL, FALSE, 'running'),
   (4, '2026-09-01T09:00:00.000Z'::timestamptz, 'German A2 Intensive', 10, 2, NULL, 'Room 1', NULL, 12, FALSE, 'running');
 
-INSERT INTO learning_platform_class_members ("id", "class_id", "person_id", "joined_on", "left_on", "extra_time") VALUES
-  (1, 1, 1, '2026-09-14', NULL, NULL),
-  (2, 1, 4, '2026-09-14', NULL, NULL),
-  (3, 1, 18, '2026-09-14', NULL, NULL),
-  (4, 1, 19, '2026-09-14', NULL, NULL),
-  (5, 1, 20, '2026-09-14', NULL, NULL),
-  (6, 1, 21, '2026-09-14', NULL, NULL),
-  (7, 1, 22, '2026-09-14', NULL, NULL),
-  (8, 1, 23, '2026-09-14', NULL, NULL),
-  (9, 1, 24, '2026-09-14', NULL, NULL),
-  (10, 1, 25, '2026-09-14', NULL, NULL),
-  (11, 1, 26, '2026-09-14', NULL, NULL),
-  (12, 1, 27, '2026-09-14', NULL, NULL),
-  (13, 1, 28, '2026-09-14', NULL, NULL),
-  (14, 1, 29, '2026-09-14', NULL, NULL),
-  (15, 2, 2, '2026-09-14', NULL, 25),
-  (16, 2, 3, '2026-09-14', NULL, NULL),
-  (17, 2, 30, '2026-09-14', NULL, NULL),
-  (18, 2, 31, '2026-09-14', NULL, NULL),
-  (19, 2, 32, '2026-09-14', NULL, NULL),
-  (20, 2, 33, '2026-09-14', NULL, NULL),
-  (21, 2, 34, '2026-09-14', NULL, NULL),
-  (22, 2, 35, '2026-09-14', NULL, NULL),
-  (23, 2, 36, '2026-09-14', NULL, NULL),
-  (24, 2, 37, '2026-09-14', NULL, NULL),
-  (25, 2, 38, '2026-09-14', NULL, NULL),
-  (26, 2, 39, '2026-09-14', NULL, NULL),
-  (27, 3, 17, '2026-09-14', NULL, NULL),
-  (28, 3, 40, '2026-09-14', NULL, NULL),
-  (29, 3, 41, '2026-09-14', NULL, NULL),
-  (30, 3, 42, '2026-09-14', NULL, NULL),
-  (31, 3, 43, '2026-09-14', NULL, NULL),
-  (32, 3, 44, '2026-09-14', NULL, NULL),
-  (33, 3, 45, '2026-09-14', NULL, NULL),
-  (34, 3, 46, '2026-09-14', NULL, NULL),
-  (35, 3, 47, '2026-09-14', NULL, NULL),
-  (36, 3, 48, '2026-09-14', NULL, NULL),
-  (37, 4, 18, '2026-09-14', NULL, NULL),
-  (38, 4, 21, '2026-09-14', NULL, NULL),
-  (39, 4, 28, '2026-09-14', NULL, NULL),
-  (40, 4, 23, '2026-09-14', NULL, NULL),
-  (41, 4, 26, '2026-09-14', NULL, NULL),
-  (42, 4, 29, '2026-09-14', NULL, NULL),
-  (43, 4, 20, '2026-09-14', NULL, NULL),
-  (44, 4, 19, '2026-09-14', NULL, NULL),
-  (45, 4, 24, '2026-09-14', NULL, NULL),
-  (46, 4, 5, '2026-09-14', NULL, NULL),
-  (47, 4, 7, '2026-09-14', NULL, NULL),
-  (48, 4, 8, '2026-09-14', NULL, NULL);
+INSERT INTO learning_platform_class_members ("id", "class_id", "person_id", "joined_on", "left_on", "extra_time", "fee_due_on") VALUES
+  (1, 1, 1, '2026-09-14', NULL, NULL, NULL),
+  (2, 1, 4, '2026-09-14', NULL, NULL, NULL),
+  (3, 1, 18, '2026-09-14', NULL, NULL, NULL),
+  (4, 1, 19, '2026-09-14', NULL, NULL, NULL),
+  (5, 1, 20, '2026-09-14', NULL, NULL, NULL),
+  (6, 1, 21, '2026-09-14', NULL, NULL, NULL),
+  (7, 1, 22, '2026-09-14', NULL, NULL, NULL),
+  (8, 1, 23, '2026-09-14', NULL, NULL, NULL),
+  (9, 1, 24, '2026-09-14', NULL, NULL, NULL),
+  (10, 1, 25, '2026-09-14', NULL, NULL, NULL),
+  (11, 1, 26, '2026-09-14', NULL, NULL, NULL),
+  (12, 1, 27, '2026-09-14', NULL, NULL, NULL),
+  (13, 1, 28, '2026-09-14', NULL, NULL, NULL),
+  (14, 1, 29, '2026-09-14', NULL, NULL, NULL),
+  (15, 2, 2, '2026-09-14', NULL, 25, NULL),
+  (16, 2, 3, '2026-09-14', NULL, NULL, NULL),
+  (17, 2, 30, '2026-09-14', NULL, NULL, NULL),
+  (18, 2, 31, '2026-09-14', NULL, NULL, NULL),
+  (19, 2, 32, '2026-09-14', NULL, NULL, NULL),
+  (20, 2, 33, '2026-09-14', NULL, NULL, NULL),
+  (21, 2, 34, '2026-09-14', NULL, NULL, NULL),
+  (22, 2, 35, '2026-09-14', NULL, NULL, NULL),
+  (23, 2, 36, '2026-09-14', NULL, NULL, NULL),
+  (24, 2, 37, '2026-09-14', NULL, NULL, NULL),
+  (25, 2, 38, '2026-09-14', NULL, NULL, NULL),
+  (26, 2, 39, '2026-09-14', NULL, NULL, NULL),
+  (27, 3, 17, '2026-09-14', NULL, NULL, NULL),
+  (28, 3, 40, '2026-09-14', NULL, NULL, NULL),
+  (29, 3, 41, '2026-09-14', NULL, NULL, NULL),
+  (30, 3, 42, '2026-09-14', NULL, NULL, NULL),
+  (31, 3, 43, '2026-09-14', NULL, NULL, NULL),
+  (32, 3, 44, '2026-09-14', NULL, NULL, NULL),
+  (33, 3, 45, '2026-09-14', NULL, NULL, NULL),
+  (34, 3, 46, '2026-09-14', NULL, NULL, NULL),
+  (35, 3, 47, '2026-09-14', NULL, NULL, NULL),
+  (36, 3, 48, '2026-09-14', NULL, NULL, NULL),
+  (37, 4, 18, '2026-09-14', NULL, NULL, NULL),
+  (38, 4, 21, '2026-09-14', NULL, NULL, NULL),
+  (39, 4, 28, '2026-09-14', NULL, NULL, NULL),
+  (40, 4, 23, '2026-09-14', NULL, NULL, NULL),
+  (41, 4, 26, '2026-09-14', NULL, NULL, NULL),
+  (42, 4, 29, '2026-09-14', NULL, NULL, NULL),
+  (43, 4, 20, '2026-09-14', NULL, NULL, NULL),
+  (44, 4, 19, '2026-09-14', NULL, NULL, NULL),
+  (45, 4, 24, '2026-09-14', NULL, NULL, NULL),
+  (46, 4, 5, '2026-09-14', NULL, NULL, NULL),
+  (47, 4, 7, '2026-09-14', NULL, NULL, NULL),
+  (48, 4, 8, '2026-09-14', NULL, NULL, NULL);
 
 INSERT INTO learning_platform_class_releases ("id", "class_id", "lesson_id", "opens_at") VALUES
   (1, 1, 77, '2026-09-14T07:00:00.000Z'::timestamptz),
@@ -691,22 +691,26 @@ INSERT INTO learning_platform_saved_courses ("id", "created_at", "person_id", "c
   (2, '2026-10-06T19:00:00.000Z'::timestamptz, 1, 10, TRUE),
   (3, '2026-10-07T19:00:00.000Z'::timestamptz, 1, 3, TRUE);
 
-INSERT INTO learning_platform_purchases ("id", "created_at", "client_key", "ref", "buyer_id", "learner_id", "for_other", "offer_id", "kind", "refund_rule", "refund_terms", "price", "vat_rate", "vat", "net", "tax_class", "currency", "parts", "parts_paid", "buyer_country", "country_proofs", "vat_number", "start_now", "start_now_at", "legal_version", "legal_accepted_at", "affiliate_id", "approval_id", "course_id", "offer_title", "affiliate_code", "paid", "due", "payer_email", "buyer_minor", "pay_open", "paid_at", "opens_way", "opens_by", "state") VALUES
-  (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PU-000001', 1, 1, NULL, 1, 'recorded', '14 days, never below the law', NULL, 89, 23, 16.64, 72.36, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-06-02T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-06-02T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (2, '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'PU-000002', 1, 1, NULL, 5, 'live_online', 'For sessions not yet held', NULL, 420, 23, 78.54, 341.46, 'standard', 'EUR', 3, 2, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-13T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'part_paid'),
-  (3, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000003', 4, 4, NULL, 5, 'live_online', 'For sessions not yet held', NULL, 420, 23, 78.54, 341.46, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'part_paid'),
-  (4, '2026-09-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000004', 10, 10, NULL, 5, 'live_online', 'For sessions not yet held', NULL, 420, 23, 78.54, 341.46, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, 'service', '2026-09-07T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-07T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'withdrawn'),
-  (5, '2026-09-04T09:00:00.000Z'::timestamptz, NULL, 'PU-000005', 20, 20, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-04T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-04T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (6, '2026-09-09T09:00:00.000Z'::timestamptz, NULL, 'PU-000006', 21, 21, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-09T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-09T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (7, '2026-09-12T09:00:00.000Z'::timestamptz, NULL, 'PU-000007', 22, 22, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-12T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-12T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (8, '2026-09-15T09:00:00.000Z'::timestamptz, NULL, 'PU-000008', 23, 23, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-15T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-15T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (9, '2026-09-18T09:00:00.000Z'::timestamptz, NULL, 'PU-000009', 25, 25, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-18T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-18T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (10, '2026-09-21T09:00:00.000Z'::timestamptz, NULL, 'PU-000010', 27, 27, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-21T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'refunded'),
-  (11, '2026-10-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000011', 28, 28, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-01T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-01T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (12, '2026-10-08T09:00:00.000Z'::timestamptz, NULL, 'PU-000012', 29, 29, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-08T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-08T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (13, '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000013', 7, 7, NULL, 2, 'recorded', '14 days, never below the law', NULL, 59, 23, 11.03, 47.97, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, 1, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-07T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (14, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PU-000014', 16, 16, NULL, 2, 'recorded', '14 days, never below the law', NULL, 59, 23, 11.03, 47.97, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-05T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-05T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
-  (15, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PU-000015', 8, 8, NULL, 3, 'recorded', '14 days, never below the law', NULL, 59, 23, 11.03, 47.97, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-09T13:10:00.000Z'::timestamptz, 'paid', 'payments', 'withdrawn');
+INSERT INTO learning_platform_referrals ("id", "created_at", "affiliate_id", "person_id", "affiliate_person_id", "affiliate_person_n", "clicker_n", "own", "state", "refused_why", "payable_at") VALUES
+  (1, '2026-10-07T08:40:00.000Z'::timestamptz, 1, 7, NULL, NULL, NULL, 0, 'bought', NULL, '2026-11-06T00:00:00.000Z'::timestamptz),
+  (2, '2026-10-05T08:40:00.000Z'::timestamptz, 1, 16, NULL, NULL, NULL, 0, 'refused', 'No commission on your own purchase', NULL);
+
+INSERT INTO learning_platform_purchases ("id", "created_at", "client_key", "ref", "buyer_id", "learner_id", "for_other", "offer_id", "kind", "refund_rule", "refund_terms", "price", "vat_rate", "vat", "net", "tax_class", "currency", "parts", "parts_paid", "buyer_country", "country_proofs", "vat_number", "start_now", "start_now_at", "legal_version", "legal_accepted_at", "referral_id", "affiliate_id", "approval_id", "course_id", "offer_title", "affiliate_code", "paid", "due", "payer_email", "buyer_minor", "pay_open", "paid_at", "opens_way", "opens_by", "state") VALUES
+  (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PU-000001', 1, 1, NULL, 1, 'recorded', '14 days, never below the law', NULL, 89, 23, 16.64, 72.36, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-06-02T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-06-02T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (2, '2026-09-13T09:00:00.000Z'::timestamptz, NULL, 'PU-000002', 1, 1, NULL, 5, 'live_online', 'For sessions not yet held', NULL, 420, 23, 78.54, 341.46, 'standard', 'EUR', 3, 2, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-13T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'part_paid'),
+  (3, '2026-09-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000003', 4, 4, NULL, 5, 'live_online', 'For sessions not yet held', NULL, 420, 23, 78.54, 341.46, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-01T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'part_paid'),
+  (4, '2026-09-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000004', 10, 10, NULL, 5, 'live_online', 'For sessions not yet held', NULL, 420, 23, 78.54, 341.46, 'standard', 'EUR', 3, 1, 'PT', 'billing address, card country', NULL, 'service', '2026-09-07T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-07T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'withdrawn'),
+  (5, '2026-09-04T09:00:00.000Z'::timestamptz, NULL, 'PU-000005', 20, 20, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-04T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-04T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (6, '2026-09-09T09:00:00.000Z'::timestamptz, NULL, 'PU-000006', 21, 21, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-09T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-09T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (7, '2026-09-12T09:00:00.000Z'::timestamptz, NULL, 'PU-000007', 22, 22, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-12T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-12T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (8, '2026-09-15T09:00:00.000Z'::timestamptz, NULL, 'PU-000008', 23, 23, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-15T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-15T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (9, '2026-09-18T09:00:00.000Z'::timestamptz, NULL, 'PU-000009', 25, 25, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-09-18T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-18T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (10, '2026-09-21T09:00:00.000Z'::timestamptz, NULL, 'PU-000010', 27, 27, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-09-21T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'refunded'),
+  (11, '2026-10-01T09:00:00.000Z'::timestamptz, NULL, 'PU-000011', 28, 28, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-01T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-01T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (12, '2026-10-08T09:00:00.000Z'::timestamptz, NULL, 'PU-000012', 29, 29, NULL, 4, 'recorded', '14 days, never below the law', NULL, 39, 23, 7.29, 31.71, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-08T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-08T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (13, '2026-10-07T09:00:00.000Z'::timestamptz, NULL, 'PU-000013', 7, 7, NULL, 2, 'recorded', '14 days, never below the law', NULL, 59, 23, 11.03, 47.97, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, 1, 1, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-07T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (14, '2026-10-05T09:00:00.000Z'::timestamptz, NULL, 'PU-000014', 16, 16, NULL, 2, 'recorded', '14 days, never below the law', NULL, 59, 23, 11.03, 47.97, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, 'digital', '2026-10-05T09:00:00.000Z'::timestamptz, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-05T09:00:00.000Z'::timestamptz, 'paid', 'payments', 'paid'),
+  (15, '2026-10-09T13:10:00.000Z'::timestamptz, NULL, 'PU-000015', 8, 8, NULL, 3, 'recorded', '14 days, never below the law', NULL, 59, 23, 11.03, 47.97, 'standard', 'EUR', 1, 1, 'PT', 'billing address, card country', NULL, NULL, NULL, '2', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, FALSE, NULL, '2026-10-09T13:10:00.000Z'::timestamptz, 'paid', 'payments', 'withdrawn');
 
 INSERT INTO learning_platform_payments ("id", "created_at", "client_key", "ref", "purchase_id", "period_id", "amount", "currency", "part", "method", "paid_at", "fee", "country", "refunded", "payment_ref", "provider", "recorded_by", "voided", "course_id", "offer_id", "label", "referral_code", "vat_rate", "plan_id", "plan_label", "vat", "period_kind", "member_id", "period_from") VALUES
   (1, '2026-06-02T09:00:00.000Z'::timestamptz, NULL, 'PA-000001', 1, NULL, 89, 'EUR', NULL, 'online', '2026-06-02T09:00:00.000Z'::timestamptz, 1.59, NULL, 0, 'pi_sample_1001', 'payments-stripe', 'Adminium', FALSE, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -729,10 +733,6 @@ INSERT INTO learning_platform_payments ("id", "created_at", "client_key", "ref",
 INSERT INTO learning_platform_withdrawals ("id", "created_at", "purchase_id", "person_id", "received_at", "refund_by", "kind", "sessions_had", "sessions_of", "kept", "refund", "refunded_at", "state") VALUES
   (1, '2026-10-11T09:02:00.000Z'::timestamptz, 15, 8, '2026-10-11T09:02:00.000Z'::timestamptz, '2026-10-25T10:02:00.000Z'::timestamptz, 'not_started', NULL, NULL, 0, 59, '2026-10-12T09:00:00.000Z'::timestamptz, 'refunded'),
   (2, '2026-09-19T08:15:00.000Z'::timestamptz, 4, 10, '2026-09-19T08:15:00.000Z'::timestamptz, '2026-10-03T08:15:00.000Z'::timestamptz, 'service', 2, 26, 32.3, 387.7, '2026-10-01T09:00:00.000Z'::timestamptz, 'refunded');
-
-INSERT INTO learning_platform_referrals ("id", "created_at", "affiliate_id", "person_id", "purchase_id", "state", "refused_why", "payable_at") VALUES
-  (1, '2026-10-07T08:40:00.000Z'::timestamptz, 1, 7, 13, 'bought', NULL, '2026-11-06T00:00:00.000Z'::timestamptz),
-  (2, '2026-10-05T08:40:00.000Z'::timestamptz, 1, 16, 14, 'refused', 'No commission on your own purchase', NULL);
 
 INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "trial_notice_hours", "joining_fee", "max_periods", "minimum_periods", "active", "sort") VALUES
   (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, TRUE, 1),
@@ -1098,10 +1098,10 @@ BEGIN
   PERFORM setval(pg_get_serial_sequence('learning_platform_absence_notes', 'id'), (SELECT MAX(id) FROM learning_platform_absence_notes));
   PERFORM setval(pg_get_serial_sequence('learning_platform_applications', 'id'), (SELECT MAX(id) FROM learning_platform_applications));
   PERFORM setval(pg_get_serial_sequence('learning_platform_saved_courses', 'id'), (SELECT MAX(id) FROM learning_platform_saved_courses));
+  PERFORM setval(pg_get_serial_sequence('learning_platform_referrals', 'id'), (SELECT MAX(id) FROM learning_platform_referrals));
   PERFORM setval(pg_get_serial_sequence('learning_platform_purchases', 'id'), (SELECT MAX(id) FROM learning_platform_purchases));
   PERFORM setval(pg_get_serial_sequence('learning_platform_payments', 'id'), (SELECT MAX(id) FROM learning_platform_payments));
   PERFORM setval(pg_get_serial_sequence('learning_platform_withdrawals', 'id'), (SELECT MAX(id) FROM learning_platform_withdrawals));
-  PERFORM setval(pg_get_serial_sequence('learning_platform_referrals', 'id'), (SELECT MAX(id) FROM learning_platform_referrals));
   PERFORM setval(pg_get_serial_sequence('learning_platform_membership_plans', 'id'), (SELECT MAX(id) FROM learning_platform_membership_plans));
   PERFORM setval(pg_get_serial_sequence('learning_platform_plan_courses', 'id'), (SELECT MAX(id) FROM learning_platform_plan_courses));
   PERFORM setval(pg_get_serial_sequence('learning_platform_memberships', 'id'), (SELECT MAX(id) FROM learning_platform_memberships));
