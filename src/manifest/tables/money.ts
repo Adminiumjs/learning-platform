@@ -83,10 +83,16 @@ export const PURCHASES: Table = table(
     money("kept", "Kept on withdrawal", {
       default: 0,
       rules: {
+        // Never empty: a purchase with nothing started at once keeps nothing.
         formula: {
-          if: [
-            { and: [{ eq: ["start_now", "service"] }, { gt: [{ coalesce: ["sessions_of", 0] }, 0] }] },
-            { min: ["price", { div: [{ mul: ["price", { min: ["sessions_had", "sessions_of"] }] }, "sessions_of"] }] },
+          coalesce: [
+            {
+              if: [
+                { and: [{ eq: ["start_now", "service"] }, { gt: [{ coalesce: ["sessions_of", 0] }, 0] }] },
+                { min: ["price", { div: [{ mul: ["price", { min: [{ coalesce: ["sessions_had", 0] }, { coalesce: ["sessions_of", 0] }] }] }, { max: [1, { coalesce: ["sessions_of", 1] }] }] }] },
+                0,
+              ],
+            },
             0,
           ],
         },

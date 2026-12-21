@@ -17005,47 +17005,72 @@
             "default": 0,
             "rules": {
               "formula": {
-                "if": [
+                "coalesce": [
                   {
-                    "and": [
+                    "if": [
                       {
-                        "eq": [
-                          "start_now",
-                          "service"
+                        "and": [
+                          {
+                            "eq": [
+                              "start_now",
+                              "service"
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "sessions_of",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
                         ]
                       },
                       {
-                        "gt": [
+                        "min": [
+                          "price",
                           {
-                            "coalesce": [
-                              "sessions_of",
-                              0
-                            ]
-                          },
-                          0
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "min": [
-                      "price",
-                      {
-                        "div": [
-                          {
-                            "mul": [
-                              "price",
+                            "div": [
                               {
-                                "min": [
-                                  "sessions_had",
-                                  "sessions_of"
+                                "mul": [
+                                  "price",
+                                  {
+                                    "min": [
+                                      {
+                                        "coalesce": [
+                                          "sessions_had",
+                                          0
+                                        ]
+                                      },
+                                      {
+                                        "coalesce": [
+                                          "sessions_of",
+                                          0
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "max": [
+                                  1,
+                                  {
+                                    "coalesce": [
+                                      "sessions_of",
+                                      1
+                                    ]
+                                  }
                                 ]
                               }
                             ]
-                          },
-                          "sessions_of"
+                          }
                         ]
-                      }
+                      },
+                      0
                     ]
                   },
                   0
