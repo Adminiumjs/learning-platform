@@ -67,7 +67,5 @@ describe("affiliates on the Earnings ledger", () => {
     const { MONEY_EVENTS } = await import("../../manifest/tables/money.ts");
     expect((MONEY_EVENTS.postings ?? []).map((p) => p["id"])).toEqual(["event", "member-event"]);
   });
-  it.todo(
-    "the visitor's /r/<code> click kept on the server with its consent (`referral-click`): an app-side anonymous create can keep it, by the link's code (`linkBy` on the affiliate's unique code); not built",
-  );
+  // The visitor's /r/<code> click, kept on the server once they allow it (D49), is the learner contract's ("D49: the referral link").
 });
