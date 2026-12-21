@@ -33,7 +33,7 @@ import { zonedDay } from "../i18n/format.ts";
 import type { Row, StaffPort } from "../staff/port.ts";
 import type { Earnings } from "../staff/earnings.ts";
 import { EARNINGS_ADD_ON, earningsMissing, packAddOn } from "../testing/addOns.ts";
-import { openSchool, reachable, signIn, type School } from "../testing/learners.ts";
+import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { payOnDemo } from "../testing/pay.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -57,6 +57,8 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
       let other: Row;
       let kept: Row;
       let kofiBefore: Set<string>;
+      /** André, signed in once for the withdrawal cases. */
+      let andre: Learner | undefined;
       /** The payments this file made (the rest are the sample's). */
       const fileMade = new Set<string>();
       let courses: Row[];
@@ -405,6 +407,7 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
           }) as typeof fetch,
         };
         const learner = await signIn(at, rehearsing, await reachable(at, "André Pires"));
+        andre = learner;
         const person = str((await owner.rows("people")).find((p) => p["name"] === "André Pires")!["id"]);
         const enrolled = new Set((await owner.rows("enrolments")).filter((e) => str(e["person_id"]) === person).map((e) => str(e["course_id"])));
         const offer = (await owner.rows("offers")).find((o) => o["state"] === "on_sale" && o["bundle"] !== true && o["seats"] !== true && Number(o["price"]) > 0 && o["course_id"] != null && !enrolled.has(str(o["course_id"])))!;
@@ -442,8 +445,8 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
       }, 240_000);
 
       it("a live course started at once keeps the sessions had on withdrawal; the right given up, another's purchase and a named amount are refused (LA26, D55)", async () => {
-        const school = await openSchool(at);
-        const learner = await signIn(at, school, await reachable(at, "André Pires"));
+        // André, signed in by the case above (one more sign-in link would spend the address's budget a later case needs).
+        const learner = andre ?? (await signIn(at, await openSchool(at), await reachable(at, "André Pires")));
         const person = str((await owner.rows("people")).find((p) => p["name"] === "André Pires")!["id"]);
         const enrolled = new Set((await owner.rows("enrolments")).filter((e) => str(e["person_id"]) === person).map((e) => str(e["course_id"])));
         const sessions = await owner.rows("sessions");
