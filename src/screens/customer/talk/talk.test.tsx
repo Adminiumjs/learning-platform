@@ -6,7 +6,7 @@ import { sampleRows, sampleSource } from "../../../data/sampleSource.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
 import Discussion, { ReportSheet } from "./Discussion.tsx";
-import Lesson, { clock } from "./Lesson.tsx";
+import Lesson, { clock, Embed } from "./Lesson.tsx";
 import Messages from "./Messages.tsx";
 import Rooms from "./Rooms.tsx";
 
@@ -23,6 +23,23 @@ const lessonProps = { school, notes: [], questions: [], sending: null, onTab: no
 describe("the clock a video shows", () => {
   it("reads minutes and seconds, and hours past one", () => {
     expect([clock(0), clock(130), clock(402), clock(845), clock(3725)]).toEqual(["0:00", "2:10", "6:42", "14:05", "1:02:05"]);
+  });
+});
+
+describe("a film on YouTube or Vimeo", () => {
+  it("plays in that player's own frame, with a private film's hash kept", () => {
+    const frame = html(<Embed src="https://player.vimeo.com/video/76979871?h=abcdef12" title="Requests" onFailed={nop} />);
+    expect(frame).toContain('src="https://player.vimeo.com/video/76979871?h=abcdef12&amp;autoplay=1"');
+    expect(frame).toContain('title="Requests"');
+    expect(frame.toLowerCase()).toContain('referrerpolicy="strict-origin-when-cross-origin"');
+    expect(frame).toContain('sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"');
+  });
+  it("loads nothing of theirs before play is pressed", async () => {
+    const l = await aylin().lesson(lessonOf("Making polite requests"));
+    const page = html(<Lesson {...lessonProps} lesson={{ ...l, video: { ...l.video!, url: null, embed: "https://www.youtube-nocookie.com/embed/abcdefghijk" } }} tab="overview" />);
+    expect(page).not.toContain("<iframe");
+    expect(page).not.toContain("youtube");
+    expect(page).toContain('class="play"');
   });
 });
 

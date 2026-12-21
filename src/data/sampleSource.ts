@@ -23,6 +23,7 @@ import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversa
 import { schoolOf } from "./schoolRow.ts";
 import { SignInError } from "./port.ts";
 import { strippedName } from "../lib/peer.ts";
+import { videoLink } from "../lib/lesson.ts";
 import { lastWeek, nextWeekOf, weekOf as weekCounts } from "../lib/week.ts";
 
 /** A submission's files, by name, whatever shape the row holds them in. */
@@ -897,7 +898,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         module: { title: str(mod?.["title"]) ?? "", position: num(mod?.["position"]) ?? 0 },
         steps,
         nextLocked: nextFirst !== undefined && lockedAt(nextFirst) !== null ? { module: str(nextMod?.["title"]) ?? "", opensAt: lockedAt(nextFirst)! } : null,
-        video: video === undefined ? null : { seconds: num(video["seconds"]), url: str(video["link"]) ?? str(video["file"]), captions: str(video["captions_language"]), film: null },
+        video: video === undefined ? null : { seconds: num(video["seconds"]), url: video["kind"] === "video_link" ? null : (str(video["link"]) ?? str(video["file"])), captions: str(video["captions_language"]), film: null, embed: video["kind"] === "video_link" ? (videoLink(str(video["link"]) ?? "")?.embed ?? null) : null },
         files: media.filter((m) => m["kind"] === "file").map((m) => ({ name: (str(m["file"]) ?? str(m["link"]) ?? "").split("/").pop() ?? "", url: str(m["link"]) ?? str(m["file"]) })),
         transcript: str(media.find((m) => m["kind"] === "captions")?.["file"]) ?? null,
         position: positionNow.get(lessonId) ?? num(progressOf(l["id"])?.["position"]) ?? 0,

@@ -18,6 +18,37 @@ import { useI18n } from "../../../i18n/index.tsx";
 import { PostCard } from "./Discussion.tsx";
 import type { FilmHandle } from "./Film.tsx";
 
+/**
+ * A film on YouTube or Vimeo, in that player's own frame: nothing of theirs is loaded before play is pressed. The page
+ * may frame only the players the owner switched on in Studio; a browser that refuses one says so, and so does the page.
+ */
+export function Embed({ src, title, onFailed }: { src: string; title: string; onFailed: () => void }) {
+  const failed = useRef(onFailed);
+  failed.current = onFailed;
+  const url = new URL(src);
+  const { origin } = url;
+  url.searchParams.set("autoplay", "1");
+  useEffect(() => {
+    const refused = (e: SecurityPolicyViolationEvent) => {
+      if (e.effectiveDirective === "frame-src" && e.blockedURI.startsWith(origin)) failed.current();
+    };
+    document.addEventListener("securitypolicyviolation", refused);
+    return () => document.removeEventListener("securitypolicyviolation", refused);
+  }, [origin]);
+  return (
+    <iframe
+      className="player"
+      src={url.href}
+      title={title}
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowFullScreen
+      // YouTube plays only where it is told which site frames it.
+      referrerPolicy="strict-origin-when-cross-origin"
+      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+    />
+  );
+}
+
 /** The player and Video.js come only when a film is played. */
 const Film = lazy(() => import("./Film.tsx"));
 
@@ -163,6 +194,8 @@ export default function Lesson(p: LessonProps) {
           onFailed={() => setFailed(true)}
         />
       </Suspense>
+    ) : lesson.video.embed !== null && playing ? (
+      <Embed src={lesson.video.embed} title={lesson.title} onFailed={() => setFailed(true)} />
     ) : lesson.video.url !== null && playing ? (
       <video
         ref={video}
@@ -187,7 +220,7 @@ export default function Lesson(p: LessonProps) {
           type="button"
           className="play"
           aria-label={at > 0 ? t("lesson.playAt", { at: clock(at) }) : t("lesson.play")}
-          onClick={() => (lesson.video?.url === null && lesson.video.film === null ? setFailed(true) : setPlaying(true))}
+          onClick={() => (lesson.video?.url === null && lesson.video.film === null && lesson.video.embed === null ? setFailed(true) : setPlaying(true))}
         >
           <Icon name="play" size={28} />
         </button>

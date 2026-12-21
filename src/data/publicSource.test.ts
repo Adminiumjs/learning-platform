@@ -194,13 +194,16 @@ describe("the public source's week (slice 3)", () => {
 describe("the public source's lesson and talk (slice 4)", () => {
   it("a lesson plays its own film, never another lesson's; the player asks for each link itself", async () => {
     const tables: Record<string, Record<string, unknown>[]> = {
-      lessons: [{ id: 86, course_id: 7, module_id: 1, title: "Requests", position: 2 }, { id: 85, course_id: 7, module_id: 1, title: "Hello", position: 1 }],
+      lessons: [{ id: 87, course_id: 7, module_id: 1, title: "Linked", position: 3 }, { id: 88, course_id: 7, module_id: 1, title: "Odd", position: 4 }, { id: 86, course_id: 7, module_id: 1, title: "Requests", position: 2 }, { id: 85, course_id: 7, module_id: 1, title: "Hello", position: 1 }],
       modules: [{ id: 1, course_id: 7, title: "One", position: 1 }],
       courses: [{ id: 7, title: "English" }],
       lesson_media: [
         { id: 1, lesson_id: 85, kind: "video", file: "fil_other", position: 1 },
         { id: 3, lesson_id: 86, kind: "captions", file: "fil_vtt", captions_language: "pt-PT", position: 2 },
         { id: 2, lesson_id: 86, kind: "video", file: "vid_abc", seconds: 62, position: 1 },
+        { id: 4, lesson_id: 87, kind: "video", file: null, position: 1 },
+        { id: 5, lesson_id: 87, kind: "video_link", link: "https://player.vimeo.com/video/76979871", position: 2 },
+        { id: 6, lesson_id: 88, kind: "video_link", link: "https://evil.example/embed/1", position: 1 },
       ],
     };
     const links: string[] = [];
@@ -213,7 +216,10 @@ describe("the public source's lesson and talk (slice 4)", () => {
     expect(links).toEqual([]);
     await video!.film!.link("2");
     expect(links).toEqual(["lesson_media 2 file"]);
-    expect((await port.lesson("85")).video?.film?.id).toBe("1");
+    expect((await port.lesson("85")).video).toMatchObject({ film: { id: "1" }, embed: null });
+    // A film on YouTube or Vimeo is its player's own address, beside a new film still on its way; any other address is none.
+    expect((await port.lesson("87")).video).toMatchObject({ film: null, url: null, embed: "https://player.vimeo.com/video/76979871" });
+    expect((await port.lesson("88")).video).toMatchObject({ film: null, url: null, embed: null });
   });
   it("saves the place in a lesson on the learner's own progress row, and their notes (LA1)", async () => {
     const calls: string[] = [];

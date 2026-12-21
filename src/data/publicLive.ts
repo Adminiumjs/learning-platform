@@ -14,6 +14,7 @@ import { DoorError, refFor, type RawDoors } from "./doors.ts";
 import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonFilm, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
 import { WaitingDoor } from "./port.ts";
 import { myInvoices } from "./publicFees.ts";
+import { videoLink } from "../lib/lesson.ts";
 import { lastWeek, weekOf } from "../lib/week.ts";
 
 const MOST = 200;
@@ -328,7 +329,11 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         .map((l) => ({ id: id(l["id"]), title: str(l["title"]) ?? "", state: id(l["id"]) === lessonId ? "now" : done.has(id(l["id"])) ? "done" : open.has(id(l["id"])) ? "open" : "locked", opensAt: str(l["opens_at"]) }));
       const nextLocked = all.slice(at + 1).find((l) => !open.has(id(l["id"])));
       const link = async (row: Row | undefined) => (row === undefined || str(row["file"]) === null ? null : (await client.mediaLink(mediaRef, id(row["id"]), "file")).url);
-      const video = media.find((m) => m["kind"] === "video" || m["kind"] === "audio");
+      // The link as E4 keeps it, read again: only a known player's own address is ever framed.
+      const embedOf = (m: Row) => (m["kind"] === "video_link" ? (videoLink(str(m["link"]) ?? "")?.embed ?? null) : null);
+      const watched = media.filter((m) => m["kind"] === "video" || m["kind"] === "audio" || m["kind"] === "video_link");
+      // A row whose film is still on its way does not hide the one the lesson has.
+      const video = watched.find((m) => str(m["file"]) !== null || embedOf(m) !== null) ?? watched[0];
       const captions = media.filter((m) => m["kind"] === "captions" && str(m["file"]) !== null);
       // A film is played by Adminium's player, which asks for its links itself (a file's, or the video service's).
       const film: LessonFilm | null =
@@ -345,7 +350,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         module: { title: str(module?.["title"]) ?? "", position: num(module?.["position"]) ?? 1 },
         steps,
         nextLocked: nextLocked === undefined ? null : { module: str(modules.find((m) => id(m["id"]) === id(nextLocked["module_id"]))?.["title"]) ?? "", opensAt: str(nextLocked["opens_at"]) ?? "" },
-        video: video === undefined ? null : { seconds: num(video["seconds"]), url: film !== null ? null : ((await link(video)) ?? str(video["link"])), captions: str(captions[0]?.["captions_language"]), film },
+        video: video === undefined ? null : { seconds: num(video["seconds"]), url: film !== null || video["kind"] === "video_link" ? null : ((await link(video)) ?? str(video["link"])), captions: str(captions[0]?.["captions_language"]), film, embed: embedOf(video) },
         files: await Promise.all(media.filter((m) => m["kind"] === "file").map(async (m) => ({ name: str(m["file"])?.split("/").pop() ?? "", url: await link(m) }))),
         transcript: null,
         position: num(progress?.["position"]) ?? 0,

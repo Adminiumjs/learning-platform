@@ -494,7 +494,8 @@ export interface LessonView {
   /** The module's lessons, and the next module's first lesson when it is locked. */
   steps: LessonStep[];
   nextLocked: { module: string; opensAt: string } | null;
-  video: { seconds: number | null; url: string | null; captions: string | null; film: LessonFilm | null } | null;
+  /** `embed`: a YouTube or Vimeo film, as its player's own address, for a frame. */
+  video: { seconds: number | null; url: string | null; captions: string | null; film: LessonFilm | null; embed: string | null } | null;
   files: { name: string; url: string | null }[];
   /** The captions file, shown as the transcript. */
   transcript: string | null;
