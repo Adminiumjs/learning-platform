@@ -3,6 +3,7 @@
  * equals its English unless it is a name or a code; the folder is what `npm run words` writes; and, where an engine
  * checkout is at hand, Adminium's own folder reader takes it.
  */
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { checkTranslationsFolder, drift, engineRoot, loadFolderReader } from "@adminiumjs/app-kit/words";
@@ -39,7 +40,10 @@ describe("the eight languages", () => {
     expect(drift(root, files)).toEqual([]);
   });
   const engine = engineRoot(root, process.env);
-  it.skipIf(engine === null)("Adminium's folder reader takes the folder", async () => {
+  // The reader is the server's own file: it loads only where the server's packages are installed. `ci.yml` builds the
+  // product's validator alone (no `@adminium/i18n` beside the server), `contract.yml` the whole server, which runs it.
+  const serverInstalled = engine !== null && existsSync(join(engine, "apps", "server", "node_modules", "@adminium", "i18n"));
+  it.skipIf(!serverInstalled)("Adminium's folder reader takes the folder", async () => {
     const reader = await loadFolderReader(engine!);
     const check = await checkTranslationsFolder(root, reader);
     expect(check.said).toEqual([]);
