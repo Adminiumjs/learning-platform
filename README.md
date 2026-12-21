@@ -1,67 +1,89 @@
 # Learning Platform
 
-> **This app will be reworked in Q4 2026.** Until then it is kept as it is and may not show what
-> the newest Adminium can do.
+Courses, academies and schools, installed into [Adminium](https://adminium.dev) on your own
+database. One app covers three kinds of school:
 
-A complete, production-shaped course platform — built with Vite + React +
-TypeScript, no CSS framework, no backend required. It's an example app that
-ships with [Adminium](https://adminium.dev): browse a catalogue, enroll, work
-through lessons that unlock week by week, ask the instructor a question, hand
-in an assignment, and sit an exam — all from built-in demo data.
+- **A creator** sells courses one by one, kept for as long as the school offers them, or by a
+  membership that opens all its courses or a few of them. Open courses can be read with no
+  sign-in.
+- **An academy** runs programmes and semesters with teachers and weekly live classes on Zoom,
+  Meet or Teams, with Adminium beside the call: attendance by session code, recordings, notes.
+- **A multi-year school** has years, classes, a timetable, report cards, guardians and a
+  school office.
 
-It is the only app in the catalogue with **two personas in one build**. The
-demo dock switches between the student experience and the instructor's
-teaching surface, and the loop closes across the switch: grade a submission as
-the instructor, switch back, and the grade is on the student's screen.
+Learners sign in with an e-mailed link or code. The staff work from their own screens inside
+Adminium, each role seeing only its own classes, courses and money. Adminium applies the rules
+when a row is saved: a course opens only for someone who paid for it, holds a membership, used a
+credit or was enrolled by the school (or for anyone, when it is open), and a page can never open it any
+other way.
 
-The demo is dressed as **Yara's Academy**, a fictional digital-craft school
-(design systems, typography, motion, portfolio work), so the courses,
-questions and submissions read like a class already in motion rather than
-lorem ipsum.
+The sample is **Tessera Languages**, a fictional language school in Lisbon with courses,
+programmes, a teen class with guardians, company seats and a membership.
 
-**Live demo → [adminium.dev/demo/learning-platform](https://adminium.dev/demo/learning-platform)**
+## What it needs
+
+- Adminium **0.4.4** or later, on SQLite, Postgres or MySQL.
+- A working mail setup in Adminium, for sign-in links, invitations and receipts.
+- Nothing else. Four add-ons are offered at install, and the courses, classes and the school's
+  own screens work with none of them:
+
+| Add-on | Offered | What it adds | Without it |
+|---|---|---|---|
+| **Forms & surveys** | ticked | Quizzes (made by the teacher, scored by Adminium), application forms and course reviews. | No quizzes, applications are a short form of the app's own, no reviews. |
+| **Invoices** | unticked | Fee invoices for a term, company-seat invoices and credit notes; a fee left unpaid can pause the class. | No fees part; purchases and memberships are paid as before. |
+| **Offers & gift cards** | unticked | Discount codes and gift cards at checkout. | No code box. |
+| **Earnings** | unticked | Instructors' and affiliates' shares of each sale and of membership money, statements and payouts. | No earnings screens; affiliate links still count clicks. |
+
+To take payments online, connect a payment provider in Adminium. Without one, the office records
+money paid outside Adminium, and every course still opens and closes by the same rules.
+
+Until the Adminium release after 0.4.5, the head's staff list shows a person's second factor only once they have
+one set up ("Set"); a person without one shows "—".
 
 ## What it does
 
-- **Two personas, 54 screens, one `view` value.** State-based routing, no
-  router. The student half runs catalogue → course → checkout → my learning →
-  classroom → Q&A → assignment → exam → grades → certificate, plus study
-  rooms, peer review, streaks, alumni, notes, downloads, orders, team seats,
-  scholarships and the rest. The instructor half runs the teach dashboard,
-  course content and release dates, the grading queue, the Q&A inbox,
-  announcements, roster, cohort setup, the exam builder and analytics.
+- **For learners** (the school's own pages): the catalogue, a course or programme page, buying a
+  course (once or in parts), a membership, enrolling free or with a credit, today's lessons,
+  lessons with notes and progress, discussions and study rooms, assignments with files, peer
+  review, quizzes, grades and certificates, the live class panel, messages, their account, money
+  and withdrawals (withdrawing online within 14 days, with what is given back worked out by the
+  school's rules), company seats and an affiliate's referral page. A certificate is checked by
+  anyone from its code.
+- **For guardians**: their students' grades, attendance, report cards, absence notes and fees, by
+  invitation, with two proofs before a link is made.
+- **For the staff** (teachers, assistants, open-teaching instructors, the office, finance and the
+  head): courses and lessons, classes and the timetable, attendance, grading and the gradebook,
+  report cards, admissions and imports, memberships, fees, earnings, reports, certificates and
+  the school's settings.
 
-- **Content that unlocks over time.** A cohort course derives every lesson's
-  release from the cohort start date plus a per-lesson week offset, so week 3
-  is open and weeks 4–8 render locked with the real unlock date. Self-paced
-  courses never lock. The rule is one pure module,
-  [`src/lib/schedule.ts`](src/lib/schedule.ts).
+Every person reads only what is theirs: a teacher their classes and courses, a guardian their
+students, a learner their own work. The contract tests drive each screen as each role on all
+three engines.
 
-- **A demo clock you can move.** Nothing user-visible reads `Date.now()`.
-  Cohort week 1 is pinned to Monday 20 July 2026 and the dock's **Advance one
-  week** button moves the clock, so a locked lesson visibly unlocks inside a
-  sixty-second demo — and every machine shows the same thing on any day.
+## Installing it
 
-- **An exam engine with four question kinds.**
-  [`src/lib/exam.ts`](src/lib/exam.ts) auto-scores single choice, multiple
-  choice (exact set match — a partially right answer scores zero) and short
-  answer (normalised compare). The essay is never auto-scored: it is always
-  pending a human, and that is exactly what routes the attempt into the
-  instructor's grading queue.
+Install Learning Platform from Adminium's app catalog and choose the database it should use.
+Adminium creates its 82 `learning_platform_*` tables, 32 pages, the six staff roles, the
+learners' browser keys and the e-mails. Tick sample data at the install step to start with
+Tessera Languages, or leave it off to start empty.
 
-- **Threaded questions.** Comments hang off a lesson or off the cohort, one
-  level of replies deep. An instructor reply flips the card to a green
-  "Answered" pill and carries an Instructor badge; a later student reply
-  reopens it.
+The staff screens open at `/a/learning-platform/` inside Adminium and the school's pages are
+served at `/apps/learning-platform/customer/`.
 
-- **Light / dark themes** via CSS custom properties. The app follows your
-  operating system on first load and keeps tracking it; the dock's sun/moon
-  toggle latches it.
+**Coming from the old example.** The earlier version of this repo was a standalone example with
+demo data only. This version is a new app: it installs under its own `learning_platform_` names
+and leaves anything else in the database as it was.
 
-- **No bitmaps, no video, no external requests.** Course covers and the lesson
-  player are layered gradients derived from a per-course tint, with an
-  oversized icon and a mono filename chip. Fonts are self-hosted woff2. The
-  app works offline and behind a firewall.
+## This app's words
+
+Every word the school's pages and the staff screens show is in `translations/` (format
+`adminium-translations/1`), in eight languages: English (US), German, French, Danish, Czech,
+Arabic (Egypt) and Chinese (Simplified and Traditional). The staff screens' words are in
+`translations/staff/`, the school's pages' in `customer/`, words both use in `shared/`, and the
+dashboard's labels for this app in `manifest/`, keyed by their English. Add a word to the English
+file of its part and to each other language's file; `npm test` checks every language has every
+key with the same holes. `npm run manifest` writes `manifest.json`'s labels from
+`translations/manifest`.
 
 ## Local development
 
@@ -70,175 +92,53 @@ npm install
 npm run dev
 ```
 
-Then open the URL Vite prints (default http://localhost:5173).
-
-Any screen can be opened directly with a hash — `#screen=classroom`,
-`#screen=grading` — which is how the demo links deep into either persona.
-
-### Driving the demo
-
-The dock above the app is the demo. Everything below it is the real product.
-
-| Control | What it does |
-| --- | --- |
-| **Student / Instructor** | Switches persona. The loop closes across it — this is the thing to show. |
-| **Self-paced / Cohort** | Turns dated releases, live sessions and locks on and off. |
-| **Advance one week** | Moves the demo clock. Locked lessons open; due dates go overdue. |
-| **Reset to week 1** | Back to the start of the cohort. |
-| Per-screen actions | Context shortcuts: *Fill answers* on the exam, *Simulate an answer* on Q&A, *Simulate grading* on an assignment, *Complete all* in the classroom. |
-
-A sixty-second tour: classroom → note the locked week 5 → **Advance one week**
-twice → it opens. Then assignment → Submit → switch to **Instructor** →
-grading queue → score it → switch back to **Student** → the grade is there.
-
-## Deploy
-
-[![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Adminiumjs/learning-platform&project-name=learning-platform&repository-name=learning-platform)
-&nbsp;
-[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/Adminiumjs/learning-platform/tree/main)
-
-- **Vercel** — click the button above, or import the repo. Build command
-  `npm run build`, output `dist`.
-- **DigitalOcean App Platform** — click the button above, or use the included
-  [`.do/deploy.template.yaml`](.do/deploy.template.yaml).
-- **Host anywhere** — `npm run build` produces a fully static `dist/` you can
-  drop on any static host (Netlify, Cloudflare Pages, S3, GitHub Pages…). Or
-  build the container:
-
-  ```bash
-  docker build -t learning-platform .
-  docker run -p 8080:80 learning-platform
-  ```
-
-### Build scripts
+Then open the URL Vite prints (default http://localhost:5173). It runs the sample in the page,
+which keeps nothing.
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Start the Vite dev server. |
-| `npm run build` | Type-check + build to `dist/` at base `/` (root deploys). |
-| `npm run build:demo` | Build to `dist/` at base `/demo/learning-platform/` (Adminium demo). |
-| `npm run preview` | Preview a production build locally. |
-| `npm test` | Run the drip, exam and thread engine suites. |
+| `npm run dev` | Start the Vite dev server (the sample). |
+| `npm run gallery` | Open every screen's states side by side. |
+| `npm run build` | Write `manifest.json`, type-check and build to `dist/`. |
+| `npm run build:demo` | Build the website's demo. |
+| `npm run build:surface` | Build the two sides Adminium serves (`dist-surface/`). |
+| `npm run manifest` | Write `manifest.json` from `src/manifest/`. |
+| `npm run sample` | Write the sample in `seeds/` and `db/`. |
+| `npm run words` | Write `translations/` from the app's words. |
+| `npm test` | Run the tests (the contract tests skip without a built Adminium). |
 
-## Full implementation (self-host)
-
-There are two tiers to running this academy.
-
-**Tier 1 — the frontend, one click.** The Vercel / DigitalOcean buttons above
-deploy the course platform on its own, running on the bundled demo data. No
-database, no dashboard — a fully static preview.
-
-**Tier 2 — the whole stack, one command.**
-[`docker-compose.yml`](docker-compose.yml) stands up Postgres (seeded by
-default with the *same* courses, lessons, cohort, students and submissions),
-an auto-generated Adminium dashboard that runs that real database, and the
-course platform:
+The contract tests install the app on a real server and drive it as each role. They need a
+built Adminium checkout, and the add-ons' packages for the Forms, Earnings and Invoices cases.
+SQLite always runs. Postgres and MySQL run when their URLs are set:
 
 ```bash
-cp .env.example .env      # then set ADMINIUM_SECRET — e.g. openssl rand -hex 32
-docker compose up
+ADMINIUM_REPO=../adminium \
+FORMS_ADD_ON=../add-ons/packages/forms EARNINGS_ADD_ON=../add-ons/packages/earnings INVOICES_ADD_ON=../add-ons/packages/invoices \
+TEST_POSTGRES_URL=postgres://… TEST_MYSQL_URL=mysql://… \
+npx vitest run src/contract
 ```
-
-- **Course platform** → http://localhost:8080
-- **Adminium dashboard** → http://localhost:4600
-
-On first boot, `lms-db` applies [`db/schema.sql`](db/schema.sql), installs the
-demo bookkeeping in [`db/demo-toolkit.sql`](db/demo-toolkit.sql), and then runs
-a hook that loads [`db/seed.sql`](db/seed.sql) unless you asked for an empty
-database — recording as it goes which rows the seed put there. Adminium imports
-the academy database as its first source connection, introspects the schema,
-and generates the back office. Finish the ~1-minute first-run wizard at `:4600`
-— it's pre-pointed at the academy DB. The install spec Adminium reads to
-configure itself is [`manifest.json`](manifest.json).
-
-### Demo data
-
-The academy arrives full: the courses, the cohort, its students, their
-questions and their submissions are already in Postgres when the stack comes
-up. To start with the tables and none of the rows, set `DEMO_DATA=0` in `.env`
-before the first `docker compose up` — the full schema, nothing in it. Neither
-choice is permanent.
-
-| Command | What it does |
-| --- | --- |
-| `npm run demo:status` | What is loaded right now, table by table. |
-| `npm run demo:import` | Load [`db/seed.sql`](db/seed.sql). |
-| `npm run demo:wipe` | Remove the demo rows — the schema and your own rows stay. |
-| `npm run demo:reset` | Wipe, then import a fresh copy. |
-
-A wipe removes only the rows the seed put there, and a demo row your own data
-still depends on is kept rather than force-deleted — reported under `kept`.
-`ON DELETE CASCADE` still applies, though: this schema has 19 cascading
-foreign keys, so a lesson you added to a demo module, or a comment you left
-on a demo lesson, goes with its parent, counted separately under `cascaded`.
-`wipe` and `reset` ask before they do anything; `npm run demo:wipe -- --yes`
-skips the question, which a script needs — with no terminal to answer, the
-command stops rather than guessing. Set `DATABASE_URL` to run any of them
-against a Postgres somewhere else — Neon, Supabase, RDS — instead of the
-container. [`db/README.md`](db/README.md) has the rest.
-
-### The split: the classroom and the back office
-
-The app you deploy is **the classroom**. The dashboard Adminium generates from
-[`manifest.json`](manifest.json) is **the back office**. That is the product
-story, not a limitation:
-
-| In this app | In the generated dashboard |
-| --- | --- |
-| The whole student experience, end to end | Every one of the 17 tables as records |
-| Structuring content and scheduling when it unlocks | Revenue and engagement analytics |
-| Grading a submission with written feedback | Exam authoring (the question builder) |
-| Answering a question in the lesson's context | Student and instructor directories |
-| Posting an announcement; seeing who is behind | Media library and bulk operations |
-
-The manifest scaffolds 17 tables, 9 dashboard pages, 2 access presets
-(`instructor`, `teaching-assistant`) and 7 settings into your connected
-database.
-
-## Connecting to Adminium
-
-All data access goes through a thin `DataSource` interface
-([`src/data/source.ts`](src/data/source.ts)) with a single `demoDataSource`
-implementation backed by the bundled academy. **Today the deployed demo is
-demo data only — nothing is persisted, no card is charged and no submission
-reaches a person.** Once Adminium's browser-safe **publishable key**
-(`adm_pub_…`) ships, the frontend will read and write **live** data — your real
-courses, enrollments and submissions from the database above — through the
-Adminium records API via a second `DataSource` implementation, without
-touching any of the screens or the store. The seam is already in place; the
-key is the only missing piece.
-
-### What is deliberately out of scope
-
-- **Video hosting.** `media_url` points at an external host. Adminium never
-  transcodes or streams; the player here is a shell by design.
-- **Scheduled reminder emails.** They need a job runner this version does not
-  have.
-- **Per-student time zones.** Due dates and sessions resolve against the
-  academy's single `time_zone` setting.
-- **Proctoring.** Out of scope on principle, not on schedule.
 
 ## Project structure
 
 ```
+manifest.json  what Adminium installs (written from src/manifest/)
+seeds/         the Tessera Languages sample (and its rows for Forms and Earnings)
+db/            schema.sql and seed.sql of the sample
+translations/  every word the pages and the staff screens show, and the dashboard's labels
 src/
-  app/         App shell + the exhaustive 54-view switch
-  state/       Zustand store (persona, demo clock, progress, answers, replies)
-  data/        demo.ts (the seeded academy), types, DataSource seam,
-               screens/ (page-local seed data)
-  lib/         schedule.ts (drip/unlock), exam.ts (scoring), thread.ts (Q&A)
-  screens/     the 54 views — catalog, classroom, exam, grading queue, …
-  components/  header, demo dock, footer, covers, player shell, primitives
-  styles/      tokens.css (design tokens + accent), base.css, components.css,
-               screen-<view>.css
-db/            schema.sql, seed.sql + the demo-data toolkit (db/README.md)
-public/fonts/  self-hosted Manrope, JetBrains Mono and IBM Plex Sans Arabic (woff2; Plex under the OFL, beside it)
-manifest.json  the Adminium install spec (17 tables, 9 pages, 2 roles)
+  manifest/    the tables and rules, pages, roles, public doors and e-mails
+  screens/     the school's pages (customer/), the guardians' (guardian/) and the staff's (staff/)
+  app/         the two sides' shells and routes
+  data/        the learner's port: live (the public client) and the sample
+  staff/       the staff port, the shell and its parts
+  contract/    the contract tests, and the live walk of every screen as each role
+  testing/     the contract harness
+public/fonts/  the app's fonts (woff2)
 ```
 
 ## License
 
-[MIT](LICENSE) © 2026 Learning Platform. A demo shipped with Adminium.
+[MIT](LICENSE) © 2026 Mohamed Sofi.
 
 ## Building on this app with a coding agent
 
