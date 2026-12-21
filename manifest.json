@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "learning-platform",
   "name": "Learning Platform",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.4",
+    "minAdminiumVersion": "0.4.6",
     "engines": [
       "sqlite",
       "postgres",

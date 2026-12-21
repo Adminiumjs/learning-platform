@@ -24,7 +24,7 @@ import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { dayIn } from "../staff/format.ts";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
-import { Caller, ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
+import { Caller, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights } from "../screens/staff/Gradebook.tsx";
 import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate } from "../screens/staff/Certificates.tsx";
 import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/staff/Peer.tsx";
@@ -281,9 +281,8 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           const row = await owner.create("staff", { name: `Factor ${engine}`, email, kind: "teacher", user_id: userId });
           expect(yes(await byName(`Factor ${engine}`))).toBe(false);
           await person.setUpSecondFactor(password);
-          // Adminium 0.4.4 works it out when the row names the person (here the owner saves the link again); the step
-          // it takes when the person sets one up does not reach the app's rows on a live server (LA68, for 0.4.5).
-          await owner.update("staff", row["id"], { user_id: userId });
+          // Adminium tells the row once they have (LA68, 0.4.6). It does so after answering, so the row is read until it says so.
+          await until(async () => (yes(await byName(`Factor ${engine}`)) ? true : undefined), "the staff row to say yes", 20_000, 250);
           expect(yes(await byName(`Factor ${engine}`))).toBe(true);
           // Nobody writes it, the owner included.
           await expect(owner.update("staff", row["id"], { has_second_factor: false })).rejects.toThrow();

@@ -22,7 +22,7 @@ programmes, a teen class with guardians, company seats and a membership.
 
 ## What it needs
 
-- Adminium **0.4.4** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.6** or later, on SQLite, Postgres or MySQL.
 - A working mail setup in Adminium, for sign-in links, invitations and receipts.
 - Nothing else. Four add-ons are offered at install, and the courses, classes and the school's
   own screens work with none of them:
@@ -36,9 +36,6 @@ programmes, a teen class with guardians, company seats and a membership.
 
 To take payments online, connect a payment provider in Adminium. Without one, the office records
 money paid outside Adminium, and every course still opens and closes by the same rules.
-
-Until the Adminium release after 0.4.5, the head's staff list shows a person's second factor only once they have
-one set up ("Set"); a person without one shows "—".
 
 ## What it does
 
