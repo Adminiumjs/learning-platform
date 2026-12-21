@@ -89,6 +89,8 @@ export const BELONGS: Record<string, unknown[]> = {
   // LA49: a progress row is also its enrolment's, so the enrolment's count of it is every row a teacher reaches; the
   // course's way stays for a row no enrolment links (a bundle's, a seat's).
   progress: [{ via: "course_id" }, { via: "enrolment_id" }],
+  // So is an attendance mark (LA26): its enrolment's count of sessions had is every mark a teacher reaches.
+  attendance: [...viaClass, { via: "enrolment_id" }],
   room_members: [{ via: "room_id" }],
   people: personWays,
   absence_notes: [{ via: "person_id" }],

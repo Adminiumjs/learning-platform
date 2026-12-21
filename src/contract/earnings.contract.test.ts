@@ -417,20 +417,78 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
           (await learner.client.list<Row>("lessons", { limit: 200 }).catch((e: unknown) => ((e as { status?: number }).status === 403 ? { data: [] as Row[] } : Promise.reject(e)))).data.filter((l) => str(l["course_id"]) === str(offer["course_id"]));
         await until(async () => ((await lessonsOf()).length > 0 ? true : undefined), "the course opened", 60_000, 1_000);
         expect((await linesOf(owner, payment)).filter((l) => l["kind"] === "sale").map((l) => cents(l["amount"]))).toEqual([cents(offer["price"])]);
-        // The learner withdrew within 14 days, not having asked to start (D55): finance asks the service for the money
-        // back, and the head marks the purchase withdrawn. The course closes at once; the refund is the service's to settle, and
-        // its dated money event gives Earnings' lines back as any refund does (the LA55 and LA59 cases above).
-        ok(await at.callers.finance.post("/api/v1/payments/refunds", { attemptId: attempt, amount: String(offer["price"]), reason: "requested_by_customer", note: null, key: `refund${engine}buy00001` }));
-        const asked = ok(await at.owner.get<{ data: { rows: { kind: string; refs: { attempt: string }; amount: string; state: string }[] } }>("/api/v1/payments/activity")).data.rows.find((r) => r.kind === "refund" && r.refs.attempt === attempt)!;
+        // The learner withdraws within 14 days, not having asked to start (D55), from their own money page (LA26):
+        // Adminium writes the withdrawal under their declaration, closes the course at once and asks the service for
+        // the whole price back; its dated money event gives Earnings' lines back as any refund does (LA55, LA59 above).
+        const w = await learner.port.withdraw(str(bought["id"]), "André Pires", "pt-PT");
+        expect([w.kind, cents(w.kept), cents(w.refund), w.state]).toEqual(["not_started", 0, cents(offer["price"]), "received"]);
+        const row = (await owner.rows("withdrawals")).find((x) => str(x["purchase_id"]) === str(bought["id"]))!;
+        expect([str(row["person_id"]), row["name"], row["language"], cents(row["refund"])]).toEqual([person, "André Pires", "pt-PT", cents(offer["price"])]);
+        expect(Math.round((Date.parse(str(row["refund_by"])) - Date.parse(str(row["received_at"]))) / 86_400_000), "refunded by 14 days after").toBe(14);
+        const asked = await until(
+          async () => ok(await at.owner.get<{ data: { rows: { kind: string; refs: { attempt: string }; amount: string; state: string }[] } }>("/api/v1/payments/activity")).data.rows.find((r) => r.kind === "refund" && r.refs.attempt === attempt),
+          "the refund asked of the service",
+          60_000,
+          1_000,
+        );
         expect([asked.amount, ["pending", "succeeded"].includes(asked.state)]).toEqual([Number(offer["price"]).toFixed(2), true]);
-        // Closing a course is the source door's (`holds:@:enrol`): the head marks the purchase withdrawn; finance may not.
-        await expect((await at.port("finance")).update("purchases", bought["id"] as string, { state: "withdrawn" })).rejects.toThrow();
-        await (await at.port("head")).update("purchases", bought["id"] as string, { state: "withdrawn" });
         await until(async () => ((await lessonsOf()).length === 0 ? true : undefined), "the course closed", 60_000, 1_000);
         const enrolment = (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === person && str(e["course_id"]) === str(offer["course_id"]))!;
         expect([enrolment["purchase_state"], enrolment["purchase_open"]]).toEqual(["withdrawn", 0]);
+        // The receipt (B3) goes to the buyer; a second ask is told it was withdrawn already.
+        await until(async () => (await owner.rows("outbox")).find((m) => m["kind"] === "withdrawal_received" && str(m["withdrawal_id"]) === str(row["id"])), "the receipt", 60_000, 1_000);
+        await expect(learner.port.withdraw(str(bought["id"]))).rejects.toMatchObject({ reason: "already" });
         ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
       }, 240_000);
+
+      it("a live course started at once keeps the sessions had on withdrawal; past the days, the right given up, another's purchase and a named amount are refused (LA26, D55)", async () => {
+        const school = await openSchool(at);
+        const learner = await signIn(at, school, await reachable(at, "André Pires"));
+        const person = str((await owner.rows("people")).find((p) => p["name"] === "André Pires")!["id"]);
+        const enrolled = new Set((await owner.rows("enrolments")).filter((e) => str(e["person_id"]) === person).map((e) => str(e["course_id"])));
+        const sessions = await owner.rows("sessions");
+        const offers = (await owner.rows("offers")).filter((o) => o["state"] === "on_sale" && o["bundle"] !== true && o["seats"] !== true && Number(o["price"]) > 0 && o["course_id"] != null);
+        const live = offers.find((o) => o["kind"] !== "recorded" && !enrolled.has(str(o["course_id"])) && sessions.filter((x) => str(x["course_id"]) === str(o["course_id"])).length >= 2)!;
+        expect(live, "a live offer André holds nothing of, with two sessions").toBeDefined();
+        // A purchase paid at the desk (D4), now: what a withdrawal gives back is the purchase's, worked out by the app.
+        const paidAtDesk = async (offer: Row, more: Row): Promise<Row> => {
+          const made = await owner.create("purchases", { buyer_id: person, offer_id: offer["id"], currency: "EUR", ...more });
+          const paid = await owner.create("payments", { purchase_id: made["id"], amount: Number(made["price"]), currency: "EUR", method: "bank", paid_at: new Date().toISOString() });
+          fileMade.add(str(paid["id"]));
+          return until(async () => (await owner.rows("purchases")).find((p) => str(p["id"]) === str(made["id"]) && p["state"] === "paid"), "the purchase paid", 60_000, 1_000);
+        };
+        // The offer sells 8 sessions; André asked to start at once (the service text) and had 2 of them.
+        await owner.update("offers", live["id"], { sessions: 8 });
+        const bought = await paidAtDesk(live, { start_now: "service" });
+        expect([bought["sessions_of"], Number(bought["no_right"])]).toEqual([8, 0]);
+        await until(async () => (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === person && str(e["purchase_id"]) === str(bought["id"])), "the course opened", 60_000, 1_000);
+        for (const session of sessions.filter((x) => str(x["course_id"]) === str(live["course_id"])).slice(0, 2)) await owner.create("attendance", { session_id: session["id"], person_id: person, mark: "present", by: "staff" });
+        const price = cents(bought["price"]);
+        const kept = Math.round((price * 2) / 8);
+        const counted = await until(async () => (await owner.rows("purchases")).find((p) => str(p["id"]) === str(bought["id"]) && Number(p["sessions_had"]) === 2), "two sessions had, on the purchase", 60_000, 1_000);
+        expect([cents(counted["kept"]), cents(counted["refund"])]).toEqual([kept, price - kept]);
+        const w = await learner.port.withdraw(str(bought["id"]), "André Pires");
+        expect([w.kind, w.sessionsHad, w.sessionsOf, cents(w.kept), cents(w.refund)]).toEqual(["service", 2, 8, kept, price - kept]);
+        expect((await owner.rows("purchases")).find((p) => str(p["id"]) === str(bought["id"]))!["state"]).toBe("withdrawn");
+
+        const ref = await learner.raw.ref("purchases", "read");
+        const reason = (p: Promise<unknown>) => p.then(() => "allowed", (e: unknown) => str((e as { reason?: string }).reason ?? (e as { status?: number }).status));
+        const recorded = offers.find((o) => o["kind"] === "recorded" && !enrolled.has(str(o["course_id"])) && str(o["id"]) !== str(live["id"]))!;
+        // A digital course started at once with the box: no right (D13).
+        const started = await paidAtDesk(recorded, { start_now: "digital" });
+        expect(await reason(learner.port.withdraw(str(started["id"])))).toBe("no-right");
+        // Past the 14 days from the payment: the window has closed.
+        const other = offers.find((o) => o["kind"] === "recorded" && !enrolled.has(str(o["course_id"])) && str(o["id"]) !== str(recorded["id"]))!;
+        const late = await paidAtDesk(other, {});
+        await owner.update("purchases", late["id"], { paid_at: new Date(Date.now() - 15 * 86_400_000).toISOString() });
+        expect(await reason(learner.port.withdraw(str(late["id"])))).toBe("window");
+        // A browser that names what comes back is refused; somebody else's purchase is not there; nothing is written.
+        const before = (await owner.rows("withdrawals")).length;
+        expect(await reason(learner.raw.send("POST", `/public/records/${ref}/${str(late["id"])}/withdraw`, { refund: 1 }))).toBe("422");
+        const theirs = (await owner.rows("purchases")).find((p) => str(p["buyer_id"]) !== person && p["state"] === "paid")!;
+        expect(await reason(learner.raw.send("POST", `/public/records/${ref}/${str(theirs["id"])}/withdraw`, {}))).toBe("404");
+        expect((await owner.rows("withdrawals")).length).toBe(before);
+      }, 300_000);
 
       it("a desk payment recorded with a bank transfer's reference is still refunded outside, through record-refund (LA59)", async () => {
         const { payment } = await memberMonth("Bruno Teixeira", 5, `TRF-${engine}-0005`);

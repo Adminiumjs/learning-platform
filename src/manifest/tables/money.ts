@@ -70,6 +70,29 @@ export const PURCHASES: Table = table(
     // The start-now box the buyer ticked (D13): which text, and when.
     choice("start_now", "Start-now agreed", { digital: "Digital content", service: "Service, with a share back" }, opt),
     at("start_now_at", "Start-now agreed at", { ...opt, rules: { stamp: { set: "now", on: { column: "start_now", filled: true } } } }),
+    // A withdrawal (D55, LA26), worked out here and copied onto it by Adminium's withdraw door: a digital course started
+    // at once with the box, and a company's seats (D60), have no right; a service started at once keeps the sessions
+    // had of the sessions sold (frozen at sale); everything else is given back in full.
+    bool("company", "A company's purchase", false, { rules: { copy: { via: "offer_id", from: "seats" } } }),
+    int("no_right", "No right of withdrawal", {
+      default: 0,
+      rules: { formula: { if: [{ or: [{ eq: ["start_now", "digital"] }, { eq: ["company", true] }] }, 1, 0] } },
+    }),
+    int("sessions_of", "Live sessions sold", { ...opt, rules: { copy: { via: "offer_id", from: "sessions" } } }),
+    int("sessions_had", "Sessions had", { default: 0, rules: { rollup: { from: "enrolments", via: "purchase_id", sum: "sessions_had" } } }),
+    money("kept", "Kept on withdrawal", {
+      default: 0,
+      rules: {
+        formula: {
+          if: [
+            { and: [{ eq: ["start_now", "service"] }, { gt: [{ coalesce: ["sessions_of", 0] }, 0] }] },
+            { min: ["price", { div: [{ mul: ["price", { min: ["sessions_had", "sessions_of"] }] }, "sessions_of"] }] },
+            0,
+          ],
+        },
+      },
+    }),
+    money("refund", "Given back on withdrawal", { default: 0, rules: { formula: { sub: ["price", { coalesce: ["kept", 0] }] } } }),
     // The legal texts the purchase was placed under: the version the page showed, kept and stamped by Adminium.
     text("legal_version", 40, "Legal texts", { ...opt, rules: { legalVersion: { acceptedAt: "legal_accepted_at" } } }),
     at("legal_accepted_at", "Legal texts accepted", opt),
@@ -265,20 +288,23 @@ export const WITHDRAWALS: Table = table(
     id,
     createdAt,
     fk("purchase_id", "purchases", "Purchase", false, { unique: true }),
-    fk("person_id", "people", "Withdrawn by"),
-    at("received_at", "Received"),
+    // The buyer, the moment and the refund's deadline: Adminium's, whoever writes the row (the buyer's own withdraw
+    // door, LA26, or the office for one sent by post).
+    { ...fk("person_id", "people", "Withdrawn by"), rules: { copy: { via: "purchase_id", from: "buyer_id" } } },
+    at("received_at", "Received", { rules: { stamp: { set: "now", on: "create" } } }),
     // Refunded by this day: 14 days after the withdrawal was received.
-    at("refund_by", "Refund by"),
-    choice("kind", "Kind", {
-      not_started: "Digital, not started",
-      digital_started: "Digital, started with the start-now box (no right)",
-      service: "Service, with a share kept",
-      b2b: "Company purchase (no right)",
-    }),
-    int("sessions_had", "Sessions had", opt),
-    int("sessions_of", "Sessions in all", opt),
-    money("kept", "Kept"),
+    at("refund_by", "Refund by", { rules: { stamp: { set: { addMinutes: { hours: 336 } }, on: "create" } } }),
+    // What was started at once: nothing (a digital course not started, in full), or a service, with its share kept.
+    choice("kind", "Started at once", { digital: "Digital content (no right)", service: "Service, with a share kept" }, { ...opt, rules: { copy: { via: "purchase_id", from: "start_now" } } }),
+    int("sessions_had", "Sessions had", { ...opt, rules: { copy: { via: "purchase_id", from: "sessions_had" } } }),
+    int("sessions_of", "Sessions in all", { ...opt, rules: { copy: { via: "purchase_id", from: "sessions_of" } } }),
+    // What is kept and given back: the purchase's, as the withdraw door copies them.
+    money("kept", "Kept", { default: 0 }),
     money("refund", "To refund"),
+    // The buyer's declaration (§ 356a BGB): the name and address it was sent under, and its language.
+    text("name", 200, "Name", { ...opt, semantic: "name" }),
+    text("email", 254, "E-mail", { ...opt, semantic: "email" }),
+    text("language", 16, "Language", opt),
     at("refunded_at", "Refunded", opt),
     choice("state", "Status", { received: "Received", refunded: "Refunded", refused: "No right of withdrawal" }, {
       default: "received",
@@ -301,13 +327,10 @@ export const REFERRALS: Table = table(
     // Whose click it is (the visitor signed in, or the buyer at checkout), and whether it is through their own link.
     // What came of it is the purchase that names it (`purchases.referral_id`).
     fk("affiliate_person_id", "people", "Affiliate's person", true, { rules: { copy: { via: "affiliate_id", from: "person_id", mode: "always" } } }),
-    // The same person on both sides: both keys copied as numbers (a formula counts with no link), compared both ways
-    // (`eq` compares a column with a value).
-    int("affiliate_person_n", "Affiliate's person (key)", { ...opt, rules: { copy: { via: "affiliate_person_id", from: "id", mode: "always" } } }),
-    int("clicker_n", "Clicked by (key)", { ...opt, rules: { copy: { via: "person_id", from: "id", mode: "always" } } }),
+    // The same person on both sides: the clicker and the link's own person (LA65, `same` compares two links).
     int("own", "Through their own link", {
       default: 0,
-      rules: { formula: { if: [{ and: [{ gte: ["affiliate_person_n", "clicker_n"] }, { lte: ["affiliate_person_n", "clicker_n"] }] }, 1, 0] } },
+      rules: { formula: { if: [{ same: ["affiliate_person_id", "person_id"] }, 1, 0] } },
     }),
     choice("state", "Status", { clicked: "Clicked", bought: "Bought", refused: "No commission" }, { default: "clicked", tones: { clicked: "info", bought: "pos", refused: "neutral" } }),
     text("refused_why", 140, "Why no commission", opt),

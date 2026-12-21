@@ -8,6 +8,8 @@
  *
  * Runs where `contract.test.ts` runs; four ports from `STAFF_PORT_BASE` (4991).
  */
+import { randomBytes } from "node:crypto";
+
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
@@ -22,7 +24,7 @@ import { currentTerm, scopeFor } from "../screens/staff/Reports.tsx";
 import { formOf, patchOf } from "../screens/staff/Settings.tsx";
 import { dayIn } from "../staff/format.ts";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
-import { ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
+import { Caller, ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
 import { addItem, bookOf, cellKey, coursesFor, loadBook, saveMarks, saveWeights } from "../screens/staff/Gradebook.tsx";
 import { ALL_COURSES, issuedFor, loadCertificates, revoke, saveCourseCertificate } from "../screens/staff/Certificates.tsx";
 import { assignReviewers, loadPeer, peerOf, savePeerSettings } from "../screens/staff/Peer.tsx";
@@ -138,6 +140,9 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
             invites = (await owner.rows("outbox")).filter((m) => m["kind"] === "student_invite");
             if (invites.length === 0) await new Promise((r) => setTimeout(r, 250));
           }
+          // Sent by Adminium's import itself (LA66), once: nothing else stamps the student afterwards.
+          await new Promise((r) => setTimeout(r, 2_000));
+          invites = (await owner.rows("outbox")).filter((m) => m["kind"] === "student_invite");
           expect(invites.map((m) => str(m["person_id"]))).toEqual([str(person["id"])]);
           // What each owns: the course by its code; a code that names no course refuses its line, saying so.
           const owned = await importStudents(office, "", owns, true, now);
@@ -254,6 +259,37 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await handOver(office, handOverPlan(d, id("Marta Ferreira"), id("Tomás Reis")), id("Tomás Reis"));
           const teen = (await office.rows("classes")).find((c) => c["name"] === "Teen B1")!;
           expect((await office.rows("class_staff")).find((r) => r["class_id"] === teen["id"])).toMatchObject({ staff_id: Number(id("Tomás Reis")) });
+        });
+        it("each person's second factor, yes or no, is Adminium's: kept on their staff row, read by the head, written by nobody (LA63)", async () => {
+          const owner = await at.port("owner");
+          const head = await at.port("head");
+          const byName = async (name: string) => (await head.rows("staff")).find((s) => s["name"] === name)!;
+          const yes = (row: Row) => row["has_second_factor"] === true || row["has_second_factor"] === 1;
+          // Daniel signs in as the teacher, who set one up; a row naming nobody says no.
+          expect(yes(await byName("Daniel Okafor"))).toBe(true);
+          const nobody = (await head.rows("staff")).find((s) => s["user_id"] === null || s["user_id"] === undefined || s["user_id"] === "")!;
+          expect(yes(nobody)).toBe(false);
+          // Someone new, with no second factor yet: no; once they set one up, yes, without anyone writing the row.
+          const roles = ok(await at.owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
+          const email = `factor.${engine}@tessera-staff.dev`;
+          const invited = ok(await at.owner.post<{ invite: { token: string } }>("/api/v1/users", { email, name: `Factor ${engine}`, roleIds: [roles.find((r) => r.name === "Teacher")!.id] }), 201);
+          const password = `${randomBytes(18).toString("base64url")}Aa1!`;
+          ok(await new Caller(at.server.base, { origin: at.server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
+          const person = new Caller(at.server.base, { origin: at.server.base });
+          await person.signInToScreens(email, password);
+          const userId = ok(await person.get<{ user?: { id: string } }>("/apps/learning-platform/staff/surface-config.json")).user!.id;
+          const row = await owner.create("staff", { name: `Factor ${engine}`, email, kind: "teacher", user_id: userId });
+          expect(yes(await byName(`Factor ${engine}`))).toBe(false);
+          await person.setUpSecondFactor(password);
+          let now = false;
+          for (let n = 0; n < 40 && !now; n += 1) {
+            now = yes(await byName(`Factor ${engine}`));
+            if (!now) await new Promise((r) => setTimeout(r, 250));
+          }
+          expect(now).toBe(true);
+          // Nobody writes it, the owner included.
+          await expect(owner.update("staff", row["id"], { has_second_factor: false })).rejects.toThrow();
+          expect(yes(await byName(`Factor ${engine}`))).toBe(true);
         });
         it("only the owner adds a staff row (DT16-1)", async () => {
           const v = { name: "Ana Prates", email: "ana.prates@example.com", kind: "teacher" };

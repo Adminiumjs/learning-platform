@@ -189,14 +189,12 @@ export async function importStudents(port: StaffPort, students: string, owns: st
           // Its students are checked against the file of students only once they are here: run after them.
           { mode: "insert", run },
         );
-  // The students this file brought in, still invited: their invitations sent, each stamped now (Adminium's import
-  // writes its rows without the outbox's producers).
+  // The students this file brought in, still invited: Adminium's import tells the outbox of each, so each is sent their
+  // sign-in link as one made at the desk is (LA66).
   let invited = 0;
   if (run && p?.done !== null && p !== null && (p.done?.inserted ?? 0) > 0) {
     const emails = new Set(people.map((r) => r["email"]!.toLowerCase()).filter((e) => !before.has(e)));
-    const fresh = (await port.rows("people")).filter((r) => r["state"] === "invited" && emails.has(String(r["email"] ?? "").toLowerCase()));
-    for (const r of fresh) await port.update("people", r["id"], { invited_at: new Date(Date.parse(now) + 1000).toISOString() });
-    invited = fresh.length;
+    invited = (await port.rows("people")).filter((r) => r["state"] === "invited" && emails.has(String(r["email"] ?? "").toLowerCase())).length;
   }
   return { people: p, owns: o, invited };
 }

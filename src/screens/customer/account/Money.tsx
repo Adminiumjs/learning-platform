@@ -478,7 +478,7 @@ export function ChangeSheet({ zone, currency, member, sending, onKeep, onChange 
 }
 
 /** S20s Withdraw 1–3: your details, confirm, received. */
-export function WithdrawSteps({ zone, currency, name, open, sending, done, onSend, onClose }: { zone: string; currency: string; name: string; open: readonly PurchaseView[]; sending: boolean; done: WithdrawalView | null; onSend: (p: PurchaseView) => void; onClose: () => void }) {
+export function WithdrawSteps({ zone, currency, name, open, sending, done, onSend, onClose }: { zone: string; currency: string; name: string; open: readonly PurchaseView[]; sending: boolean; done: WithdrawalView | null; onSend: (p: PurchaseView, name: string) => void; onClose: () => void }) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
   const [step, setStep] = useState<1 | 2>(1);
@@ -540,14 +540,20 @@ export function WithdrawSteps({ zone, currency, name, open, sending, done, onSen
         </form>
       ) : p !== undefined ? (
         <>
-          <p className="sub">
-            {t("money.allBack1")} <Mono>{money(locale, p.currency || currency, p.price)}</Mono> {t("money.allBack2")}
-          </p>
+          {p.kept > 0 ? (
+            <p className="sub">
+              {t("money.partBack", { had: p.sessionsHad ?? 0, of: p.sessionsOf ?? 0, kept: money(locale, p.currency || currency, p.kept), refund: money(locale, p.currency || currency, p.refund) })}
+            </p>
+          ) : (
+            <p className="sub">
+              {t("money.allBack1")} <Mono>{money(locale, p.currency || currency, p.refund)}</Mono> {t("money.allBack2")}
+            </p>
+          )}
           <div className="row" style={{ justifyContent: "space-between" }}>
             <Btn kind="quiet" onClick={() => setStep(1)}>
               {t("money.back")}
             </Btn>
-            <Btn kind="primary" disabled={sending} onClick={() => onSend(p)}>
+            <Btn kind="primary" disabled={sending} onClick={() => onSend(p, who)}>
               {t("money.withdrawNow")}
             </Btn>
           </div>

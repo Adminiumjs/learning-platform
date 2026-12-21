@@ -72,12 +72,10 @@ export const FEE_INVOICES: Table = partOf("document", FEE_TABLES.document, "Invo
   // and the moment it is paid the place opens again. Progress is never touched. The switch stays writable once sent.
   fk("place_id", "class_members", "Place", true),
   bool("pause_overdue", "Pause access while overdue", false),
-  // What is still owed, from the total and what was paid: Adminium 0.4.2 works a formula out again when the rollup's
-  // own column (`paid`) moves, not when its second one (`balance`) does.
-  { ref: "owed", type: "decimal", scale: "currency", label: l("Still owed"), nullable: true, rules: { formula: { sub: ["total", "paid"] } } } as unknown as Column,
+  // While it is not paid: the invoice's own balance, which Adminium keeps and works the formula out again by (LA64).
   int("pause_counts", "Pauses access", {
     default: 0,
-    rules: { formula: { if: [{ and: [{ eq: ["pause_overdue", true] }, { eq: ["status", "sent"] }, { neq: ["owed", 0] }] }, 1, 0] } },
+    rules: { formula: { if: [{ and: [{ eq: ["pause_overdue", true] }, { eq: ["status", "sent"] }, { neq: ["balance", 0] }] }, 1, 0] } },
   }),
 ], { keyField: "number" }, ["pause_overdue"]);
 export const FEE_INVOICE_LINES: Table = partOf("lines", FEE_TABLES.lines, "Invoice line", "Invoice lines");

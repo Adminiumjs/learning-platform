@@ -361,7 +361,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "purchases",
     methods: ["GET"],
-    select: ["id", "ref", "learner_id", "offer_id", "kind", "refund_rule", "refund_terms", "price", "net", "vat", "vat_rate", "currency", "parts", "parts_paid", "due", "start_now", "start_now_at", "approval_id", "state", "created_at"],
+    select: ["id", "ref", "learner_id", "offer_id", "kind", "refund_rule", "refund_terms", "price", "net", "vat", "vat_rate", "currency", "parts", "parts_paid", "due", "start_now", "start_now_at", "approval_id", "state", "created_at", "paid_at", "no_right", "kept", "refund"],
     claimedBy: { table: "people", column: "buyer_id" },
     level: "verified",
   },

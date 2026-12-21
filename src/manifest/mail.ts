@@ -253,8 +253,7 @@ export const ALL_PRODUCERS = [
   // The guardian proves the mailbox by the sign-in link the mail carries; the school then checks with them (SP3).
   // O3's import (LA11): each student brought in as invited gets their seven-day sign-in link.
   { kind: "student_invite", link: col("invited"), ...onCreate("people", { column: "state", eq: "invited" }), ...each("id", { table: "people", from: "id", to: "id" }) },
-  // And each time the office sends it (again): its moment stamped on a student still invited. Adminium's import writes
-  // its rows without its producers, so O3 sends the invitations of the students it brought in this way.
+  // And each time the office sends it again: its moment stamped on a student still invited.
   {
     kind: "student_invite",
     link: col("invited"),

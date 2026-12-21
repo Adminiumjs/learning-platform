@@ -15,7 +15,7 @@ import { writeFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DOORS, STAFF_DOORS } from "../manifest/doors.ts";
-import { WaitingDoor } from "../data/port.ts";
+import { WaitingDoor, WithdrawRefused } from "../data/port.ts";
 import { loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { loadAffiliates } from "../screens/staff/Affiliates.tsx";
 import { loadAttendance } from "../screens/staff/Attendance.tsx";
@@ -441,6 +441,19 @@ describe.skipIf(why !== null)(
             await aylin.invoices(),
             await aylin.memberships(),
           ]);
+          // S20s Withdraw (confirm), the last door that waited (LA26): Aylin's purchases are the sample's, paid this
+          // autumn, so Adminium's door answers that the days have passed. Served, and nothing written.
+          await read("S20s Withdraw (confirm)", "Aylin", async () => {
+            const paid = (await aylin.purchases()).find((p) => p.partsPaid > 0 || p.lastPaid !== null) ?? (await aylin.purchases())[0];
+            if (paid === undefined) return [];
+            return aylin.withdraw(paid.id).then(
+              () => ({ refused: null }),
+              (e: unknown) => {
+                if (e instanceof WithdrawRefused) return { refused: e.reason };
+                throw e;
+              },
+            );
+          });
           await read("S5 Enrol (the ways in, read)", "Aylin", async () => [
             await aylin.catalogue(),
             await aylin.places(heldCourse),
@@ -480,6 +493,9 @@ describe.skipIf(why !== null)(
           expect(
             seen.slice(before).filter((s) => s.outcome === "failed"),
           ).toEqual([]);
+          // No screen waits, and no door either (Adminium 0.4.4 served the last, LA26).
+          expect(seen.filter((s) => s.outcome === "waits")).toEqual([]);
+          expect([...DOORS, ...STAFF_DOORS].filter((d) => "waits" in d).map((d) => d.name)).toEqual([]);
         }, 600_000);
       }),
     );

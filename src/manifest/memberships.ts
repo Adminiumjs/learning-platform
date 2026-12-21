@@ -133,6 +133,17 @@ export const PAYMENTS = {
         events: { table: "money_events", payment: "payment_id", ref: "ref", kind: "kind", amount: "amount", at: "at", currency: "currency", source: "source" },
       },
       status: { column: "state", paid: "paid", refunded: "refunded", from: ["waiting"] },
+      // The buyer withdraws online (S20s, D55, LA26): within 14 days of the payment, unless the right was given up;
+      // Adminium writes the withdrawal, closes the course and starts the refund of what the purchase gives back.
+      withdraw: {
+        table: "withdrawals",
+        link: "purchase_id",
+        within: { days: 14, from: "paid_at" },
+        refund: "refund",
+        kept: "kept",
+        noRight: { column: "no_right", filled: true },
+        state: { column: "state", to: "withdrawn" },
+      },
       customerEmail: "payer_email",
       payableWhen: [
         { column: "state", eq: "waiting" },

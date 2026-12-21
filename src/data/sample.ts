@@ -439,6 +439,8 @@ export function buildSample(): SampleBundle {
       price: euros(c.price!),
       parts: c.parts?.n ?? 1,
       part_price: c.parts === undefined ? null : euros(c.parts.each),
+      // A live offer sells its sessions: what a service started at once keeps on withdrawal (D55).
+      sessions: KIND[c.kind] === "recorded" ? null : (c.lessons ?? null),
       state: "on_sale",
     })),
     { "@label": "offer:bundle:work", title: work.title, bundle: true, kind: "recorded", price: euros(work.price), state: "on_sale" },
@@ -710,7 +712,7 @@ export function buildSample(): SampleBundle {
       person_id: personRef(w.person),
       received_at: at(w.received),
       refund_by: wall(w.refundBy, w.received.time),
-      kind: w.kind === "service" ? "service" : "not_started",
+      kind: w.kind === "service" ? "service" : null,
       sessions_had: w.sessionsHeld ?? null,
       sessions_of: w.of ?? null,
       kept: euros(w.kept),

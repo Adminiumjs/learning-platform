@@ -7,8 +7,7 @@
  * yet, waiting on a named change (`waits`). `doors.test.ts` keeps the list
  * honest: a served door has its entry, and the entries stay under the cap.
  *
- * The waits (engine 0.4.0-rc.19 landed LA1–LA48; what is left is named here):
- *   LA26          the legal kit's "Cancel a contract" beside the app's own withdrawals (D55), decided at T15;
+ * No door waits: Adminium 0.4.4 landed the last, LA26 (the buyer's withdraw door on the purchases payable).
  */
 export type Door =
   | { group: string; name: string; table: string; method: "GET" | "POST" | "PATCH" }
@@ -93,7 +92,7 @@ export const DOORS: Door[] = [
   M.engine("Change card", "memberships.manage"),
   M.entry("Invoices", "fee_invoices"),
   M.entry("Withdraw (form)", "withdrawals"),
-  M.waits("Withdraw (confirm)", "LA26"),
+  M.engine("Withdraw (confirm)", "payments.withdraw on the buyer's own purchase (LA26)"),
 
   A.entry("Account (S20)", "people"),
   A.entry("Edit details", "people", "PATCH"),
@@ -120,7 +119,7 @@ export const DOORS: Door[] = [
   F.entry("Tax details", "affiliates", "PATCH"),
 ];
 
-export const WAIT_REASONS = ["LA26"];
+export const WAIT_REASONS: string[] = [];
 
 // ── The staff side: the office, finance, the head, memberships and set-up (O1–O11, plan 92 T16) ──────────────────────
 
@@ -221,7 +220,7 @@ export const STAFF_DOORS: StaffDoor[] = [
 
   O4.t("Staff and their roles", "staff"),
   O4.owner("Invite staff (DT16-1)", "staff", "create"),
-  O4.engine("Second factor per person", "roles.secondFactor (LA23)"),
+  O4.engine("Second factor per person", "rules.secondFactor on staff.has_second_factor (LA63)"),
   O4.t("Review queue", "courses", "read"),
   O4.t("Approve or send back", "courses", "update", ["head"]),
   O4.t("Applications to teach (LA12)", "applications"),

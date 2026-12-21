@@ -61,6 +61,8 @@ function reachOf(rowsOf: (ref: string) => Row[], userId: string): (ref: string, 
     if (ref === "courses") return courses.has(s(row["id"]));
     if (ref === "classes") return classes.has(s(row["id"]));
     if (ref === "reports") return rowsOf("posts").some((p) => s(p["id"]) === s(row["post_id"]) && courses.has(s(p["course_id"])));
+    // A mark is its class's, and its enrolment's (whose course is the session's): either way in.
+    if (ref === "attendance") return classes.has(s(row["class_id"])) || courses.has(s(row["course_id"]));
     if ("class_id" in row && !("course_id" in row)) return classes.has(s(row["class_id"]));
     if ("course_id" in row) return courses.has(s(row["course_id"]));
     return true;

@@ -526,8 +526,10 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const p = (rows["purchases"] ?? []).find((x) => String(x["id"]) === purchaseId && x["buyer_id"] === who);
       if (p === undefined) throw new Error("no such purchase");
       const at = new Date(moment()).toISOString();
+      // What is given back and kept, as the purchase works them out (a service started at once keeps the sessions had).
+      const view = purchaseOf(p, offerOf(String(p["offer_id"])), [], new Set(), moment());
       const w = withdrawalOf(
-        { id: `w${String((nextId += 1))}`, purchase_id: p["id"], received_at: at, refund_by: new Date(moment() + 14 * 86_400_000).toISOString(), kind: "not_started", kept: 0, refund: p["price"], state: "received" },
+        { id: `w${String((nextId += 1))}`, purchase_id: p["id"], received_at: at, refund_by: new Date(moment() + 14 * 86_400_000).toISOString(), kind: p["start_now"] ?? null, sessions_had: view.sessionsHad, sessions_of: view.sessionsOf, kept: view.kept, refund: view.refund, state: "received" },
         str(offerOf(String(p["offer_id"]))?.["title"]) ?? "",
       );
       withdrawnNow.unshift(w);

@@ -88,6 +88,8 @@ export const ENROLMENTS: Table = table(
     // links to this enrolment by person and course; nobody writes it.
     int("lessons_done", "Lessons completed", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "reached", eq: 1 } } } }),
     int("lessons_of", "Lessons", { default: 0 }),
+    // The live sessions had on it (present or late), counted by Adminium from the attendance it matches.
+    int("sessions_had", "Sessions had", { default: 0, rules: { rollup: { from: "attendance", via: "enrolment_id", sum: "had" } } }),
     // Complete once every lesson of a course that has lessons is done: worked out by Adminium in the write that moves
     // `lessons_done`, so the certificate is made (LA32, `issues.ts`).
     // Announced (LA53): its settled move is heard (the certificate's issue, the stamp below) when the count moves it.

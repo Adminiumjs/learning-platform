@@ -124,7 +124,9 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
 
   const me = port.me();
   const live = port.source === "live";
+  // Whether each person has a second factor: Adminium's yes or no on their staff row (LA63); the sample's own.
   const factor = port.extra?.factor ?? null;
+  const hasFactor = (s: Row): boolean | null => (live ? s["has_second_factor"] === true || s["has_second_factor"] === 1 || s["has_second_factor"] === "1" : factor === null ? null : factor[str(s["user_id"])] === true);
   // The owner is the staff row that signs in as the person holding no app role but every right (the sample's Inês).
   const ownerUserId = live ? (me.role === "owner" ? me.id : null) : "ines";
   const staffName = (id: unknown) => str(byId(d.staff, id)?.["name"]);
@@ -151,9 +153,9 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
             <b>{str(s["name"])}</b>
           </span>,
           roleLabel(s, ownerUserId, t),
-          factor === null ? (
+          hasFactor(s) === null ? (
             <span className="tiny">—</span>
-          ) : factor[str(s["user_id"])] === true ? (
+          ) : hasFactor(s) === true ? (
             <Chip tone="t-pos" icon="fingerprint">
               {t("o4.factorSet")}
             </Chip>
@@ -163,7 +165,6 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
         ])}
       />
       <p className="tiny">{t("o4.factorRule")}</p>
-      {live ? <NotYet what={t("o4.factorCheck")} /> : null}
     </Card>
   );
 

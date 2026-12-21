@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.3",
+    "minAdminiumVersion": "0.4.4",
     "engines": [
       "sqlite",
       "postgres",
@@ -2984,6 +2984,26 @@
             }
           },
           {
+            "ref": "has_second_factor",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Has a second factor",
+              "de-DE": "Hat einen zweiten Faktor",
+              "fr-FR": "A un second facteur",
+              "da-DK": "Har en anden faktor",
+              "cs-CZ": "Má druhý faktor",
+              "ar-EG": "لديه عامل ثانٍ",
+              "zh-CN": "已设置第二验证因素",
+              "zh-TW": "已設定第二驗證因素"
+            },
+            "rules": {
+              "secondFactor": {
+                "user": "user_id"
+              }
+            }
+          },
+          {
             "ref": "bio",
             "type": "text",
             "label": {
@@ -4351,6 +4371,21 @@
               "ar-EG": "كل قسط",
               "zh-CN": "每期",
               "zh-TW": "每期"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "sessions",
+            "type": "int",
+            "label": {
+              "en-US": "Live sessions",
+              "de-DE": "Live-Stunden",
+              "fr-FR": "Séances en direct",
+              "da-DK": "Livesessioner",
+              "cs-CZ": "Živé hodiny",
+              "ar-EG": "الجلسات المباشرة",
+              "zh-CN": "直播课",
+              "zh-TW": "直播課"
             },
             "nullable": true
           },
@@ -10531,6 +10566,59 @@
             }
           },
           {
+            "ref": "course_id",
+            "type": "fk",
+            "references": "courses",
+            "label": {
+              "en-US": "Course",
+              "de-DE": "Kurs",
+              "fr-FR": "Cours",
+              "da-DK": "Kursus",
+              "cs-CZ": "Kurz",
+              "ar-EG": "الدورة",
+              "zh-CN": "课程",
+              "zh-TW": "課程"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "course_id"
+              }
+            }
+          },
+          {
+            "ref": "enrolment_id",
+            "type": "fk",
+            "references": "enrolments",
+            "label": {
+              "en-US": "Enrolment",
+              "de-DE": "Einschreibung",
+              "fr-FR": "Inscription",
+              "da-DK": "Tilmelding",
+              "cs-CZ": "Zápis",
+              "ar-EG": "التسجيل",
+              "zh-CN": "报名",
+              "zh-TW": "報名"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "enrolments",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  },
+                  {
+                    "column": "course_id",
+                    "equals": "course_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "mark",
             "type": "enum",
             "enum": [
@@ -10599,6 +10687,45 @@
                   "absent": "danger",
                   "excused": "neutral"
                 }
+              }
+            }
+          },
+          {
+            "ref": "had",
+            "type": "int",
+            "label": {
+              "en-US": "Session had",
+              "de-DE": "Termin besucht",
+              "fr-FR": "Séance suivie",
+              "da-DK": "Time deltaget",
+              "cs-CZ": "Lekce absolvována",
+              "ar-EG": "حصة حضرها",
+              "zh-CN": "已上课",
+              "zh-TW": "已上課"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "mark",
+                          "present"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "mark",
+                          "late"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -10683,6 +10810,9 @@
         "belongs": [
           {
             "via": "class_id"
+          },
+          {
+            "via": "enrolment_id"
           }
         ]
       },
@@ -12542,6 +12672,28 @@
               "zh-TW": "單元"
             },
             "default": 0
+          },
+          {
+            "ref": "sessions_had",
+            "type": "int",
+            "label": {
+              "en-US": "Sessions had",
+              "de-DE": "Abgehaltene Stunden",
+              "fr-FR": "Séances tenues",
+              "da-DK": "Afholdte sessioner",
+              "cs-CZ": "Odučené hodiny",
+              "ar-EG": "الجلسات المعقودة",
+              "zh-CN": "已上课次",
+              "zh-TW": "已上堂數"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "attendance",
+                "via": "enrolment_id",
+                "sum": "had"
+              }
+            }
           },
           {
             "ref": "complete",
@@ -16735,6 +16887,201 @@
             }
           },
           {
+            "ref": "company",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "A company's purchase",
+              "de-DE": "Kauf eines Unternehmens",
+              "fr-FR": "Achat d'une entreprise",
+              "da-DK": "En virksomheds køb",
+              "cs-CZ": "Nákup firmy",
+              "ar-EG": "شراء شركة",
+              "zh-CN": "公司购买",
+              "zh-TW": "公司購買"
+            },
+            "rules": {
+              "copy": {
+                "via": "offer_id",
+                "from": "seats"
+              }
+            }
+          },
+          {
+            "ref": "no_right",
+            "type": "int",
+            "label": {
+              "en-US": "No right of withdrawal",
+              "de-DE": "Kein Widerrufsrecht",
+              "fr-FR": "Pas de droit de rétractation",
+              "da-DK": "Ingen fortrydelsesret",
+              "cs-CZ": "Bez práva na odstoupení od smlouvy",
+              "ar-EG": "لا يوجد حق العدول",
+              "zh-CN": "无撤回权",
+              "zh-TW": "無解約權"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "start_now",
+                          "digital"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "company",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "sessions_of",
+            "type": "int",
+            "label": {
+              "en-US": "Live sessions sold",
+              "de-DE": "Verkaufte Live-Termine",
+              "fr-FR": "Séances en direct vendues",
+              "da-DK": "Solgte live-timer",
+              "cs-CZ": "Prodané živé lekce",
+              "ar-EG": "الحصص المباشرة المبيعة",
+              "zh-CN": "已售直播课次",
+              "zh-TW": "已售直播堂數"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "offer_id",
+                "from": "sessions"
+              }
+            }
+          },
+          {
+            "ref": "sessions_had",
+            "type": "int",
+            "label": {
+              "en-US": "Sessions had",
+              "de-DE": "Abgehaltene Stunden",
+              "fr-FR": "Séances tenues",
+              "da-DK": "Afholdte sessioner",
+              "cs-CZ": "Odučené hodiny",
+              "ar-EG": "الجلسات المعقودة",
+              "zh-CN": "已上课次",
+              "zh-TW": "已上堂數"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "enrolments",
+                "via": "purchase_id",
+                "sum": "sessions_had"
+              }
+            }
+          },
+          {
+            "ref": "kept",
+            "type": "money",
+            "label": {
+              "en-US": "Kept on withdrawal",
+              "de-DE": "Bei Widerruf einbehalten",
+              "fr-FR": "Conservé en cas de rétractation",
+              "da-DK": "Beholdes ved fortrydelse",
+              "cs-CZ": "Ponecháno při odstoupení",
+              "ar-EG": "يُحتفظ به عند العدول",
+              "zh-CN": "撤回时保留",
+              "zh-TW": "解約時保留"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "start_now",
+                          "service"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "sessions_of",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "min": [
+                      "price",
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              "price",
+                              {
+                                "min": [
+                                  "sessions_had",
+                                  "sessions_of"
+                                ]
+                              }
+                            ]
+                          },
+                          "sessions_of"
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "refund",
+            "type": "money",
+            "label": {
+              "en-US": "Given back on withdrawal",
+              "de-DE": "Bei Widerruf erstattet",
+              "fr-FR": "Remboursé en cas de rétractation",
+              "da-DK": "Betales tilbage ved fortrydelse",
+              "cs-CZ": "Vráceno při odstoupení",
+              "ar-EG": "يُرد عند العدول",
+              "zh-CN": "撤回时退还",
+              "zh-TW": "解約時退還"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "sub": [
+                  "price",
+                  {
+                    "coalesce": [
+                      "kept",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "legal_version",
             "type": "text",
             "maxLength": 40,
@@ -18510,6 +18857,12 @@
               "ar-EG": "عدل عنه",
               "zh-CN": "撤回人",
               "zh-TW": "解約者"
+            },
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "buyer_id"
+              }
             }
           },
           {
@@ -18524,6 +18877,12 @@
               "ar-EG": "مستلم",
               "zh-CN": "已收到",
               "zh-TW": "已收到"
+            },
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
             }
           },
           {
@@ -18538,49 +18897,52 @@
               "ar-EG": "الاسترداد بحلول",
               "zh-CN": "退款截止",
               "zh-TW": "退款期限"
+            },
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addMinutes": {
+                    "hours": 336
+                  }
+                },
+                "on": "create"
+              }
             }
           },
           {
             "ref": "kind",
             "type": "enum",
             "enum": [
-              "not_started",
-              "digital_started",
-              "service",
-              "b2b"
+              "digital",
+              "service"
             ],
             "label": {
-              "en-US": "Kind",
-              "de-DE": "Art",
-              "fr-FR": "Type",
-              "da-DK": "Type",
-              "cs-CZ": "Typ",
-              "ar-EG": "النوع",
-              "zh-CN": "类型",
-              "zh-TW": "種類"
+              "en-US": "Started at once",
+              "de-DE": "Sofort begonnen",
+              "fr-FR": "Commencé tout de suite",
+              "da-DK": "Startet med det samme",
+              "cs-CZ": "Zahájeno ihned",
+              "ar-EG": "بدأ فورًا",
+              "zh-CN": "立即开始",
+              "zh-TW": "立即開始"
             },
+            "nullable": true,
             "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "start_now"
+              },
               "enumLabels": {
                 "labels": {
-                  "not_started": {
-                    "en-US": "Digital, not started",
-                    "de-DE": "Digital, nicht begonnen",
-                    "fr-FR": "Numérique, non commencé",
-                    "da-DK": "Digitalt, ikke startet",
-                    "cs-CZ": "Digitální, nezahájeno",
-                    "ar-EG": "رقمي، لم يبدأ",
-                    "zh-CN": "数字内容，未开始",
-                    "zh-TW": "數位內容，尚未開始"
-                  },
-                  "digital_started": {
-                    "en-US": "Digital, started with the start-now box (no right)",
-                    "de-DE": "Digital, mit dem Sofort-starten-Kästchen begonnen (kein Widerrufsrecht)",
-                    "fr-FR": "Numérique, commencé avec la case « commencer maintenant » (sans droit)",
-                    "da-DK": "Digitalt, startet med feltet Start nu (ingen ret)",
-                    "cs-CZ": "Digitální, zahájeno zaškrtnutím „začít hned“ (bez práva)",
-                    "ar-EG": "رقمي، بدأ عبر مربع «ابدأ الآن» (دون حق)",
-                    "zh-CN": "数字内容，已勾选“立即开始”（无撤回权）",
-                    "zh-TW": "數位內容，已勾選立即開始（無解約權）"
+                  "digital": {
+                    "en-US": "Digital content (no right)",
+                    "de-DE": "Digitale Inhalte (kein Widerrufsrecht)",
+                    "fr-FR": "Contenu numérique (sans droit)",
+                    "da-DK": "Digitalt indhold (ingen fortrydelsesret)",
+                    "cs-CZ": "Digitální obsah (bez práva)",
+                    "ar-EG": "محتوى رقمي (بلا حق)",
+                    "zh-CN": "数字内容（无撤回权）",
+                    "zh-TW": "數位內容（無解約權）"
                   },
                   "service": {
                     "en-US": "Service, with a share kept",
@@ -18591,16 +18953,6 @@
                     "ar-EG": "خدمة، مع الاحتفاظ بجزء",
                     "zh-CN": "服务，保留部分费用",
                     "zh-TW": "服務，保留部分分潤"
-                  },
-                  "b2b": {
-                    "en-US": "Company purchase (no right)",
-                    "de-DE": "Firmenkauf (kein Widerrufsrecht)",
-                    "fr-FR": "Achat d'entreprise (sans droit)",
-                    "da-DK": "Virksomhedskøb (ingen ret)",
-                    "cs-CZ": "Firemní nákup (bez práva)",
-                    "ar-EG": "شراء شركة (دون حق)",
-                    "zh-CN": "公司购买（无撤回权）",
-                    "zh-TW": "公司購買（無解約權）"
                   }
                 }
               }
@@ -18619,7 +18971,13 @@
               "zh-CN": "已上课次",
               "zh-TW": "已上堂數"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "sessions_had"
+              }
+            }
           },
           {
             "ref": "sessions_of",
@@ -18634,7 +18992,13 @@
               "zh-CN": "总课次",
               "zh-TW": "總堂數"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "purchase_id",
+                "from": "sessions_of"
+              }
+            }
           },
           {
             "ref": "kept",
@@ -18648,7 +19012,8 @@
               "ar-EG": "محفوظ",
               "zh-CN": "保留",
               "zh-TW": "已保留"
-            }
+            },
+            "default": 0
           },
           {
             "ref": "refund",
@@ -18663,6 +19028,56 @@
               "zh-CN": "待退款",
               "zh-TW": "待退款"
             }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "名稱"
+            },
+            "nullable": true,
+            "semantic": "name"
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "E-mail",
+              "de-DE": "E-Mail",
+              "fr-FR": "E-mail",
+              "da-DK": "E-mail",
+              "cs-CZ": "E-mail",
+              "ar-EG": "البريد الإلكتروني",
+              "zh-CN": "电子邮箱",
+              "zh-TW": "電子郵件"
+            },
+            "nullable": true,
+            "semantic": "email"
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true
           },
           {
             "ref": "refunded_at",
@@ -18856,50 +19271,6 @@
             }
           },
           {
-            "ref": "affiliate_person_n",
-            "type": "int",
-            "label": {
-              "en-US": "Affiliate's person (key)",
-              "de-DE": "Person des Affiliates (Schlüssel)",
-              "fr-FR": "Personne de l’affilié (clé)",
-              "da-DK": "Affiliatens person (nøgle)",
-              "cs-CZ": "Osoba affiliate (klíč)",
-              "ar-EG": "شخص المسوِّق (المفتاح)",
-              "zh-CN": "推广者本人（键）",
-              "zh-TW": "推廣者本人（鍵）"
-            },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "affiliate_person_id",
-                "from": "id",
-                "mode": "always"
-              }
-            }
-          },
-          {
-            "ref": "clicker_n",
-            "type": "int",
-            "label": {
-              "en-US": "Clicked by (key)",
-              "de-DE": "Geklickt von (Schlüssel)",
-              "fr-FR": "Cliqué par (clé)",
-              "da-DK": "Klikket af (nøgle)",
-              "cs-CZ": "Klikl (klíč)",
-              "ar-EG": "نقر عليه (المفتاح)",
-              "zh-CN": "点击者（键）",
-              "zh-TW": "點擊者（鍵）"
-            },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "person_id",
-                "from": "id",
-                "mode": "always"
-              }
-            }
-          },
-          {
             "ref": "own",
             "type": "int",
             "label": {
@@ -18917,19 +19288,9 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "gte": [
-                          "affiliate_person_n",
-                          "clicker_n"
-                        ]
-                      },
-                      {
-                        "lte": [
-                          "affiliate_person_n",
-                          "clicker_n"
-                        ]
-                      }
+                    "same": [
+                      "affiliate_person_id",
+                      "person_id"
                     ]
                   },
                   1,
@@ -23519,30 +23880,6 @@
             }
           },
           {
-            "ref": "owed",
-            "type": "decimal",
-            "scale": "currency",
-            "label": {
-              "en-US": "Still owed",
-              "de-DE": "Noch offen",
-              "fr-FR": "Reste dû",
-              "da-DK": "Stadig skyldig",
-              "cs-CZ": "Zbývá uhradit",
-              "ar-EG": "المتبقي",
-              "zh-CN": "尚欠",
-              "zh-TW": "尚欠"
-            },
-            "nullable": true,
-            "rules": {
-              "formula": {
-                "sub": [
-                  "total",
-                  "paid"
-                ]
-              }
-            }
-          },
-          {
             "ref": "pause_counts",
             "type": "int",
             "label": {
@@ -23575,7 +23912,7 @@
                       },
                       {
                         "neq": [
-                          "owed",
+                          "balance",
                           0
                         ]
                       }
@@ -27101,6 +27438,7 @@
           "writable": [
             "session_id",
             "person_id",
+            "enrolment_id",
             "mark",
             "by"
           ]
@@ -28041,6 +28379,7 @@
           "writable": [
             "session_id",
             "person_id",
+            "enrolment_id",
             "mark",
             "by"
           ]
@@ -28582,6 +28921,18 @@
             "payment_ref",
             "provider",
             "voided"
+          ]
+        },
+        "withdrawals": {
+          "writable": [
+            "purchase_id",
+            "kept",
+            "refund",
+            "name",
+            "email",
+            "language",
+            "refunded_at",
+            "state"
           ]
         },
         "referrals": {
@@ -29205,6 +29556,7 @@
           "writable": [
             "session_id",
             "person_id",
+            "enrolment_id",
             "mark",
             "by"
           ]
@@ -29336,6 +29688,18 @@
             "payment_ref",
             "provider",
             "voided"
+          ]
+        },
+        "withdrawals": {
+          "writable": [
+            "purchase_id",
+            "kept",
+            "refund",
+            "name",
+            "email",
+            "language",
+            "refunded_at",
+            "state"
           ]
         },
         "referrals": {
@@ -31478,7 +31842,11 @@
         "start_now_at",
         "approval_id",
         "state",
-        "created_at"
+        "created_at",
+        "paid_at",
+        "no_right",
+        "kept",
+        "refund"
       ],
       "claimedBy": {
         "table": "people",
@@ -32560,6 +32928,24 @@
           "from": [
             "waiting"
           ]
+        },
+        "withdraw": {
+          "table": "withdrawals",
+          "link": "purchase_id",
+          "within": {
+            "days": 14,
+            "from": "paid_at"
+          },
+          "refund": "refund",
+          "kept": "kept",
+          "noRight": {
+            "column": "no_right",
+            "filled": true
+          },
+          "state": {
+            "column": "state",
+            "to": "withdrawn"
+          }
         },
         "customerEmail": "payer_email",
         "payableWhen": [

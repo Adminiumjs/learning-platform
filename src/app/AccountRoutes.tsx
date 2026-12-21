@@ -8,7 +8,7 @@ import { partsPlan } from "../data/catalogue.ts";
 import { useState, type ReactNode } from "react";
 
 import { CantReach, Loading, NothingYet } from "../components/States.tsx";
-import type { GuardianLinkView, LearnerPort, Me, PurchaseView, School, WithdrawalView } from "../data/port.ts";
+import { WithdrawRefused, type GuardianLinkView, type LearnerPort, type Me, type PurchaseView, type School, type WithdrawalView } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { dayOf, zonedDay } from "../i18n/format.ts";
 import Account, { EndLink, Erase, type MoneyTab } from "../screens/customer/account/Account.tsx";
@@ -224,16 +224,19 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
             sending={sending}
             done={done}
             onClose={() => setSheet(null)}
-            onSend={(p) => {
+            onSend={(p, name) => {
               setSending(true);
               port
-                .withdraw(p.id)
-                .then((w) => {
-                  setDone(w);
-                  purchases.reload();
-                  withdrawals.reload();
-                  app.set({ toast: "money.withdrawn" });
-                }, failed)
+                .withdraw(p.id, name, locale)
+                .then(
+                  (w) => {
+                    setDone(w);
+                    purchases.reload();
+                    withdrawals.reload();
+                    app.set({ toast: "money.withdrawn" });
+                  },
+                  (error: unknown) => (error instanceof WithdrawRefused ? app.set({ toast: "money.withdrawRefused" }) : failed()),
+                )
                 .finally(() => setSending(false));
             }}
           />

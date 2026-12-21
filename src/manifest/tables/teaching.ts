@@ -55,6 +55,9 @@ export const STAFF: Table = table(
       head: "Head",
     }),
     bool("active", "Active", true),
+    // Whether the person has a second factor set up, yes or no (O4, LA63): Adminium's to keep, read by whoever reads
+    // the staff (the owner and the head); nobody writes it.
+    bool("has_second_factor", "Has a second factor", false, { rules: { secondFactor: { user: "user_id" } } }),
     markdown("bio", "About", 2000),
     text("photo", 500, "Photo", { ...opt, semantic: "image" }),
     // Payees (D58): tax details before the first payout; how they are paid, outside Adminium.
@@ -176,6 +179,9 @@ export const OFFERS: Table = table(
     // Paying in parts (D36): N periods of a membership on the course; a failed part pauses access.
     int("parts", "Parts", { default: 1 }),
     money("part_price", "Each part", opt),
+    // The live sessions a live or mixed offer sells: what a service started at once keeps of the price on withdrawal is
+    // the sessions had of these (D55, LM4), frozen on the purchase at sale.
+    int("sessions", "Live sessions", opt),
     // Materials and fees are their own lines (D12).
     money("materials", "Materials", opt),
     // The lowest price of the last 30 days, shown beside a struck-through price (D59).

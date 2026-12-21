@@ -36,6 +36,11 @@ DROP TABLE IF EXISTS learning_platform_saved_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_waiting_list CASCADE;
 DROP TABLE IF EXISTS learning_platform_course_unlocks CASCADE;
 DROP TABLE IF EXISTS learning_platform_certificates CASCADE;
+DROP TABLE IF EXISTS learning_platform_report_card_lines CASCADE;
+DROP TABLE IF EXISTS learning_platform_report_cards CASCADE;
+DROP TABLE IF EXISTS learning_platform_applications CASCADE;
+DROP TABLE IF EXISTS learning_platform_absence_notes CASCADE;
+DROP TABLE IF EXISTS learning_platform_attendance CASCADE;
 DROP TABLE IF EXISTS learning_platform_enrolments CASCADE;
 DROP TABLE IF EXISTS learning_platform_memberships CASCADE;
 DROP TABLE IF EXISTS learning_platform_membership_plans CASCADE;
@@ -44,11 +49,6 @@ DROP TABLE IF EXISTS learning_platform_seats CASCADE;
 DROP TABLE IF EXISTS learning_platform_purchases CASCADE;
 DROP TABLE IF EXISTS learning_platform_approvals CASCADE;
 DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
-DROP TABLE IF EXISTS learning_platform_report_card_lines CASCADE;
-DROP TABLE IF EXISTS learning_platform_report_cards CASCADE;
-DROP TABLE IF EXISTS learning_platform_applications CASCADE;
-DROP TABLE IF EXISTS learning_platform_absence_notes CASCADE;
-DROP TABLE IF EXISTS learning_platform_attendance CASCADE;
 DROP TABLE IF EXISTS learning_platform_recordings CASCADE;
 DROP TABLE IF EXISTS learning_platform_sessions CASCADE;
 DROP TABLE IF EXISTS learning_platform_timetable_changes CASCADE;
@@ -207,6 +207,7 @@ CREATE TABLE learning_platform_staff (
   "user_id" VARCHAR(64),
   "kind" TEXT NOT NULL CHECK ("kind" IN ('teacher', 'instructor', 'assistant', 'office', 'finance', 'head')),
   "active" BOOLEAN NOT NULL DEFAULT TRUE,
+  "has_second_factor" BOOLEAN NOT NULL DEFAULT FALSE,
   "bio" TEXT,
   "photo" VARCHAR(500),
   "tax_data_at" TIMESTAMPTZ,
@@ -278,6 +279,7 @@ CREATE TABLE learning_platform_offers (
   "price" NUMERIC(12, 2) NOT NULL,
   "parts" INTEGER NOT NULL DEFAULT 1,
   "part_price" NUMERIC(12, 2),
+  "sessions" INTEGER,
   "materials" NUMERIC(12, 2),
   "lowest_30d" NUMERIC(12, 2),
   "price_since" TIMESTAMPTZ,
@@ -620,79 +622,12 @@ CREATE TABLE learning_platform_recordings (
   "remove_on" DATE NOT NULL
 );
 
-CREATE TABLE learning_platform_attendance (
-  id SERIAL PRIMARY KEY,
-  "session_id" INTEGER NOT NULL REFERENCES learning_platform_sessions (id),
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "session_at" TIMESTAMPTZ,
-  "mark" TEXT NOT NULL CHECK ("mark" IN ('present', 'late', 'absent', 'excused')),
-  "by" TEXT NOT NULL DEFAULT 'staff' CHECK ("by" IN ('code', 'staff')),
-  "recorded_notice_at" TIMESTAMPTZ,
-  UNIQUE ("session_id", "person_id")
-);
-
-CREATE TABLE learning_platform_absence_notes (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "guardian_id" INTEGER REFERENCES learning_platform_people (id),
-  "from_on" DATE NOT NULL,
-  "to_on" DATE NOT NULL,
-  "reason" TEXT NOT NULL DEFAULT 'absent' CHECK ("reason" IN ('absent', 'family', 'other')),
-  "note" VARCHAR(300),
-  "seen_by" VARCHAR(64),
-  "seen_at" TIMESTAMPTZ
-);
-
-CREATE TABLE learning_platform_applications (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "programme_id" INTEGER NOT NULL REFERENCES learning_platform_programmes (id),
-  "term_id" INTEGER REFERENCES learning_platform_terms (id),
-  "state" TEXT NOT NULL DEFAULT 'sent' CHECK ("state" IN ('sent', 'accepted', 'refused', 'withdrawn')),
-  "response_id" VARCHAR(36),
-  "decided_at" TIMESTAMPTZ,
-  "decided_by" VARCHAR(64)
-);
-
-CREATE TABLE learning_platform_report_cards (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "class_id" INTEGER REFERENCES learning_platform_classes (id),
-  "term_id" INTEGER REFERENCES learning_platform_terms (id),
-  "title" VARCHAR(140) NOT NULL,
-  "scale" TEXT NOT NULL DEFAULT 'percent' CHECK ("scale" IN ('percent', 'twenty', 'letters')),
-  "pass_mark" NUMERIC(18, 2),
-  "attendance" NUMERIC(18, 1),
-  "comment" TEXT,
-  "outcome" VARCHAR(140),
-  "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'published')),
-  "published_at" TIMESTAMPTZ,
-  "due_on" DATE,
-  "teacher" VARCHAR(64)
-);
-
-CREATE TABLE learning_platform_report_card_lines (
-  id SERIAL PRIMARY KEY,
-  "report_card_id" INTEGER NOT NULL REFERENCES learning_platform_report_cards (id),
-  "class_id" INTEGER REFERENCES learning_platform_classes (id),
-  "area" VARCHAR(80) NOT NULL,
-  "mark" NUMERIC(18, 2),
-  "comment" VARCHAR(500),
-  "position" INTEGER NOT NULL DEFAULT 1
-);
-
 CREATE TABLE learning_platform_referrals (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "affiliate_id" INTEGER NOT NULL REFERENCES learning_platform_affiliates (id),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
   "affiliate_person_id" INTEGER REFERENCES learning_platform_people (id),
-  "affiliate_person_n" INTEGER,
-  "clicker_n" INTEGER,
   "own" INTEGER NOT NULL DEFAULT 0,
   "state" TEXT NOT NULL DEFAULT 'clicked' CHECK ("state" IN ('clicked', 'bought', 'refused')),
   "refused_why" VARCHAR(140),
@@ -738,6 +673,12 @@ CREATE TABLE learning_platform_purchases (
   "vat_number" VARCHAR(20),
   "start_now" TEXT CHECK ("start_now" IN ('digital', 'service')),
   "start_now_at" TIMESTAMPTZ,
+  "company" BOOLEAN NOT NULL DEFAULT FALSE,
+  "no_right" INTEGER NOT NULL DEFAULT 0,
+  "sessions_of" INTEGER,
+  "sessions_had" INTEGER NOT NULL DEFAULT 0,
+  "kept" NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  "refund" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "legal_version" VARCHAR(40),
   "legal_accepted_at" TIMESTAMPTZ,
   "referral_id" INTEGER REFERENCES learning_platform_referrals (id),
@@ -852,9 +793,78 @@ CREATE TABLE learning_platform_enrolments (
   "ended_at" TIMESTAMPTZ,
   "lessons_done" INTEGER NOT NULL DEFAULT 0,
   "lessons_of" INTEGER NOT NULL DEFAULT 0,
+  "sessions_had" INTEGER NOT NULL DEFAULT 0,
   "complete" INTEGER NOT NULL,
   "completed_at" TIMESTAMPTZ,
   UNIQUE ("person_id", "course_id")
+);
+
+CREATE TABLE learning_platform_attendance (
+  id SERIAL PRIMARY KEY,
+  "session_id" INTEGER NOT NULL REFERENCES learning_platform_sessions (id),
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "session_at" TIMESTAMPTZ,
+  "course_id" INTEGER REFERENCES learning_platform_courses (id),
+  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
+  "mark" TEXT NOT NULL CHECK ("mark" IN ('present', 'late', 'absent', 'excused')),
+  "had" INTEGER NOT NULL DEFAULT 0,
+  "by" TEXT NOT NULL DEFAULT 'staff' CHECK ("by" IN ('code', 'staff')),
+  "recorded_notice_at" TIMESTAMPTZ,
+  UNIQUE ("session_id", "person_id")
+);
+
+CREATE TABLE learning_platform_absence_notes (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "guardian_id" INTEGER REFERENCES learning_platform_people (id),
+  "from_on" DATE NOT NULL,
+  "to_on" DATE NOT NULL,
+  "reason" TEXT NOT NULL DEFAULT 'absent' CHECK ("reason" IN ('absent', 'family', 'other')),
+  "note" VARCHAR(300),
+  "seen_by" VARCHAR(64),
+  "seen_at" TIMESTAMPTZ
+);
+
+CREATE TABLE learning_platform_applications (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "programme_id" INTEGER NOT NULL REFERENCES learning_platform_programmes (id),
+  "term_id" INTEGER REFERENCES learning_platform_terms (id),
+  "state" TEXT NOT NULL DEFAULT 'sent' CHECK ("state" IN ('sent', 'accepted', 'refused', 'withdrawn')),
+  "response_id" VARCHAR(36),
+  "decided_at" TIMESTAMPTZ,
+  "decided_by" VARCHAR(64)
+);
+
+CREATE TABLE learning_platform_report_cards (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "class_id" INTEGER REFERENCES learning_platform_classes (id),
+  "term_id" INTEGER REFERENCES learning_platform_terms (id),
+  "title" VARCHAR(140) NOT NULL,
+  "scale" TEXT NOT NULL DEFAULT 'percent' CHECK ("scale" IN ('percent', 'twenty', 'letters')),
+  "pass_mark" NUMERIC(18, 2),
+  "attendance" NUMERIC(18, 1),
+  "comment" TEXT,
+  "outcome" VARCHAR(140),
+  "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'published')),
+  "published_at" TIMESTAMPTZ,
+  "due_on" DATE,
+  "teacher" VARCHAR(64)
+);
+
+CREATE TABLE learning_platform_report_card_lines (
+  id SERIAL PRIMARY KEY,
+  "report_card_id" INTEGER NOT NULL REFERENCES learning_platform_report_cards (id),
+  "class_id" INTEGER REFERENCES learning_platform_classes (id),
+  "area" VARCHAR(80) NOT NULL,
+  "mark" NUMERIC(18, 2),
+  "comment" VARCHAR(500),
+  "position" INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE learning_platform_certificates (
@@ -1131,11 +1141,14 @@ CREATE TABLE learning_platform_withdrawals (
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
   "received_at" TIMESTAMPTZ NOT NULL,
   "refund_by" TIMESTAMPTZ NOT NULL,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('not_started', 'digital_started', 'service', 'b2b')),
+  "kind" TEXT CHECK ("kind" IN ('digital', 'service')),
   "sessions_had" INTEGER,
   "sessions_of" INTEGER,
-  "kept" NUMERIC(12, 2) NOT NULL,
+  "kept" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "refund" NUMERIC(12, 2) NOT NULL,
+  "name" VARCHAR(200),
+  "email" VARCHAR(254),
+  "language" VARCHAR(16),
   "refunded_at" TIMESTAMPTZ,
   "state" TEXT NOT NULL DEFAULT 'received' CHECK ("state" IN ('received', 'refunded', 'refused'))
 );
@@ -1195,7 +1208,6 @@ CREATE TABLE learning_platform_fee_invoices (
   "term_id" INTEGER REFERENCES learning_platform_terms (id),
   "place_id" INTEGER REFERENCES learning_platform_class_members (id),
   "pause_overdue" BOOLEAN NOT NULL DEFAULT FALSE,
-  "owed" NUMERIC(18, currency),
   "pause_counts" INTEGER NOT NULL DEFAULT 0
 );
 
@@ -1418,19 +1430,6 @@ CREATE INDEX idx_sessions_course_id ON learning_platform_sessions ("course_id");
 CREATE INDEX idx_sessions_lesson_id ON learning_platform_sessions ("lesson_id");
 CREATE INDEX idx_recordings_session_id ON learning_platform_recordings ("session_id");
 CREATE INDEX idx_recordings_class_id ON learning_platform_recordings ("class_id");
-CREATE INDEX idx_attendance_session_id ON learning_platform_attendance ("session_id");
-CREATE INDEX idx_attendance_class_id ON learning_platform_attendance ("class_id");
-CREATE INDEX idx_attendance_person_id ON learning_platform_attendance ("person_id");
-CREATE INDEX idx_absence_notes_person_id ON learning_platform_absence_notes ("person_id");
-CREATE INDEX idx_absence_notes_guardian_id ON learning_platform_absence_notes ("guardian_id");
-CREATE INDEX idx_applications_person_id ON learning_platform_applications ("person_id");
-CREATE INDEX idx_applications_programme_id ON learning_platform_applications ("programme_id");
-CREATE INDEX idx_applications_term_id ON learning_platform_applications ("term_id");
-CREATE INDEX idx_report_cards_person_id ON learning_platform_report_cards ("person_id");
-CREATE INDEX idx_report_cards_class_id ON learning_platform_report_cards ("class_id");
-CREATE INDEX idx_report_cards_term_id ON learning_platform_report_cards ("term_id");
-CREATE INDEX idx_report_card_lines_report_card_id ON learning_platform_report_card_lines ("report_card_id");
-CREATE INDEX idx_report_card_lines_class_id ON learning_platform_report_card_lines ("class_id");
 CREATE INDEX idx_referrals_affiliate_id ON learning_platform_referrals ("affiliate_id");
 CREATE INDEX idx_referrals_person_id ON learning_platform_referrals ("person_id");
 CREATE INDEX idx_referrals_affiliate_person_id ON learning_platform_referrals ("affiliate_person_id");
@@ -1462,6 +1461,21 @@ CREATE INDEX idx_enrolments_class_id ON learning_platform_enrolments ("class_id"
 CREATE INDEX idx_enrolments_purchase_id ON learning_platform_enrolments ("purchase_id");
 CREATE INDEX idx_enrolments_seat_holder_id ON learning_platform_enrolments ("seat_holder_id");
 CREATE INDEX idx_enrolments_membership_id ON learning_platform_enrolments ("membership_id");
+CREATE INDEX idx_attendance_session_id ON learning_platform_attendance ("session_id");
+CREATE INDEX idx_attendance_class_id ON learning_platform_attendance ("class_id");
+CREATE INDEX idx_attendance_person_id ON learning_platform_attendance ("person_id");
+CREATE INDEX idx_attendance_course_id ON learning_platform_attendance ("course_id");
+CREATE INDEX idx_attendance_enrolment_id ON learning_platform_attendance ("enrolment_id");
+CREATE INDEX idx_absence_notes_person_id ON learning_platform_absence_notes ("person_id");
+CREATE INDEX idx_absence_notes_guardian_id ON learning_platform_absence_notes ("guardian_id");
+CREATE INDEX idx_applications_person_id ON learning_platform_applications ("person_id");
+CREATE INDEX idx_applications_programme_id ON learning_platform_applications ("programme_id");
+CREATE INDEX idx_applications_term_id ON learning_platform_applications ("term_id");
+CREATE INDEX idx_report_cards_person_id ON learning_platform_report_cards ("person_id");
+CREATE INDEX idx_report_cards_class_id ON learning_platform_report_cards ("class_id");
+CREATE INDEX idx_report_cards_term_id ON learning_platform_report_cards ("term_id");
+CREATE INDEX idx_report_card_lines_report_card_id ON learning_platform_report_card_lines ("report_card_id");
+CREATE INDEX idx_report_card_lines_class_id ON learning_platform_report_card_lines ("class_id");
 CREATE INDEX idx_certificates_person_id ON learning_platform_certificates ("person_id");
 CREATE INDEX idx_certificates_course_id ON learning_platform_certificates ("course_id");
 CREATE INDEX idx_certificates_report_card_id ON learning_platform_certificates ("report_card_id");

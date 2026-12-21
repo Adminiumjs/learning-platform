@@ -283,9 +283,14 @@ export const ATTENDANCE: Table = table(
     fk("person_id", "people", "Student"),
     // The session's start, copied in: when the mark was made, for a guardian's weekly summary (G2, LA10).
     at("session_at", "Session", { ...opt, rules: { copy: { via: "session_id", from: "starts_at" } } }),
+    // The session's course, and the student's enrolment on it, matched by Adminium: a session had counts on the
+    // enrolment, and so on the purchase it came from (what a service keeps on withdrawal, D55).
+    fk("course_id", "courses", "Course", true, { rules: { copy: { via: "session_id", from: "course_id" } } }),
+    fk("enrolment_id", "enrolments", "Enrolment", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "person_id" }, { column: "course_id", equals: "course_id" }] } } }),
     choice("mark", "Mark", { present: "Present", late: "Late", absent: "Absent", excused: "Excused" }, {
       tones: { present: "pos", late: "warn", absent: "danger", excused: "neutral" },
     }),
+    int("had", "Session had", { default: 0, rules: { formula: { if: [{ or: [{ eq: ["mark", "present"] }, { eq: ["mark", "late"] }] }, 1, 0] } } }),
     // By the session code (LA20), or marked by staff.
     choice("by", "Marked by", { code: "Session code", staff: "Staff" }, { default: "staff" }),
     // The "this session is recorded" notice, shown before joining (D19): stamped when the student marks themself

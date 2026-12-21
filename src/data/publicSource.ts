@@ -16,7 +16,7 @@ import { referralCookie, setReferralCookie } from "./referralCookie.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
-import { SignInError, WaitingDoor, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
+import { SignInError, WaitingDoor, WithdrawRefused, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
 /** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
 const MOST_PAGES = 20;
@@ -85,15 +85,18 @@ export function purchaseOf(p: Row, offer: Row | undefined, certs: readonly Row[]
   const paid = payments.filter((x) => String(x["purchase_id"]) === String(p["id"])).sort((a, b) => String(b["paid_at"]).localeCompare(String(a["paid_at"])))[0];
   const boughtAt = String(p["created_at"]);
   const courseId = offer?.["course_id"] == null ? null : String(offer["course_id"]);
-  const end = new Date(boughtAt).getTime() + WITHDRAW_DAYS * 86_400_000;
-  const open = p["start_now"] == null && !withdrawn.has(String(p["id"])) && p["state"] !== "refunded" && end > now;
+  // The 14 days run from the payment (Adminium's withdraw door counts them so); a purchase that gave the right up says so.
+  const end = new Date(String(p["paid_at"] ?? boughtAt)).getTime() + WITHDRAW_DAYS * 86_400_000;
+  const noRight = p["no_right"] === undefined ? p["start_now"] === "digital" : numOf(p["no_right"]) === 1;
+  const open = !noRight && !withdrawn.has(String(p["id"])) && (p["state"] === undefined || p["state"] === "paid") && end > now;
+  const price = numOf(p["price"]);
   return {
     id: String(p["id"]),
     title: strOf(offer?.["title"]) ?? "",
     courseId,
     kind: String(p["kind"] ?? ""),
     boughtAt,
-    price: numOf(p["price"]),
+    price,
     currency: strOf(p["currency"]) ?? "EUR",
     parts: numOf(p["parts"]) || 1,
     partsPaid: numOf(p["parts_paid"]),
@@ -104,6 +107,10 @@ export function purchaseOf(p: Row, offer: Row | undefined, certs: readonly Row[]
     finished: courseId !== null && certs.some((c) => String(c["course_id"]) === courseId),
     withdrawUntil: open ? new Date(end).toISOString() : null,
     startNow: strOf(p["start_now"]),
+    refund: decOf(p["refund"]) ?? price,
+    kept: numOf(p["kept"]),
+    sessionsHad: decOf(p["sessions_had"]),
+    sessionsOf: decOf(p["sessions_of"]),
   };
 }
 
@@ -115,7 +122,8 @@ export function withdrawalOf(w: Row, title: string): WithdrawalView {
     title,
     receivedAt: String(w["received_at"]),
     refundBy: String(w["refund_by"]),
-    kind: String(w["kind"]),
+    // Nothing started at once: a digital course not started, given back in full.
+    kind: w["kind"] == null || w["kind"] === "" ? "not_started" : String(w["kind"]),
     sessionsHad: decOf(w["sessions_had"]),
     sessionsOf: decOf(w["sessions_of"]),
     kept: numOf(w["kept"]),
@@ -327,8 +335,20 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         return withdrawalOf(w, strOf(offers.find((o) => String(o["id"]) === String(p?.["offer_id"]))?.["title"]) ?? "");
       });
     },
-    withdraw: async () => {
-      throw new WaitingDoor(["LA26"]);
+    // S20s (LA26): the buyer's declaration, on their own purchase; the amount is the purchase's, never the page's.
+    withdraw: async (purchaseId, name, language) => {
+      const config = typeof bare.config === "function" ? await bare.config().catch(() => null) : null;
+      const ref = refFor(config?.refs ?? {}, "purchases", "read") ?? "purchases";
+      const legal = { ...(name === undefined || name.trim() === "" ? {} : { name: name.trim() }), ...(language === undefined ? {} : { language }) };
+      await bare.payments.withdraw(ref, purchaseId, { legal }).catch((error: unknown) => {
+        if (error instanceof PublicApiError && error.code === "PUBLIC_WITHDRAW_REFUSED") throw new WithdrawRefused(String(error.params["reason"] ?? ""));
+        return rethrow(error);
+      });
+      const [rows, purchases, offers] = await Promise.all([listAll(client, "withdrawals"), listAll(client, "purchases"), listAll(client, "offers")]);
+      const w = rows.find((x) => String(x["purchase_id"]) === purchaseId);
+      if (w === undefined) throw new SignInError("other");
+      const purchase = purchases.find((x) => String(x["id"]) === purchaseId);
+      return withdrawalOf(w, strOf(offers.find((o) => String(o["id"]) === String(purchase?.["offer_id"]))?.["title"]) ?? "");
     },
     invoices: () => myInvoices(client),
     // D49: the link's name, read by its code alone (the code opens only its own row); the click kept only on Allow.

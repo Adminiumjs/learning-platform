@@ -131,6 +131,15 @@ export type CodeResult = { ok: true } | { ok: false; triesLeft: number };
 /** Why a sign-in step failed, in the words the screen has for it. */
 export type SignInProblem = "too-soon" | "no-mail" | "locked" | "expired" | "wrong" | "offline" | "elsewhere" | "other";
 
+/** Adminium refused a withdrawal (LA26): `window`, `no-right`, `not-paid` or `already`. */
+export class WithdrawRefused extends Error {
+  readonly reason: string;
+  constructor(reason: string) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
 export class SignInError extends Error {
   readonly problem: SignInProblem;
   /** For `elsewhere`: the customer surface's address where the same link opens. */
@@ -258,8 +267,11 @@ export interface LearnerPort {
   purchases(): Promise<PurchaseView[]>;
   /** S20m / S20s withdrawals already asked for. Served. */
   withdrawals(): Promise<WithdrawalView[]>;
-  /** S20s Withdraw now. Waits on LA26. */
-  withdraw(purchaseId: string): Promise<WithdrawalView>;
+  /**
+   * S20s Withdraw now (LA26): the buyer's own declaration under `name`; Adminium writes the withdrawal, closes the
+   * course and starts the refund. A refusal (past the days, no right, withdrawn already) is `WithdrawRefused`.
+   */
+  withdraw(purchaseId: string, name?: string, language?: string): Promise<WithdrawalView>;
   /** S20m Invoices addressed to the learner, with their credit notes: the Fees part's, read by the person's own row. */
   invoices(): Promise<MyInvoice[]>;
   /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */
@@ -565,9 +577,14 @@ export interface PurchaseView {
   refundRule: string | null;
   /** Finished: the course is done (a certificate, or all lessons). */
   finished: boolean;
-  /** Inside its 14 days and not started: the day the right ends. */
+  /** Inside its 14 days of the payment and with the right kept: the day the right ends. */
   withdrawUntil: string | null;
   startNow: string | null;
+  /** What a withdrawal now gives back and keeps (a service started at once keeps the sessions had, D55). */
+  refund: number;
+  kept: number;
+  sessionsHad: number | null;
+  sessionsOf: number | null;
 }
 
 export interface WithdrawalView {
