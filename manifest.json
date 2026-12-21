@@ -31969,6 +31969,8 @@
         "received_at",
         "refund_by",
         "kind",
+        "sessions_had",
+        "sessions_of",
         "kept",
         "refund",
         "refunded_at",

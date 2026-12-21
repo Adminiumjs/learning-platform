@@ -386,7 +386,7 @@ export const PUBLIC_ACCESS = [
   },
   // S7: the courses a membership opens by an unlock (a credit's, or a course being paid in parts, D36), the learner's own.
   { table: "course_unlocks", name: "my_unlocks", methods: ["GET"], select: ["id", "course_id", "kind", "period", "recalled_at"], ...mine },
-  { table: "withdrawals", methods: ["GET"], select: ["id", "purchase_id", "received_at", "refund_by", "kind", "kept", "refund", "refunded_at", "state"], ...mine },
+  { table: "withdrawals", methods: ["GET"], select: ["id", "purchase_id", "received_at", "refund_by", "kind", "sessions_had", "sessions_of", "kept", "refund", "refunded_at", "state"], ...mine },
 
   // ── a course's own rows, held through the course (S9–S12; LA35) ─────────────
   { table: "courses", name: "held", methods: ["GET"], select: ["id", "title", "grade_scale", "pass_mark"], level: "verified", holds: HELD_COURSES },
