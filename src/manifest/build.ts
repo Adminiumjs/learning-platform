@@ -62,7 +62,7 @@ export function buildManifest(): Record<string, unknown> {
     name: "Learning Platform",
     version: VERSION,
     publisher: { id: "adminium", name: "Adminium", url: "https://adminium.dev" },
-    license: "AGPL-3.0-only",
+    license: "MIT",
     description: {
       key: "mft.learning-platform.desc",
       fallback:

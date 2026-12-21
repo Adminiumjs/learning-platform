@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Learning Platform — courses, academies and schools on your own database, for Adminium.",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "gallery": "vite --open /gallery.html",
