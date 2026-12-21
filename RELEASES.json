@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "name": "@adminiumjs/app-learning-platform",
+      "version": "0.2.0",
+      "integrity": "sha512-RIX39hobNFWSDs3MuN5jFDX1C2/0vwcqBM74s2SHc8lkLbuyynQ6S9S5LNRFEEU+XlE5CpBCO2y5O17K15cXfg==",
+      "publishedAt": "2026-12-21T19:44:52.000Z"
+    }
+  ]
+}
