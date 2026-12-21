@@ -124,9 +124,11 @@ export default function Instructors({ port, preload, dialog: startDialog = null 
 
   const me = port.me();
   const live = port.source === "live";
-  // Whether each person has a second factor: Adminium's yes or no on their staff row (LA63); the sample's own.
+  // Whether each person has a second factor: Adminium's yes or no on their staff row (LA63); the sample's own. On 0.4.4
+  // a no can be stale (a factor set up after the row was written is not told to it, LA68), so live shows only the yes.
   const factor = port.extra?.factor ?? null;
-  const hasFactor = (s: Row): boolean | null => (live ? s["has_second_factor"] === true || s["has_second_factor"] === 1 || s["has_second_factor"] === "1" : factor === null ? null : factor[str(s["user_id"])] === true);
+  const hasFactor = (s: Row): boolean | null =>
+    live ? (s["has_second_factor"] === true || s["has_second_factor"] === 1 || s["has_second_factor"] === "1" ? true : null) : factor === null ? null : factor[str(s["user_id"])] === true;
   // The owner is the staff row that signs in as the person holding no app role but every right (the sample's Inês).
   const ownerUserId = live ? (me.role === "owner" ? me.id : null) : "ines";
   const staffName = (id: unknown) => str(byId(d.staff, id)?.["name"]);
