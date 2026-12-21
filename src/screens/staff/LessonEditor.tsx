@@ -13,12 +13,12 @@ import { MdBlocks, mdSections } from "../../components/Md.tsx";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { sanitiseMarkdown } from "../../lib/course-io/sanitise.ts";
 import { awaitsReopen } from "../../lib/courses.ts";
-import { ACCEPT, assignmentOf, isVtt, kindLocked, kindOf, lessonKindColumn, newAssignment, placeOf, videoLink, type LessonKind } from "../../lib/lesson.ts";
+import { ACCEPT, assignmentOf, isVtt, kindLocked, kindOf, lessonKindColumn, newAssignment, onVideoService, placeOf, videoLink, type LessonKind } from "../../lib/lesson.ts";
 import { instantOfWall, wallIn } from "../../staff/format.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Btn, Card, Chip, Dialog, Failed, Field, IconBtn, Loading, Mono, Note } from "../../staff/parts.tsx";
 import { Check, Radio } from "../../staff/picks.tsx";
-import type { Row, StaffPort } from "../../staff/port.ts";
+import { FilmRefused, type FilmState, type Row, type StaffPort } from "../../staff/port.ts";
 import { goStaff, say, useStaff } from "../../staff/state.ts";
 import { loadPeer, PeerSettings, type PeerData } from "./Peer.tsx";
 
@@ -89,7 +89,7 @@ export async function addVideoLink(port: StaffPort, d: LessonData, input: string
 /** A film, a file or captions through the staff session (LA33), then its row. Captions must be WebVTT (LA14). */
 export async function uploadMedia(port: StaffPort, d: LessonData, file: Blob, filename: string, kind: "video" | "file" | "captions", t: T, language = "en"): Promise<Row> {
   if (kind === "captions" && !isVtt(await file.slice(0, 16).text())) throw new Error(t("e4.notVtt"));
-  if (kind === "video") await dropVideo(port, d);
+  if (kind === "video") return uploadVideo(port, d, file, filename, t);
   const ref = await port.upload(file, { table: "lesson_media", column: "file", filename });
   const row = await port.create("lesson_media", {
     lesson_id: d.lesson["id"],
@@ -99,9 +99,44 @@ export async function uploadMedia(port: StaffPort, d: LessonData, file: Blob, fi
     position: nextPosition(d),
     ...(kind === "captions" ? { captions_language: language } : {}),
   });
-  if (kind === "video") await syncKind(port, d, [...d.media.filter((m) => m["kind"] !== "video" && m["kind"] !== "video_link"), row]);
   return row;
 }
+
+/**
+ * The lesson's film: to the school's video service where the install has one, else kept as a file. Its row is made
+ * first, since the service takes a film for one row; the film it replaces goes only once the new one is in.
+ */
+async function uploadVideo(port: StaffPort, d: LessonData, file: Blob, filename: string, t: T): Promise<Row> {
+  const made = await port.create("lesson_media", { lesson_id: d.lesson["id"], course_id: d.lesson["course_id"], kind: "video", position: nextPosition(d) });
+  let row: Row;
+  try {
+    const target = { table: "lesson_media", column: "file", recordId: made["id"] };
+    const ref = (await port.film(file, { ...target, title: str(d.lesson["title"]) || filename })) ?? (await port.upload(file, { ...target, filename }));
+    row = await port.update("lesson_media", made["id"], { file: ref });
+  } catch (error) {
+    // A row with no film is no video: it goes, and the lesson keeps the one it had.
+    await port.remove("lesson_media", made["id"]).catch(() => undefined);
+    if (error instanceof FilmRefused) throw new Error(t(error.why === "hours" ? "e4.film.hours" : "e4.film.notSent"));
+    throw error;
+  }
+  await dropVideo(port, d);
+  await syncKind(port, d, [...d.media.filter((m) => m["kind"] !== "video" && m["kind"] !== "video_link"), row]);
+  return row;
+}
+
+/** Where the lesson's film stands on the video service; its length is kept on its row once the service has told it. */
+export async function readFilm(port: StaffPort, video: Row): Promise<FilmState | null> {
+  if (!onVideoService(video["file"])) return null;
+  const film = await port.filmState(str(video["file"]));
+  if (film?.state === "ready" && film.seconds !== null && Number(video["seconds"]) !== film.seconds && port.me().can("lesson_media", "update")) {
+    // A length not kept is asked again when the lesson is next opened: never an error on the page.
+    await port.update("lesson_media", video["id"], { seconds: film.seconds }).catch(() => undefined);
+  }
+  return film;
+}
+
+/** How often a film being prepared is asked about while its lesson is open. */
+const FILM_ASK_MS = 10_000;
 
 export const removeMedia = (port: StaffPort, m: Row) => port.remove("lesson_media", m["id"]);
 
@@ -178,6 +213,33 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
     if (kind === "peer" && peer === null && me.can("people", "read")) void loadPeer(port).then(setPeer);
   }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const video = d?.media.find((m) => m["kind"] === "video" || m["kind"] === "video_link") ?? null;
+  const [film, setFilm] = useState<{ ref: string; at: FilmState | null } | null>(null);
+  const filmRef = video !== null && onVideoService(video["file"]) ? str(video["file"]) : null;
+  useEffect(() => {
+    if (video === null || filmRef === null) return;
+    let gone = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ask = () => {
+      readFilm(port, video).then(
+        (at) => {
+          if (gone) return;
+          setFilm({ ref: filmRef, at });
+          if (at !== null && (at.state === "waiting" || at.state === "processing")) timer = setTimeout(ask, FILM_ASK_MS);
+        },
+        () => {
+          if (!gone) timer = setTimeout(ask, FILM_ASK_MS);
+        },
+      );
+    };
+    ask();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
+  }, [port, filmRef]); // eslint-disable-line react-hooks/exhaustive-deps
+  const filmAt = film !== null && film.ref === filmRef ? film.at : null;
+
   const heading = t("e4.title");
   if (which === null) return <Page title={heading}><Note>{t("e4.pick")}</Note></Page>;
   if (error !== null) return <Page title={heading}><Failed message={error} onRetry={() => load(true)} /></Page>;
@@ -206,9 +268,11 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
     if (f === undefined) return;
     act(() => uploadMedia(port, d, f, f.name, k, t, str(d.settings?.["language"]) || "en"), t(`e4.added.${k}`, { name: f.name }));
   };
-  const video = d.media.find((m) => m["kind"] === "video" || m["kind"] === "video_link") ?? null;
   const extras = d.media.filter((m) => m !== video);
-  const mediaName = (m: Row) => (m["kind"] === "video_link" ? str(m["link"]) : str(m["file"]).replace(/^sample:/, "").split("/").pop() || t(`e4.kind.${str(m["kind"]) as "file"}`));
+  const mediaName = (m: Row) => (m["kind"] === "video_link" ? str(m["link"]) : onVideoService(m["file"]) ? t("e4.kind.video") : str(m["file"]).replace(/^sample:/, "").split("/").pop() || t(`e4.kind.${str(m["kind"]) as "file"}`));
+
+  const seconds = filmAt?.seconds ?? video?.["seconds"] ?? null;
+  const filmWord = filmRef === null || film?.ref !== filmRef ? null : filmAt === null || filmAt.state === "deleted" ? t("e4.film.gone") : filmAt.state === "errored" ? t("e4.film.errored") : filmAt.state === "ready" ? null : t("e4.film.processing");
 
   const sections = mdSections(body);
   const editor = (
@@ -223,11 +287,12 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
             <Chip icon={video["kind"] === "video_link" ? "link" : "circle-play"}>{video["kind"] === "video_link" ? t("e4.linked") : t("e4.uploaded")}</Chip>
             <span className="tiny grow" style={{ overflowWrap: "anywhere" }}>
               {mediaName(video)}
-              {video["seconds"] !== null && video["seconds"] !== undefined ? <> · <Mono>{`${Math.floor(Number(video["seconds"]) / 60)}:${String(Number(video["seconds"]) % 60).padStart(2, "0")}`}</Mono></> : null}
+              {seconds !== null ? <> · <Mono>{`${Math.floor(Number(seconds) / 60)}:${String(Number(seconds) % 60).padStart(2, "0")}`}</Mono></> : null}
             </span>
             {canMedia ? <IconBtn icon="x" kind="quiet" className="btn btn-q btn-sm" label={t("e4.remove", { name: mediaName(video) })} onClick={() => act(() => removeMedia(port, video), t("e4.removed"))} /> : null}
           </div>
         ) : null}
+        <p className="tiny" role="status">{filmWord}</p>
         {canMedia ? (
           <div className="row wrap">
             <Btn small icon="upload" disabled={busy} onClick={() => files.video.current?.click()}>

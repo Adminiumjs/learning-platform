@@ -192,6 +192,29 @@ describe("the public source's week (slice 3)", () => {
 });
 
 describe("the public source's lesson and talk (slice 4)", () => {
+  it("a lesson plays its own film, never another lesson's; the player asks for each link itself", async () => {
+    const tables: Record<string, Record<string, unknown>[]> = {
+      lessons: [{ id: 86, course_id: 7, module_id: 1, title: "Requests", position: 2 }, { id: 85, course_id: 7, module_id: 1, title: "Hello", position: 1 }],
+      modules: [{ id: 1, course_id: 7, title: "One", position: 1 }],
+      courses: [{ id: 7, title: "English" }],
+      lesson_media: [
+        { id: 1, lesson_id: 85, kind: "video", file: "fil_other", position: 1 },
+        { id: 3, lesson_id: 86, kind: "captions", file: "fil_vtt", captions_language: "pt-PT", position: 2 },
+        { id: 2, lesson_id: 86, kind: "video", file: "vid_abc", seconds: 62, position: 1 },
+      ],
+    };
+    const links: string[] = [];
+    const list = (async (ref: string) => ({ data: tables[ref.split("#")[0]!] ?? [] })) as PublicClient["list"];
+    const get = (async (ref: string, id: string) => tables[ref]!.find((r) => String(r["id"]) === id)) as PublicClient["get"];
+    const mediaLink = (async (ref: string, id: string, column: string) => (links.push(`${ref} ${id} ${column}`), { url: `/f/${id}` })) as unknown as PublicClient["mediaLink"];
+    const port = publicSource(fakeClient({ list, get, mediaLink }));
+    const { video } = await port.lesson("86");
+    expect(video).toMatchObject({ seconds: 62, url: null, captions: "pt-PT", film: { id: "2", captions: [{ id: "3", language: "pt-PT" }] } });
+    expect(links).toEqual([]);
+    await video!.film!.link("2");
+    expect(links).toEqual(["lesson_media 2 file"]);
+    expect((await port.lesson("85")).video?.film?.id).toBe("1");
+  });
   it("saves the place in a lesson on the learner's own progress row, and their notes (LA1)", async () => {
     const calls: string[] = [];
     const list = (async (ref: string) => ({ data: ref === "progress" ? [{ id: 5, lesson_id: 86, seconds: 500, position: 300 }] : ref === "notes" ? [{ id: 2, lesson_id: 86, at_second: 30, body: "b" }, { id: 1, lesson_id: 86, at_second: 10, body: "a" }, { id: 3, lesson_id: 86, at_second: 5, body: "gone", removed_at: "x" }] : [] })) as PublicClient["list"];

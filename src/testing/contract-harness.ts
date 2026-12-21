@@ -206,9 +206,11 @@ export class Caller {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       const headers = new Headers(init.headers);
       for (const [k, v] of Object.entries(this.headers)) headers.set(k, v);
-      if (this.cookie !== "") headers.set("cookie", this.cookie);
+      // As a browser: a request that leaves the session out carries no cookie, and an answer to it sets none.
+      const session = init.credentials !== "omit";
+      if (session && this.cookie !== "") headers.set("cookie", this.cookie);
       const res = await fetch(url.startsWith("/") ? `${this.base}${url}` : url, { ...init, headers });
-      const set = res.headers.getSetCookie?.() ?? [];
+      const set = session ? (res.headers.getSetCookie?.() ?? []) : [];
       if (set.length > 0) this.cookie = set.map((c) => c.split(";")[0]).join("; ");
       return res;
     }) as typeof fetch;

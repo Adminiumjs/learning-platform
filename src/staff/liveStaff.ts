@@ -13,7 +13,7 @@ import { APP_KEY } from "../surface-nav.ts";
 import { normalise } from "./columns.ts";
 import { parseCsv } from "./csv.ts";
 import { roleOf } from "./nav.ts";
-import type { ImportResult, MemberPanel, ModuleId, Row, StaffMe, StaffPort } from "./port.ts";
+import { FilmRefused, type FilmState, type ImportResult, type MemberPanel, type ModuleId, type Row, type StaffMe, type StaffPort } from "./port.ts";
 
 const PAGE = 500;
 
@@ -109,6 +109,39 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
         ...(target.recordId === undefined ? {} : { recordId: String(target.recordId) }),
       });
       return sent.ref ?? sent.file.id;
+    },
+    film: async (file, target) => {
+      let made: { id: string; uploadUrl: string };
+      try {
+        made = (
+          await send<{ data: { id: string; uploadUrl: string } }>("/api/v1/video/uploads", "POST", {
+            connectionId: await transport.connection(),
+            table: await transport.tableId(config.tables[target.table] ?? target.table),
+            column: target.column,
+            recordId: String(target.recordId),
+            title: target.title.slice(0, 200),
+          })
+        ).data;
+      } catch (error) {
+        const { status, code } = error as { status?: number; code?: string };
+        // An install with no video service (or an Adminium before 0.4.6) has no such route.
+        if (status === 404) return null;
+        if (code === "VIDEO_HOURS_USED_UP") throw new FilmRefused("hours");
+        throw error;
+      }
+      // Straight to the service, never through Adminium: its address is the permission, so no session goes with it.
+      const sent = await (fetchImpl ?? fetch)(made.uploadUrl, { method: "PUT", credentials: "omit", headers: { "content-type": file.type || "application/octet-stream" }, body: file }).catch(() => null);
+      if (sent === null || !sent.ok) throw new FilmRefused(sent?.status === 402 ? "hours" : "failed");
+      return made.id;
+    },
+    filmState: async (ref) => {
+      try {
+        const { data } = await transport.get<{ data: { state: FilmState["state"]; durationMs: number | null } }>(`/api/v1/video/assets/${encodeURIComponent(ref)}`);
+        return { state: data.state, seconds: data.durationMs === null ? null : Math.round(data.durationMs / 1000) };
+      } catch (error) {
+        if ((error as { status?: number }).status === 404) return null;
+        throw error;
+      }
     },
     bytes: async (path) => {
       const got = await transport.bytes(path);

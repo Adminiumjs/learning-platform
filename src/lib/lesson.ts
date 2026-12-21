@@ -89,6 +89,9 @@ export function placeOf(lesson: Row, module: Row | null, siblings: Row[]): { mod
 /** The file kinds E4 takes: a film, captions (WebVTT, LA14), a file to download. */
 export const ACCEPT = { video: "video/mp4,video/webm,.mp4,.webm,.m4v", captions: ".vtt,text/vtt", file: "" } as const;
 
+/** Whether a file column holds a film on the video service (`vid_…`) rather than a file kept by Adminium. */
+export const onVideoService = (ref: unknown): boolean => typeof ref === "string" && /^vid_[A-Za-z0-9]+$/.test(ref.trim());
+
 /** Captions must be WebVTT: the file starts with its signature. */
 export function isVtt(head: string): boolean {
   return /^﻿?WEBVTT(?:[ \t]|\r?\n|$)/.test(head);

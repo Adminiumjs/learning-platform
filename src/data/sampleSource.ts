@@ -897,7 +897,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         module: { title: str(mod?.["title"]) ?? "", position: num(mod?.["position"]) ?? 0 },
         steps,
         nextLocked: nextFirst !== undefined && lockedAt(nextFirst) !== null ? { module: str(nextMod?.["title"]) ?? "", opensAt: lockedAt(nextFirst)! } : null,
-        video: video === undefined ? null : { seconds: num(video["seconds"]), url: str(video["link"]) ?? str(video["file"]), captions: str(video["captions_language"]) },
+        video: video === undefined ? null : { seconds: num(video["seconds"]), url: str(video["link"]) ?? str(video["file"]), captions: str(video["captions_language"]), film: null },
         files: media.filter((m) => m["kind"] === "file").map((m) => ({ name: (str(m["file"]) ?? str(m["link"]) ?? "").split("/").pop() ?? "", url: str(m["link"]) ?? str(m["file"]) })),
         transcript: str(media.find((m) => m["kind"] === "captions")?.["file"]) ?? null,
         position: positionNow.get(lessonId) ?? num(progressOf(l["id"])?.["position"]) ?? 0,

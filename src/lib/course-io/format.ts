@@ -13,6 +13,7 @@
  *     questions come back as a draft quiz in Forms, which the school keys and publishes there. A quiz whose form this
  *     person cannot read is named under `waiting`.
  */
+import { onVideoService } from "../lesson.ts";
 import { sanitiseMarkdown } from "./sanitise.ts";
 import { readZip, writeZip, ZipError } from "./zip.ts";
 
@@ -108,7 +109,8 @@ export function courseFile(src: CourseSource, at: string): CourseFile {
       const files: LessonFile[] = media
         .filter((x) => x["kind"] !== "video_link" && str(x["file"]) !== "")
         .map((x, i) => {
-          const name = (str(x["name"]) || str(x["file"]).split("/").pop() || `file-${String(i + 1)}`).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
+          // A film on the video service has no file name of its own.
+          const name = (str(x["name"]) || (onVideoService(x["file"]) ? "video" : str(x["file"]).split("/").pop()) || `file-${String(i + 1)}`).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
           return { path: `files/${key}-${String(i + 1)}-${name}`, name, kind: oneOf(x["kind"], FILE_KINDS, "file"), captions_language: str(x["captions_language"]) || null, seconds: typeof x["seconds"] === "number" ? x["seconds"] : null, position: Number(x["position"] ?? i + 1) };
         });
       return {

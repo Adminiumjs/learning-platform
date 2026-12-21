@@ -11,7 +11,7 @@ import type { PublicClient } from "@adminiumjs/public-client";
 
 import type { Row } from "./catalogue.ts";
 import { DoorError, refFor, type RawDoors } from "./doors.ts";
-import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
+import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonFilm, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
 import { WaitingDoor } from "./port.ts";
 import { myInvoices } from "./publicFees.ts";
 import { lastWeek, weekOf } from "../lib/week.ts";
@@ -305,11 +305,12 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
       const visitor = (await client.signedInAs()) === null;
       const lesson = await client.get<Row>(visitor ? "lessons#open" : "lessons", lessonId);
       const courseId = id(lesson["course_id"]);
+      const mediaRef = visitor ? "lesson_media#open" : "lesson_media";
       const [held, outline, modules, media, mine, courses] = await Promise.all([
         rows(client, visitor ? "lessons#open" : "lessons"),
         rows(client, "lessons#outline"),
         rows(client, "modules"),
-        rows(client, visitor ? "lesson_media#open" : "lesson_media"),
+        rows(client, mediaRef).then((all) => all.filter((m) => id(m["lesson_id"]) === lessonId).sort(byPosition)),
         visitor ? Promise.resolve([] as Row[]) : rows(client, "progress"),
         rows(client, "courses"),
       ]);
@@ -326,9 +327,14 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         .filter((l) => id(l["module_id"]) === id(lesson["module_id"]))
         .map((l) => ({ id: id(l["id"]), title: str(l["title"]) ?? "", state: id(l["id"]) === lessonId ? "now" : done.has(id(l["id"])) ? "done" : open.has(id(l["id"])) ? "open" : "locked", opensAt: str(l["opens_at"]) }));
       const nextLocked = all.slice(at + 1).find((l) => !open.has(id(l["id"])));
-      const link = async (row: Row | undefined) => (row === undefined || str(row["file"]) === null ? null : (await client.mediaLink(visitor ? "lesson_media#open" : "lesson_media", id(row["id"]), "file")).url);
+      const link = async (row: Row | undefined) => (row === undefined || str(row["file"]) === null ? null : (await client.mediaLink(mediaRef, id(row["id"]), "file")).url);
       const video = media.find((m) => m["kind"] === "video" || m["kind"] === "audio");
-      const captions = media.find((m) => m["kind"] === "captions");
+      const captions = media.filter((m) => m["kind"] === "captions" && str(m["file"]) !== null);
+      // A film is played by Adminium's player, which asks for its links itself (a file's, or the video service's).
+      const film: LessonFilm | null =
+        video === undefined || video["kind"] !== "video" || str(video["file"]) === null
+          ? null
+          : { id: id(video["id"]), link: (mediaId) => client.mediaLink(mediaRef, mediaId, "file"), captions: captions.map((c) => ({ id: id(c["id"]), language: str(c["captions_language"]) ?? "en" })) };
       const progress = mine.find((p) => id(p["lesson_id"]) === lessonId);
       return {
         id: lessonId,
@@ -339,7 +345,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         module: { title: str(module?.["title"]) ?? "", position: num(module?.["position"]) ?? 1 },
         steps,
         nextLocked: nextLocked === undefined ? null : { module: str(modules.find((m) => id(m["id"]) === id(nextLocked["module_id"]))?.["title"]) ?? "", opensAt: str(nextLocked["opens_at"]) ?? "" },
-        video: video === undefined ? null : { seconds: num(video["seconds"]), url: (await link(video)) ?? str(video["link"]), captions: await link(captions) },
+        video: video === undefined ? null : { seconds: num(video["seconds"]), url: film !== null ? null : ((await link(video)) ?? str(video["link"])), captions: str(captions[0]?.["captions_language"]), film },
         files: await Promise.all(media.filter((m) => m["kind"] === "file").map(async (m) => ({ name: str(m["file"])?.split("/").pop() ?? "", url: await link(m) }))),
         transcript: null,
         position: num(progress?.["position"]) ?? 0,

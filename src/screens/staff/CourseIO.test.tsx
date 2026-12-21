@@ -93,6 +93,14 @@ describe("a lesson's files (LA33)", () => {
     if (typeof plan === "string") throw new Error(plan);
     expect(plan.report.waiting).toEqual([{ what: "file", title: "L: fil_x", ask: "LA33" }]);
   });
+  it("a film on the video service stays there: never read, and listed as not carried", async () => {
+    const src = { course: { title: "C" }, modules: [], lessons: [{ id: 1, title: "L", position: 1 }], media: [{ id: 7, lesson_id: 1, kind: "video", file: "vid_abc", position: 1 }], prerequisites: [], rubrics: [], assignments: [] };
+    const read: string[] = [];
+    const plan = planImport(await courseZip({ bytes: async (path: string) => (read.push(path), { bytes: new Uint8Array([1]), filename: null }) } as never, src, AT));
+    if (typeof plan === "string") throw new Error(plan);
+    expect(read).toEqual([]);
+    expect(plan.report.waiting).toEqual([{ what: "file", title: "L: video", ask: "LA33" }]);
+  });
   it("a quiz's questions travel in the zip as Forms published them (LA34, Forms 1.0.52), and come back as a draft quiz; a quiz this person can't read waits", async () => {
     const definition = { v: 1, kind: "quiz", languages: ["en-US"], defaultLanguage: "en-US", title: { "en-US": "Check" }, questions: [{ id: "qa", kind: "short", label: { "en-US": "Past of go?" } }] };
     const form = { id: "4a7d2c91-3b6e-4f0a-9c58-2e1b7d3f6a40", name: "Check", kind: "quiz", definition: { ...definition, questions: [] }, published: { definition, settings: {} } };

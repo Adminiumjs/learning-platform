@@ -203,6 +203,9 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
       refuse(target.table, "create");
       return `sample:${target.filename}`;
     },
+    // Nor is there a video service behind it.
+    film: async () => null,
+    filmState: async () => null,
     bytes: async () => ({ bytes: new Uint8Array(), filename: null }),
     remove: async (ref, rowId) => {
       refuse(ref, "delete");

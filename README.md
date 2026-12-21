@@ -37,6 +37,11 @@ programmes, a teen class with guardians, company seats and a membership.
 To take payments online, connect a payment provider in Adminium. Without one, the office records
 money paid outside Adminium, and every course still opens and closes by the same rules.
 
+Lesson videos are kept as files in Adminium's storage. Where Adminium is connected to its video service,
+a video uploaded in the lesson editor goes there instead: it plays at a quality that suits the learner's
+connection, and the editor says while it is being prepared. Videos already uploaded stay where they are.
+A course export carries videos kept as files, and names the others as not carried.
+
 ## What it does
 
 - **For learners** (the school's own pages): the catalogue, a course or programme page, buying a

@@ -39,10 +39,10 @@ export interface PackedAddOn {
   version: string;
 }
 
-export async function installTessera(engine: Engine, portBase: number, database: string, options: { addOns?: readonly PackedAddOn[] } = {}): Promise<Tessera> {
+export async function installTessera(engine: Engine, portBase: number, database: string, options: { addOns?: readonly PackedAddOn[]; env?: Record<string, string> } = {}): Promise<Tessera> {
   // A catalogue add-on uploaded by a test is run on a developer's trust (outside production only).
   const keys = (options.addOns ?? []).map((a) => a.key);
-  const server = await boot(engine, portBase, database, keys.length === 0 ? {} : { ADMINIUM_ADD_ON_DEV_TRUST: keys.join(",") });
+  const server = await boot(engine, portBase, database, { ...options.env, ...(keys.length === 0 ? {} : { ADMINIUM_ADD_ON_DEV_TRUST: keys.join(",") }) });
   // A set-up that fails stops its server: a later run must not find this one answering on its ports.
   try {
     return await setUp(server, engine, options);

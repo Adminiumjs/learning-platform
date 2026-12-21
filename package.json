@@ -23,6 +23,7 @@
   "dependencies": {
     "@adminiumjs/legal-kit": "0.4.6",
     "@adminiumjs/public-client": "0.4.6",
+    "@videojs/html": "10.10.0",
     "lucide-react": "^0.462.0",
     "qrcode-generator": "2.0.4",
     "react": "^19.0.0",

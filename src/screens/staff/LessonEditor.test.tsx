@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
-import LessonEditor, { addVideoLink, loadLesson, removeMedia, saveLesson, saveWork, setKind, uploadMedia } from "./LessonEditor.tsx";
+import { FilmRefused, type StaffPort } from "../../staff/port.ts";
+import LessonEditor, { addVideoLink, loadLesson, readFilm, removeMedia, saveLesson, saveWork, setKind, uploadMedia } from "./LessonEditor.tsx";
 
 const t = translator("en-US");
 async function lesson(title: string, persona: "daniel" | "leonor" = "daniel") {
@@ -41,6 +42,44 @@ describe("E4's writes", () => {
     expect(cap).toMatchObject({ kind: "captions", captions_language: "en", file: "sample:captions-en.vtt" });
     await removeMedia(port, cap);
     expect((await loadLesson(port, id)).media.some((m) => m["id"] === cap["id"])).toBe(false);
+  });
+  it("a film goes to the video service for a row made first, and replaces the old one only once it is in", async () => {
+    const { port: sample, id, d } = await lesson("Making polite requests");
+    await uploadMedia(sample, d, new Blob(["old"]), "old.mp4", "video", t);
+    const films = async (port: StaffPort) => (await loadLesson(port, id)).media.filter((m) => m["kind"] === "video" || m["kind"] === "video_link").map((m) => m["file"]);
+    const asked: unknown[] = [];
+    const port: StaffPort = {
+      ...sample,
+      film: async (_file, target) => {
+        asked.push(target.title, (await sample.rows("lesson_media")).some((m) => m["id"] === target.recordId));
+        return "vid_abc";
+      },
+      upload: async () => Promise.reject(new Error("never kept as a file")),
+    };
+    for (const [why, said] of [["hours", "e4.film.hours"], ["failed", "e4.film.notSent"]] as const) {
+      const refused: StaffPort = { ...port, film: async () => Promise.reject(new FilmRefused(why)) };
+      await expect(uploadMedia(refused, await loadLesson(port, id), new Blob(["film"]), "new.mp4", "video", t)).rejects.toThrow(t(said));
+      expect(await films(port)).toEqual(["sample:old.mp4"]);
+    }
+    await uploadMedia(port, await loadLesson(port, id), new Blob(["film"]), "new.mp4", "video", t);
+    expect(asked).toEqual(["Making polite requests", true]);
+    expect(await films(port)).toEqual(["vid_abc"]);
+    expect((await loadLesson(port, id)).lesson["kind"]).toBe("video");
+  });
+  it("a film's length is kept on its row once the service tells it; a file is never asked about", async () => {
+    const { port: sample, id, d } = await lesson("Making polite requests");
+    let asks = 0;
+    let ready = false;
+    const port: StaffPort = { ...sample, film: async () => "vid_abc", filmState: async () => (asks++, ready ? { state: "ready", seconds: 62 } : { state: "processing", seconds: null }) };
+    const row = await uploadMedia(port, d, new Blob(["film"]), "new.mp4", "video", t);
+    const kept = async () => (await loadLesson(port, id)).media.find((m) => m["id"] === row["id"])!["seconds"] ?? null;
+    expect((await readFilm(port, row))?.state).toBe("processing");
+    expect(await kept()).toBeNull();
+    ready = true;
+    await readFilm(port, row);
+    expect(await kept()).toBe(62);
+    expect(await readFilm(port, { id: 1, file: "fil_abc" })).toBeNull();
+    expect(asks).toBe(2);
   });
   it("an assignment with its brief, then a quiz, then plain again; the lesson's kind follows", async () => {
     const { port, id, d } = await lesson("Agendas").catch(async () => lesson("Lesson 12"));

@@ -7,7 +7,7 @@
  *
  * The learner's rows of a course they hold (LA1), and its media (LA3).
  */
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
 import { MdBlocks, mdSections } from "../../../components/Md.tsx";
 import { TabPanel, Tabs } from "../../../components/Tabs.tsx";
@@ -16,6 +16,10 @@ import type { LessonNote, LessonView, Post, School } from "../../../data/port.ts
 import { dayOf, dayTimeOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { PostCard } from "./Discussion.tsx";
+import type { FilmHandle } from "./Film.tsx";
+
+/** The player and Video.js come only when a film is played. */
+const Film = lazy(() => import("./Film.tsx"));
 
 export type LessonTab = "overview" | "transcript" | "notes" | "files" | "questions";
 
@@ -61,6 +65,7 @@ export default function Lesson(p: LessonProps) {
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
   const [ask, setAsk] = useState("");
   const video = useRef<HTMLVideoElement>(null);
+  const film = useRef<FilmHandle | null>(null);
   const saved = useRef(lesson.position);
   useEffect(() => {
     setAt(lesson.position);
@@ -145,6 +150,19 @@ export default function Lesson(p: LessonProps) {
           </Btn>
         </div>
       </div>
+    ) : lesson.video.film !== null && playing ? (
+      <Suspense fallback={<div className="player" aria-busy="true" />}>
+        <Film
+          key={lesson.id}
+          film={lesson.video.film}
+          title={lesson.title}
+          startAt={at}
+          handle={film}
+          onTime={setAt}
+          onKeep={(seconds) => keep(seconds, true)}
+          onFailed={() => setFailed(true)}
+        />
+      </Suspense>
     ) : lesson.video.url !== null && playing ? (
       <video
         ref={video}
@@ -169,7 +187,7 @@ export default function Lesson(p: LessonProps) {
           type="button"
           className="play"
           aria-label={at > 0 ? t("lesson.playAt", { at: clock(at) }) : t("lesson.play")}
-          onClick={() => (lesson.video?.url === null ? setFailed(true) : setPlaying(true))}
+          onClick={() => (lesson.video?.url === null && lesson.video.film === null ? setFailed(true) : setPlaying(true))}
         >
           <Icon name="play" size={28} />
         </button>
@@ -313,7 +331,8 @@ export default function Lesson(p: LessonProps) {
                       aria-label={t("lesson.jumpTo", { at: clock(n.atSecond) })}
                       onClick={(e) => {
                         e.preventDefault();
-                        if (video.current !== null) video.current.currentTime = n.atSecond!;
+                        if (film.current !== null) film.current.seek(n.atSecond!);
+                        else if (video.current !== null) video.current.currentTime = n.atSecond!;
                         else setAt(n.atSecond!);
                       }}
                     >

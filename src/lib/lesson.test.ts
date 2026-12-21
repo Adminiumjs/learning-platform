@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isVtt, kindLocked, kindOf, lessonKindColumn, newAssignment, placeOf, videoLink } from "./lesson.ts";
+import { isVtt, kindLocked, kindOf, lessonKindColumn, newAssignment, onVideoService, placeOf, videoLink } from "./lesson.ts";
 
 describe("E4's video links (LA3)", () => {
   it("takes YouTube and Vimeo films as their players' own embed addresses", () => {
@@ -32,6 +32,9 @@ describe("what a lesson is", () => {
     expect(kindLocked(a, [{ assignment_id: 3, state: "handed_in" }], [])).toBe(true);
     expect(kindLocked(a, [], [{ assignment_id: 3 }])).toBe(true);
     expect(kindLocked({ id: 4, locked: true }, [], [])).toBe(true);
+  });
+  it("knows a film on the video service from a file", () => {
+    expect(["vid_abc", "fil_abc", "sample:vid_abc.mp4", null].map(onVideoService)).toEqual([true, false, false, false]);
   });
   it("names its place, and knows a WebVTT file", () => {
     expect(placeOf(lesson, { title: "Unit 4 · Polite requests" }, [{ id: 85, module_id: 25, position: 9 }, lesson])).toEqual({ module: "Unit 4", n: 2 });

@@ -260,6 +260,8 @@ input, button, select, textarea { font-family: inherit; }
 .lp .lesson-side a.step:hover { background: var(--surface-2); }
 .lp .lesson-main { gap: 14px; min-width: 0; }
 .lp .player { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: var(--radius-card); overflow: hidden; background: #0e1414; color: #fff; display: flex; align-items: center; justify-content: center; }
+.lp .player.film { display: block; aspect-ratio: auto; min-height: 120px; }
+.lp .player .adm-player__status { margin: 0; padding: 16px; font-size: 14px; }
 .lp .player .play { width: 64px; height: 64px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #0e1414; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .lp .player-bar { position: absolute; inset-inline: 0; bottom: 0; padding: 10px 14px; display: flex; align-items: center; gap: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); font-size: 12.5px; }
 .lp .player-bar .track { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .3); }

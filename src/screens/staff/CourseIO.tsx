@@ -9,6 +9,7 @@ import { useId, useRef, useState } from "react";
 
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { exportZip, fileContentPath, planImport, writeImport, type CourseSource, type ImportPlan, type ImportProblem, type QuizCopy } from "../../lib/course-io/format.ts";
+import { onVideoService } from "../../lib/lesson.ts";
 import { Btn, Note } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
@@ -24,7 +25,8 @@ export async function courseZip(port: StaffPort, src: CourseSource, at: string):
   const bytes = new Map<string, Uint8Array>();
   for (const m of src.media) {
     const ref = m["file"];
-    if (m["kind"] === "video_link" || typeof ref !== "string" || ref === "") continue;
+    // A film on the video service stays there: the zip names it as not carried.
+    if (m["kind"] === "video_link" || typeof ref !== "string" || ref === "" || onVideoService(ref)) continue;
     const got = await port.bytes(fileContentPath(ref)).catch(() => null);
     if (got !== null && got.bytes.length > 0) bytes.set(String(m["id"]), got.bytes);
   }

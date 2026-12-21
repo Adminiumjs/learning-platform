@@ -393,7 +393,8 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(row["kind"]).toBe("file");
           const aylin = await as("Aylin Demir");
           const link = await aylin.client.mediaLink("recordings", str(row["id"]), "file");
-          expect((await fetch(link.url.startsWith("http") ? link.url : `${at.server.base}${link.url}`)).status).toBe(200);
+          expect(link.kind).toBe("file");
+          expect((await fetch(link.url!.startsWith("http") ? link.url! : `${at.server.base}${link.url!}`)).status).toBe(200);
           const priyanka = await as("Priyanka Rao");
           expect(await refusal(priyanka.client.mediaLink("recordings", str(row["id"]), "file"))).not.toBe("allowed");
         }, 180_000);

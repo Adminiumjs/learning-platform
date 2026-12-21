@@ -9,6 +9,8 @@
  * public source refuses with `WaitingDoor`, and the screen is not offered on a
  * connected build (`screens.ts`).
  */
+import type { PublicMediaLink } from "@adminiumjs/public-client";
+
 import type { Catalogue } from "./catalogue.ts";
 import type { GradeScale } from "./catalogue.ts";
 
@@ -469,6 +471,18 @@ export interface LessonStep {
   opensAt: string | null;
 }
 
+/**
+ * A lesson's film on a live install, played by Adminium's lesson player: a file, or a film on the school's video
+ * service (HLS). The player asks for the link itself when it is pressed, and again before it ends.
+ */
+export interface LessonFilm {
+  id: string;
+  /** The signed link of one media row: the film's, or a captions file's. */
+  link(mediaId: string): Promise<PublicMediaLink>;
+  /** The lesson's captions files, each with its language (BCP 47). */
+  captions: { id: string; language: string }[];
+}
+
 export interface LessonView {
   id: string;
   courseId: string;
@@ -480,7 +494,7 @@ export interface LessonView {
   /** The module's lessons, and the next module's first lesson when it is locked. */
   steps: LessonStep[];
   nextLocked: { module: string; opensAt: string } | null;
-  video: { seconds: number | null; url: string | null; captions: string | null } | null;
+  video: { seconds: number | null; url: string | null; captions: string | null; film: LessonFilm | null } | null;
   files: { name: string; url: string | null }[];
   /** The captions file, shown as the transcript. */
   transcript: string | null;

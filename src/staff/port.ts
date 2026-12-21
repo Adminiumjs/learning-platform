@@ -77,6 +77,21 @@ export interface ImportResult {
   done: { inserted: number; skipped: number; alreadyHere: number } | null;
 }
 
+/** A film on the video service: sent, being prepared, ready to play, or not; its length once it is ready. */
+export interface FilmState {
+  state: "waiting" | "processing" | "ready" | "errored" | "deleted";
+  seconds: number | null;
+}
+
+/** Why a film was not taken by the video service, as the screen says it. */
+export class FilmRefused extends Error {
+  readonly why: "hours" | "failed";
+  constructor(why: "hours" | "failed") {
+    super(why === "hours" ? "the school's video hours are used up" : "the film was not sent");
+    this.why = why;
+  }
+}
+
 export interface StaffPort {
   readonly source: "sample" | "live";
   me(): StaffMe;
@@ -97,6 +112,13 @@ export interface StaffPort {
    * says which files are taken; a row named by `recordId` is attached at once.
    */
   upload(file: Blob, target: { table: string; column: string; filename: string; recordId?: unknown }): Promise<string>;
+  /**
+   * Send a film to the school's video service, for one row that is already made: answers the ref the row's column
+   * holds (`vid_…`), or null where the install has no video service, and the film is then uploaded as a file.
+   */
+  film(file: Blob, target: { table: string; column: string; recordId: unknown; title: string }): Promise<string | null>;
+  /** Where a film on the video service stands; null for one Adminium no longer knows. */
+  filmState(ref: string): Promise<FilmState | null>;
   /** A file's bytes through the staff session (LA33): a lesson file the course export carries. */
   bytes(path: string): Promise<{ bytes: Uint8Array; filename: string | null }>;
   /** Adminium's member desk for one membership row (O10); null where Adminium keeps no record of it. */
