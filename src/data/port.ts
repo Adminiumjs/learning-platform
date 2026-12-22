@@ -9,6 +9,7 @@
  * public source refuses with `WaitingDoor`, and the screen is not offered on a
  * connected build (`screens.ts`).
  */
+import type { StillPaying } from "./stillPaying.ts";
 import type { PublicMediaLink } from "@adminiumjs/public-client";
 
 import type { Catalogue } from "./catalogue.ts";
@@ -263,7 +264,9 @@ export interface LearnerPort {
   devices(): Promise<DeviceView[]>;
   /** S20 My data: the learner's own rows, as the file Adminium hands out (LA25: a zip; the sample's JSON). */
   myData(): Promise<{ blob: Blob; filename: string }>;
-  /** S20 Ask to erase my account (Adminium's forget). */
+  /** What stands in the way of erasing the account: a membership still paid for, or null. Unread: `MembershipsUnread`. */
+  stillPaying(): Promise<StillPaying | null>;
+  /** S20 Ask to erase my account (Adminium's forget). Never sent while a membership is paid for: `StillPays`. */
   forgetMe(): Promise<void>;
   /** S20m Purchases, the learner's own. Served. */
   purchases(): Promise<PurchaseView[]>;

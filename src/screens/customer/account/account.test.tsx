@@ -5,7 +5,7 @@ import { moneyTabOf } from "../../../app/AccountRoutes.tsx";
 import { SAMPLE_DEVICES, sampleRows, sampleSource } from "../../../data/sampleSource.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
-import Account from "./Account.tsx";
+import Account, { EraseNotYet } from "./Account.tsx";
 import Money, { WithdrawalNote, WithdrawMembershipSheet, type MemberCard, type OpenMembership } from "./Money.tsx";
 import Referrals from "./Referrals.tsx";
 import Team from "./Team.tsx";
@@ -54,8 +54,24 @@ describe("S20: account", () => {
     const aylin = as("aylin.demir@example.com");
     const data = JSON.parse(await (await aylin.myData()).blob.text()) as Record<string, unknown[]>;
     expect(Object.keys(data)).toContain("purchases");
+    // Her membership runs: she cancels it first.
+    await expect(aylin.forgetMe()).rejects.toMatchObject({ paying: { reason: "running" } });
+    expect(await aylin.me()).not.toBeNull();
+    await aylin.cancelMembership("m1", "en-US");
     await aylin.forgetMe();
     expect(await aylin.me()).toBeNull();
+  });
+  it("why an account can't be erased yet: the sentence for each reason, its day, and the way to the membership", () => {
+    const said = (why: Parameters<typeof EraseNotYet>[0]["why"]) => text(html(<EraseNotYet why={why} zone="Europe/Lisbon" looking={false} onKeep={nop} onMembership={nop} onRetry={nop} />));
+    expect(said({ reason: "running", until: null })).toContain("You still pay for a membership. Cancel it first, then erase your account.");
+    expect(said({ reason: "running", until: null })).toContain("See your membership");
+    expect(said({ reason: "ends-later", until: "2027-04-03T10:00:00.000Z" })).toContain("cancelled and paid until 3 Apr 2027.");
+    expect(said({ reason: "starting", until: null })).toContain("Finish it, or try again tomorrow.");
+    expect(said({ reason: "starting", until: "2027-04-03T10:00:00.000Z" })).toContain("try again after 3 Apr 2027, 11:00.");
+    const unread = said("unread");
+    expect(unread).toContain("nothing was erased");
+    expect(unread).toContain("Try again");
+    expect(unread).not.toContain("See your membership");
   });
 });
 
@@ -77,6 +93,13 @@ describe("S20m: account · money", () => {
     expect(out).toContain("Membership · Pick 3");
     expect(out).toContain("2 of 3 credits left");
     expect(out).toContain("Cancel online at any time.");
+  });
+  it("a second membership has its own card and Cancel", async () => {
+    const mine = await card();
+    const second: MemberCard = { ...mine, planName: "Library", opened: [], membership: { ...mine.membership, id: "m2" } };
+    const out = html(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={mine} others={[second]} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />);
+    expect(text(out)).toContain("Membership · Library");
+    expect(out.match(/>Cancel</g)).toHaveLength(2);
   });
   it("cancel, undo and change plan on the sample", async () => {
     const aylin = as("aylin.demir@example.com");

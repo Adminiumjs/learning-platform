@@ -51,16 +51,18 @@ export interface MoneyProps {
   member: MemberCard | null;
   /** The memberships they can still withdraw from. */
   openMemberships?: readonly OpenMembership[];
+  /** Any further membership they can still act on, a child's among them. */
+  others?: readonly MemberCard[];
   /** null: invoices wait on the Invoices add-on. */
   invoices: readonly MyInvoice[] | null;
   /** Whether withdrawing can be sent here (LA26). */
   canWithdraw: boolean;
   sending: boolean;
   onTab: (tab: MoneyTab) => void;
-  onCancel: () => void;
-  onUndo: () => void;
-  onChange: () => void;
-  onCard: () => void;
+  onCancel: (member: MemberCard) => void;
+  onUndo: (member: MemberCard) => void;
+  onChange: (member: MemberCard) => void;
+  onCard: (member: MemberCard) => void;
   onWithdraw: (purchase: PurchaseView) => void;
   onWithdrawMembership?: (membership: OpenMembership) => void;
 }
@@ -229,13 +231,13 @@ function Withdraw({ zone, currency, purchases, withdrawals, openMemberships = []
   );
 }
 
-function Membership({ zone, currency, member, sending, onCancel, onUndo, onChange, onCard }: Pick<MoneyProps, "zone" | "currency" | "member" | "sending" | "onCancel" | "onUndo" | "onChange" | "onCard">) {
+function Membership({ id = "mo-member", zone, currency, member, sending, onCancel, onUndo, onChange, onCard }: Pick<MoneyProps, "zone" | "currency" | "member" | "sending" | "onCancel" | "onUndo" | "onChange" | "onCard"> & { id?: string }) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
   if (member === null)
     return (
-      <section className="card pad col" style={{ gap: 8 }} aria-labelledby="mo-member">
-        <h2 className="h3" id="mo-member">
+      <section className="card pad col" style={{ gap: 8 }} aria-labelledby={id}>
+        <h2 className="h3" id={id}>
           {t("acct.m.membership")}
         </h2>
         <p className="sub">{t("money.noMembership")}</p>
@@ -243,9 +245,9 @@ function Membership({ zone, currency, member, sending, onCancel, onUndo, onChang
     );
   const m = member.membership;
   return (
-    <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-member">
+    <section className="card pad col" style={{ gap: 12 }} aria-labelledby={id}>
       <div className="row">
-        <h2 className="h3 grow" id="mo-member">
+        <h2 className="h3 grow" id={id}>
           {t("money.memberTitle", { plan: member.planName })}
         </h2>
         {m.ending ? <Chip tone="t-warn">{t("money.ending")}</Chip> : m.current ? <Chip tone="t-pos">{t("money.current")}</Chip> : <Chip>{t("money.lapsed")}</Chip>}
@@ -307,22 +309,22 @@ function Membership({ zone, currency, member, sending, onCancel, onUndo, onChang
       ) : null}
       <div className="row wrap">
         {m.can.change && member.plans.length > 0 ? (
-          <Btn small onClick={onChange}>
+          <Btn small onClick={() => onChange(member)}>
             {t("money.changePlan")}
           </Btn>
         ) : null}
         {m.can.manage ? (
-          <Btn small onClick={onCard}>
+          <Btn small onClick={() => onCard(member)}>
             {t("money.changeCard")}
           </Btn>
         ) : null}
         {m.can.cancel ? (
-          <Btn small kind="danger" disabled={sending} onClick={onCancel}>
+          <Btn small kind="danger" disabled={sending} onClick={() => onCancel(member)}>
             {t("money.cancel")}
           </Btn>
         ) : null}
         {m.can.undo ? (
-          <Btn small disabled={sending} onClick={onUndo}>
+          <Btn small disabled={sending} onClick={() => onUndo(member)}>
             {t("money.undo")}
           </Btn>
         ) : null}
@@ -416,7 +418,14 @@ export default function Money(props: MoneyProps) {
   const { t } = useI18n();
   const purchases = <Purchases zone={props.zone} currency={props.currency} school={props.school} purchases={props.purchases} />;
   const withdraw = <Withdraw {...props} />;
-  const member = <Membership {...props} />;
+  const member = (
+    <>
+      <Membership {...props} />
+      {(props.others ?? []).map((one) => (
+        <Membership key={one.membership.id} {...props} id={`mo-member-${one.membership.id}`} member={one} />
+      ))}
+    </>
+  );
   return (
     <div className="col" style={{ gap: 16 }}>
       <h1 className="h1">{t("money.title")}</h1>
@@ -428,10 +437,10 @@ export default function Money(props: MoneyProps) {
               {purchases}
               {withdraw}
             </div>
-            {member}
+            <div className="col" style={{ gap: 16 }}>{member}</div>
           </div>
         ) : tab === "membership" ? (
-          <div className="money-one">{member}</div>
+          <div className="money-one col" style={{ gap: 16 }}>{member}</div>
         ) : tab === "invoices" ? (
           <div className="money-one">
             <Invoices zone={props.zone} currency={props.currency} invoices={props.invoices} />

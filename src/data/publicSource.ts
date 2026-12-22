@@ -16,6 +16,7 @@ import { referralCookie, setReferralCookie } from "./referralCookie.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
+import { MembershipsUnread, refusedStillPaying, stillPaying, StillPays, type StillPaying } from "./stillPaying.ts";
 import { SignInError, WaitingDoor, WithdrawRefused, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
 /** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
@@ -71,6 +72,26 @@ export function problemOf(error: unknown): SignInError {
 const rethrow = (error: unknown): never => {
   throw problemOf(error);
 };
+
+/** What stands in the way of the erasure (`stillPaying.ts`). A failed read throws: not knowing is no reason to erase. */
+async function readStillPaying(client: PublicClient): Promise<StillPaying | null> {
+  try {
+    const { memberships } = await client.memberships.mine();
+    // The plans say how long a cancelled membership is bound: read only for one.
+    const bound = memberships.some((m) => m.way === "provider" && m.status !== "ended" && m.endsAt !== null);
+    return stillPaying(memberships, bound ? (await client.memberships.available()).plans : [], Date.now());
+  } catch (error) {
+    // The answer of an install that has no memberships at all.
+    if (error instanceof PublicApiError && error.code === "PUBLIC_REF_NOT_FOUND") return null;
+    throw new MembershipsUnread(error);
+  }
+}
+
+/** Whether Adminium ended this person's session because their account is erased. */
+async function wasForgotten(client: PublicClient): Promise<boolean> {
+  if (client.sessionEnded() === null) await client.list("people", { limit: 1 }).catch(() => null);
+  return client.sessionEnded() === "forgotten";
+}
 
 const strOf = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 const decOf = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
@@ -328,8 +349,19 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       if (id === undefined) throw new SignInError("other");
       await client.update("people", String(id), { name: name.trim(), language });
     },
+    stillPaying: () => readStillPaying(client),
     forgetMe: async () => {
-      await client.forgetMe();
+      try {
+        const paying = await readStillPaying(client);
+        if (paying !== null) throw new StillPays(paying);
+        await client.forgetMe();
+      } catch (error) {
+        const refused = refusedStillPaying(error);
+        if (refused !== null) throw new StillPays(refused);
+        // No answer came back, now or the time before: the erasure may have been made all the same, and the session says so.
+        const said = error instanceof StillPays || (error instanceof PublicApiError && error.status >= 400 && error.status < 500);
+        if (said || !(await wasForgotten(client))) throw error;
+      }
     },
     purchases: async (): Promise<PurchaseView[]> => {
       const [rows, offers, certs, payments] = await Promise.all([listAll(client, "purchases"), listAll(client, "offers"), listAll(client, "certificates").catch(() => [] as Row[]), listAll(client, "payments")]);

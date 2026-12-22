@@ -12,7 +12,8 @@ import { useState } from "react";
 
 import { Btn, Chip, Field, Icon, Mono, Note } from "../../../components/ui.tsx";
 import type { DeviceView, GuardianLinkView, Me } from "../../../data/port.ts";
-import { dayOf, zonedDay } from "../../../i18n/format.ts";
+import type { StillPaying } from "../../../data/stillPaying.ts";
+import { dateOf, dayOf, timeOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 
 export type MoneyTab = "purchases" | "membership" | "invoices" | "withdraw";
@@ -305,6 +306,44 @@ export function Erase({ sending, onKeep, onErase }: { sending: boolean; onKeep: 
         <Btn kind="danger" disabled={sending} onClick={onErase}>
           {t("acct.eraseNow")}
         </Btn>
+      </div>
+    </div>
+  );
+}
+
+/** S20 Ask to erase, not possible yet: why, and the way to the membership. Nothing was erased. */
+export function EraseNotYet({ why, zone, looking, onKeep, onMembership, onRetry }: { why: StillPaying | "unread"; zone: string; looking: boolean; onKeep: () => void; onMembership: () => void; onRetry: () => void }) {
+  const { t, locale } = useI18n();
+  const day = why !== "unread" && why.until !== null ? dateOf(locale, zonedDay(why.until, zone)) : null;
+  const words =
+    why === "unread"
+      ? t("acct.eraseUnread")
+      : why.reason === "ends-later" && day !== null
+        ? t("acct.eraseEndsLater", { day })
+        : why.reason === "starting"
+          ? why.until !== null && day !== null
+            ? t("acct.eraseStartingUntil", { time: `${day}, ${timeOf(locale, why.until, zone)}` })
+            : t("acct.eraseStarting")
+          : t("acct.eraseRunning");
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <h2 className="h2" id="erase-title">
+        {t("acct.eraseNotYet")}
+      </h2>
+      <p role="alert">{words}</p>
+      <div className="row wrap" style={{ justifyContent: "flex-end" }}>
+        <Btn kind="quiet" onClick={onKeep}>
+          {t("common.close")}
+        </Btn>
+        {why === "unread" ? (
+          <Btn kind="primary" disabled={looking} onClick={onRetry}>
+            {t("common.tryAgain")}
+          </Btn>
+        ) : (
+          <Btn kind="primary" onClick={onMembership}>
+            {t("acct.seeMembership")}
+          </Btn>
+        )}
       </div>
     </div>
   );

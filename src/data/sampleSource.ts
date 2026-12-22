@@ -19,6 +19,7 @@ import type { GuardianInvite, WardCard, WardView, WardWeek } from "./port.ts";
 import type { CertificateCheck, CourseGrades, DeviceView, GuardianLinkView, MyInvoice, PurchaseView, ReferralsView, ReportCardView, TeamView, WithdrawalView } from "./port.ts";
 import { purchaseOf, referralLink, withdrawalOf } from "./publicSource.ts";
 import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, QuizView, WorkItem, WorkView } from "./port.ts";
+import { StillPays } from "./stillPaying.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { WithdrawRefused, SignInError } from "./port.ts";
@@ -499,8 +500,11 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       }
       return { blob: new Blob([JSON.stringify(own, null, 2)], { type: "application/json" }), filename: "my-data.json" };
     },
+    stillPaying: async () => (mine() !== undefined && SAMPLE_MEMBERS[ownEmail() ?? ""] !== undefined && !cancelled ? { reason: "running", until: null } : null),
     forgetMe: async () => {
       signedIn();
+      const paying = await port.stillPaying();
+      if (paying !== null) throw new StillPays(paying);
       session = null;
     },
     purchases: async (): Promise<PurchaseView[]> => {

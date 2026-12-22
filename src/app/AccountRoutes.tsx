@@ -8,10 +8,11 @@ import { partsPlan } from "../data/catalogue.ts";
 import { useState, type ReactNode } from "react";
 
 import { CantReach, Loading, NothingYet } from "../components/States.tsx";
-import { WithdrawRefused, type GuardianLinkView, type LearnerPort, type Me, type PurchaseView, type School, type WithdrawalView } from "../data/port.ts";
+import { WithdrawRefused, type GuardianLinkView, type LearnerPort, type Me, type MyMembership, type PurchaseView, type School, type WithdrawalView } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { dayOf, zonedDay } from "../i18n/format.ts";
-import Account, { EndLink, Erase, type MoneyTab } from "../screens/customer/account/Account.tsx";
+import { MembershipsUnread, StillPays, type StillPaying } from "../data/stillPaying.ts";
+import Account, { EndLink, Erase, EraseNotYet, type MoneyTab } from "../screens/customer/account/Account.tsx";
 import Money, { CancelSheet, ChangeSheet, WithdrawMembershipSheet, WithdrawSteps, type MemberCard, type OpenMembership } from "../screens/customer/account/Money.tsx";
 import Referrals from "../screens/customer/account/Referrals.tsx";
 import Team from "../screens/customer/account/Team.tsx";
@@ -44,7 +45,20 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
   const { mine, catalogue } = app.get();
   const [saving, setSaving] = useState(false);
   const [ending, setEnding] = useState<GuardianLinkView | null>(null);
-  const [erasing, setErasing] = useState(false);
+  // The question, or why it cannot be asked yet: a membership still paid for, or memberships that could not be read.
+  const [erasing, setErasing] = useState<"ask" | "unread" | StillPaying | null>(null);
+  const notErased = (e: unknown) => {
+    if (e instanceof StillPays) setErasing(e.paying);
+    else if (e instanceof MembershipsUnread) setErasing("unread");
+    else app.set({ toast: String((e as { code?: string }).code ?? "").includes("STEP_UP") ? "acct.freshSignIn" : "talk.notSent" });
+  };
+  const askToErase = () => {
+    setSaving(true);
+    port
+      .stillPaying()
+      .then((paying) => setErasing(paying ?? "ask"), notErased)
+      .finally(() => setSaving(false));
+  };
   const canDownload = partOffered("account", "download", port.source);
   const applications = (mine?.applications ?? []).map((a) => ({ title: catalogue?.programmes.find((p) => p.id === a.programmeId)?.title ?? "", state: a.state }));
   const answer = (id: string, accept: boolean) => {
@@ -88,7 +102,7 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
             setTimeout(() => URL.revokeObjectURL(url), 1000);
           }, failed);
         }}
-        onErase={() => setErasing(true)}
+        onErase={askToErase}
       />
       {ending !== null ? (
         <Sheet label="end-title" onClose={() => setEnding(null)}>
@@ -110,23 +124,39 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
           />
         </Sheet>
       ) : null}
-      {erasing ? (
-        <Sheet label="erase-title" onClose={() => setErasing(false)}>
+      {erasing !== null && erasing !== "ask" ? (
+        <Sheet label="erase-title" onClose={() => setErasing(null)}>
+          <EraseNotYet
+            why={erasing}
+            zone={school.zone}
+            looking={saving}
+            onKeep={() => setErasing(null)}
+            onRetry={askToErase}
+            onMembership={() => {
+              // Read again: what the page holds may be older than what stands in the way.
+              void refreshMine();
+              go("money", "membership");
+            }}
+          />
+        </Sheet>
+      ) : null}
+      {erasing === "ask" ? (
+        <Sheet label="erase-title" onClose={() => setErasing(null)}>
           <Erase
             sending={saving}
-            onKeep={() => setErasing(false)}
+            onKeep={() => setErasing(null)}
             onErase={() => {
               setSaving(true);
               port
                 .forgetMe()
                 .then(
                   async () => {
-                    setErasing(false);
+                    setErasing(null);
                     await refresh();
                     app.set({ toast: "acct.erased" });
                     go("home");
                   },
-                  (e: unknown) => app.set({ toast: String((e as { code?: string }).code ?? "").includes("STEP_UP") ? "acct.freshSignIn" : "talk.notSent" }),
+                  notErased,
                 )
                 .finally(() => setSaving(false));
             }}
@@ -144,27 +174,30 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
   const invoices = useAsync(() => port.invoices(), [port]);
   const { mine, catalogue } = app.get();
   const [sending, setSending] = useState(false);
-  const [sheet, setSheet] = useState<"cancel" | "change" | "withdraw" | null>(null);
+  const [sheet, setSheet] = useState<{ kind: "cancel" | "change"; card: MemberCard } | { kind: "withdraw"; card: null } | null>(null);
   const [done, setDone] = useState<WithdrawalView | null>(null);
   const [leaving, setLeaving] = useState<OpenMembership | null>(null);
   if (purchases.status === "error") return <CantReach school={school.name} onRetry={purchases.reload} />;
   const bought = ready(purchases);
   if (bought === null) return <Loading />;
-  const m = mine?.memberships[0] ?? null;
-  const plan = m === null ? undefined : catalogue?.plans.find((p) => p.id === m.planId);
-  const member: MemberCard | null =
-    m === null
-      ? null
-      : {
-          membership: m,
-          planName: plan?.name ?? "",
-          price: plan?.price ?? null,
-          credits: plan?.credits ?? null,
-          opened: (mine?.holdings ?? [])
-            .filter((h) => h.way === "credit" && h.state !== "ended")
-            .map((h) => ({ title: catalogue?.courses.find((c) => c.id === h.courseId)?.title ?? "", done: h.lessonsDone, of: h.lessonsOf })),
-          plans: (catalogue?.plans ?? []).filter((p) => p.id !== m.planId && !partsPlan(p)).map((p) => ({ id: p.id, name: p.name, price: p.price })),
-        };
+  const cardOf = (m: MyMembership): MemberCard => {
+    const plan = catalogue?.plans.find((p) => p.id === m.planId);
+    return {
+      membership: m,
+      planName: plan?.name ?? "",
+      price: plan?.price ?? null,
+      credits: plan?.credits ?? null,
+      opened: (mine?.holdings ?? [])
+        .filter((h) => h.way === "credit" && h.state !== "ended")
+        .map((h) => ({ title: catalogue?.courses.find((c) => c.id === h.courseId)?.title ?? "", done: h.lessonsDone, of: h.lessonsOf })),
+      plans: (catalogue?.plans ?? []).filter((p) => p.id !== m.planId && !partsPlan(p)).map((p) => ({ id: p.id, name: p.name, price: p.price })),
+    };
+  };
+  const [first, ...rest] = mine?.memberships ?? [];
+  const member = first === undefined ? null : cardOf(first);
+  // A second one of theirs, or a child's: shown while there is something to do with it, so each can be cancelled here.
+  const others = rest.filter((x) => x.can.cancel || x.can.undo).map((x) => ({ ...cardOf(x), opened: [] }));
+  const picked = sheet === null ? null : sheet.card;
   const act = (run: () => Promise<string | null>, ok: string, params?: Record<string, string>) => {
     setSending(true);
     run()
@@ -179,7 +212,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
       }, failed)
       .finally(() => setSending(false));
   };
-  const ends = m?.cancelTakesAt ?? m?.paidThrough ?? null;
+  const ends = picked?.membership.cancelTakesAt ?? picked?.membership.paidThrough ?? null;
   const openMemberships = (mine?.memberships ?? []).flatMap((x): OpenMembership[] => {
     if (x.withdrawUntil === null) return [];
     const its = catalogue?.plans.find((p) => p.id === x.planId);
@@ -199,17 +232,18 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
         withdrawals={ready(withdrawals) ?? []}
         member={member}
         openMemberships={openMemberships}
+        others={others}
         invoices={invoices.status === "waiting" ? null : (ready(invoices) ?? [])}
         canWithdraw={partOffered("money", "withdraw", port.source)}
         sending={sending}
         onTab={(next) => go("money", next)}
-        onCancel={() => setSheet("cancel")}
-        onUndo={() => m !== null && act(() => port.undoCancel(m.id), "money.undone")}
-        onChange={() => setSheet("change")}
-        onCard={() => m !== null && act(() => port.manageCard(m.id, locale), "money.noService")}
+        onCancel={(card) => setSheet({ kind: "cancel", card })}
+        onUndo={(card) => act(() => port.undoCancel(card.membership.id), "money.undone")}
+        onChange={(card) => setSheet({ kind: "change", card })}
+        onCard={(card) => act(() => port.manageCard(card.membership.id, locale), "money.noService")}
         onWithdraw={() => {
           setDone(null);
-          setSheet("withdraw");
+          setSheet({ kind: "withdraw", card: null });
         }}
         onWithdrawMembership={setLeaving}
       />
@@ -236,17 +270,17 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
           />
         </Sheet>
       ) : null}
-      {sheet === "cancel" && member !== null && m !== null ? (
+      {sheet?.kind === "cancel" ? (
         <Sheet label="sheet-title" onClose={() => setSheet(null)}>
-          <CancelSheet zone={school.zone} member={member} sending={sending} onKeep={() => setSheet(null)} onCancel={() => act(() => port.cancelMembership(m.id, locale), "money.cancelled", { day: ends === null ? "" : dayOf(locale, ends.length === 10 ? ends : zonedDay(ends, school.zone)) })} />
+          <CancelSheet zone={school.zone} member={sheet.card} sending={sending} onKeep={() => setSheet(null)} onCancel={() => act(() => port.cancelMembership(sheet.card.membership.id, locale), "money.cancelled", { day: ends === null ? "" : dayOf(locale, ends.length === 10 ? ends : zonedDay(ends, school.zone)) })} />
         </Sheet>
       ) : null}
-      {sheet === "change" && member !== null && m !== null ? (
+      {sheet?.kind === "change" ? (
         <Sheet label="sheet-title" onClose={() => setSheet(null)}>
-          <ChangeSheet zone={school.zone} currency={school.currency} member={member} sending={sending} onKeep={() => setSheet(null)} onChange={(planId) => act(() => port.changePlan(m.id, planId), "money.changed")} />
+          <ChangeSheet zone={school.zone} currency={school.currency} member={sheet.card} sending={sending} onKeep={() => setSheet(null)} onChange={(planId) => act(() => port.changePlan(sheet.card.membership.id, planId), "money.changed")} />
         </Sheet>
       ) : null}
-      {sheet === "withdraw" ? (
+      {sheet?.kind === "withdraw" ? (
         <Sheet label="sheet-title" onClose={() => setSheet(null)}>
           <WithdrawSteps
             zone={school.zone}
