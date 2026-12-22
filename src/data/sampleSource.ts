@@ -1281,7 +1281,8 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
             amount: req.parts && parts > 1 ? Math.round((price / parts) * 100) / 100 : price,
             at,
             startNow: req.startNow,
-            withdrawUntil: req.startNow ? null : addDays(at, 14),
+            // Only digital content started at once gives the right up; a service started at once keeps it.
+            withdrawUntil: req.startNow && offer["kind"] === "recorded" ? null : addDays(at, 14),
           };
         }
       }

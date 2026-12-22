@@ -78,7 +78,10 @@ function Confirmed({ school, title, done, onCourse }: { school: School; title: s
         <dd>{when(done.at)}</dd>
         <dt>{t("enrol.startNow")}</dt>
         <dd>
-          {done.startNow === true ? (
+          {done.startNow === true && done.withdrawUntil !== null ? (
+            // A service started at once keeps the right (§ 357a BGB): what was had by then is paid for.
+            <Fill text={t("enrol.startAskedService")} parts={{ until: <Mono>{dayOf(locale, zonedDay(done.withdrawUntil, school.zone))}</Mono> }} />
+          ) : done.startNow === true ? (
             t("enrol.startAsked")
           ) : done.withdrawUntil !== null ? (
             <Fill text={t("enrol.startNotAsked")} parts={{ until: <Mono>{dayOf(locale, zonedDay(done.withdrawUntil, school.zone))}</Mono> }} />
@@ -122,7 +125,7 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
           <bdi>{m(offer.price)}</bdi>
         </b>
       </div>
-      <p className="sub">{service ? t("enrol.serviceHow") : t("way.buyCond", { school: school.name })}</p>
+      <p className="sub">{offer.kind === "mixed" ? t("enrol.mixedHow") : service ? t("enrol.serviceHow") : t("way.buyCond", { school: school.name })}</p>
     </section>
   );
   const minor = me.minor;

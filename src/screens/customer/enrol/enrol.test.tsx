@@ -5,6 +5,7 @@ import { catalogueOf } from "../../../data/catalogue.ts";
 import { sampleCatalogueRows, sampleExtras, sampleRows, sampleSource } from "../../../data/sampleSource.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
+import { digitalStartLine, serviceStartLine } from "../../../lib/startNow.ts";
 import CoursePage from "../catalogue/CoursePage.tsx";
 import Enrol, { type EnrolProps } from "./Enrol.tsx";
 import Plans, { opensDigital } from "./Plans.tsx";
@@ -63,8 +64,15 @@ describe("the sample's enrolments (S5s)", () => {
     expect(kept).toMatchObject({ kind: "paid", amount: 59, startNow: false });
     if (kept.kind !== "paid") throw new Error();
     expect(Date.parse(kept.withdrawUntil!) - Date.parse(kept.at)).toBe(14 * 86_400_000);
+    const started = await port.enrol({ way: "buy", offerId: offerOf("Business English Emails"), parts: false, startNow: true });
+    expect(started).toMatchObject({ amount: 59, withdrawUntil: null });
+  });
+  it("a live course started at once keeps its 14 days: a service, paid for what was had", async () => {
+    const port = sampleSource({ as: "hugo.martins@example.com" });
     const started = await port.enrol({ way: "buy", offerId: offerOf("B1 Evenings — Term 1"), parts: true, startNow: true });
-    expect(started).toMatchObject({ amount: 140, withdrawUntil: null });
+    if (started.kind !== "paid") throw new Error();
+    expect(started).toMatchObject({ amount: 140, startNow: true });
+    expect(Date.parse(started.withdrawUntil!) - Date.parse(started.at)).toBe(14 * 86_400_000);
   });
   it("a visitor enrols in nothing", async () => {
     await expect(sampleSource().enrol({ way: "free", courseId: "1" })).rejects.toThrow();
@@ -84,6 +92,33 @@ describe("S5 Enrol", () => {
     expect(out).toContain("Pay once · €420.00");
     expect(out).toContain("3 parts of €140.00, one a month");
     expect(out).toContain("I ask you to start before my 14-day withdrawal period ends.");
+  });
+  it("a course both recorded and live is a service: its start-now line, never the digital one that gives the right up", () => {
+    const title = "Business English Emails";
+    const kind = (r: Record<string, unknown>) => (r["title"] === title ? { ...r, kind: "mixed" } : r);
+    const cards = sampleCatalogueRows(rows);
+    const mixed = catalogueOf({ ...cards, courses: cards.courses.map(kind), offers: cards.offers.map(kind) }, sampleExtras(rows));
+    const way = { kind: "offer", offerId: offerOf(title) } as const;
+    const digital = digitalStartLine("en-US")!;
+    const out = enrol(title, way, { cat: mixed, course: mixed.courses.find((c) => c.title === title)! });
+    expect(out).toContain(serviceStartLine("en-US"));
+    expect(out).not.toContain(digital);
+    expect(out).not.toContain("Leave it unticked to keep 14 days to withdraw.");
+    expect(out).toContain("Recorded and live");
+    expect(out).toContain("Recorded lessons, and live sessions with your class");
+    // The same course, recorded only, still shows the digital line.
+    const recorded = enrol(title, way);
+    expect(recorded).toContain(digital);
+    expect(recorded).not.toContain(serviceStartLine("en-US"));
+  });
+  it("what was bought says the right a service started at once keeps, and that a digital course's is gone", () => {
+    const at = "2026-10-07T17:42:00Z";
+    const live = "B1 Evenings — Term 1";
+    const kept = enrol(live, { kind: "offer", offerId: offerOf(live) }, { done: { kind: "paid", offerId: offerOf(live), amount: 420, at, startNow: true, withdrawUntil: "2026-10-21T17:42:00Z" } });
+    expect(kept).toContain("Asked: you can still withdraw until");
+    expect(kept).not.toContain("there is no withdrawal period");
+    const digital = "Business English Emails";
+    expect(enrol(digital, { kind: "offer", offerId: offerOf(digital) }, { done: { kind: "paid", offerId: offerOf(digital), amount: 59, at, startNow: true, withdrawUntil: null } })).toContain("there is no withdrawal period");
   });
   it("a minor's purchase goes to the guardian, or to the office when none is linked", () => {
     const pron = { kind: "offer", offerId: offerOf("Pronunciation Lab: English sounds") } as const;

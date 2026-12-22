@@ -38,6 +38,19 @@ describe("bundles", () => {
     expect(d.offers.some((o) => o["id"] === row["id"])).toBe(false);
     expect(coursesOf(d, row["id"])).toEqual([]);
   });
+  it("a bundle's kind is its courses': one kind when they share it, mixed when they don't, and moved with them", async () => {
+    const port = sampleStaff("head");
+    const d = await loadProgrammes(port);
+    const recorded = [idOf(d, "Business English Emails"), idOf(d, "Portuguese for Newcomers (A1)")];
+    const live = idOf(d, "B1 Evenings — Term 1");
+    const make = (over: typeof d, courseIds: string[]) => saveBundle(port, over, null, { title: "Set", courseIds, price: "10" }, AT, t);
+    const offer = await make(d, recorded);
+    expect(offer["kind"]).toBe("recorded");
+    const allLive = { ...d, courses: d.courses.map((c) => ({ ...c, kind: "live_online" })) };
+    expect((await make(allLive, recorded))["kind"]).toBe("live_online");
+    // A live course joins a recorded bundle: no longer digital content, so its buyer keeps the right to withdraw.
+    expect((await saveBundle(port, await loadProgrammes(port), offer, { title: "Set", courseIds: [...recorded, live], price: "10" }, AT, t))["kind"]).toBe("mixed");
+  });
   it("a cut keeps the lowest of the 30 days before (D59); ending keeps the row", async () => {
     const port = sampleStaff("head");
     let d = await loadProgrammes(port);

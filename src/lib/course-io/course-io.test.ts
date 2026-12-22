@@ -80,6 +80,14 @@ describe("import", () => {
     expect(made.find(([r]) => r === "lesson_prerequisites")![1]).toEqual({ course_id: 100, lesson_id: 105, needs_lesson_id: 103 });
     expect(made.find(([r, v]) => r === "assignments" && v["title"] === "Write a reply")![1]).toMatchObject({ lesson_id: 105, rubric_id: 107 });
   });
+  it("a course keeps its kind through a file, so a live one never comes back as recorded", () => {
+    for (const kind of ["recorded", "live_online", "in_person", "mixed"]) {
+      const file = courseFile({ ...src, course: { ...src.course, kind } }, AT);
+      const plan = planImport(writeZip([{ name: "course.json", bytes: enc.encode(JSON.stringify(file)) }]));
+      if (typeof plan === "string") throw new Error(plan);
+      expect(plan.course["kind"]).toBe(kind);
+    }
+  });
   it("refuses what is not ours, and reads every field by its own rule", () => {
     expect(planImport(enc.encode("not a zip at all, sorry"))).toBe("not_a_zip");
     expect(planImport(writeZip([{ name: "x.txt", bytes: enc.encode("x") }]))).toBe("no_course");

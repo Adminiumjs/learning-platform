@@ -7,7 +7,7 @@
  * Join is pressed only with the terms ticked (Adminium refuses a start without them), and, on a plan that opens
  * recorded courses, the legal kit's digital start-now line beside it, unticked (D13): what was ticked goes with Join.
  */
-import { partsPlan } from "../../../data/catalogue.ts";
+import { hasRecorded, partsPlan } from "../../../data/catalogue.ts";
 import { useState } from "react";
 
 import { Btn, Check, Chip, Icon, Mono, Note } from "../../../components/ui.tsx";
@@ -35,7 +35,7 @@ export interface PlansProps {
 /** Whether a plan opens recorded courses (digital content): its start-now line is then drawn. */
 export function opensDigital(cat: Catalogue, plan: Plan): boolean {
   const opened = plan.covers === "collection" ? cat.courses.filter((c) => plan.courseIds.includes(c.id)) : cat.courses;
-  return opened.some((c) => c.kind === "recorded");
+  return opened.some((c) => hasRecorded(c.kind));
 }
 
 /** A plan's Join: the terms tick, the start-now tick where it applies, and the button, pressed only with the terms. */
