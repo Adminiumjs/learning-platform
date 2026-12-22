@@ -1,8 +1,8 @@
 /**
  * WITHDRAWING FROM A MEMBERSHIP, ON EVERY ENGINE, AND AFTER AN UPDATE. A member keeps the right to withdraw for 14
  * days whatever their plan opens; one who asked to start at once pays for the days used. Until 0.2.2 a plan of
- * recorded courses ended that right at the first lesson opened. Here a school on 0.2.1 has such a member, updates to
- * this build, and the member withdraws; then a member joins on this build and does the same.
+ * recorded courses ended that right at the first lesson opened. Here a school on that release has such a member, updates
+ * to this build, and the member withdraws; then a member joins on this build and does the same.
  *
  * A recorded course paid in parts is a purchase of that course, not a membership to a library: it stays as it was.
  *
@@ -23,7 +23,8 @@ const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 const PORT_BASE = Number(process.env["WITHDRAWAL_PORT_BASE"] ?? 5101);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
-const FROM = "0.2.1";
+/** The release the school updates from: the last ones that ended the right (0.2.1, 0.2.2). */
+const FROM = process.env["WITHDRAWAL_FROM"] ?? "0.2.2";
 const DAY = 86_400_000;
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
