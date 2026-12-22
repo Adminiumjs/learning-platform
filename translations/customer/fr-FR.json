@@ -943,7 +943,7 @@
   "help.creditsQ": "Comment fonctionnent les crédits ?",
   "help.creditsA": "Un abonnement vous donne des crédits à chaque période. Un crédit ouvre un cours ; le cours reste ouvert tant que votre abonnement est en cours. À la fin de l'abonnement, le cours se ferme et votre progression est conservée. Les crédits non utilisés suivent les règles de la formule, indiquées sur la page Abonnement.",
   "help.withdrawQ": "Comment me rétracter d'un achat ou d'un abonnement ?",
-  "help.withdrawA": "Dans les 14 jours suivant l'achat, et avant d'avoir demandé à commencer, ouvrez Compte › Achats et choisissez Rétractation. Vous recevez immédiatement un e-mail. La page Rétractation présente les règles de l'établissement. Pour un abonnement, choisissez-y Rétractation dans les 14 jours suivant la souscription, même si vous avez déjà commencé : vous payez alors les jours utilisés.",
+  "help.withdrawA": "Dans les 14 jours suivant l'achat, ouvrez Compte › Achats et choisissez Rétractation. Seul un cours enregistré que vous avez demandé à commencer plus tôt ne peut plus faire l'objet d'une rétractation une fois ouvert. Vous recevez immédiatement un e-mail. La page Rétractation présente les règles de l'établissement. Pour un abonnement, choisissez-y Rétractation dans les 14 jours suivant la souscription, même si vous avez déjà commencé : vous payez alors les jours utilisés.",
   "help.signInQ": "Comment me connecter ?",
   "help.signInA": "Saisissez votre e-mail et nous vous envoyons un code à six chiffres. Aucun mot de passe à retenir. Le code ne fonctionne qu'une fois et pendant quelques minutes.",
   "help.guardianQ": "Un parent peut-il suivre l'apprentissage d'un élève ?",
