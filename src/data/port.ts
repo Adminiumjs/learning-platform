@@ -267,6 +267,11 @@ export interface LearnerPort {
   forgetMe(): Promise<void>;
   /** S20m Purchases, the learner's own. Served. */
   purchases(): Promise<PurchaseView[]>;
+  /**
+   * Withdraw from a membership within its 14 days (`memberships.withdraw`): it ends now, and Adminium gives back the
+   * unused days, or all of it when the member had not asked to start at once. A refusal is `WithdrawRefused`.
+   */
+  withdrawMembership(id: string): Promise<void>;
   /** S20m / S20s withdrawals already asked for. Served. */
   withdrawals(): Promise<WithdrawalView[]>;
   /**
@@ -780,6 +785,10 @@ export interface MyMembership {
   cancelTakesAt: string | null;
   /** A plan booked for the next renewal. */
   nextPlanId: string | null;
+  /** The last day it can be withdrawn from; null when it no longer can. */
+  withdrawUntil: string | null;
+  /** That day is a renewal's (the UK's cooling-off), so only the renewed period's unused days come back. */
+  renewalOnly: boolean;
   can: { cancel: boolean; undo: boolean; change: boolean; manage: boolean };
 }
 

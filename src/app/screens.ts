@@ -36,7 +36,7 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   peer: ["Peer review (S12)", "Send feedback"],
   grades: ["Grades and certificates (S14)"],
   account: ["Account (S20)", "Edit details", "My applications", "Ask to erase", "Sign out everywhere (S20)"],
-  money: ["Purchases", "Cancel, undo", "Change plan from the next renewal", "Change card", "Withdraw (form)"],
+  money: ["Purchases", "Cancel, undo", "Change plan from the next renewal", "Change card", "Withdraw (form)", "Withdraw from a membership"],
   team: ["Team seats (S21)", "Invite to a seat", "Remove or cancel an invite"],
   referrals: ["Referrals (S23)"],
   students: ["My students (G1)", "Approve and pay, or decline"],

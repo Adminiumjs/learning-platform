@@ -34,7 +34,7 @@ function staffColumn(ref: string, label: string): Column {
   return { ref, type: "text", maxLength: 64, nullable: true, label: l(label), rules: { staff: true } };
 }
 
-const OFFER_KINDS = { recorded: "Recorded", live_online: "Live online", in_person: "In person", mixed: "Mixed" };
+export const OFFER_KINDS = { recorded: "Recorded", live_online: "Live online", in_person: "In person", mixed: "Mixed" };
 
 export const STAFF: Table = table(
   "staff",

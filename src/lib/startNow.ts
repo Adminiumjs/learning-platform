@@ -1,6 +1,6 @@
 /**
- * The two start-now lines (D13), placed from the legal kit and never worded by the app: a service's (§ 356(4) BGB,
- * `EARLY_START_REQUEST`) and digital content's (§ 356(5) BGB, `EARLY_ACCESS_DIGITAL`, legal kit 0.4.0-rc.18). The
+ * The two start-now lines (D13), placed from the legal kit and never worded by the app: a service's and any membership's
+ * (§ 356(4) BGB, `EARLY_START_REQUEST`), and digital content's, for a recorded course bought at once or in parts (§ 356(5) BGB, `EARLY_ACCESS_DIGITAL`, legal kit 0.4.0-rc.18). The
  * kit's lines are in its eight languages; a language it does not ship reads the English.
  *
  * Until the app's pin reaches the kit that carries the digital line (rc.18, not on npm when T17 was built), the app's

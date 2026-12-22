@@ -72,6 +72,8 @@ export interface Plan {
   courseIds: string[];
   /** Paying in parts (D36): the course this plan sells in `maxPeriods` parts; such a plan is no plan to pick. */
   partsOf?: string | null;
+  /** That course is a recorded one: bought in parts it is digital content, as bought at once. */
+  partsRecorded?: boolean;
   maxPeriods?: number | null;
 }
 
@@ -170,6 +172,8 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
     ...(extras.get(id(r["id"])) ?? {}),
   }));
   const known = new Set(courses.map((c) => c.id));
+  // By the row's own kind: a course both recorded and live is no digital content.
+  const recorded = new Set(rows.courses.filter((r) => r["kind"] === "recorded").map((r) => id(r["id"])));
   const heldBy = (links: Row[], key: string) => {
     const out = new Map<string, string[]>();
     for (const l of links) {
@@ -216,6 +220,7 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
       credits: int(r["credits"]),
       courseIds: planCourses.get(id(r["id"])) ?? [],
       partsOf: r["parts_course_id"] === null || r["parts_course_id"] === undefined ? null : id(r["parts_course_id"]),
+      partsRecorded: recorded.has(id(r["parts_course_id"])),
       maxPeriods: int(r["max_periods"]),
     }));
 

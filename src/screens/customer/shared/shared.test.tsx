@@ -90,6 +90,6 @@ describe("P1 F Help", () => {
     const out = html(<Help open={1} />);
     expect((out.match(/<details/g) ?? []).length).toBe(HELP.length);
     expect((out.match(/<details[^>]*open/g) ?? []).length).toBe(1);
-    expect(text(out)).toContain("How do I withdraw from a purchase?Inside 14 days of buying");
+    expect(text(out)).toContain("How do I withdraw from a purchase or a membership?Inside 14 days of buying");
   });
 });

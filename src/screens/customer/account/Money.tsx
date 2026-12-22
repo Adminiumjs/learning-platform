@@ -2,7 +2,7 @@
  * S20m Account · money (P5 S20m) and its steps (P5 S20s): purchases with how
  * long each is yours and the refund rule as sold, the membership (cancel and
  * undo, change plan from the next renewal, change card), invoices, and the
- * withdrawal steps for a purchase still inside its 14 days.
+ * withdrawal steps for a purchase or a membership still inside its 14 days.
  *
  * Served today: purchases and withdrawals already asked (`purchases`,
  * `withdrawals`), the membership through Adminium, and the invoices that bill
@@ -31,6 +31,15 @@ export interface MemberCard {
   plans: { id: string; name: string; price: number | null }[];
 }
 
+/** A membership still inside its 14 days, as the withdraw card lists it. */
+export interface OpenMembership {
+  id: string;
+  planName: string;
+  until: string;
+  /** What comes back: the unused days (all of it when they had not asked to start), a renewal's unused days, or all of it (a recorded course in parts, not opened). */
+  back: "days" | "renewal" | "all";
+}
+
 export interface MoneyProps {
   zone: string;
   currency: string;
@@ -40,6 +49,8 @@ export interface MoneyProps {
   purchases: readonly PurchaseView[];
   withdrawals: readonly WithdrawalView[];
   member: MemberCard | null;
+  /** The memberships they can still withdraw from. */
+  openMemberships?: readonly OpenMembership[];
   /** null: invoices wait on the Invoices add-on. */
   invoices: readonly MyInvoice[] | null;
   /** Whether withdrawing can be sent here (LA26). */
@@ -51,6 +62,7 @@ export interface MoneyProps {
   onChange: () => void;
   onCard: () => void;
   onWithdraw: (purchase: PurchaseView) => void;
+  onWithdrawMembership?: (membership: OpenMembership) => void;
 }
 
 const useDay = (zone: string) => {
@@ -167,8 +179,9 @@ export function WithdrawalNote({ zone, currency, w }: { zone: string; currency: 
   );
 }
 
-function Withdraw({ zone, currency, purchases, withdrawals, canWithdraw, onWithdraw }: Pick<MoneyProps, "zone" | "currency" | "purchases" | "withdrawals" | "canWithdraw" | "onWithdraw">) {
+function Withdraw({ zone, currency, purchases, withdrawals, openMemberships = [], canWithdraw, sending, onWithdraw, onWithdrawMembership }: Pick<MoneyProps, "zone" | "currency" | "purchases" | "withdrawals" | "openMemberships" | "canWithdraw" | "sending" | "onWithdraw" | "onWithdrawMembership">) {
   const { t } = useI18n();
+  const day = useDay(zone);
   const open = purchases.filter((p) => p.withdrawUntil !== null);
   return (
     <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-withdraw">
@@ -177,10 +190,12 @@ function Withdraw({ zone, currency, purchases, withdrawals, canWithdraw, onWithd
       </h2>
       <p className="sub">{t("money.withdrawIntro")}</p>
       {open.length === 0 ? (
-        <Note tone="t-n" icon="info">
-          {t("money.noneOpen")}
-          {purchases.some((p) => p.partsPaid > 1) ? ` ${t("money.partNotPurchase")}` : ""}
-        </Note>
+        openMemberships.length > 0 ? null : (
+          <Note tone="t-n" icon="info">
+            {t("money.noneOpen")}
+            {purchases.some((p) => p.partsPaid > 1) ? ` ${t("money.partNotPurchase")}` : ""}
+          </Note>
+        )
       ) : canWithdraw ? (
         <div className="row">
           <Btn kind="primary" onClick={() => onWithdraw(open[0]!)}>
@@ -192,6 +207,19 @@ function Withdraw({ zone, currency, purchases, withdrawals, canWithdraw, onWithd
           {t("money.withdrawByForm")}
         </Note>
       )}
+      {openMemberships.map((m) => (
+        <div key={m.id} className="card pad-s col" style={{ gap: 8 }}>
+          <div className="row wrap">
+            <b className="grow">{t("money.memberTitle", { plan: m.planName })}</b>
+            <Chip tone="t-warn">{t("money.withdrawUntil", { day: day(m.until) })}</Chip>
+          </div>
+          <div className="row">
+            <Btn small disabled={sending} onClick={() => onWithdrawMembership?.(m)}>
+              {t("money.withdrawMember")}
+            </Btn>
+          </div>
+        </div>
+      ))}
       {withdrawals.map((w) => (
         <div key={w.id} className="card pad-s">
           <WithdrawalNote zone={zone} currency={currency} w={w} />
@@ -437,6 +465,31 @@ export function CancelSheet({ zone, member, sending, onKeep, onCancel }: { zone:
         </Btn>
         <Btn kind="danger" disabled={sending} onClick={onCancel}>
           {ends === null ? t("money.cancel") : t("money.cancelOn", { day: day(ends) })}
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+/** Withdraw from a membership: what ends, what comes back, and the one press that declares it. */
+export function WithdrawMembershipSheet({ membership, sending, onKeep, onWithdraw }: { membership: OpenMembership; sending: boolean; onKeep: () => void; onWithdraw: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <h2 className="h2" id="sheet-title">
+        {t("money.withdrawMember")}
+      </h2>
+      <b>{membership.planName}</b>
+      <p className="sub">
+        {membership.back === "all" ? t("money.partsBackAll") : t("money.memberBack")}
+        {membership.back === "days" ? ` ${t("money.memberBackAll")}` : ""}
+      </p>
+      <div className="row wrap" style={{ justifyContent: "flex-end" }}>
+        <Btn kind="quiet" onClick={onKeep}>
+          {t("money.notNow")}
+        </Btn>
+        <Btn kind="primary" disabled={sending} onClick={onWithdraw}>
+          {t("money.withdrawNow")}
         </Btn>
       </div>
     </div>

@@ -121,9 +121,26 @@ describe("the public source's enrolments (slice 2)", () => {
   });
   it("reads the learner's memberships; the credits left wait on LA1", async () => {
     const memberships = {
-      mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlan: null, actions: ["cancel", "change", "manage"] }] }),
+      mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlan: null, startedAt: "2026-10-01T08:00:00.000Z", actions: ["cancel", "change", "manage"] }] }),
     } as unknown as PublicClient["memberships"];
-    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, can: { cancel: true, undo: false, change: true, manage: true } }]);
+    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, withdrawUntil: null, renewalOnly: false, can: { cancel: true, undo: false, change: true, manage: true } }]);
+  });
+  it("a membership is withdrawn from while Adminium offers it: 14 days from joining, or a UK renewal's; a refusal says why", async () => {
+    const line = { id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: null, cancelTakesAt: null, nextPlan: null, startedAt: "2026-10-01T08:00:00.000Z" };
+    const asked: string[] = [];
+    const memberships = {
+      mine: async () => ({ member: true, memberships: [{ ...line, actions: ["withdraw"] }, { ...line, id: "2", coolingOffUntil: "2026-12-15T08:00:00.000Z", actions: ["withdraw"] }] }),
+      withdraw: async (id: string) => {
+        if (id === "2") throw new PublicApiError("PUBLIC_MEMBERSHIP_REFUSED", 409, "no", undefined, { reason: "not-now" });
+        asked.push(id);
+        return { url: null };
+      },
+    } as unknown as PublicClient["memberships"];
+    const port = publicSource(fakeClient({ memberships }));
+    expect((await port.memberships()).map((m) => [m.withdrawUntil, m.renewalOnly])).toEqual([["2026-10-15T08:00:00.000Z", false], ["2026-12-15T08:00:00.000Z", true]]);
+    await port.withdrawMembership("1");
+    expect(asked).toEqual(["1"]);
+    await expect(port.withdrawMembership("2")).rejects.toMatchObject({ reason: "not-now" });
   });
   it("says whether a course's class is full (LA24); buying makes a purchase and starts its payment; free and credit go through the enrol door (LA36)", async () => {
     const list = (async (ref: string) => ({

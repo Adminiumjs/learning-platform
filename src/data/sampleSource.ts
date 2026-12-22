@@ -21,7 +21,7 @@ import { purchaseOf, referralLink, withdrawalOf } from "./publicSource.ts";
 import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, QuizView, WorkItem, WorkView } from "./port.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
-import { SignInError } from "./port.ts";
+import { WithdrawRefused, SignInError } from "./port.ts";
 import { strippedName } from "../lib/peer.ts";
 import { videoLink } from "../lib/lesson.ts";
 import { lastWeek, nextWeekOf, weekOf as weekCounts } from "../lib/week.ts";
@@ -423,6 +423,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
           renewsAt: cancelled ? null : renews,
           cancelTakesAt: cancelled ? null : until,
           nextPlanId,
+          // The sample's members joined long before its day: their 14 days are over.
+          withdrawUntil: null,
+          renewalOnly: false,
           can: { cancel: !cancelled, undo: cancelled, change: !cancelled, manage: true },
         },
       ];
@@ -434,6 +437,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     undoCancel: async () => {
       cancelled = false;
       return null;
+    },
+    withdrawMembership: async () => {
+      throw new WithdrawRefused("not-now");
     },
     changePlan: async (_id, planId) => {
       nextPlanId = planId;

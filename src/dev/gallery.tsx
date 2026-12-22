@@ -47,7 +47,7 @@ import { WorkListRoute } from "../app/WorkRoutes.tsx";
 import Check, { CheckResult } from "../screens/customer/results/Check.tsx";
 import Account, { EndLink } from "../screens/customer/account/Account.tsx";
 import { AbsenceNote, Invite, SeenNote, Student, Students, WardBand, Week, type StudentTab } from "../screens/guardian/Guardian.tsx";
-import Money, { CancelSheet, WithdrawalNote, WithdrawSteps, type MemberCard } from "../screens/customer/account/Money.tsx";
+import Money, { CancelSheet, WithdrawalNote, WithdrawMembershipSheet, WithdrawSteps, type MemberCard } from "../screens/customer/account/Money.tsx";
 import Referrals from "../screens/customer/account/Referrals.tsx";
 import Team from "../screens/customer/account/Team.tsx";
 import Grades from "../screens/customer/results/Grades.tsx";
@@ -526,6 +526,7 @@ const BOARDS: Record<string, () => ReactNode> = {
         {quizState("Cancel 1", sheet(<CancelSheet zone={school.zone} member={aylinMember} sending={false} onKeep={nop} onCancel={nop} />))}
         {quizState("Cancel 2", sheet(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={{ ...aylinMember, membership: { ...aylinMember.membership, ending: true, endsAt: aylinMember.membership.paidThrough, renewsAt: null, can: { cancel: false, undo: true, change: false, manage: true } } }} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />, 520))}
         {quizState("Withdraw 1", sheet(<WithdrawSteps zone={school.zone} currency={school.currency} name="Hugo Martins" open={hugoBought.filter((p) => p.withdrawUntil !== null)} sending={false} done={null} onSend={nop} onClose={nop} />))}
+        {quizState("Withdraw from a membership", sheet(<WithdrawMembershipSheet membership={{ id: "m1", planName: pick3.name, until: "2026-10-15T08:00:00Z", back: "days" }} sending={false} onKeep={nop} onWithdraw={nop} />))}
         {quizState("Grace: received and refunded", sheet(<WithdrawalNote zone={school.zone} currency={school.currency} w={graceW!} />))}
         {quizState("Bruno: a live course, the sessions held are paid", sheet(<WithdrawalNote zone={school.zone} currency={school.currency} w={brunoW!} />))}
       </div>

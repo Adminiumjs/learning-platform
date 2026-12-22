@@ -734,11 +734,11 @@ INSERT INTO learning_platform_withdrawals ("id", "created_at", "purchase_id", "p
   (1, '2026-10-11T09:02:00.000Z'::timestamptz, 15, 8, '2026-10-11T09:02:00.000Z'::timestamptz, '2026-10-25T10:02:00.000Z'::timestamptz, NULL, NULL, NULL, 0, 59, NULL, NULL, NULL, '2026-10-12T09:00:00.000Z'::timestamptz, 'refunded'),
   (2, '2026-09-19T08:15:00.000Z'::timestamptz, 4, 10, '2026-09-19T08:15:00.000Z'::timestamptz, '2026-10-03T08:15:00.000Z'::timestamptz, 'service', 2, 26, 32.3, 387.7, NULL, NULL, NULL, '2026-10-01T09:00:00.000Z'::timestamptz, 'refunded');
 
-INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "trial_notice_hours", "joining_fee", "max_periods", "parts_course_id", "minimum_periods", "active", "sort") VALUES
-  (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, NULL, TRUE, 1),
-  (2, '2026-07-01T09:00:00.000Z'::timestamptz, 'Work collection', 'Business English Emails and Meetings in English', 14, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, NULL, TRUE, 2),
-  (3, '2026-07-01T09:00:00.000Z'::timestamptz, 'Pick 3', '3 credits a month for any credit-able course', 12, 'month', 1, 'credits', 3, 'recorded', NULL, 72, NULL, NULL, NULL, NULL, TRUE, 3),
-  (4, '2026-07-01T09:00:00.000Z'::timestamptz, 'B1 Evenings — Term 1 in 3 parts', 'B1 Evenings — Term 1, paid in 3 monthly parts', 140, 'month', 1, 'collection', NULL, 'live', NULL, 72, NULL, 3, 7, NULL, TRUE, 100);
+INSERT INTO learning_platform_membership_plans ("id", "created_at", "name", "description", "price", "period", "period_count", "covers", "credits", "content_kind", "trial_days", "trial_notice_hours", "joining_fee", "max_periods", "parts_course_id", "parts_kind", "minimum_periods", "active", "sort") VALUES
+  (1, '2026-07-01T09:00:00.000Z'::timestamptz, 'Library', 'All recorded courses', 19, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, NULL, NULL, TRUE, 1),
+  (2, '2026-07-01T09:00:00.000Z'::timestamptz, 'Work collection', 'Business English Emails and Meetings in English', 14, 'month', 1, 'collection', NULL, 'recorded', NULL, 72, NULL, NULL, NULL, NULL, NULL, TRUE, 2),
+  (3, '2026-07-01T09:00:00.000Z'::timestamptz, 'Pick 3', '3 credits a month for any credit-able course', 12, 'month', 1, 'credits', 3, 'recorded', NULL, 72, NULL, NULL, NULL, NULL, NULL, TRUE, 3),
+  (4, '2026-07-01T09:00:00.000Z'::timestamptz, 'B1 Evenings — Term 1 in 3 parts', 'B1 Evenings — Term 1, paid in 3 monthly parts', 140, 'month', 1, 'collection', NULL, 'live', NULL, 72, NULL, 3, 7, NULL, NULL, TRUE, 100);
 
 INSERT INTO learning_platform_plan_courses ("id", "plan_id", "course_id") VALUES
   (1, 1, 1),

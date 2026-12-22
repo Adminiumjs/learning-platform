@@ -37,9 +37,10 @@ export const MEMBERSHIPS = [
       joiningFee: "joining_fee",
       maxPeriods: "max_periods",
       minimumPeriods: "minimum_periods",
-      // What a plan sells (M11, LA27): a recorded-only plan's right to withdraw ends at first access; live and mixed
-      // plans keep the share back (D55).
-      content: { column: "content_kind", recorded: ["recorded"] },
+      // A membership keeps the right to withdraw for its 14 days, whatever its plan opens: a member who asked to start
+      // at once pays for the days used. Only a recorded course paid in parts is a purchase of that course, as one
+      // paid at once is: its right ends at first access, with the buyer's consent.
+      content: { column: "parts_kind", recorded: ["recorded"] },
     },
     member: {
       customer: "person_id",

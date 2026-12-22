@@ -24,6 +24,7 @@ export const LEGAL = {
     sections: [
       ['Your right', 'You can withdraw from a purchase within 14 days, without a reason. (SAMPLE)'],
       ['Digital courses', 'If you ask to start a digital course early and agree to lose the right, you can no longer withdraw once you start. (SAMPLE)'],
+      ['Memberships', 'You can withdraw from a membership within 14 days of joining, also when you have started. If you asked to start at once, you pay for the days used and get the rest back. (SAMPLE)'],
       ['Live courses', 'If you ask to start a live course before the 14 days end and then withdraw, you pay for the sessions held. (SAMPLE)'],
     ],
   },

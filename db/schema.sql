@@ -740,6 +740,7 @@ CREATE TABLE learning_platform_membership_plans (
   "joining_fee" NUMERIC(12, 2),
   "max_periods" INTEGER,
   "parts_course_id" INTEGER REFERENCES learning_platform_courses (id),
+  "parts_kind" TEXT CHECK ("parts_kind" IN ('recorded', 'live_online', 'in_person', 'mixed')),
   "minimum_periods" INTEGER,
   "active" BOOLEAN NOT NULL DEFAULT TRUE,
   "sort" INTEGER NOT NULL DEFAULT 0

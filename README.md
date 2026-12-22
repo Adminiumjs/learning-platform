@@ -49,7 +49,8 @@ A course export carries videos kept as files, and names the others as not carrie
   lessons with notes and progress, discussions and study rooms, assignments with files, peer
   review, quizzes, grades and certificates, the live class panel, messages, their account, money
   and withdrawals (withdrawing online within 14 days, with what is given back worked out by the
-  school's rules), company seats and an affiliate's referral page. A certificate is checked by
+  school's rules; a membership keeps this right after it starts, and the member pays for the days
+  used), company seats and an affiliate's referral page. A certificate is checked by
   anyone from its code.
 - **For guardians**: their students' grades, attendance, report cards, absence notes and fees, by
   invitation, with two proofs before a link is made.

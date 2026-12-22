@@ -12,14 +12,15 @@
  *   - `covers` all published courses, a collection (`plan_courses`), or so
  *     many credits a period, each opening one course while the membership is
  *     current (`course_unlocks`, M9: the "current" check is LA1's);
- *   - `content_kind`, the kind of what it sells (D12, M11): recorded content
- *     ends the right of withdrawal at first access with consent, live
- *     teaching shares back what was had. The engine's withdrawal by plan kind
- *     is plan 92's own ask (LA27); until then Adminium's D29 rule holds.
+ *   - `content_kind`, the kind of what it sells (D12): for the staff. The
+ *     right of withdrawal does not turn on it: every membership keeps it, with
+ *     a share kept for the days used. A course paid in parts is the exception,
+ *     by its course's kind (`parts_kind`).
  */
 import { at, bool, choice, createdAt, date, decimal, fk, id, int, money, opt, stampNow, table, text, KEPT_FOR_TAX, type Table } from "../columns.ts";
 import { EARNINGS } from "../add-ons.ts";
 import { l } from "../labels.ts";
+import { OFFER_KINDS } from "./teaching.ts";
 
 /** The plan periods Adminium bills by. */
 export const PLAN_PERIODS = { day: "Daily", week: "Weekly", month: "Monthly", year: "Yearly" };
@@ -54,7 +55,7 @@ export const MEMBERSHIP_PLANS: Table = table(
     // What it opens (Q14): every published course, the plan's collection, or credits.
     choice("covers", "Opens", { all: "Every course", collection: "The plan's courses", credits: "Courses by credit" }, { default: "all" }),
     int("credits", "Credits per period", { ...opt, rules: { validation: { min: 1, max: 50 }, requiredWhen: { column: "covers", in: ["credits"] } } }),
-    // What it sells, for the withdrawal text (D12, M11): recorded, live or both.
+    // What it sells (D12): recorded, live or both.
     choice("content_kind", "Sells", { recorded: "Recorded courses", live: "Live teaching", mixed: "Recorded and live" }, { default: "recorded" }),
     int("trial_days", "Free trial (days)", { ...opt, rules: { validation: { min: 1, max: 90 } } }),
     // How long before a trial without a card ends the member is told (P6 M6): three days.
@@ -65,6 +66,9 @@ export const MEMBERSHIP_PLANS: Table = table(
     // (its collection holds it) while the membership is current, so a missed part pauses access. Offered on that
     // course's page as its offer in parts, never on the plans page.
     fk("parts_course_id", "courses", "A course paid in parts", true),
+    // That course's kind, empty on every other plan: a recorded course bought in parts is digital content, as one bought
+    // at once is (`memberships.ts` reads it for the right of withdrawal).
+    choice("parts_kind", "Kind of the course paid in parts", OFFER_KINDS, { ...opt, rules: { copy: { via: "parts_course_id", from: "kind", mode: "always" } } }),
     int("minimum_periods", "Minimum term (periods)", { ...opt, rules: { validation: { min: 1, max: 60 } } }),
     bool("active", "On sale", true),
     int("sort", "Position", { default: 0 }),

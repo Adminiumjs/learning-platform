@@ -12,7 +12,7 @@ import { WithdrawRefused, type GuardianLinkView, type LearnerPort, type Me, type
 import { useI18n } from "../i18n/index.tsx";
 import { dayOf, zonedDay } from "../i18n/format.ts";
 import Account, { EndLink, Erase, type MoneyTab } from "../screens/customer/account/Account.tsx";
-import Money, { CancelSheet, ChangeSheet, WithdrawSteps, type MemberCard } from "../screens/customer/account/Money.tsx";
+import Money, { CancelSheet, ChangeSheet, WithdrawMembershipSheet, WithdrawSteps, type MemberCard, type OpenMembership } from "../screens/customer/account/Money.tsx";
 import Referrals from "../screens/customer/account/Referrals.tsx";
 import Team from "../screens/customer/account/Team.tsx";
 import { app, go, refresh, refreshMine } from "../state/app.ts";
@@ -146,6 +146,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
   const [sending, setSending] = useState(false);
   const [sheet, setSheet] = useState<"cancel" | "change" | "withdraw" | null>(null);
   const [done, setDone] = useState<WithdrawalView | null>(null);
+  const [leaving, setLeaving] = useState<OpenMembership | null>(null);
   if (purchases.status === "error") return <CantReach school={school.name} onRetry={purchases.reload} />;
   const bought = ready(purchases);
   if (bought === null) return <Loading />;
@@ -179,6 +180,12 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
       .finally(() => setSending(false));
   };
   const ends = m?.cancelTakesAt ?? m?.paidThrough ?? null;
+  const openMemberships = (mine?.memberships ?? []).flatMap((x): OpenMembership[] => {
+    if (x.withdrawUntil === null) return [];
+    const its = catalogue?.plans.find((p) => p.id === x.planId);
+    // A recorded course in parts can be withdrawn from only while it is not opened (or its start was not asked): all back.
+    return [{ id: x.id, planName: its?.name ?? "", until: x.withdrawUntil, back: x.renewalOnly ? "renewal" : its?.partsRecorded === true ? "all" : "days" }];
+  });
   const open: PurchaseView[] = bought.filter((p) => p.withdrawUntil !== null);
   return (
     <>
@@ -191,6 +198,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
         purchases={bought}
         withdrawals={ready(withdrawals) ?? []}
         member={member}
+        openMemberships={openMemberships}
         invoices={invoices.status === "waiting" ? null : (ready(invoices) ?? [])}
         canWithdraw={partOffered("money", "withdraw", port.source)}
         sending={sending}
@@ -203,7 +211,31 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
           setDone(null);
           setSheet("withdraw");
         }}
+        onWithdrawMembership={setLeaving}
       />
+      {leaving !== null ? (
+        <Sheet label="sheet-title" onClose={() => setLeaving(null)}>
+          <WithdrawMembershipSheet
+            membership={leaving}
+            sending={sending}
+            onKeep={() => setLeaving(null)}
+            onWithdraw={() => {
+              setSending(true);
+              port
+                .withdrawMembership(leaving.id)
+                .then(
+                  async () => {
+                    await refreshMine();
+                    setLeaving(null);
+                    app.set({ toast: "money.memberWithdrawn" });
+                  },
+                  (error: unknown) => (error instanceof WithdrawRefused ? app.set({ toast: "money.memberWithdrawRefused" }) : failed()),
+                )
+                .finally(() => setSending(false));
+            }}
+          />
+        </Sheet>
+      ) : null}
       {sheet === "cancel" && member !== null && m !== null ? (
         <Sheet label="sheet-title" onClose={() => setSheet(null)}>
           <CancelSheet zone={school.zone} member={member} sending={sending} onKeep={() => setSheet(null)} onCancel={() => act(() => port.cancelMembership(m.id, locale), "money.cancelled", { day: ends === null ? "" : dayOf(locale, ends.length === 10 ? ends : zonedDay(ends, school.zone)) })} />

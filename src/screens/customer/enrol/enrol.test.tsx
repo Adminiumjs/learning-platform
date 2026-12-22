@@ -5,12 +5,13 @@ import { catalogueOf } from "../../../data/catalogue.ts";
 import { sampleCatalogueRows, sampleExtras, sampleRows, sampleSource } from "../../../data/sampleSource.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
+import { digitalStartLine, serviceStartLine } from "../../../lib/startNow.ts";
 import CoursePage from "../catalogue/CoursePage.tsx";
 import Enrol, { type EnrolProps } from "./Enrol.tsx";
-import Plans, { opensDigital } from "./Plans.tsx";
+import Plans, { opensRecorded } from "./Plans.tsx";
 import { enrolRest, parseEnrol } from "./route.ts";
 
-const MEMBER_REST = { renewsAt: null, cancelTakesAt: null, nextPlanId: null, can: { cancel: false, undo: false, change: false, manage: false } };
+const MEMBER_REST = { renewsAt: null, cancelTakesAt: null, nextPlanId: null, withdrawUntil: null, renewalOnly: false, can: { cancel: false, undo: false, change: false, manage: false } };
 
 const rows = sampleRows();
 const cat = catalogueOf(sampleCatalogueRows(rows), sampleExtras(rows));
@@ -148,14 +149,18 @@ describe("S4 plans", () => {
     expect(out).toContain("Your plan");
     expect(out.match(/>Join</g)).toHaveLength(2);
   });
-  it("draws Join pressed only with the terms ticked, and the digital start-now line on a plan that opens recorded courses", () => {
+  it("draws Join pressed only with the terms ticked, and the service start-now line on a plan that opens recorded courses: never the one that gives the right up", () => {
     const out = html(<Plans cat={cat} school={school} memberships={[]} online sending={null} onJoin={nop} />);
     // Each Join stands under its own unticked terms box, and is drawn disabled until it is ticked.
     expect(out.match(/I accept the Terms and the Withdrawal information of Tessera Languages\./g)).toHaveLength(3);
     expect(out.match(/<button[^>]*disabled=""[^>]*><span>Join</g)).toHaveLength(3);
-    const digital = cat.plans.filter((p) => opensDigital(cat, p));
-    expect(digital.length).toBeGreaterThan(0);
-    expect(out.match(/id="start-now-/g)).toHaveLength(digital.length);
-    for (const p of cat.plans) expect(out.includes(`id="start-now-${p.id}"`)).toBe(digital.includes(p));
+    const recorded = cat.plans.filter((p) => opensRecorded(cat, p));
+    expect(recorded.length).toBeGreaterThan(0);
+    expect(out.match(/id="start-now-/g)).toHaveLength(recorded.length);
+    for (const p of cat.plans) expect(out.includes(`id="start-now-${p.id}"`)).toBe(recorded.includes(p));
+    expect(out.split(serviceStartLine("en-US")).length - 1).toBe(recorded.length);
+    expect(out).toContain("You can still withdraw within the 14 days");
+    expect(out).not.toContain(digitalStartLine("en-US")!);
+    expect(out).not.toMatch(/lose my right|Leave it unticked/);
   });
 });

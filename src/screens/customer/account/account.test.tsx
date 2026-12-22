@@ -6,7 +6,7 @@ import { SAMPLE_DEVICES, sampleRows, sampleSource } from "../../../data/sampleSo
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
 import Account from "./Account.tsx";
-import Money, { WithdrawalNote, type MemberCard } from "./Money.tsx";
+import Money, { WithdrawalNote, WithdrawMembershipSheet, type MemberCard, type OpenMembership } from "./Money.tsx";
 import Referrals from "./Referrals.tsx";
 import Team from "./Team.tsx";
 
@@ -89,6 +89,20 @@ describe("S20m: account · money", () => {
     expect((await aylin.memberships())[0]!.ending).toBe(false);
     await aylin.changePlan(m!.id, "1");
     expect((await aylin.memberships())[0]!.nextPlanId).toBe("1");
+  });
+  it("a membership inside its 14 days is listed to withdraw from, and the sheet says the days used are paid", async () => {
+    const open: OpenMembership = { id: "m1", planName: "Pick 3", until: "2026-10-15T08:00:00.000Z", back: "days" };
+    const card1 = await card();
+    const drawn = (openMemberships: OpenMembership[]) =>
+      text(html(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="withdraw" purchases={[]} withdrawals={[]} member={card1} openMemberships={openMemberships} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
+    expect(drawn([open])).toContain("Withdraw from the membership");
+    expect(drawn([open])).not.toContain("inside its 14 days now");
+    expect(drawn([])).toContain("None of your purchases or memberships is inside its 14 days now.");
+    const sheet = (back: OpenMembership["back"]) => text(html(<WithdrawMembershipSheet membership={{ ...open, back }} sending={false} onKeep={nop} onWithdraw={nop} />));
+    expect(sheet("days")).toContain("What you paid for the days not used comes back within 14 days");
+    expect(sheet("days")).toContain("If you did not ask to start at once, all of it comes back.");
+    expect(sheet("renewal")).not.toContain("all of it comes back");
+    expect(sheet("all")).toContain("All you paid comes back within 14 days");
   });
   it("Hugo has not started, so his purchase can be withdrawn in full", async () => {
     const hugo = as("hugo.martins@example.com");

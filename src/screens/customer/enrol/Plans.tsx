@@ -5,7 +5,8 @@
  * live payment service is on, no Join button is drawn: the school is asked.
  *
  * Join is pressed only with the terms ticked (Adminium refuses a start without them), and, on a plan that opens
- * recorded courses, the legal kit's digital start-now line beside it, unticked (D13): what was ticked goes with Join.
+ * recorded courses, the legal kit's service start-now line beside it, unticked (D13): what was ticked goes with Join.
+ * A membership is never sold as digital content: the member keeps the right to withdraw, and pays for the days used.
  */
 import { partsPlan } from "../../../data/catalogue.ts";
 import { useState } from "react";
@@ -17,7 +18,7 @@ import { dayOf } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import type { MessageKey } from "../../../i18n/messages.ts";
 import { EVERY, soldBy, useMoney } from "../catalogue/parts.tsx";
-import { digitalStartLine } from "../../../lib/startNow.ts";
+import { serviceStartLine } from "../../../lib/startNow.ts";
 
 export interface PlansProps {
   cat: Catalogue;
@@ -32,22 +33,22 @@ export interface PlansProps {
   picked?: string | null;
 }
 
-/** Whether a plan opens recorded courses (digital content): its start-now line is then drawn. */
-export function opensDigital(cat: Catalogue, plan: Plan): boolean {
+/** Whether a plan opens recorded courses, which start the moment it is joined: its start-now line is then drawn. */
+export function opensRecorded(cat: Catalogue, plan: Plan): boolean {
   const opened = plan.covers === "collection" ? cat.courses.filter((c) => plan.courseIds.includes(c.id)) : cat.courses;
   return opened.some((c) => c.kind === "recorded");
 }
 
 /** A plan's Join: the terms tick, the start-now tick where it applies, and the button, pressed only with the terms. */
-function Join({ plan, school, digital, primary, sending, onJoin }: { plan: Plan; school: School; digital: boolean; primary: boolean; sending: string | null; onJoin: PlansProps["onJoin"] }) {
+function Join({ plan, school, startsNow, primary, sending, onJoin }: { plan: Plan; school: School; startsNow: boolean; primary: boolean; sending: string | null; onJoin: PlansProps["onJoin"] }) {
   const { t, locale } = useI18n();
   const [terms, setTerms] = useState(false);
   const [earlyStart, setEarlyStart] = useState(false);
   return (
     <div className="col" style={{ gap: 8 }}>
       <Check id={`terms-${plan.id}`} checked={terms} onChange={setTerms} label={t("plans.acceptTerms", { school: school.name })} />
-      {digital ? <Check id={`start-now-${plan.id}`} checked={earlyStart} onChange={setEarlyStart} label={digitalStartLine(locale) ?? t("enrol.startDigital")} sub={t("enrol.startDigitalSub")} /> : null}
-      <Btn kind={primary ? "primary" : "plain"} style={{ width: "100%" }} disabled={sending !== null || !terms} aria-busy={sending === plan.id} onClick={() => (terms ? onJoin(plan.id, { terms: true, earlyStart: digital && earlyStart }) : undefined)}>
+      {startsNow ? <Check id={`start-now-${plan.id}`} checked={earlyStart} onChange={setEarlyStart} label={serviceStartLine(locale)} sub={t("plans.startSub")} /> : null}
+      <Btn kind={primary ? "primary" : "plain"} style={{ width: "100%" }} disabled={sending !== null || !terms} aria-busy={sending === plan.id} onClick={() => (terms ? onJoin(plan.id, { terms: true, earlyStart: startsNow && earlyStart }) : undefined)}>
         {t("plans.join")}
       </Btn>
     </div>
@@ -121,7 +122,7 @@ export default function Plans({ cat: all, school, memberships, online, sending, 
                     ) : null}
                   </p>
                 ) : online === true ? (
-                  <Join plan={p} school={school} digital={opensDigital(cat, p)} primary={on || picked === null} sending={sending} onJoin={onJoin} />
+                  <Join plan={p} school={school} startsNow={opensRecorded(cat, p)} primary={on || picked === null} sending={sending} onJoin={onJoin} />
                 ) : null}
                 <p className="tiny">{t(p.periodCount === 1 && p.period === "month" ? "plans.renewsMonthly" : "plans.renews")}</p>
               </article>

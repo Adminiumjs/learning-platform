@@ -93,6 +93,7 @@ export const DOORS: Door[] = [
   M.entry("Invoices", "fee_invoices"),
   M.entry("Withdraw (form)", "withdrawals"),
   M.engine("Withdraw (confirm)", "payments.withdraw on the buyer's own purchase (LA26)"),
+  M.engine("Withdraw from a membership", "memberships.withdraw"),
 
   A.entry("Account (S20)", "people"),
   A.entry("Edit details", "people", "PATCH"),

@@ -21130,6 +21130,78 @@
             "nullable": true
           },
           {
+            "ref": "parts_kind",
+            "type": "enum",
+            "enum": [
+              "recorded",
+              "live_online",
+              "in_person",
+              "mixed"
+            ],
+            "label": {
+              "en-US": "Kind of the course paid in parts",
+              "de-DE": "Art des Kurses in Raten",
+              "fr-FR": "Type du cours payé en plusieurs fois",
+              "da-DK": "Type af kurset betalt i rater",
+              "cs-CZ": "Druh kurzu placeného na části",
+              "ar-EG": "نوع الدورة المدفوعة على دفعات",
+              "zh-CN": "分期付款课程的类型",
+              "zh-TW": "分期付款課程的類型"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "parts_course_id",
+                "from": "kind",
+                "mode": "always"
+              },
+              "enumLabels": {
+                "labels": {
+                  "recorded": {
+                    "en-US": "Recorded",
+                    "de-DE": "Aufgezeichnet",
+                    "fr-FR": "Enregistré",
+                    "da-DK": "Optaget",
+                    "cs-CZ": "Ze záznamu",
+                    "ar-EG": "مسجّلة",
+                    "zh-CN": "录播",
+                    "zh-TW": "錄製"
+                  },
+                  "live_online": {
+                    "en-US": "Live online",
+                    "de-DE": "Live online",
+                    "fr-FR": "En direct en ligne",
+                    "da-DK": "Live online",
+                    "cs-CZ": "Živě online",
+                    "ar-EG": "مباشر عبر الإنترنت",
+                    "zh-CN": "在线直播",
+                    "zh-TW": "線上直播"
+                  },
+                  "in_person": {
+                    "en-US": "In person",
+                    "de-DE": "Vor Ort",
+                    "fr-FR": "En présentiel",
+                    "da-DK": "Fremmøde",
+                    "cs-CZ": "Prezenčně",
+                    "ar-EG": "حضوريًا",
+                    "zh-CN": "线下面授",
+                    "zh-TW": "實體"
+                  },
+                  "mixed": {
+                    "en-US": "Mixed",
+                    "de-DE": "Gemischt",
+                    "fr-FR": "Mixte",
+                    "da-DK": "Blandet",
+                    "cs-CZ": "Kombinovaně",
+                    "ar-EG": "مختلطة",
+                    "zh-CN": "混合",
+                    "zh-TW": "混合"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "minimum_periods",
             "type": "int",
             "label": {
@@ -28969,6 +29041,26 @@
             "payable_at"
           ]
         },
+        "membership_plans": {
+          "writable": [
+            "name",
+            "description",
+            "price",
+            "period",
+            "period_count",
+            "covers",
+            "credits",
+            "content_kind",
+            "trial_days",
+            "trial_notice_hours",
+            "joining_fee",
+            "max_periods",
+            "parts_course_id",
+            "minimum_periods",
+            "active",
+            "sort"
+          ]
+        },
         "membership_periods": {
           "writable": [
             "ref",
@@ -29734,6 +29826,26 @@
             "state",
             "refused_why",
             "payable_at"
+          ]
+        },
+        "membership_plans": {
+          "writable": [
+            "name",
+            "description",
+            "price",
+            "period",
+            "period_count",
+            "covers",
+            "credits",
+            "content_kind",
+            "trial_days",
+            "trial_notice_hours",
+            "joining_fee",
+            "max_periods",
+            "parts_course_id",
+            "minimum_periods",
+            "active",
+            "sort"
           ]
         },
         "course_months": {
@@ -33018,7 +33130,7 @@
         "maxPeriods": "max_periods",
         "minimumPeriods": "minimum_periods",
         "content": {
-          "column": "content_kind",
+          "column": "parts_kind",
           "recorded": [
             "recorded"
           ]

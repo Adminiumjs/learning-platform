@@ -304,11 +304,20 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         renewsAt: m.renewsAt,
         cancelTakesAt: m.cancelTakesAt,
         nextPlanId: m.nextPlan,
+        // Adminium says whether the right stands (`withdraw`); its days run from joining, or from a UK renewal.
+        withdrawUntil: !m.actions.includes("withdraw") ? null : (m.coolingOffUntil ?? new Date(new Date(m.startedAt).getTime() + WITHDRAW_DAYS * 86_400_000).toISOString()),
+        renewalOnly: m.coolingOffUntil != null,
         can: { cancel: m.actions.includes("cancel"), undo: m.actions.includes("undo-cancel"), change: m.actions.includes("change"), manage: m.actions.includes("manage") },
       }));
     },
     cancelMembership: async (id, lang) => (await client.memberships.cancel(id, { locale: lang })).url,
     undoCancel: async (id) => (await client.memberships.undoCancel(id)).url,
+    withdrawMembership: async (id) => {
+      await client.memberships.withdraw(id).catch((error: unknown) => {
+        if (error instanceof PublicApiError && error.code === "PUBLIC_MEMBERSHIP_REFUSED") throw new WithdrawRefused(String(error.params["reason"] ?? ""));
+        throw error;
+      });
+    },
     changePlan: async (id, planId) => (await client.memberships.change(id, planId, "renewal")).url,
     manageCard: async (id, lang) => (await client.memberships.manage(id, { locale: lang })).url,
 
