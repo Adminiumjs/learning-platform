@@ -124,7 +124,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
         ).data;
       } catch (error) {
         const { status, code } = error as { status?: number; code?: string };
-        // An install with no video service (or an Adminium before 0.4.7) has no such route.
+        // An install with no video service (or an Adminium before 0.4.8) has no such route.
         if (status === 404) return null;
         if (code === "VIDEO_HOURS_USED_UP") throw new FilmRefused("hours");
         throw error;

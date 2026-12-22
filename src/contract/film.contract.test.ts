@@ -5,7 +5,7 @@
  * `testing/filmService.ts`); the service says it is ready; the learner's lesson page is handed a stream to play, and a
  * person who doesn't hold the course is not. Hours used up: the lesson keeps the film it had.
  *
- * Needs an Adminium with a video service (after 0.4.5). Runs where `contract.test.ts` runs; four ports from
+ * Needs an Adminium with a video service (0.4.8 or later). Runs where `contract.test.ts` runs; four ports from
  * `FILM_PORT_BASE` (5301).
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

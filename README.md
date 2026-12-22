@@ -22,7 +22,7 @@ programmes, a teen class with guardians, company seats and a membership.
 
 ## What it needs
 
-- Adminium **0.4.6** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.8** or later, on SQLite, Postgres or MySQL.
 - A working mail setup in Adminium, for sign-in links, invitations and receipts.
 - Nothing else. Four add-ons are offered at install, and the courses, classes and the school's
   own screens work with none of them:

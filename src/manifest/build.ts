@@ -28,14 +28,14 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 /** This release. The reworked app began at 0.2.0 (D1, start clean: 0.1.0 was never released, so nothing migrates). */
-export const VERSION = "0.2.1";
+export const VERSION = "0.2.2";
 
 /**
  * The Adminium release that first reads everything below. Raised to the rc
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.6";
+export const MIN_ADMINIUM = "0.4.8";
 
 /**
  * The school's legal texts, kept by Adminium and written by the owner in Studio (P8 C): the band links only those

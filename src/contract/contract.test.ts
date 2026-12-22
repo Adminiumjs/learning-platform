@@ -138,11 +138,11 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
       }, 60_000);
 
       it("updates to the next version with nothing changed: every row as it was", async () => {
-        const next = appBundle({ version: "0.2.2" });
+        const next = appBundle({ version: "0.2.3" });
         await upload(at.staff, next);
         const updated = await at.staff.post<{ from: string; to: string }>(`/api/v1/apps/${KEY}/update`, {});
         expect(updated.status, JSON.stringify(updated.body).slice(0, 800)).toBe(200);
-        expect([updated.body.from, updated.body.to]).toEqual(["0.2.1", "0.2.2"]);
+        expect([updated.body.from, updated.body.to]).toEqual(["0.2.2", "0.2.3"]);
         expect(await counts(at)).toEqual(before);
       }, 300_000);
 
