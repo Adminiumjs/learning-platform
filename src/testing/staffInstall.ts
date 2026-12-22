@@ -10,11 +10,11 @@ import { expect } from "vitest";
 
 import { liveStaff } from "../staff/liveStaff.ts";
 import type { StaffPort } from "../staff/port.ts";
-import { appBundle, boot, Caller, ok, until, type Engine, type Server } from "./contract-harness.ts";
+import { appBundle, boot, Caller, ok, until, type Bundle, type Engine, type Server } from "./contract-harness.ts";
 
 export const KEY = "learning-platform";
 export const ZONE = "Europe/Lisbon";
-const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
+export const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 
 /** The roles a member of staff is invited in, by the name Adminium gives them. */
 export const STAFF_ROLE_NAMES = { office: "School office", finance: "Finance", head: "Head of school", instructor: "Open-teaching instructor", teacher: "Teacher", assistant: "Assistant" } as const;
@@ -39,7 +39,7 @@ export interface PackedAddOn {
   version: string;
 }
 
-export async function installTessera(engine: Engine, portBase: number, database: string, options: { addOns?: readonly PackedAddOn[]; env?: Record<string, string> } = {}): Promise<Tessera> {
+export async function installTessera(engine: Engine, portBase: number, database: string, options: { addOns?: readonly PackedAddOn[]; env?: Record<string, string>; app?: Bundle } = {}): Promise<Tessera> {
   // A catalogue add-on uploaded by a test is run on a developer's trust (outside production only).
   const keys = (options.addOns ?? []).map((a) => a.key);
   const server = await boot(engine, portBase, database, { ...options.env, ...(keys.length === 0 ? {} : { ADMINIUM_ADD_ON_DEV_TRUST: keys.join(",") }) });
@@ -52,7 +52,7 @@ export async function installTessera(engine: Engine, portBase: number, database:
   }
 }
 
-async function setUp(server: Server, engine: Engine, options: { addOns?: readonly PackedAddOn[] }): Promise<Tessera> {
+async function setUp(server: Server, engine: Engine, options: { addOns?: readonly PackedAddOn[]; app?: Bundle }): Promise<Tessera> {
   const owner = new Caller(server.base, { origin: server.base });
   await owner.signIn(ADMIN.email, ADMIN.password);
   const connections = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections"));
@@ -61,7 +61,8 @@ async function setUp(server: Server, engine: Engine, options: { addOns?: readonl
   // Add-ons first (Forms, for its links): uploaded, then installed with the app as the plan offers them.
   for (const addOn of options.addOns ?? []) ok(await owner.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(addOn.integrity)}`, addOn.buffer));
   const choices = (options.addOns ?? []).map((a) => ({ key: a.key, version: a.version }));
-  const app = appBundle();
+  // This build, or the released one a test updates from.
+  const app = options.app ?? appBundle();
   const uploaded = await owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
   expect([200, 201], JSON.stringify(uploaded.body).slice(0, 800)).toContain(uploaded.status);
   const body = { key: app.key, version: app.version, connectionId };

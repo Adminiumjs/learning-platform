@@ -47,10 +47,11 @@ export type Bundle = Packed & { key: string; version: string };
 
 /**
  * This repo's app: its manifest, its sample and a stand-in page for each side; `version` packs it as a later one, and
- * `edit` changes the manifest first (a forged entry the install must refuse).
+ * `edit` changes the manifest first (a forged entry the install must refuse). `manifest` packs a released version's
+ * manifest instead of this repo's (`released.ts`), with the sample cut to the tables and columns it has.
  */
-export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void } = {}): Bundle {
-  const manifest = JSON.parse(readFileSync(join(REPO, "manifest.json"), "utf8")) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string; quizKeys?: string }> } };
+export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void; manifest?: Record<string, unknown> } = {}): Bundle {
+  const manifest = (options.manifest ?? JSON.parse(readFileSync(join(REPO, "manifest.json"), "utf8"))) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string; quizKeys?: string }> } };
   options.edit?.(manifest as unknown as Record<string, unknown>);
   const version = options.version ?? manifest.version;
   const files: Record<string, Buffer> = {
@@ -59,7 +60,10 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     "staff/index.html": Buffer.from('<!doctype html><html><body data-app="learning-staff"></body></html>'),
     "customer/index.html": Buffer.from('<!doctype html><html><body data-app="learning-customer"></body></html>'),
   };
-  if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
+  if (manifest.sampleData !== undefined) {
+    const sample = readFileSync(join(REPO, manifest.sampleData.file));
+    files[manifest.sampleData.file] = options.manifest === undefined ? sample : cutTo(options.manifest, sample);
+  }
   // The sample's rows for an add-on (Earnings', LA58) ship beside it.
   for (const section of Object.values(manifest.sampleData?.addOns ?? {})) {
     files[section.file] = readFileSync(join(REPO, section.file));
@@ -67,6 +71,17 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     if (section.quizKeys !== undefined) files[section.quizKeys] = readFileSync(join(REPO, section.quizKeys));
   }
   return { ...bundle(files), key: manifest.key, version };
+}
+
+/** The sample with only the tables and columns a manifest declares (a row's `@` directives stay). */
+function cutTo(manifest: Record<string, unknown>, sample: Buffer): Buffer {
+  const declared = new Map((manifest["requiredSchema"] as { tables: { ref: string; columns: { ref: string }[] }[] }).tables.map((t) => [t.ref, new Set(t.columns.map((c) => c.ref))]));
+  const read = JSON.parse(sample.toString("utf8")) as { tables: { ref: string; rows: Record<string, unknown>[] }[] };
+  const tables = read.tables.flatMap((t) => {
+    const columns = declared.get(t.ref);
+    return columns === undefined ? [] : [{ ...t, rows: t.rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k.startsWith("@") || columns.has(k)))) }];
+  });
+  return Buffer.from(JSON.stringify({ ...read, tables }));
 }
 
 export interface Server {
