@@ -12,7 +12,10 @@
  */
 export type Row = Record<string, unknown>;
 
-export type CourseKind = "recorded" | "live_online" | "in_person";
+/** What a course or an offer is (D12). `mixed` is recorded and live: sold as a service, never as digital content. */
+export type CourseKind = "recorded" | "live_online" | "in_person" | "mixed";
+/** Whether it holds recorded lessons: a recorded course, or one both recorded and live. */
+export const hasRecorded = (kind: CourseKind): boolean => kind === "recorded" || kind === "mixed";
 
 export interface Course {
   id: string;
@@ -132,7 +135,7 @@ const dec = (v: unknown): number | null => (typeof v === "number" ? v : typeof v
 const int = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null);
 /** A date column as `YYYY-MM-DD`, whatever the source's spelling. */
 const dateOf = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
-const kindOf = (v: unknown): CourseKind => (v === "live_online" || v === "in_person" ? v : "recorded");
+const kindOf = (v: unknown): CourseKind => (v === "live_online" || v === "in_person" || v === "mixed" ? v : "recorded");
 
 export interface CatalogueRows {
   courses: Row[];
@@ -297,7 +300,7 @@ export function waysInto(cat: Catalogue, course: Course, memberPlanId: string | 
     if (partsPlan(p) && p.id !== memberPlanId) continue;
     if (p.covers === "credits" && course.creditAble) plans.push({ kind: "credit", plan: p });
     else if (p.covers === "collection" && p.courseIds.includes(course.id)) plans.push({ kind: "plan", plan: p, courseIds: p.courseIds });
-    else if (p.covers === "all" && course.kind === "recorded" && !course.open) plans.push({ kind: "plan", plan: p, courseIds: [] });
+    else if (p.covers === "all" && hasRecorded(course.kind) && !course.open) plans.push({ kind: "plan", plan: p, courseIds: [] });
   }
   plans.sort((a, b) => monthly(a.plan) - monthly(b.plan));
   const once: Way[] = [];

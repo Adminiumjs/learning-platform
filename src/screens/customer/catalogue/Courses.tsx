@@ -7,18 +7,19 @@ import { useMemo, useState } from "react";
 
 import { NothingYet } from "../../../components/States.tsx";
 import { Btn, Field, Mono } from "../../../components/ui.tsx";
-import { listedCourses, type Catalogue, type Course } from "../../../data/catalogue.ts";
+import { hasRecorded, listedCourses, type Catalogue, type Course } from "../../../data/catalogue.ts";
 import type { School } from "../../../data/port.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import type { MessageKey } from "../../../i18n/messages.ts";
 import { CourseCard, Fill } from "./parts.tsx";
 
-export type KindFilter = "all" | "recorded" | "live_online" | "in_person" | "free";
+export type KindFilter = "all" | "recorded" | "live_online" | "in_person" | "mixed" | "free";
 const FILTERS: [KindFilter, MessageKey][] = [
   ["all", "courses.all"],
   ["recorded", "kind.recorded"],
   ["live_online", "kind.liveOnline"],
   ["in_person", "kind.inPerson"],
+  ["mixed", "kind.mixed"],
   ["free", "price.free"],
 ];
 
@@ -29,11 +30,18 @@ export interface CourseFilter {
   query: string;
 }
 
+/** Whether a course is under a kind's filter: one both recorded and live is under Recorded too. */
+const under = (c: Course, kind: KindFilter): boolean => {
+  if (kind === "all") return true;
+  if (kind === "free") return c.open || c.freeSignup;
+  return kind === "recorded" ? hasRecorded(c.kind) : c.kind === kind;
+};
+
 /** The courses a filter keeps, in the school's order. */
 export function filterCourses(courses: readonly Course[], f: CourseFilter): Course[] {
   const q = f.query.trim().toLowerCase();
   return courses.filter((c) => {
-    if (f.kind === "free" ? !(c.open || c.freeSignup) : f.kind !== "all" && c.kind !== f.kind) return false;
+    if (!under(c, f.kind)) return false;
     if (f.subject !== "" && c.subject !== f.subject) return false;
     if (f.level !== "" && c.level !== f.level) return false;
     return q === "" || `${c.title} ${c.subtitle ?? ""}`.toLowerCase().includes(q);
@@ -67,6 +75,8 @@ export default function Courses({ cat, school, held, query, onQuery, onOpen, onS
   const shown = useMemo(() => filterCourses(listed, { kind, subject, level, query }), [listed, kind, subject, level, query]);
   const subjects = distinct(listed.map((c) => c.subject));
   const levels = distinct(listed.map((c) => c.level));
+  // Recorded and live is a filter of its own only where the school has such a course.
+  const filters = FILTERS.filter(([k]) => k !== "mixed" || listed.some((c) => c.kind === "mixed"));
   const narrowed = kind !== "all" || subject !== "" || level !== "" || query.trim() !== "";
   return (
     <div className="col" style={{ gap: 18 }}>
@@ -87,7 +97,7 @@ export default function Courses({ cat, school, held, query, onQuery, onOpen, onS
       </div>
       <input type="search" className="in phone-only" aria-label={t("shell.search")} placeholder={t("shell.search")} value={query} onChange={(e) => onQuery(e.target.value)} />
       <div className="row wrap" style={{ gap: 8 }} role="group" aria-label={t("courses.filters")}>
-        {FILTERS.map(([k, label]) => (
+        {filters.map(([k, label]) => (
           <button key={k} type="button" className={`btn btn-sm${kind === k ? " btn-p" : ""}`} aria-pressed={kind === k} onClick={() => setKind(k)}>
             {t(label)}
           </button>

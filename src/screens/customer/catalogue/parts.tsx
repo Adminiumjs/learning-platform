@@ -30,6 +30,7 @@ const KIND: Record<CourseKind | "open", { key: MessageKey; tone: "t-n" | "t-pos"
   open: { key: "kind.open", tone: "t-pos", icon: "lock-open" },
   live_online: { key: "kind.liveOnline", tone: "t-info", icon: "video" },
   in_person: { key: "kind.inPerson", tone: "t-acc", icon: "map-pin" },
+  mixed: { key: "kind.mixed", tone: "t-info", icon: "layers" },
 };
 
 export function KindChip({ course }: { course: Pick<Course, "kind" | "open"> }) {

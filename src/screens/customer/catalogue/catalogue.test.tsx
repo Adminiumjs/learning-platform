@@ -27,6 +27,17 @@ describe("S1 filters", () => {
     expect(filterCourses(all, { kind: "all", subject: "German", level: "", query: "" })).toHaveLength(1);
     expect(filterCourses(all, { kind: "all", subject: "", level: "", query: "  MEETINGS " }).map((c) => c.title)).toEqual(["Meetings in English"]);
   });
+  it("a course both recorded and live: under Recorded and under its own filter, which is drawn only when there is one", () => {
+    const mixed = { ...cat, courses: cat.courses.map((c) => (c.title === "Meetings in English" ? { ...c, kind: "mixed" as const } : c)) };
+    const titles = (kind: "recorded" | "mixed" | "live_online") => filterCourses(mixed.courses, { kind, subject: "", level: "", query: "" }).map((c) => c.title);
+    expect(titles("mixed")).toEqual(["Meetings in English"]);
+    expect(titles("recorded")).toContain("Meetings in English");
+    expect(titles("live_online")).not.toContain("Meetings in English");
+    const draw = (c: typeof cat) => html(<Courses cat={c} school={school} held={new Set()} query="" onQuery={nop} onOpen={nop} />);
+    // The filter and the card's chip.
+    expect(draw(mixed).match(/Recorded and live/g)).toHaveLength(2);
+    expect(draw(cat)).not.toContain("Recorded and live");
+  });
   it("draws the count and the cards", () => {
     const out = html(<Courses cat={cat} school={school} held={new Set()} query="" onQuery={nop} onOpen={nop} />);
     expect(out).toContain(">8</bdi> courses");

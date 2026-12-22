@@ -238,7 +238,7 @@ export function planImport(bytes: Uint8Array): ImportPlan | ImportProblem {
     level: asText(c["level"], 20),
     subject: asText(c["subject"], 60),
     icon: asText(c["icon"], 40),
-    kind: oneOf(c["kind"], ["recorded", "live online", "in person", "mixed"], "recorded"),
+    kind: oneOf(c["kind"], ["recorded", "live_online", "in_person", "mixed"], "recorded"),
     drip_days: asInt(c["drip_days"], 1, 365),
     certificate_needs_check: asBool(c["certificate_needs_check"]),
     certificate_on: c["certificate_on"] !== false,

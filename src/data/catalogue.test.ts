@@ -31,6 +31,26 @@ describe("the catalogue, as the sample holds it", () => {
     expect(course("B1 Evenings — Term 1").teachers).toEqual(["Daniel Okafor", "Sofia Brandão"]);
     expect(course("Business English Emails").lessons).toBe(12);
   });
+  it("keeps each course's and offer's own kind; one both recorded and live is not a recorded one", () => {
+    const cards = sampleCatalogueRows(rows);
+    const as = (kind: unknown) => {
+      const c = catalogueOf({ ...cards, courses: cards.courses.map((r) => ({ ...r, kind })), offers: cards.offers.map((r) => ({ ...r, kind })) });
+      return [new Set(c.courses.map((x) => x.kind)), new Set(c.offers.map((x) => x.kind))];
+    };
+    for (const kind of ["recorded", "live_online", "in_person", "mixed"]) expect(as(kind)).toEqual([new Set([kind]), new Set([kind])]);
+    expect(as(undefined)).toEqual([new Set(["recorded"]), new Set(["recorded"])]);
+  });
+  it("a plan of every course opens one both recorded and live, as Adminium's enrol door does", () => {
+    const cards = sampleCatalogueRows(rows);
+    const every = { ...cards.membership_plans[0]!, id: 999, covers: "all", credits: null, parts_course_id: null };
+    const kinds = (kind: string) => {
+      const c = catalogueOf({ ...cards, membership_plans: [every], courses: cards.courses.map((r) => ({ ...r, kind })) });
+      return waysInto(c, c.courses.find((x) => x.title === "Business English Emails")!).map((w) => w.kind);
+    };
+    expect(kinds("recorded")).toContain("plan");
+    expect(kinds("mixed")).toContain("plan");
+    expect(kinds("live_online")).not.toContain("plan");
+  });
   it("orders the ways into a course cheapest first, as S2 draws them: credit, collection, buy, bundle", () => {
     const ways = waysInto(cat, course("Business English Emails"));
     expect(ways.map((w) => w.kind)).toEqual(["credit", "plan", "buy", "bundle"]);

@@ -54,12 +54,14 @@ export async function saveBundle(port: StaffPort, d: BundleData, offer: Row | nu
   const input = { title: v.title.trim(), courseIds: [...new Set(v.courseIds)], price };
   const problem = bundleProblem(input, (c) => ownPrice(d, c));
   if (problem !== null) throw new Error(bundleWords(problem, d, port.currency(), t));
+  // The kind picks the withdrawal text (D12): one kind when its courses share it, mixed otherwise.
   const kind = (() => {
     const kinds = new Set(input.courseIds.map((c) => str(d.courses.find((x) => same(x["id"], c))?.["kind"])));
-    return kinds.size === 1 ? [...kinds][0]! : "mixed";
+    const only = kinds.size === 1 ? [...kinds][0]! : "mixed";
+    return ["recorded", "live_online", "in_person"].includes(only) ? only : "mixed";
   })();
   if (offer === null) {
-    const row = await port.create("offers", { title: input.title.slice(0, 140), bundle: true, kind: ["recorded", "live online", "in person", "mixed"].includes(kind) ? kind : "mixed", price, price_since: at, state: "draft" });
+    const row = await port.create("offers", { title: input.title.slice(0, 140), bundle: true, kind, price, price_since: at, state: "draft" });
     for (const c of input.courseIds) await port.create("offer_courses", { offer_id: row["id"], course_id: d.courses.find((x) => same(x["id"], c))?.["id"] ?? c });
     return row;
   }
@@ -67,7 +69,7 @@ export async function saveBundle(port: StaffPort, d: BundleData, offer: Row | nu
   for (const oc of d.offerCourses.filter((x) => same(x["offer_id"], offer["id"]) && !input.courseIds.includes(str(x["course_id"])))) await port.remove("offer_courses", oc["id"]);
   for (const c of input.courseIds.filter((c) => !had.includes(c))) await port.create("offer_courses", { offer_id: offer["id"], course_id: d.courses.find((x) => same(x["id"], c))?.["id"] ?? c });
   const was = num(offer["price"]) ?? 0;
-  const patch: Row = { title: input.title.slice(0, 140) };
+  const patch: Row = { title: input.title.slice(0, 140), ...(kind === str(offer["kind"]) ? {} : { kind }) };
   if (price !== was) Object.assign(patch, priceMove({ price: was, lowest30: num(offer["lowest_30d"]), since: offer["price_since"] ? str(offer["price_since"]) : null }, price, at));
   return port.update("offers", offer["id"], patch);
 }
