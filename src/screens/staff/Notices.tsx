@@ -1,7 +1,7 @@
 /**
  * O12 Withdrawals sent by form (the office, finance, the head, the owner): what anybody typed on the page that needs no
- * sign-in. Staff find the purchase or the membership that is meant, take the purchase back, give the money back within
- * fourteen days, note what was done and tick it off. Who has the address is looked up here and never told to the sender.
+ * sign-in. Staff find the purchase or the membership that is meant, the head takes the purchase back, finance gives the
+ * money back within fourteen days, and whoever is done notes it and ticks it off. Who has the address is looked up here and never told to the sender.
  */
 import { useEffect, useId, useState } from "react";
 
@@ -64,6 +64,15 @@ export function owed(p: Row): { back: number; kept: number } {
   const kept = Math.min(paid, n("kept"));
   return { back: Math.round((paid - kept) * 100) / 100, kept };
 }
+
+/**
+ * Whose purchase is withdrawn loses a course, so Adminium asks for both rights: to write purchases, and to enrol (LA1,
+ * D43). The head and the owner have both; finance gives the money back, the office enrols.
+ */
+export const mayTakeBack = (port: StaffPort): boolean => {
+  const { role } = port.me();
+  return (role === "head" || role === "owner") && port.me().can("purchases", "update");
+};
 
 /** The purchase the notice means is withdrawn: its course closes. The link is kept first, so the two are never apart. */
 export async function takeBack(port: StaffPort, notice: Row, purchase: Row): Promise<void> {
@@ -248,7 +257,7 @@ function NoticeSheet({ port, d, n, onClose, onSaved }: { port: StaffPort; d: Not
           {Number(purchase["no_right"] ?? 0) === 1 ? <p>{t("o12.noRight")}</p> : <p>{t(owed(purchase).kept > 0 ? "o12.backKept" : "o12.back", { amount: money(owed(purchase).back), kept: money(owed(purchase).kept) })}</p>}
           {purchase["state"] === "withdrawn" ? (
             <p className="tiny">{t("o12.isTaken")}</p>
-          ) : done || !["paid", "part_paid"].includes(str(purchase["state"])) ? null : me.can("purchases", "update") ? (
+          ) : done || !["paid", "part_paid"].includes(str(purchase["state"])) ? null : mayTakeBack(port) ? (
             <Btn
               small
               icon="undo-2"
@@ -264,7 +273,7 @@ function NoticeSheet({ port, d, n, onClose, onSaved }: { port: StaffPort; d: Not
               {t("o12.take")}
             </Btn>
           ) : (
-            <p className="tiny">{t("o12.financeTakes")}</p>
+            <p className="tiny">{t("o12.headTakes")}</p>
           )}
           <p className="tiny">{t("o12.refund")}</p>
         </section>

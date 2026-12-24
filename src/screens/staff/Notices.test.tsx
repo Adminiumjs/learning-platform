@@ -1,6 +1,6 @@
 /**
  * O12 on the sample: three withdrawals sent by form. Whose address it is, what is meant, the money due back and its day;
- * finance takes the purchase back, the office ticks it off, a teacher sees nothing.
+ * the head takes the purchase back, the office ticks it off, a teacher sees nothing.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../../i18n/index.tsx";
 import { sampleStaff, type Persona } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import Notices, { dueOf, finish, loadNotices, meant, owed, sorted, takeBack } from "./Notices.tsx";
+import Notices, { dueOf, finish, loadNotices, mayTakeBack, meant, owed, sorted, takeBack } from "./Notices.tsx";
 
 const draw = async (persona: Persona, open: string | null = null) => {
   const port = sampleStaff(persona);
@@ -44,8 +44,9 @@ describe("withdrawals sent by form", () => {
     expect(owed({ state: "paid", price: "240.00", kept: "60.00" })).toEqual({ back: 180, kept: 60 });
     expect(owed({ state: "part_paid", price: 240, paid: 80, kept: 100 })).toEqual({ back: 0, kept: 80 });
   });
-  it("finance takes the purchase back and ticks it off", async () => {
-    const port = sampleStaff("beatriz");
+  it("the head takes the purchase back and ticks it off; finance and the office are told who does", async () => {
+    expect((["head", "ines", "beatriz", "rui"] as const).map((p) => mayTakeBack(sampleStaff(p)))).toEqual([true, true, false, false]);
+    const port = sampleStaff("head");
     let d = await loadNotices(port);
     const n = sorted(d.notices).waiting[0]!;
     const purchase = meant(d, n).purchases[0]!;

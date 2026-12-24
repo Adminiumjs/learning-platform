@@ -1581,7 +1581,6 @@
   "o12.take": "Tag købet tilbage",
   "o12.taken": "Købet er fortrudt, og kurset er lukket.",
   "o12.isTaken": "Købet er allerede fortrudt.",
-  "o12.financeTakes": "Økonomi eller skolelederen tager købet tilbage.",
   "o12.refund": "Giv pengene tilbage i Adminium under Betalinger, samme vej som de kom.",
   "o12.member": "Afslut medlemskabet under Medlemskaber, med beløbet tilbage.",
   "o12.memberFinance": "Økonomi eller skolelederen afslutter medlemskabet og giver pengene tilbage.",
@@ -1589,5 +1588,6 @@
   "o12.note": "Hvad der blev gjort",
   "o12.noteHint": "Personalet ser det; afsenderen gør ikke.",
   "o12.finish": "Det er klaret",
-  "o12.finished": "Krydset af."
+  "o12.finished": "Krydset af.",
+  "o12.headTakes": "Skolelederen eller ejeren tager købet tilbage; så lukkes kurset."
 }

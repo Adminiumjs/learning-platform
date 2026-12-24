@@ -1581,7 +1581,6 @@
   "o12.take": "Take the purchase back",
   "o12.taken": "The purchase is withdrawn and its course is closed.",
   "o12.isTaken": "This purchase is withdrawn already.",
-  "o12.financeTakes": "Finance or the head takes the purchase back.",
   "o12.refund": "Give the money back under Payments in Adminium, the way it was paid.",
   "o12.member": "End the membership under Memberships, with the money to give back.",
   "o12.memberFinance": "Finance or the head ends the membership, with the money to give back.",
@@ -1589,5 +1588,6 @@
   "o12.note": "What was done",
   "o12.noteHint": "Staff see it; the sender doesn’t.",
   "o12.finish": "It is dealt with",
-  "o12.finished": "Ticked off."
+  "o12.finished": "Ticked off.",
+  "o12.headTakes": "The head of school or the owner takes the purchase back; that closes its course."
 }

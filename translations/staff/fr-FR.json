@@ -1581,7 +1581,6 @@
   "o12.take": "Annuler l’achat",
   "o12.taken": "L’achat est annulé et son cours est fermé.",
   "o12.isTaken": "Cet achat est déjà annulé.",
-  "o12.financeTakes": "Les finances ou la direction annulent l’achat.",
   "o12.refund": "Remboursez dans Adminium, sous Paiements, par le même moyen.",
   "o12.member": "Mettez fin à l’abonnement sous Abonnements, avec le remboursement.",
   "o12.memberFinance": "Les finances ou la direction mettent fin à l’abonnement et remboursent.",
@@ -1589,5 +1588,6 @@
   "o12.note": "Ce qui a été fait",
   "o12.noteHint": "L’équipe le voit ; l’expéditeur, non.",
   "o12.finish": "C’est traité",
-  "o12.finished": "C’est coché."
+  "o12.finished": "C’est coché.",
+  "o12.headTakes": "La direction ou le propriétaire annule l’achat ; le cours se ferme alors."
 }

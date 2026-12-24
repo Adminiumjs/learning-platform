@@ -1581,7 +1581,6 @@
   "o12.take": "Vzít nákup zpět",
   "o12.taken": "Nákup je zrušen a jeho kurz je uzavřen.",
   "o12.isTaken": "Tento nákup už je zrušen.",
-  "o12.financeTakes": "Nákup vezme zpět finanční oddělení nebo ředitel.",
   "o12.refund": "Peníze vraťte v Adminiu v Platbách stejnou cestou, jakou přišly.",
   "o12.member": "Členství ukončete v části Členství, s vrácenou částkou.",
   "o12.memberFinance": "Členství ukončí a peníze vrátí finanční oddělení nebo ředitel.",
@@ -1589,5 +1588,6 @@
   "o12.note": "Co se udělalo",
   "o12.noteHint": "Vidí to zaměstnanci; odesílatel ne.",
   "o12.finish": "Je vyřízeno",
-  "o12.finished": "Odškrtnuto."
+  "o12.finished": "Odškrtnuto.",
+  "o12.headTakes": "Nákup vezme zpět ředitel nebo vlastník; tím se kurz uzavře."
 }

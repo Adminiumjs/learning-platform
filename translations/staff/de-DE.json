@@ -1581,7 +1581,6 @@
   "o12.take": "Kauf zurücknehmen",
   "o12.taken": "Der Kauf ist widerrufen, der Kurs ist geschlossen.",
   "o12.isTaken": "Dieser Kauf ist schon widerrufen.",
-  "o12.financeTakes": "Die Finanzabteilung oder die Schulleitung nimmt den Kauf zurück.",
   "o12.refund": "Zahlen Sie in Adminium unter Zahlungen zurück, auf dem Weg, auf dem bezahlt wurde.",
   "o12.member": "Beenden Sie die Mitgliedschaft unter Mitgliedschaften, mit der Rückzahlung.",
   "o12.memberFinance": "Die Finanzabteilung oder die Schulleitung beendet die Mitgliedschaft und zahlt zurück.",
@@ -1589,5 +1588,6 @@
   "o12.note": "Was getan wurde",
   "o12.noteHint": "Das Personal sieht es, der Absender nicht.",
   "o12.finish": "Ist erledigt",
-  "o12.finished": "Abgehakt."
+  "o12.finished": "Abgehakt.",
+  "o12.headTakes": "Die Schulleitung oder der Inhaber nimmt den Kauf zurück; damit schließt der Kurs."
 }
