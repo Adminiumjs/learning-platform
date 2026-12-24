@@ -1,7 +1,7 @@
 /**
  * LEAVING WITH NO SIGN-IN, ON EVERY ENGINE: somebody who is not signed in withdraws from what they bought and cancels a
  * membership, through the port the pages use. The page is told the same whether or not the school knows the address; the
- * receipt arrives by e-mail with its moment; the office sees the withdrawal, finance takes the purchase back and the
+ * receipt arrives by e-mail with its moment; the office sees the withdrawal, the head takes the purchase back and the
  * course closes. A live membership ended by the form is `membership-withdrawal.contract.test.ts`'s.
  *
  * Runs where `contract.test.ts` runs; four ports from `LEAVE_PORT_BASE` (5131).
@@ -11,9 +11,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { TooMany, type LearnerPort } from "../data/port.ts";
 import { publicSource } from "../data/publicSource.ts";
-import { finish, loadNotices, meant, owed, sorted, takeBack } from "../screens/staff/Notices.tsx";
+import { finish, loadNotices, mayTakeBack, meant, owed, sorted, takeBack } from "../screens/staff/Notices.tsx";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
-import { openSchool, reachable } from "../testing/learners.ts";
+import { openSchool, reachable, signIn } from "../testing/learners.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing();
@@ -79,7 +79,11 @@ describe.skipIf(why !== null)(`leaving with no sign-in on a built Adminium${why 
         await expect((await at.port("teacher")).rows("withdrawal_notices")).rejects.toThrow();
       }, 60_000);
 
-      it("the office finds what is meant and cannot take the purchase back; finance does, and the course closes", async () => {
+      it("the office finds what is meant; only the head takes the purchase back, and the course closes; finance ticks it off", async () => {
+        const buyer = await signIn(at, await openSchool(at), hugo);
+        const course = String((await rows("courses")).find((c) => c["title"] === "Business English Emails")!["id"]);
+        const lessons = async () => (await buyer.client.list<Row>("lessons", { limit: 200 }).catch((e: unknown) => ((e as { status?: number }).status === 403 ? { data: [] as Row[] } : Promise.reject(e)))).data.filter((l) => String(l["course_id"]) === course).length;
+        expect(await lessons()).toBeGreaterThan(0);
         const office = await at.port("office");
         const seen = await loadNotices(office);
         const notice = sorted(seen.notices).waiting.find((n) => n["order_ref"] === "The course I bought")!;
@@ -93,8 +97,10 @@ describe.skipIf(why !== null)(`leaving with no sign-in on a built Adminium${why 
         // What the sender wrote stays as they wrote it.
         await expect(office.update("withdrawal_notices", notice["id"], { name: "Somebody else" })).rejects.toThrow();
 
-        const finance = await at.port("finance");
-        await takeBack(finance, notice, purchase);
+        const [finance, head] = [await at.port("finance"), await at.port("head")];
+        expect([office, finance, head].map(mayTakeBack)).toEqual([false, false, true]);
+        await expect(finance.update("purchases", purchase["id"], { state: "withdrawn" })).rejects.toThrow("may enrol");
+        await takeBack(head, notice, purchase);
         await finish(finance, notice, "Paid back by card.", purchase);
         const after = await loadNotices(office);
         expect(after.purchases.find((p) => String(p["id"]) === String(purchase["id"]))!["state"]).toBe("withdrawn");
@@ -103,7 +109,9 @@ describe.skipIf(why !== null)(`leaving with no sign-in on a built Adminium${why 
         expect(done["checked_at"]).not.toBeNull();
         const places = (await rows("enrolments")).filter((e) => String(e["purchase_id"]) === String(purchase["id"]));
         expect(places.length).toBeGreaterThan(0);
-        for (const e of places) expect(["active", "completed"], JSON.stringify(e)).not.toContain(e["state"]);
+        // The place stays on record; what opens it is its purchase, which no longer does.
+        for (const e of places) expect(Number(e["purchase_open"]), JSON.stringify(e)).toBe(0);
+        expect(await lessons()).toBe(0);
       }, 120_000);
 
       it("a cancellation says the same to a member's address and to one nobody has, and both get a letter", async () => {

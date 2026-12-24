@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { publicSource } from "../data/publicSource.ts";
 import { appBundle, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
+import { keepAs } from "../testing/keptMembership.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
 import { payOnDemo } from "../testing/pay.ts";
 import { releasedApp } from "../testing/released.ts";
@@ -148,18 +149,18 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         const plans = await owner.rows("membership_plans");
         const next = appBundle({ version: "0.2.99" });
         expect([200, 201]).toContain((await at.owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(next.integrity)}`, next.buffer)).status);
-        const plan = ok(await at.owner.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>("/api/v1/apps/plan", { key: next.key, version: next.version, connectionId: at.connectionId })).plan;
+        const plan = ok(await at.owner.post<{ plan: { checksum: string; installable: boolean; problems: unknown[]; publicAccess?: { endpoints: { ref: string; onUpdate?: string }[] } } }>("/api/v1/apps/plan", { key: next.key, version: next.version, connectionId: at.connectionId })).plan;
         expect([plan.installable, plan.problems], JSON.stringify(plan).slice(0, 2_000)).toEqual([true, []]);
         const update = (more: Record<string, unknown> = {}) =>
           at.owner.post<{ from: string; to: string; error?: { details?: { reason?: string; publicWider?: { columns: string[]; methods: string[]; rows: boolean }[] } } }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { planChecksum: plan.checksum, ...more });
-        // The pages now say how long a course is kept, the school's own number, and take a withdrawal from anybody with
-        // no sign-in (0.2.5): what visitors may do that they could not before, so the update asks its owner first.
+        // The pages now say how long a course is kept, the school's own number, which visitors may read and
+        // could not before, so the update asks its owner first. The form that takes a withdrawal with no sign-in
+        // (0.2.5) is a new endpoint: the check names it, and it is made when the owner allows the app's public access.
         const asked = await update();
         expect([asked.status, asked.body.error?.details?.reason]).toEqual([422, "PUBLIC_WIDER"]);
-        const wider = asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows] as const);
-        expect(wider.filter(([, methods]) => methods.length === 0)).toEqual([[["keep_years"], [], false]]);
-        expect(wider.filter(([, methods]) => methods.length > 0).map(([, methods]) => methods)).toEqual([["POST"]]);
-        const updated = await update({ publicWider: true });
+        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([[["keep_years"], [], false]]);
+        expect(plan.publicAccess!.endpoints.find((e) => e.ref.includes("withdrawal_notices")), JSON.stringify(plan.publicAccess).slice(0, 1_500)).toMatchObject({ onUpdate: "granted" });
+        const updated = await update({ publicWider: true, publicAccess: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);
         expect([updated.body.from, updated.body.to]).toEqual([FROM, next.version]);
         await at.owner.signIn(ADMIN.email, ADMIN.password);
@@ -175,6 +176,9 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
           expect(lines.length, line).toBeGreaterThan(0);
           expect(lines.map((l) => str(l[person])), line).toEqual(lines.map((l) => rows.get(str(l[via]))));
         }
+        // The form works at once on the school that updated.
+        const notice = await publicSource(createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!).withdrawNotice({ name: "Nora Kay", contract: "Library", email: `nora.${engine}@tessera-learners.dev` }, "en-US", crypto.randomUUID());
+        expect(notice.number).toMatch(/^WD-\d{4}$/);
         // What a membership sells changed, so Adminium asks whoever manages payments before it sells one again.
         expect((await membershipSettings()).enabled).toBe(false);
       }, 300_000);
@@ -199,12 +203,15 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
       it("a member cancels by the form that needs no sign-in: the membership named ends with the time paid", async () => {
         const joined = await joinAndOpen(await planNamed("Library"), await courseId("Portuguese for Newcomers (A1)"));
         const me = (await joined.learner.port.me())!;
+        // The form ends real memberships only, and this one was paid in a rehearsal.
+        keepAs(PORT_BASE, joined.id, { mode: "live" });
         const stranger = publicSource(createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!);
         expect(await stranger.me()).toBeNull();
         await stranger.cancelByForm({ kind: "ordinary", reason: null, name: me.name!, email: me.email!, contract: "Library", endsOn: null }, "en-US");
-        const ending = await until(async () => (await joined.learner.port.memberships()).find((m) => m.id === joined.id && m.ending), "the membership ending", 60_000, 1_000);
+        const record = async () => ok(await at.owner.get<{ data: { membership: { status: string; cancelAtPeriodEnd: boolean }; periods: Period[] } }>(`/api/v1/payments/memberships/member?id=${encodeURIComponent(joined.id)}`)).data;
+        const ending = await until(async () => { const r = await record(); return r.membership.cancelAtPeriodEnd ? r : undefined; }, "the membership ending", 60_000, 2_000);
         // It runs to the end of the month that is paid, and its course stays open until then.
-        expect([ending.current, ending.endsAt === null]).toEqual([true, false]);
+        expect(["ended", "pending"]).not.toContain(ending.membership.status);
         expect((await lessonsOf(joined.learner, joined.courseId)).length).toBeGreaterThan(0);
       }, 240_000);
 
