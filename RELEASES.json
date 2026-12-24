@@ -18,6 +18,12 @@
       "version": "0.2.2",
       "integrity": "sha512-IZ+0cMFe0llWQyVGBRDDv0AjgDADTDRx4QGRejInOA8Zd8Gd20RufION7WrMlrDRmjLuy5oTqu25Nlx5qwbZzQ==",
       "publishedAt": "2026-12-22T11:19:06.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-learning-platform",
+      "version": "0.2.3",
+      "integrity": "sha512-vUxEY6leQCYJd1M7lbkJRG9fczTxF8sfvRLtLt+ofDezcwk3KfPA9j5FhXuUMmMNycAHg/umgc8hGyjcP6JV8g==",
+      "publishedAt": "2026-12-24T16:36:32.000Z"
     }
   ]
 }
