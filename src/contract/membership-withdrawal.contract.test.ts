@@ -9,9 +9,10 @@
  * Every period is paid online, on Adminium's demo payment service, because a refund goes back through the service.
  * Runs where `contract.test.ts` runs; four ports from `WITHDRAWAL_PORT_BASE` (5101).
  */
-import { PublicApiError } from "@adminiumjs/public-client";
+import { createPublicClient, PublicApiError } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { publicSource } from "../data/publicSource.ts";
 import { appBundle, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
 import { payOnDemo } from "../testing/pay.ts";
@@ -130,7 +131,7 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         const [people, enrolments, members] = await Promise.all(["people", "enrolments", "memberships"].map((t) => owner.rows(t)));
         const taken = new Set([...enrolments!, ...members!].map((r) => str(r["person_id"])));
         names.push(...people!.filter((p) => p["minor"] !== true && p["email"] != null && !taken.has(str(p["id"]))).map((p) => str(p["name"])));
-        expect(names.length).toBeGreaterThanOrEqual(3);
+        expect(names.length).toBeGreaterThanOrEqual(4);
       }, 900_000);
 
       afterAll(async () => {
@@ -151,11 +152,13 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         expect([plan.installable, plan.problems], JSON.stringify(plan).slice(0, 2_000)).toEqual([true, []]);
         const update = (more: Record<string, unknown> = {}) =>
           at.owner.post<{ from: string; to: string; error?: { details?: { reason?: string; publicWider?: { columns: string[]; methods: string[]; rows: boolean }[] } } }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { planChecksum: plan.checksum, ...more });
-        // The pages now say how long a course is kept, the school's own number: the one thing visitors may read that
-        // they could not before, so the update asks its owner first.
+        // The pages now say how long a course is kept, the school's own number, and take a withdrawal from anybody with
+        // no sign-in (0.2.5): what visitors may do that they could not before, so the update asks its owner first.
         const asked = await update();
         expect([asked.status, asked.body.error?.details?.reason]).toEqual([422, "PUBLIC_WIDER"]);
-        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([[["keep_years"], [], false]]);
+        const wider = asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows] as const);
+        expect(wider.filter(([, methods]) => methods.length === 0)).toEqual([[["keep_years"], [], false]]);
+        expect(wider.filter(([, methods]) => methods.length > 0).map(([, methods]) => methods)).toEqual([["POST"]]);
         const updated = await update({ publicWider: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);
         expect([updated.body.from, updated.body.to]).toEqual([FROM, next.version]);
@@ -191,6 +194,18 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         expect(await refunds()).toBe(1);
         expect(await refused(joined)).toBe("withdrawn");
         expect(await refunds()).toBe(1);
+      }, 240_000);
+
+      it("a member cancels by the form that needs no sign-in: the membership named ends with the time paid", async () => {
+        const joined = await joinAndOpen(await planNamed("Library"), await courseId("Portuguese for Newcomers (A1)"));
+        const me = (await joined.learner.port.me())!;
+        const stranger = publicSource(createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch })!);
+        expect(await stranger.me()).toBeNull();
+        await stranger.cancelByForm({ kind: "ordinary", reason: null, name: me.name!, email: me.email!, contract: "Library", endsOn: null }, "en-US");
+        const ending = await until(async () => (await joined.learner.port.memberships()).find((m) => m.id === joined.id && m.ending), "the membership ending", 60_000, 1_000);
+        // It runs to the end of the month that is paid, and its course stays open until then.
+        expect([ending.current, ending.endsAt === null]).toEqual([true, false]);
+        expect((await lessonsOf(joined.learner, joined.courseId)).length).toBeGreaterThan(0);
       }, 240_000);
 
       it("a recorded course paid in parts is still a purchase of that course: its right ends at the first lesson", async () => {
