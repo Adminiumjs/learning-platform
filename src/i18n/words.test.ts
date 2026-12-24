@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { checkTranslationsFolder, drift, engineRoot, loadFolderReader } from "@adminiumjs/app-kit/words";
 import { describe, expect, it } from "vitest";
 
-import { files } from "../../scripts/write-words.ts";
+import { files } from "../../scripts/words-folder.ts";
 import { MAIL_WORDS } from "../manifest/mail-words/index.ts";
 import { LANGUAGES } from "./locale.ts";
 import { EN, MESSAGES, PARTS, PARTS_BY_LANGUAGE } from "./messages.ts";
