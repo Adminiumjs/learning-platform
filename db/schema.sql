@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS learning_platform_outbox CASCADE;
 DROP TABLE IF EXISTS learning_platform_fee_invoice_payments CASCADE;
 DROP TABLE IF EXISTS learning_platform_fee_invoices CASCADE;
 DROP TABLE IF EXISTS learning_platform_fee_quotes CASCADE;
+DROP TABLE IF EXISTS learning_platform_withdrawal_notices CASCADE;
 DROP TABLE IF EXISTS learning_platform_withdrawals CASCADE;
 DROP TABLE IF EXISTS learning_platform_money_events CASCADE;
 DROP TABLE IF EXISTS learning_platform_member_months CASCADE;
@@ -1158,6 +1159,26 @@ CREATE TABLE learning_platform_withdrawals (
   "state" TEXT NOT NULL DEFAULT 'received' CHECK ("state" IN ('received', 'refunded', 'refused'))
 );
 
+CREATE TABLE learning_platform_withdrawal_notices (
+  id SERIAL PRIMARY KEY,
+  "number_seq" INTEGER,
+  "number" VARCHAR(16) UNIQUE,
+  "name" VARCHAR(80) NOT NULL,
+  "order_ref" VARCHAR(40) NOT NULL,
+  "scope" TEXT NOT NULL DEFAULT 'all' CHECK ("scope" IN ('all', 'some')),
+  "which" VARCHAR(200),
+  "email" VARCHAR(254) NOT NULL,
+  "language" VARCHAR(16),
+  "surface" VARCHAR(40),
+  "client_key" VARCHAR(64) UNIQUE,
+  "received_at" TIMESTAMPTZ,
+  "order_id" INTEGER REFERENCES learning_platform_purchases (id),
+  "checked" BOOLEAN NOT NULL DEFAULT FALSE,
+  "checked_at" TIMESTAMPTZ,
+  "checked_by" VARCHAR(80),
+  "staff_note" VARCHAR(500)
+);
+
 CREATE TABLE learning_platform_fee_quotes (
   id SERIAL PRIMARY KEY,
   "number_seq" INTEGER,
@@ -1242,12 +1263,13 @@ CREATE TABLE learning_platform_fee_invoice_payments (
 
 CREATE TABLE learning_platform_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'student_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed', 'invoice-sent', 'invoice-rung-1', 'invoice-rung-2', 'invoice-rung-3', 'payment-receipt')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('enrolled', 'withdrawal_received', 'withdrawal_outcome', 'withdrawal_notice', 'course_changes', 'member_welcome', 'member_failed', 'member_ending', 'member_ended', 'member_lapsed', 'member_trial_soon', 'member_price', 'lessons_opened', 'class_changed', 'recording_up', 'graded', 'answered', 'announcement', 'certificate', 'certificate_revoked', 'report_card', 'absence', 'guardian_invite', 'student_invite', 'approval_asked', 'seat_invite', 'waiting_place', 'application_received', 'application_decided', 'post_hidden', 'class_tomorrow', 'saved_class_opens', 'work_due', 'peer_feedback', 'guardian_week', 'questions_waiting', 'to_grade', 'post_reported', 'course_reviewed', 'invoice-sent', 'invoice-rung-1', 'invoice-rung-2', 'invoice-rung-3', 'payment-receipt')),
   "person_id" INTEGER REFERENCES learning_platform_people (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
   "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
   "withdrawal_id" INTEGER REFERENCES learning_platform_withdrawals (id),
+  "notice_id" INTEGER REFERENCES learning_platform_withdrawal_notices (id),
   "membership_id" INTEGER REFERENCES learning_platform_memberships (id),
   "release_id" INTEGER REFERENCES learning_platform_class_releases (id),
   "change_id" INTEGER REFERENCES learning_platform_timetable_changes (id),
@@ -1543,6 +1565,7 @@ CREATE INDEX idx_money_events_payment_id ON learning_platform_money_events ("pay
 CREATE INDEX idx_money_events_member_month_id ON learning_platform_money_events ("member_month_id");
 CREATE INDEX idx_withdrawals_purchase_id ON learning_platform_withdrawals ("purchase_id");
 CREATE INDEX idx_withdrawals_person_id ON learning_platform_withdrawals ("person_id");
+CREATE INDEX idx_withdrawal_notices_order_id ON learning_platform_withdrawal_notices ("order_id");
 CREATE INDEX idx_fee_invoices_from_quote_id ON learning_platform_fee_invoices ("from_quote_id");
 CREATE INDEX idx_fee_invoices_buyer_id ON learning_platform_fee_invoices ("buyer_id");
 CREATE INDEX idx_fee_invoices_student_id ON learning_platform_fee_invoices ("student_id");
@@ -1556,6 +1579,7 @@ CREATE INDEX idx_outbox_course_id ON learning_platform_outbox ("course_id");
 CREATE INDEX idx_outbox_purchase_id ON learning_platform_outbox ("purchase_id");
 CREATE INDEX idx_outbox_enrolment_id ON learning_platform_outbox ("enrolment_id");
 CREATE INDEX idx_outbox_withdrawal_id ON learning_platform_outbox ("withdrawal_id");
+CREATE INDEX idx_outbox_notice_id ON learning_platform_outbox ("notice_id");
 CREATE INDEX idx_outbox_membership_id ON learning_platform_outbox ("membership_id");
 CREATE INDEX idx_outbox_release_id ON learning_platform_outbox ("release_id");
 CREATE INDEX idx_outbox_change_id ON learning_platform_outbox ("change_id");

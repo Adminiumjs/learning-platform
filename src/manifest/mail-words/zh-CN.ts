@@ -7,6 +7,7 @@ export const ZH_CN: MailWords = {
   whyInvited: "您收到此邮件，是因为 {SCHOOL} 邀请您成为监护人。",
   whySeat: "您收到此邮件，是因为您的公司为您提供了一个席位。",
   whyStaff: "你收到这封邮件的原因：你在 {SCHOOL} 任教。",
+  whyNotice: "您收到此邮件，是因为有人在 {SCHOOL} 的撤回页面上填写了此地址。",
   enrolled: {
     subject: "报名成功：{COURSE}",
     preview: "您在 {COURSE} 的名额已生效。",
@@ -35,6 +36,16 @@ export const ZH_CN: MailWords = {
     refunded: "我们已于 {DAY} 退款 {REFUND}。",
     refused: "我们无法将您的撤回作为退款处理。如果您认为有误，请回复此邮件。",
     startedNote: "您申请了提前开始，因此需支付已上课程的费用。",
+  },
+  withdrawal_notice: {
+    subject: "我们已收到您的撤回申请 {NO}",
+    preview: "收到时间：{WHEN}。这是您的回执。",
+    heading: "我们已收到您的撤回申请",
+    body: "这是您的回执。它按填写原样重复发给 {SCHOOL} 的内容。",
+    name: "姓名",
+    contract: "课程或会员",
+    received: "收到时间",
+    after: "{SCHOOL} 会核对并回复您。如果不是您本人提交，请回复此邮件。",
   },
   course_changes: {
     subject: "{COURSE} 即将变更",

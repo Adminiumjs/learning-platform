@@ -1,8 +1,8 @@
 import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { describe, expect, it } from "vitest";
 
-import { SignInError, WaitingDoor } from "./port.ts";
-import { listAll, problemOf, publicSource } from "./publicSource.ts";
+import { SignInError, TooMany, WaitingDoor } from "./port.ts";
+import { listAll, planNamed, problemOf, publicSource } from "./publicSource.ts";
 
 /** A client that answers what S6 asks, and nothing else. */
 function fakeClient(over: Partial<PublicClient> = {}): PublicClient {
@@ -387,5 +387,35 @@ describe("the public source's work (slice 5)", () => {
     }) as PublicClient["create"];
     await publicSource(fakeClient({ create })).askExtension("3", "2026-10-17T22:59:00.000Z");
     expect(made).toEqual([["extensions", { assignment_id: "3", until: "2026-10-17T22:59:00.000Z" }]]);
+  });
+});
+
+describe("leaving with no sign-in", () => {
+  const form = { name: "Nora Kay", contract: "Teen B1", email: "nora@example.com" };
+  it("a withdrawal is one row, as typed, with the key of its press; Adminium numbers and stamps it", async () => {
+    const sent: unknown[] = [];
+    const create = (async (...args: unknown[]) => (sent.push(args), { number: "WD-1001", received_at: "2026-12-24T10:00:00.000Z" })) as unknown as PublicClient["create"];
+    const port = publicSource(fakeClient({ create, signedInAs: async () => null }));
+    expect(await port.withdrawNotice(form, "de-DE", "k")).toEqual({ ...form, number: "WD-1001", receivedAt: "2026-12-24T10:00:00.000Z" });
+    expect(sent).toEqual([["withdrawal_notices", { name: "Nora Kay", order_ref: "Teen B1", scope: "all", email: "nora@example.com", language: "de-DE", client_key: "k" }]]);
+  });
+  it("too many is said as that; anything else stays what it was", async () => {
+    const failing = (e: unknown) => publicSource(fakeClient({ create: (async () => Promise.reject(e)) as unknown as PublicClient["create"] })).withdrawNotice(form, "en-US", "k");
+    await expect(failing(new PublicApiError("PUBLIC_LIMIT_REACHED", 409, "x"))).rejects.toBeInstanceOf(TooMany);
+    await expect(failing(new PublicApiError("PUBLIC_RATE_LIMITED", 429, "x"))).rejects.toBeInstanceOf(TooMany);
+    await expect(failing(new PublicApiError("PUBLIC_NETWORK_UNAVAILABLE", 0, "x"))).rejects.toBeInstanceOf(PublicApiError);
+  });
+  it("a cancellation names the plan by its key when the words are its name, and as typed when they are not", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const memberships = { cancelForm: async (v: Record<string, unknown>) => (sent.push(v), { sentTo: "n…@example.com", receivedAt: "2026-12-24T10:00:00.000Z", kind: "ordinary", endsOn: null, plan: null }) } as unknown as PublicClient["memberships"];
+    const list = (async () => ({ data: [{ id: 3, name: "Library" }, { id: 4, name: "Pick 3" }] })) as unknown as PublicClient["list"];
+    const port = publicSource(fakeClient({ memberships, list }));
+    const ask = { kind: "ordinary" as const, reason: null, name: "Nora Kay", email: "nora@example.com", contract: " library ", endsOn: null };
+    expect(await port.cancelByForm(ask, "fr-FR")).toEqual({ ...ask, sentTo: "n…@example.com", receivedAt: "2026-12-24T10:00:00.000Z" });
+    await port.cancelByForm({ ...ask, contract: "the monthly one", endsOn: "2027-01-31" }, "fr-FR");
+    await port.cancelByForm({ ...ask, contract: "" }, "fr-FR");
+    const base = { kind: "ordinary", name: "Nora Kay", email: "nora@example.com", locale: "fr-FR" };
+    expect(sent).toEqual([{ ...base, plan: "3" }, { ...base, plan: "the monthly one", endsOn: "2027-01-31" }, base]);
+    expect(planNamed("Library", [{ id: 1, name: "Library" }, { id: 2, name: "library" }])).toBeNull();
   });
 });

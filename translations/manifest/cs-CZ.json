@@ -155,6 +155,7 @@
   "Course in a programme": "Kurz v programu",
   "Course in an offer": "Kurz v nabídce",
   "Course month": "Měsíc kurzu",
+  "Course or membership, as typed": "Kurz nebo členství, jak bylo napsáno",
   "Course paid in parts": "Kurz placený po částech",
   "Course reviewed": "Kurz posouzen",
   "Course reviews": "Recenze kurzů",
@@ -319,6 +320,7 @@
   "Kept": "Uchováno",
   "Kept on withdrawal": "Ponecháno při odstoupení",
   "Kind": "Typ",
+  "Kind of the course paid in parts": "Druh kurzu placeného na části",
   "Language": "Jazyk",
   "Lapsed": "Propadlé",
   "Last seen": "Naposledy aktivní",
@@ -726,6 +728,7 @@
   "The school": "Škola",
   "The student": "Student",
   "The student or guardian": "Student nebo zákonný zástupce",
+  "The whole contract": "Celá smlouva",
   "Their review may be shown": "Jejich recenze smí být zobrazena",
   "Through their own link": "Přes vlastní odkaz",
   "Thursday": "Čtvrtek",
@@ -789,7 +792,9 @@
   "Withdrawal": "Odstoupení od smlouvy",
   "Withdrawal outcome": "Výsledek odstoupení od smlouvy",
   "Withdrawal received": "Odstoupení od smlouvy přijato",
+  "Withdrawal sent by form": "Odstoupení poslané formulářem",
   "Withdrawals": "Odstoupení od smlouvy",
+  "Withdrawals sent by form": "Odstoupení poslaná formulářem",
   "Withdrawn": "Odstoupeno",
   "Withdrawn by": "Odstoupil(a)",
   "Words sent": "Odeslaný text",
@@ -806,6 +811,5 @@
   "Year moves": "Přesuny mezi ročníky",
   "Yearly": "Ročně",
   "Years": "Ročníky",
-  "Years, classes and an office": "Ročníky, třídy a kancelář",
-  "Kind of the course paid in parts": "Druh kurzu placeného na části"
+  "Years, classes and an office": "Ročníky, třídy a kancelář"
 }

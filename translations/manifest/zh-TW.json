@@ -155,6 +155,7 @@
   "Course in a programme": "學程中的課程",
   "Course in an offer": "優惠中的課程",
   "Course month": "課程月份",
+  "Course or membership, as typed": "課程或會員方案（依填寫原樣）",
   "Course paid in parts": "分期付款的課程",
   "Course reviewed": "課程已審核",
   "Course reviews": "課程評價",
@@ -319,6 +320,7 @@
   "Kept": "已保留",
   "Kept on withdrawal": "解約時保留",
   "Kind": "種類",
+  "Kind of the course paid in parts": "分期付款課程的類型",
   "Language": "語言",
   "Lapsed": "已失效",
   "Last seen": "最後上線",
@@ -726,6 +728,7 @@
   "The school": "學校",
   "The student": "學生",
   "The student or guardian": "學生或監護人",
+  "The whole contract": "整份合約",
   "Their review may be shown": "其評價可公開顯示",
   "Through their own link": "透過自己的連結",
   "Thursday": "星期四",
@@ -789,7 +792,9 @@
   "Withdrawal": "解約",
   "Withdrawal outcome": "解約結果",
   "Withdrawal received": "已收到解約申請",
+  "Withdrawal sent by form": "以表單送出的解約",
   "Withdrawals": "解約",
+  "Withdrawals sent by form": "以表單送出的解約申請",
   "Withdrawn": "已解約",
   "Withdrawn by": "解約者",
   "Words sent": "寄出的文字",
@@ -806,6 +811,5 @@
   "Year moves": "升年級",
   "Yearly": "每年",
   "Years": "年級",
-  "Years, classes and an office": "年級、班級與辦公室",
-  "Kind of the course paid in parts": "分期付款課程的類型"
+  "Years, classes and an office": "年級、班級與辦公室"
 }

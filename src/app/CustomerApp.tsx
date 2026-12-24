@@ -35,6 +35,8 @@ import { CheckRoute, GradesRoute, ReportRoute } from "./ResultsRoutes.tsx";
 import { GuardianRoute, InviteRoute } from "./GuardianRoutes.tsx";
 import { AccountRoute, MoneyRoute, ReferralsRoute, TeamRoute, moneyTabOf } from "./AccountRoutes.tsx";
 import { Help } from "../screens/customer/shared/Help.tsx";
+import { Cancel } from "../screens/customer/leave/Cancel.tsx";
+import { Withdraw } from "../screens/customer/leave/Withdraw.tsx";
 import { LegalEmpty, LegalLinks, LegalPage, ReferralConsent } from "../screens/customer/shared/Legal.tsx";
 import { LEGAL_KINDS, type LegalKind } from "../data/port.ts";
 import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "./WorkRoutes.tsx";
@@ -74,6 +76,8 @@ const ACTIVE: Record<CustomerView, string | null> = {
   invite: null,
   legal: null,
   help: null,
+  withdraw: null,
+  cancel: null,
 };
 
 
@@ -144,12 +148,21 @@ export function CustomerApp() {
         // a preview: a connected build cannot tell the owner from a customer until LA31.
         if (shelf.texts[kind] === undefined) return port.source === "sample" ? <LegalEmpty kind={kind} studio={null} /> : <NotFound onCourses={() => go("home")} />;
         if (!legalKinds.includes(kind)) return <NotFound onCourses={() => go("home")} />;
-        // The online way to withdraw (S20m), once signed in; a visitor signs in first.
-        const withdrawOn = partOffered("money", "withdraw", port.source);
-        return <LegalPage kind={kind} shelf={shelf} onWithdraw={withdrawOn ? () => (me === null ? signInThen("money", "withdraw") : go("money", "withdraw")) : undefined} />;
+        // Withdrawing and cancelling online, both with no sign-in; somebody signed in withdraws in their account (S20m).
+        const inAccount = me !== null && partOffered("money", "withdraw", port.source);
+        return <LegalPage kind={kind} shelf={shelf} onWithdraw={() => (inAccount ? go("money", "withdraw") : go("withdraw"))} onCancel={() => go("cancel")} />;
       }
       case "help":
         return <Help />;
+      // Before the catalogue is read, and whoever is asking: nothing stands between the link and the form.
+      case "withdraw":
+        return <Withdraw key={me?.id ?? ""} port={port} school={school} me={me} onCancel={() => go("cancel")} />;
+      case "cancel": {
+        const plans = (catalogue?.plans ?? []).filter((p) => p.partsOf == null);
+        const running = (mine?.memberships ?? []).filter((m) => !m.over);
+        const held = running.length === 1 ? (catalogue?.plans.find((p) => p.id === running[0]!.planId)?.name ?? "") : "";
+        return <Cancel key={me?.id ?? ""} port={port} school={school} me={me} held={held} example={plans[0]?.name ?? null} />;
+      }
       case "signin":
         return (
           <SignIn

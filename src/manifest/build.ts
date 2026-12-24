@@ -29,7 +29,7 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 /** This release. The reworked app began at 0.2.0 (D1, start clean: 0.1.0 was never released, so nothing migrates). */
-export const VERSION = "0.2.4";
+export const VERSION = "0.2.5";
 
 /**
  * The Adminium release that first reads everything below. Raised to the rc

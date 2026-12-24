@@ -7,6 +7,7 @@ export const CS_CZ: MailWords = {
   whyInvited: "Proč jste dostali tento e-mail: {SCHOOL} vás pozvala jako zákonného zástupce.",
   whySeat: "Proč jste dostali tento e-mail: vaše firma vám přidělila místo.",
   whyStaff: "Proč vám tento e-mail přišel: učíte v {SCHOOL}.",
+  whyNotice: "Proč jste dostali tento e-mail: tuto adresu někdo zadal na stránce pro odstoupení od smlouvy školy {SCHOOL}.",
   enrolled: {
     subject: "Jste zapsáni: {COURSE}",
     preview: "Vaše místo v kurzu {COURSE} začalo.",
@@ -35,6 +36,16 @@ export const CS_CZ: MailWords = {
     refunded: "Částku {REFUND} jsme vrátili {DAY}.",
     refused: "Vaše odstoupení od smlouvy jsme nemohli vyřídit vrácením peněz. Pokud si myslíte, že jde o chybu, odpovězte na tento e-mail.",
     startedNote: "Požádali jste o dřívější začátek, proto platíte za odučené hodiny.",
+  },
+  withdrawal_notice: {
+    subject: "Přijali jsme vaše odstoupení od smlouvy {NO}",
+    preview: "Přijato {WHEN}. Toto je vaše potvrzení o přijetí.",
+    heading: "Přijali jsme vaše odstoupení od smlouvy",
+    body: "Toto je vaše potvrzení o přijetí. Opakuje, co bylo škole {SCHOOL} posláno, tak jak to bylo napsáno.",
+    name: "Jméno",
+    contract: "Kurz nebo členství",
+    received: "Přijato",
+    after: "{SCHOOL} ho prověří a odepíše vám. Pokud jste to nebyli vy, odpovězte na tento e-mail.",
   },
   course_changes: {
     subject: "Kurz {COURSE} se mění",

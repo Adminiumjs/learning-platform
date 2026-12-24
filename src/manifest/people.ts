@@ -6,8 +6,12 @@
  * Copies of a person kept on other tables are declared, so finding, exporting
  * and erasing a person reaches them: a seat invitation keeps the address it
  * went to, and the outbox the address each mail went to. Purchases and
- * payments are money the law keeps (`keep`): an erasure leaves them.
+ * payments are money the law keeps (`keep`): an erasure leaves them. A withdrawal
+ * sent by the form carries what was typed and links to nobody: it is found by the
+ * address and the name.
  */
+import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
+
 export const PEOPLE = [
   {
     table: "people",
@@ -19,6 +23,7 @@ export const PEOPLE = [
     copies: [
       { table: "seat_holders", column: "email", holds: "email", via: "person_id" },
       { table: "outbox", column: "to_address", holds: "email", via: "person_id" },
+      ...withdrawalPeopleCopies("withdrawal_notices"),
     ],
   },
 ];

@@ -155,6 +155,7 @@
   "Course in a programme": "دورة ضمن برنامج",
   "Course in an offer": "دورة ضمن عرض",
   "Course month": "شهر الدورة",
+  "Course or membership, as typed": "الدورة أو العضوية كما كُتبت",
   "Course paid in parts": "دورة تُدفع على أقساط",
   "Course reviewed": "تمت مراجعة الدورة",
   "Course reviews": "تقييمات الدورة",
@@ -319,6 +320,7 @@
   "Kept": "محفوظ",
   "Kept on withdrawal": "يُحتفظ به عند العدول",
   "Kind": "النوع",
+  "Kind of the course paid in parts": "نوع الدورة المدفوعة على دفعات",
   "Language": "اللغة",
   "Lapsed": "منتهية",
   "Last seen": "آخر ظهور",
@@ -726,6 +728,7 @@
   "The school": "المدرسة",
   "The student": "الطالب",
   "The student or guardian": "الطالب أو ولي الأمر",
+  "The whole contract": "العقد بالكامل",
   "Their review may be shown": "يجوز عرض تقييمه",
   "Through their own link": "عبر رابطه الخاص",
   "Thursday": "الخميس",
@@ -789,7 +792,9 @@
   "Withdrawal": "العدول",
   "Withdrawal outcome": "نتيجة العدول",
   "Withdrawal received": "تم استلام طلب العدول",
+  "Withdrawal sent by form": "عدول مُرسل عبر النموذج",
   "Withdrawals": "طلبات العدول",
+  "Withdrawals sent by form": "طلبات العدول المُرسلة عبر النموذج",
   "Withdrawn": "تم العدول",
   "Withdrawn by": "عدل عنه",
   "Words sent": "النص المرسل",
@@ -806,6 +811,5 @@
   "Year moves": "الانتقال بين الأعوام",
   "Yearly": "سنويًا",
   "Years": "الأعوام",
-  "Years, classes and an office": "أعوام وصفوف ومكتب مدرسة",
-  "Kind of the course paid in parts": "نوع الدورة المدفوعة على دفعات"
+  "Years, classes and an office": "أعوام وصفوف ومكتب مدرسة"
 }

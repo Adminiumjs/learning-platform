@@ -7,6 +7,7 @@ export const DA_DK: MailWords = {
   whyInvited: "Derfor får du denne e-mail: {SCHOOL} har inviteret dig som værge.",
   whySeat: "Derfor får du denne e-mail: din virksomhed har givet dig en plads.",
   whyStaff: "Derfor får du denne e-mail: du underviser hos {SCHOOL}.",
+  whyNotice: "Derfor får du denne e-mail: adressen blev skrevet på fortrydelsessiden hos {SCHOOL}.",
   enrolled: {
     subject: "Du er med: {COURSE}",
     preview: "Din plads på {COURSE} er begyndt.",
@@ -35,6 +36,16 @@ export const DA_DK: MailWords = {
     refunded: "Vi tilbagebetalte {REFUND} den {DAY}.",
     refused: "Vi kunne ikke behandle din fortrydelse som en tilbagebetaling. Svar på denne e-mail, hvis du mener, det er forkert.",
     startedNote: "Du bad om at starte tidligt, så du betaler for de afholdte sessioner.",
+  },
+  withdrawal_notice: {
+    subject: "Vi har modtaget din fortrydelse {NO}",
+    preview: "Modtaget {WHEN}. Dette er din kvittering.",
+    heading: "Vi har modtaget din fortrydelse",
+    body: "Dette er din kvittering. Den gentager, hvad der blev sendt til {SCHOOL}, som det blev skrevet.",
+    name: "Navn",
+    contract: "Kursus eller medlemskab",
+    received: "Modtaget",
+    after: "{SCHOOL} ser på den og skriver til dig. Hvis det ikke var dig, så svar på denne e-mail.",
   },
   course_changes: {
     subject: "{COURSE} ændres",

@@ -155,6 +155,7 @@
   "Course in a programme": "Course in a programme",
   "Course in an offer": "Course in an offer",
   "Course month": "Course month",
+  "Course or membership, as typed": "Course or membership, as typed",
   "Course paid in parts": "Course paid in parts",
   "Course reviewed": "Course reviewed",
   "Course reviews": "Course reviews",
@@ -319,6 +320,7 @@
   "Kept": "Kept",
   "Kept on withdrawal": "Kept on withdrawal",
   "Kind": "Kind",
+  "Kind of the course paid in parts": "Kind of the course paid in parts",
   "Language": "Language",
   "Lapsed": "Lapsed",
   "Last seen": "Last seen",
@@ -726,6 +728,7 @@
   "The school": "The school",
   "The student": "The student",
   "The student or guardian": "The student or guardian",
+  "The whole contract": "The whole contract",
   "Their review may be shown": "Their review may be shown",
   "Through their own link": "Through their own link",
   "Thursday": "Thursday",
@@ -789,7 +792,9 @@
   "Withdrawal": "Withdrawal",
   "Withdrawal outcome": "Withdrawal outcome",
   "Withdrawal received": "Withdrawal received",
+  "Withdrawal sent by form": "Withdrawal sent by form",
   "Withdrawals": "Withdrawals",
+  "Withdrawals sent by form": "Withdrawals sent by form",
   "Withdrawn": "Withdrawn",
   "Withdrawn by": "Withdrawn by",
   "Words sent": "Words sent",
@@ -806,6 +811,5 @@
   "Year moves": "Year moves",
   "Yearly": "Yearly",
   "Years": "Years",
-  "Years, classes and an office": "Years, classes and an office",
-  "Kind of the course paid in parts": "Kind of the course paid in parts"
+  "Years, classes and an office": "Years, classes and an office"
 }

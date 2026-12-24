@@ -23,6 +23,8 @@
  *     server; no commission on one's own address or card.
  */
 import { at, bool, choice, clientKey, createdAt, date, decimal, fk, id, int, money, opt, stampNow, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Column, type Table } from "../columns.ts";
+import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { EARNINGS } from "../add-ons.ts";
 import { l } from "../labels.ts";
 import { MAIL_KINDS, MAIL_LINKS } from "../mail.ts";
@@ -320,6 +322,21 @@ export const WITHDRAWALS: Table = table(
   { keep: KEPT_FOR_CONTRACT },
 );
 
+/**
+ * A withdrawal sent by the form anybody can open, without signing in (§ 356a BGB): what the person typed, as it was
+ * typed. Adminium's own shape for it (the legal kit), so the number, the moment and the retry key are its rules. Nothing
+ * here says whether the name or the address is known: staff read the notice, find the purchase and link it.
+ */
+export const WITHDRAWAL_NOTICES: Table = {
+  ...(withdrawalsTable({
+    ref: "withdrawal_notices",
+    orders: "purchases",
+    labels: { orderRef: l("Course or membership, as typed"), all: l("The whole contract"), order: l("Purchase") },
+  }) as unknown as Table),
+  label: l("Withdrawal sent by form"),
+  labelPlural: l("Withdrawals sent by form"),
+};
+
 /** An affiliate's click and what came of it (D49). */
 export const REFERRALS: Table = table(
   "referrals",
@@ -377,4 +394,4 @@ export const OUTBOX: Table = table(
   ],
 );
 
-export const MONEY_TABLES: Table[] = [PURCHASES, PAYMENTS, MONEY_EVENTS, WITHDRAWALS, REFERRALS, OUTBOX];
+export const MONEY_TABLES: Table[] = [PURCHASES, PAYMENTS, MONEY_EVENTS, WITHDRAWALS, WITHDRAWAL_NOTICES, REFERRALS, OUTBOX];

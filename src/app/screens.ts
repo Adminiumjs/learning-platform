@@ -46,6 +46,9 @@ export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   // P8: four of the band's pages are Adminium's legal texts; Accessibility is a part (LA14). Help is the app's own words.
   legal: ["Legal notice", "Privacy", "Terms", "Withdrawal"],
   help: [],
+  // For anybody, signed in or not: the withdrawal and the membership's cancellation, linked from every page's foot.
+  withdraw: ["Withdraw, no sign-in"],
+  cancel: ["Cancel a membership, no sign-in"],
   report: ["Report card (print)"],
   check: ["Certificate check (S22)"],
   quiz: ["Quiz rules (S13)", "Start attempt", "Fetch a question", "Save an answer", "Hand in attempt", "Quiz result"],

@@ -9,6 +9,7 @@
  *   {PLAN} a membership plan · {RENEWS} its next renewal · {ENDS} what is paid through · {TRIAL} a trial's end
  *   {MOVES} the day a new price begins · {NEXTPRICE} the new price · {REFUND} a refund · {BY} a refund deadline
  *   {REASON} a reason given · {FROM} who wrote · {PROGRAMME} a programme · {UNTIL} a place held until
+ *   {NO} an invoice's or a withdrawal's number · {NAME}, {CONTRACT} what a withdrawal form said, as it was typed
  *   {BUYER} who gave a seat · {COMPANY} their company · {ROOM} a room · {WAS} what it was
  *
  * Product research, not legal advice: the lawyer reads every member-facing text in German and English (D30).
@@ -19,6 +20,7 @@ export const EN_US = {
   whyInvited: "Why you got this: {SCHOOL} invited you as a guardian.",
   whySeat: "Why you got this: your company gave you a seat.",
   whyStaff: "Why you got this: you teach at {SCHOOL}.",
+  whyNotice: "Why you got this: this address was typed on {SCHOOL}’s withdrawal page.",
   enrolled: {
     subject: "You’re in: {COURSE}",
     preview: "Your place in {COURSE} has begun.",
@@ -47,6 +49,16 @@ export const EN_US = {
     refunded: "We refunded {REFUND} on {DAY}.",
     refused: "We could not take your withdrawal back as a refund. Reply to this e-mail if you think this is wrong.",
     startedNote: "You asked to start early, so you pay for the sessions held.",
+  },
+  withdrawal_notice: {
+    subject: "We received your withdrawal {NO}",
+    preview: "Received {WHEN}. This is your receipt.",
+    heading: "We received your withdrawal",
+    body: "This is your receipt. It repeats what was sent to {SCHOOL}, as it was typed.",
+    name: "Name",
+    contract: "Course or membership",
+    received: "Received",
+    after: "{SCHOOL} checks it and writes back to you. If this was not you, reply to this e-mail.",
   },
   course_changes: {
     subject: "{COURSE} is changing",

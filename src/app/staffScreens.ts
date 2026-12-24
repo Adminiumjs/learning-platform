@@ -24,6 +24,8 @@ export const STAFF_SCREENS_BUILT: Partial<Record<StaffView, ComponentType<Screen
   reportcards: lazy(() => import("../screens/staff/ReportCards.tsx")),
   earnings: lazy(() => import("../screens/staff/Earnings.tsx")),
   fees: lazy(() => import("../screens/staff/Fees.tsx")),
+  // O12: the withdrawals sent by the form that needs no sign-in.
+  notices: lazy(() => import("../screens/staff/Notices.tsx")),
   // T18: the extras' screens.
   gradebook: lazy(() => import("../screens/staff/Gradebook.tsx")),
   certificates: lazy(() => import("../screens/staff/Certificates.tsx")),

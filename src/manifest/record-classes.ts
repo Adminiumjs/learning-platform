@@ -66,4 +66,6 @@ export const RECORD_CLASSES = [
     { n: 10, unit: "years", from: "created_at" },
     { law: "tax" },
   ),
+  // Sent without signing in, so tied to no person: kept as long as the purchases they are about.
+  nobodys("withdrawal-notices", "Withdrawals sent by form", ["withdrawal_notices"], { n: 10, unit: "years", from: "received_at" }),
 ];

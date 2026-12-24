@@ -145,6 +145,36 @@ export class WithdrawRefused extends Error {
   }
 }
 
+/** A withdrawal by anybody, with no sign-in: what they typed. */
+export interface WithdrawForm {
+  name: string;
+  /** The course or membership, in their own words. */
+  contract: string;
+  email: string;
+}
+export interface NoticeReceipt extends WithdrawForm {
+  number: string | null;
+  receivedAt: string;
+}
+/** A membership's cancellation by anybody, with no sign-in (§ 312k BGB). */
+export interface CancelForm {
+  kind: "ordinary" | "extraordinary";
+  reason: string | null;
+  name: string;
+  email: string;
+  /** Which membership, in their own words; "" for the one they have. */
+  contract: string;
+  /** The wished end (`YYYY-MM-DD`), or null for the earliest possible. */
+  endsOn: string | null;
+}
+export interface CancelReceipt extends CancelForm {
+  receivedAt: string;
+  /** The address the confirmation went to, half hidden. */
+  sentTo: string;
+}
+/** Sent too often from one address or one place: nothing was kept. */
+export class TooMany extends Error {}
+
 export class SignInError extends Error {
   readonly problem: SignInProblem;
   /** For `elsewhere`: the customer surface's address where the same link opens. */
@@ -286,6 +316,16 @@ export interface LearnerPort {
    * course and starts the refund. A refusal (past the days, no right, withdrawn already) is `WithdrawRefused`.
    */
   withdraw(purchaseId: string, name?: string, language?: string): Promise<WithdrawalView>;
+  /**
+   * A withdrawal by anybody, signed in or not (§ 356a BGB): kept for the office as typed, the receipt goes by e-mail.
+   * `key`: the same press sent twice is one. Sent too often: `TooMany`.
+   */
+  withdrawNotice(notice: WithdrawForm, language: string, key: string): Promise<NoticeReceipt>;
+  /**
+   * A membership's cancellation by anybody, signed in or not (§ 312k BGB, Adminium's own form): the same answer for every
+   * address; the one membership it matches ends at its earliest, and anything else is looked at. Too often: `TooMany`.
+   */
+  cancelByForm(form: CancelForm, language: string): Promise<CancelReceipt>;
   /** S20m Invoices addressed to the learner, with their credit notes: the Fees part's, read by the person's own row. */
   invoices(): Promise<MyInvoice[]>;
   /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */

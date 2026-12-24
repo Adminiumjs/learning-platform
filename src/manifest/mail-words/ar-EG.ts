@@ -7,6 +7,7 @@ export const AR_EG: MailWords = {
   whyInvited: "سبب تلقيك هذه الرسالة: دعتك {SCHOOL} بصفتك ولي أمر.",
   whySeat: "سبب تلقيك هذه الرسالة: منحتك شركتك مقعدًا.",
   whyStaff: "سبب وصول هذه الرسالة: أنت تُدرّس في {SCHOOL}.",
+  whyNotice: "سبب تلقيك هذه الرسالة: كُتب هذا العنوان في صفحة العدول الخاصة بـ {SCHOOL}.",
   enrolled: {
     subject: "تم تسجيلك: {COURSE}",
     preview: "بدأ مكانك في {COURSE}.",
@@ -35,6 +36,16 @@ export const AR_EG: MailWords = {
     refunded: "رددنا {REFUND} في {DAY}.",
     refused: "لم نتمكن من ردّ المبلغ بناءً على طلب العدول الخاص بك. ردّ على هذه الرسالة إذا كنت تعتقد أن هذا خطأ.",
     startedNote: "طلبت البدء مبكرًا، لذا تدفع مقابل الجلسات التي عُقدت.",
+  },
+  withdrawal_notice: {
+    subject: "استلمنا طلب العدول الخاص بك {NO}",
+    preview: "استُلم في {WHEN}. هذا إيصالك.",
+    heading: "استلمنا طلب العدول الخاص بك",
+    body: "هذا إيصالك. يكرر ما أُرسل إلى {SCHOOL} كما كُتب.",
+    name: "الاسم",
+    contract: "الدورة أو العضوية",
+    received: "تاريخ الاستلام",
+    after: "تراجعه {SCHOOL} وترد عليك. إذا لم تكن أنت المرسل، فردّ على هذه الرسالة.",
   },
   course_changes: {
     subject: "تتغيّر {COURSE}",

@@ -190,6 +190,8 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   let cancelled = false;
   let nextPlanId: string | null = null;
   const withdrawnNow: WithdrawalView[] = [];
+  /** The withdrawals sent by the form in this visit, by the key of their press. */
+  const noticesNow: string[] = [];
   const invitedNow: TeamView["invites"] = [];
   const removedNow = new Set<string>();
   const isMinor = (who: unknown) => (rows["people"] ?? []).find((p) => p["id"] === who)?.["minor"] === true;
@@ -547,6 +549,13 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       withdrawnNow.unshift(w);
       return w;
     },
+    // The sample sends nothing: it answers as a school would, a number and the moment, and takes the same press once.
+    withdrawNotice: async (notice, _language, key) => {
+      const at = noticesNow.indexOf(key);
+      if (at < 0) noticesNow.push(key);
+      return { ...notice, number: `WD-${String(1001 + (at < 0 ? noticesNow.length - 1 : at))}`, receivedAt: new Date(moment()).toISOString() };
+    },
+    cancelByForm: async (form) => ({ ...form, receivedAt: new Date(moment()).toISOString(), sentTo: form.email.replace(/^(.).*(@.*)$/, "$1…$2") }),
     invoices: async (): Promise<MyInvoice[]> => {
       // A guardian pays their students' invoices (G1 Invoices), so theirs are their students'.
       const names = new Set([str(people.find((x) => x["id"] === signedIn())?.["name"]), ...myWards().map((p) => str(p["name"]))]);

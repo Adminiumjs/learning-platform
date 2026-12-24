@@ -23,6 +23,8 @@
  * (`auth.require2fa`), not a per-role one. Until the engine has one by role (LA23),
  * the set-up (O11) turns the install-wide one on.
  */
+import { WITHDRAWAL_STAFF_WRITABLE } from "@adminiumjs/legal-kit/manifest";
+
 import { CLASS_ROWS, COURSE_ROWS, PERSON_ROWS, REPORT_ROWS, TALK_ROWS } from "./belongs.ts";
 import { PAGE_REFS } from "./pages.ts";
 import { TABLES } from "./tables.ts";
@@ -174,6 +176,13 @@ const MEMBER_TABLES = ["memberships", "membership_periods"];
 /** Written by Adminium alone (LA21): no role creates, changes or deletes a dated money event. */
 const ENGINE_ONLY = ["money_events"];
 export const MEMBER_LIMITS = { memberships: { writable: ["staff_note"] } };
+/**
+ * A withdrawal sent by the form is the sender's word: the office, finance and the head read it with its address, link the
+ * purchase it means, note what was done and tick it off. Nobody writes one, changes what was typed, or deletes one.
+ */
+const NOTICES = "withdrawal_notices";
+const NOTICE_WORK = [...grant(NOTICES, "update"), pii(NOTICES)];
+const NOTICE_LIMITS = { [NOTICES]: { writable: [...WITHDRAWAL_STAFF_WRITABLE] } };
 /**
  * The source door (LA1, D43): only a role holding it creates a row a course's gate reads (an enrolment, a class place,
  * a seat, an accepted application) or moves a column the gate reads. The office and the head enrol; teachers,
@@ -350,11 +359,12 @@ const WRITTEN_ROLES = [
       ...grant("people", "import"),
       ...grant("enrolments", "import"),
       ...MEMBER_WORK,
+      ...NOTICE_WORK,
       ...CONTACT_PII.map(pii),
-      ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox", "memberships"),
+      ...pages("people", "enrolments", "applications", "guardians", "terms", "timetable", "absences", "report-cards", "seats", "waiting-list", "classes", "sessions", "programmes", "payments", "outbox", "memberships", "withdrawal-notices"),
     ],
     tables: earningsRead(["payees", "rules"]),
-    limits: MEMBER_LIMITS,
+    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS },
   },
   {
     key: "finance",
@@ -381,10 +391,11 @@ const WRITTEN_ROLES = [
       // The month's close (O6, LA56): a member month is closed, its course months given their slices, nothing else.
       ...grant("member_months", "update"),
       ...grant("course_months", "update"),
-      ...pages("purchases", "payments", "withdrawals", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
+      ...NOTICE_WORK,
+      ...pages("purchases", "payments", "withdrawals", "withdrawal-notices", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
     tables: earningsRead(EARNINGS_TABLES),
-    limits: { ...MEMBER_LIMITS, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
+    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
   },
   {
     key: "head",
@@ -393,9 +404,10 @@ const WRITTEN_ROLES = [
     permissions: [
       "app:@:staff",
       ...EVERY_TABLE.map(read),
-      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff" && !MEMBER_TABLES.includes(t) && !ENGINE_ONLY.includes(t))),
+      ...writes(EVERY_TABLE.filter((t) => t !== "settings" && t !== "staff" && !MEMBER_TABLES.includes(t) && !ENGINE_ONLY.includes(t) && t !== NOTICES)),
       HOLDS_ENROL,
       ...MEMBER_WORK,
+      ...NOTICE_WORK,
       ...CONTACT_PII.map(pii),
       pii("staff"),
       "payments:@:refund",
@@ -403,7 +415,7 @@ const WRITTEN_ROLES = [
       FORMS_PAGE,
     ],
     tables: earningsRead(EARNINGS_TABLES),
-    limits: MEMBER_LIMITS,
+    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS },
   },
 ];
 

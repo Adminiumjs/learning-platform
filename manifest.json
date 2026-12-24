@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "learning-platform",
   "name": "Learning Platform",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -19290,6 +19290,423 @@
         }
       },
       {
+        "ref": "withdrawal_notices",
+        "keep": {
+          "law": "contract"
+        },
+        "label": {
+          "en-US": "Withdrawal sent by form",
+          "de-DE": "Widerruf per Formular",
+          "fr-FR": "Rétractation envoyée par formulaire",
+          "da-DK": "Fortrydelse sendt med formular",
+          "cs-CZ": "Odstoupení poslané formulářem",
+          "ar-EG": "عدول مُرسل عبر النموذج",
+          "zh-CN": "通过表单提交的撤回",
+          "zh-TW": "以表單送出的解約"
+        },
+        "labelPlural": {
+          "en-US": "Withdrawals sent by form",
+          "de-DE": "Widerrufe per Formular",
+          "fr-FR": "Rétractations envoyées par formulaire",
+          "da-DK": "Fortrydelser sendt med formular",
+          "cs-CZ": "Odstoupení poslaná formulářem",
+          "ar-EG": "طلبات العدول المُرسلة عبر النموذج",
+          "zh-CN": "通过表单提交的撤回申请",
+          "zh-TW": "以表單送出的解約申請"
+        },
+        "keyField": "number",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Number (running)",
+              "de-DE": "Nummer (fortlaufend)",
+              "fr-FR": "Numéro (séquence)",
+              "da-DK": "Nummer (løbende)",
+              "cs-CZ": "Číslo (pořadové)",
+              "ar-EG": "الرقم (تسلسلي)",
+              "zh-CN": "编号（流水）",
+              "zh-TW": "編號（流水）"
+            },
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "start": 1001
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 16,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Reference",
+              "de-DE": "Referenz",
+              "fr-FR": "Référence",
+              "da-DK": "Reference",
+              "cs-CZ": "Číslo",
+              "ar-EG": "المرجع",
+              "zh-CN": "编号",
+              "zh-TW": "編號"
+            },
+            "rules": {
+              "format": {
+                "from": "number_seq",
+                "prefix": "WD-"
+              }
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "semantic": "name",
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            }
+          },
+          {
+            "ref": "order_ref",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Course or membership, as typed",
+              "de-DE": "Kurs oder Mitgliedschaft, wie eingegeben",
+              "fr-FR": "Cours ou abonnement, tel que saisi",
+              "da-DK": "Kursus eller medlemskab, som skrevet",
+              "cs-CZ": "Kurz nebo členství, jak bylo napsáno",
+              "ar-EG": "الدورة أو العضوية كما كُتبت",
+              "zh-CN": "课程或会员（按填写原样）",
+              "zh-TW": "課程或會員方案（依填寫原樣）"
+            },
+            "rules": {
+              "personal": false,
+              "plainText": {
+                "digits": 8,
+                "max": 40
+              }
+            }
+          },
+          {
+            "ref": "scope",
+            "type": "enum",
+            "enum": [
+              "all",
+              "some"
+            ],
+            "default": "all",
+            "label": {
+              "en-US": "What is cancelled",
+              "de-DE": "Was widerrufen wird",
+              "fr-FR": "Ce qui est rétracté",
+              "da-DK": "Hvad der fortrydes",
+              "cs-CZ": "Od čeho se odstupuje",
+              "ar-EG": "ما يُنسحب منه",
+              "zh-CN": "撤销内容",
+              "zh-TW": "撤銷內容"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "all": {
+                    "en-US": "The whole contract",
+                    "de-DE": "Der ganze Vertrag",
+                    "fr-FR": "Tout le contrat",
+                    "da-DK": "Hele aftalen",
+                    "cs-CZ": "Celá smlouva",
+                    "ar-EG": "العقد بالكامل",
+                    "zh-CN": "整份合同",
+                    "zh-TW": "整份合約"
+                  },
+                  "some": {
+                    "en-US": "Some items",
+                    "de-DE": "Einige Artikel",
+                    "fr-FR": "Certains articles",
+                    "da-DK": "Nogle varer",
+                    "cs-CZ": "Některé položky",
+                    "ar-EG": "بعض السلع",
+                    "zh-CN": "部分商品",
+                    "zh-TW": "部分商品"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "which",
+            "type": "text",
+            "maxLength": 200,
+            "nullable": true,
+            "label": {
+              "en-US": "Which items, as typed",
+              "de-DE": "Welche Artikel, wie eingegeben",
+              "fr-FR": "Quels articles, tel que saisi",
+              "da-DK": "Hvilke varer, som skrevet",
+              "cs-CZ": "Které položky, jak bylo napsáno",
+              "ar-EG": "أي السلع كما كُتب",
+              "zh-CN": "哪些商品（按填写原样）",
+              "zh-TW": "哪些商品（依填寫原樣）"
+            },
+            "rules": {
+              "personal": false,
+              "plainText": {
+                "digits": 6,
+                "max": 200
+              }
+            }
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "semantic": "email",
+            "label": {
+              "en-US": "E-mail for the receipt",
+              "de-DE": "E-Mail für die Bestätigung",
+              "fr-FR": "E-mail pour l’accusé de réception",
+              "da-DK": "E-mail til kvitteringen",
+              "cs-CZ": "E-mail pro potvrzení",
+              "ar-EG": "البريد الإلكتروني للإيصال",
+              "zh-CN": "接收回执的邮箱",
+              "zh-TW": "接收回執的電子郵件"
+            },
+            "rules": {
+              "normalize": "email",
+              "validation": {
+                "format": "email"
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "nullable": true,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "rules": {
+              "options": {
+                "values": [
+                  {
+                    "value": "en-US",
+                    "label": "English"
+                  },
+                  {
+                    "value": "de-DE",
+                    "label": "Deutsch"
+                  },
+                  {
+                    "value": "fr-FR",
+                    "label": "Français"
+                  },
+                  {
+                    "value": "da-DK",
+                    "label": "Dansk"
+                  },
+                  {
+                    "value": "cs-CZ",
+                    "label": "Čeština"
+                  },
+                  {
+                    "value": "ar-EG",
+                    "label": "العربية"
+                  },
+                  {
+                    "value": "zh-CN",
+                    "label": "简体中文"
+                  },
+                  {
+                    "value": "zh-TW",
+                    "label": "繁體中文"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "surface",
+            "type": "text",
+            "maxLength": 40,
+            "nullable": true,
+            "label": {
+              "en-US": "Surface",
+              "de-DE": "Oberfläche",
+              "fr-FR": "Surface",
+              "da-DK": "Overflade",
+              "cs-CZ": "Rozhraní",
+              "ar-EG": "الواجهة",
+              "zh-CN": "页面",
+              "zh-TW": "頁面"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Retry key",
+              "de-DE": "Wiederholungsschlüssel",
+              "fr-FR": "Clé de nouvel essai",
+              "da-DK": "Genforsøgsnøgle",
+              "cs-CZ": "Klíč opakování",
+              "ar-EG": "مفتاح إعادة المحاولة",
+              "zh-CN": "重试密钥",
+              "zh-TW": "重試金鑰"
+            }
+          },
+          {
+            "ref": "received_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "label": {
+              "en-US": "Received at",
+              "de-DE": "Eingegangen am",
+              "fr-FR": "Reçue le",
+              "da-DK": "Modtaget den",
+              "cs-CZ": "Přijato dne",
+              "ar-EG": "تاريخ الاستلام",
+              "zh-CN": "收到时间",
+              "zh-TW": "收到時間"
+            },
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "order_id",
+            "type": "fk",
+            "references": "purchases",
+            "nullable": true,
+            "label": {
+              "en-US": "Purchase",
+              "de-DE": "Kauf",
+              "fr-FR": "Achat",
+              "da-DK": "Køb",
+              "cs-CZ": "Nákup",
+              "ar-EG": "عملية الشراء",
+              "zh-CN": "购买",
+              "zh-TW": "購買"
+            }
+          },
+          {
+            "ref": "checked",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Checked",
+              "de-DE": "Geprüft",
+              "fr-FR": "Vérifiée",
+              "da-DK": "Tjekket",
+              "cs-CZ": "Zkontrolováno",
+              "ar-EG": "تمت المراجعة",
+              "zh-CN": "已核对",
+              "zh-TW": "已核對"
+            }
+          },
+          {
+            "ref": "checked_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "label": {
+              "en-US": "Checked at",
+              "de-DE": "Geprüft am",
+              "fr-FR": "Vérifiée le",
+              "da-DK": "Tjekket den",
+              "cs-CZ": "Zkontrolováno dne",
+              "ar-EG": "تاريخ المراجعة",
+              "zh-CN": "核对时间",
+              "zh-TW": "核對時間"
+            },
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "checked",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "checked_by",
+            "type": "text",
+            "maxLength": 80,
+            "nullable": true,
+            "label": {
+              "en-US": "Checked by",
+              "de-DE": "Geprüft von",
+              "fr-FR": "Vérifiée par",
+              "da-DK": "Tjekket af",
+              "cs-CZ": "Zkontroloval(a)",
+              "ar-EG": "راجعه",
+              "zh-CN": "核对人",
+              "zh-TW": "核對人"
+            },
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "checked",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "staff_note",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true,
+            "label": {
+              "en-US": "Internal note",
+              "de-DE": "Interne Notiz",
+              "fr-FR": "Note interne",
+              "da-DK": "Intern note",
+              "cs-CZ": "Interní poznámka",
+              "ar-EG": "ملاحظة داخلية",
+              "zh-CN": "内部备注",
+              "zh-TW": "內部備註"
+            }
+          }
+        ]
+      },
+      {
         "ref": "referrals",
         "label": {
           "en-US": "Referral",
@@ -19559,6 +19976,7 @@
               "enrolled",
               "withdrawal_received",
               "withdrawal_outcome",
+              "withdrawal_notice",
               "course_changes",
               "member_welcome",
               "member_failed",
@@ -19642,6 +20060,16 @@
                     "ar-EG": "نتيجة العدول",
                     "zh-CN": "撤回结果",
                     "zh-TW": "解約結果"
+                  },
+                  "withdrawal_notice": {
+                    "en-US": "Withdrawal sent by form",
+                    "de-DE": "Widerruf per Formular",
+                    "fr-FR": "Rétractation envoyée par formulaire",
+                    "da-DK": "Fortrydelse sendt med formular",
+                    "cs-CZ": "Odstoupení poslané formulářem",
+                    "ar-EG": "عدول مُرسل عبر النموذج",
+                    "zh-CN": "通过表单提交的撤回",
+                    "zh-TW": "以表單送出的解約"
                   },
                   "course_changes": {
                     "en-US": "A course changes",
@@ -20124,6 +20552,22 @@
               "ar-EG": "العدول",
               "zh-CN": "撤回",
               "zh-TW": "解約"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "notice_id",
+            "type": "fk",
+            "references": "withdrawal_notices",
+            "label": {
+              "en-US": "Withdrawal sent by form",
+              "de-DE": "Widerruf per Formular",
+              "fr-FR": "Rétractation envoyée par formulaire",
+              "da-DK": "Fortrydelse sendt med formular",
+              "cs-CZ": "Odstoupení poslané formulářem",
+              "ar-EG": "عدول مُرسل عبر النموذج",
+              "zh-CN": "通过表单提交的撤回",
+              "zh-TW": "以表單送出的解約"
             },
             "nullable": true
           },
@@ -26592,6 +27036,70 @@
       }
     },
     {
+      "ref": "lp-withdrawal-notices",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.lp.withdrawal.notices",
+        "fallback": "Withdrawals sent by form"
+      },
+      "titles": {
+        "de-DE": "Widerrufe per Formular",
+        "fr-FR": "Rétractations envoyées par formulaire",
+        "da-DK": "Fortrydelser sendt med formular",
+        "cs-CZ": "Odstoupení poslaná formulářem",
+        "ar-EG": "طلبات العدول المُرسلة عبر النموذج",
+        "zh-CN": "通过表单提交的撤回申请",
+        "zh-TW": "以表單送出的解約申請"
+      },
+      "nav": {
+        "group": "money",
+        "icon": "file-pen",
+        "order": 4
+      },
+      "bindings": {
+        "rows": "withdrawal_notices"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name"
+                },
+                {
+                  "column": "order_ref"
+                },
+                {
+                  "column": "email",
+                  "control": "email"
+                },
+                {
+                  "column": "received_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "order_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "checked",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "staff_note",
+                  "control": "text",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "ref": "lp-affiliates",
       "template": "page-crud",
       "title": {
@@ -28679,6 +29187,7 @@
         "table:@payments:read",
         "table:@money_events:read",
         "table:@withdrawals:read",
+        "table:@withdrawal_notices:read",
         "table:@referrals:read",
         "table:@outbox:read",
         "table:@membership_plans:read",
@@ -28780,6 +29289,8 @@
         "table:@enrolments:import",
         "memberships:@:manage",
         "table:@memberships:update",
+        "table:@withdrawal_notices:update",
+        "table:@withdrawal_notices:read_pii",
         "table:@people:read_pii",
         "table:@seat_holders:read_pii",
         "table:@outbox:read_pii",
@@ -28798,7 +29309,8 @@
         "page:@lp-programmes:view",
         "page:@lp-payments:view",
         "page:@lp-outbox:view",
-        "page:@lp-memberships:view"
+        "page:@lp-memberships:view",
+        "page:@lp-withdrawal-notices:view"
       ],
       "tables": [
         {
@@ -28819,6 +29331,13 @@
       "limits": {
         "memberships": {
           "writable": [
+            "staff_note"
+          ]
+        },
+        "withdrawal_notices": {
+          "writable": [
+            "order_id",
+            "checked",
             "staff_note"
           ]
         },
@@ -28946,6 +29465,7 @@
         "table:@payments:read",
         "table:@money_events:read",
         "table:@withdrawals:read",
+        "table:@withdrawal_notices:read",
         "table:@referrals:read",
         "table:@outbox:read",
         "table:@membership_plans:read",
@@ -29001,9 +29521,12 @@
         "table:@memberships:update",
         "table:@member_months:update",
         "table:@course_months:update",
+        "table:@withdrawal_notices:update",
+        "table:@withdrawal_notices:read_pii",
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
+        "page:@lp-withdrawal-notices:view",
         "page:@lp-affiliates:view",
         "page:@lp-seats:view",
         "page:@lp-people:view",
@@ -29058,6 +29581,13 @@
       "limits": {
         "memberships": {
           "writable": [
+            "staff_note"
+          ]
+        },
+        "withdrawal_notices": {
+          "writable": [
+            "order_id",
+            "checked",
             "staff_note"
           ]
         },
@@ -29305,6 +29835,7 @@
         "table:@payments:read",
         "table:@money_events:read",
         "table:@withdrawals:read",
+        "table:@withdrawal_notices:read",
         "table:@referrals:read",
         "table:@outbox:read",
         "table:@membership_plans:read",
@@ -29541,6 +30072,8 @@
         "holds:@:enrol",
         "memberships:@:manage",
         "table:@memberships:update",
+        "table:@withdrawal_notices:update",
+        "table:@withdrawal_notices:read_pii",
         "table:@people:read_pii",
         "table:@seat_holders:read_pii",
         "table:@outbox:read_pii",
@@ -29572,6 +30105,7 @@
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
+        "page:@lp-withdrawal-notices:view",
         "page:@lp-affiliates:view",
         "page:@lp-membership-plans:view",
         "page:@lp-memberships:view",
@@ -29627,6 +30161,13 @@
       "limits": {
         "memberships": {
           "writable": [
+            "staff_note"
+          ]
+        },
+        "withdrawal_notices": {
+          "writable": [
+            "order_id",
+            "checked",
             "staff_note"
           ]
         },
@@ -30059,6 +30600,16 @@
           "column": "to_address",
           "holds": "email",
           "via": "person_id"
+        },
+        {
+          "table": "withdrawal_notices",
+          "column": "name",
+          "holds": "name"
+        },
+        {
+          "table": "withdrawal_notices",
+          "column": "email",
+          "holds": "email"
         }
       ]
     }
@@ -30374,6 +30925,30 @@
       },
       "then": "delete",
       "law": "tax"
+    },
+    {
+      "key": "withdrawal-notices",
+      "label": {
+        "en-US": "Withdrawals sent by form",
+        "de-DE": "Widerrufe per Formular",
+        "fr-FR": "Rétractations envoyées par formulaire",
+        "da-DK": "Fortrydelser sendt med formular",
+        "cs-CZ": "Odstoupení poslaná formulářem",
+        "ar-EG": "طلبات العدول المُرسلة عبر النموذج",
+        "zh-CN": "通过表单提交的撤回申请",
+        "zh-TW": "以表單送出的解約申請"
+      },
+      "tables": [
+        "withdrawal_notices"
+      ],
+      "keep": {
+        "n": 10,
+        "unit": "years",
+        "from": [
+          "received_at"
+        ]
+      },
+      "then": "delete"
     }
   ],
   "publicAccess": [
@@ -32257,6 +32832,49 @@
       "level": "verified"
     },
     {
+      "table": "withdrawal_notices",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "everySurface": true,
+      "select": [
+        "id",
+        "number",
+        "scope",
+        "received_at"
+      ],
+      "writable": [
+        "name",
+        "order_ref",
+        "scope",
+        "which",
+        "email",
+        "language",
+        "client_key"
+      ],
+      "requires": [
+        "name",
+        "order_ref",
+        "scope",
+        "email"
+      ],
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 2
+        },
+        "perIpHour": 3,
+        "perKeyHour": 30,
+        "plainText": [
+          "name"
+        ]
+      },
+      "clientKey": "client_key"
+    },
+    {
       "table": "withdrawals",
       "methods": [
         "GET"
@@ -33972,54 +34590,56 @@
       },
       {
         "key": "sign-in-to-leave",
-        "rev": 1,
+        "rev": 2,
         "ask": "lawyer",
         "countries": [
           "EU"
         ],
         "where": [
+          "words:customer:leave.withdraw",
+          "words:customer:leave.cancel",
           "words:customer:legal.withdrawOnlineSub",
           "legal:withdrawal_info"
         ],
         "title": {
-          "en-US": "Leaving online needs a sign-in",
-          "de-DE": "Online kündigen und widerrufen nur mit Anmeldung",
-          "fr-FR": "Partir en ligne demande une connexion",
-          "da-DK": "Opsigelse og fortrydelse online kræver login",
-          "cs-CZ": "Odchod online vyžaduje přihlášení",
-          "ar-EG": "الإنهاء عبر الإنترنت يتطلب تسجيل الدخول",
-          "zh-CN": "在线退出需要登录",
-          "zh-TW": "線上退出需要登入"
+          "en-US": "Withdrawing and cancelling without a sign-in",
+          "de-DE": "Widerrufen und kündigen ohne Anmeldung",
+          "fr-FR": "Se rétracter et résilier sans connexion",
+          "da-DK": "Fortryde og opsige uden login",
+          "cs-CZ": "Odstoupení a zrušení bez přihlášení",
+          "ar-EG": "العدول والإلغاء دون تسجيل الدخول",
+          "zh-CN": "不登录即可撤回和取消",
+          "zh-TW": "不登入即可解除和取消"
         },
         "does": {
-          "en-US": "To withdraw or to cancel online, students sign in with a code sent to their e-mail address. There is no password.",
-          "de-DE": "Um online zu widerrufen oder zu kündigen, melden sich Lernende mit einem Code an, der an ihre E-Mail-Adresse geht. Ein Passwort gibt es nicht.",
-          "fr-FR": "Pour se rétracter ou résilier en ligne, les élèves se connectent avec un code envoyé à leur adresse e-mail. Il n'y a pas de mot de passe.",
-          "da-DK": "For at fortryde eller opsige online logger eleverne ind med en kode sendt til deres e-mail. Der er ingen adgangskode.",
-          "cs-CZ": "Pro odstoupení nebo výpověď online se studenti přihlásí kódem zaslaným na jejich e-mail. Heslo neexistuje.",
-          "ar-EG": "للعدول أو الإلغاء عبر الإنترنت يسجّل الطلاب الدخول برمز يُرسل إلى بريدهم. لا توجد كلمة مرور.",
-          "zh-CN": "要在线撤回或取消，学员使用发送到其邮箱的验证码登录。没有密码。",
-          "zh-TW": "要線上解除或取消，學員使用寄到其信箱的驗證碼登入。沒有密碼。"
+          "en-US": "Two links at the foot of every page, and in the Account menu on a phone, open a form anybody can send. The answer is the same for everybody, never says whether somebody is a student, and a receipt with date and time goes by e-mail. Your office finds a withdrawal under Withdrawals. A cancellation that fits one membership ends it; any other one goes to those who manage payments in Adminium.",
+          "de-DE": "Zwei Links am Fuß jeder Seite, auf dem Handy im Menü „Konto“, öffnen ein Formular, das alle senden können. Die Antwort ist für alle gleich und verrät nie, ob jemand bei Ihnen lernt. Eine Bestätigung mit Datum und Uhrzeit kommt per E-Mail. Ihr Büro findet einen Widerruf unter „Widerrufe“. Eine Kündigung, die zu genau einer Mitgliedschaft passt, beendet sie; jede andere geht an die Personen, die in Adminium die Zahlungen verwalten.",
+          "fr-FR": "Deux liens au bas de chaque page, et dans le menu Compte sur téléphone, ouvrent un formulaire que tout le monde peut envoyer. La réponse est la même pour tous et ne dit jamais si quelqu'un est élève ; un accusé de réception daté, avec l'heure, part par e-mail. Votre secrétariat trouve la rétractation sous Rétractations. Une résiliation qui correspond à un seul abonnement y met fin ; toute autre va aux personnes qui gèrent les paiements dans Adminium.",
+          "da-DK": "To links nederst på hver side, og i menuen Konto på mobilen, åbner en formular, som alle kan sende. Svaret er det samme til alle og røber aldrig, om nogen er elev. En kvittering med dato og klokkeslæt sendes på e-mail. Kontoret finder en fortrydelse under Fortrydelser. En opsigelse, der passer til ét medlemskab, afslutter det; alle andre går til dem, der styrer betalinger i Adminium.",
+          "cs-CZ": "Dva odkazy v patičce každé stránky, v telefonu v nabídce Účet, otevřou formulář, který může poslat kdokoli. Odpověď je pro všechny stejná a nikdy neprozradí, zda je někdo studentem. Potvrzení s datem a časem přijde e-mailem. Kancelář najde odstoupení v části Odstoupení. Zrušení, které odpovídá právě jednomu členství, ho ukončí; každé jiné dostanou ti, kdo v Adminiu spravují platby.",
+          "ar-EG": "رابطان في أسفل كل صفحة، وفي قائمة الحساب على الهاتف، يفتحان نموذجًا يمكن لأي شخص إرساله. الرد واحد للجميع ولا يكشف أبدًا ما إذا كان الشخص طالبًا لديك، ويُرسل إيصال بالتاريخ والوقت عبر البريد الإلكتروني. يجد مكتبك طلب العدول ضمن «طلبات العدول». الإلغاء الذي يطابق عضوية واحدة ينهيها، وأي إلغاء آخر يصل إلى من يديرون المدفوعات في Adminium.",
+          "zh-CN": "每个页面底部有两个链接（手机上在“账号”菜单中），打开任何人都可以提交的表单。对所有人的答复都相同，绝不透露某人是否为学员，并会通过邮件发送带有日期和时间的回执。办公室可在“撤回”中看到撤回声明。恰好对应一个会员的取消会使该会员结束；其他取消会通知在 Adminium 中管理付款的人员。",
+          "zh-TW": "每個頁面底部有兩個連結（手機上在「帳號」選單中），開啟任何人都可以送出的表單。對所有人的答覆都相同，絕不透露某人是否為學員，並會以電子郵件寄送附有日期和時間的回執。辦公室可在「解約」中看到解約聲明。恰好對應一個會員方案的取消會使該方案結束；其他取消會通知在 Adminium 中管理付款的人員。"
         },
         "why": {
-          "en-US": "The buttons for leaving must be easy to reach. Whether a sign-in may stand before them is disputed, in Germany above all.",
-          "de-DE": "Die Schaltflächen dafür müssen leicht erreichbar sein. Ob davor eine Anmeldung stehen darf, ist umstritten, vor allem in Deutschland.",
-          "fr-FR": "Les boutons pour partir doivent être faciles d'accès. Savoir si une connexion peut les précéder est discuté, surtout en Allemagne.",
-          "da-DK": "Knapperne til at komme ud skal være lette at nå. Om der må stå et login foran dem, er omstridt, især i Tyskland.",
-          "cs-CZ": "Tlačítka pro odchod musí být snadno dostupná. Zda před nimi smí být přihlášení, je sporné, zejména v Německu.",
-          "ar-EG": "يجب أن يكون الوصول إلى أزرار الإنهاء سهلًا. وهل يجوز أن يسبقها تسجيل دخول؟ هذا محل خلاف، ولا سيما في ألمانيا.",
-          "zh-CN": "退出按钮必须容易找到。之前能否要求登录存在争议，尤其是在德国。",
-          "zh-TW": "退出按鈕必須容易找到。之前能否要求登入存在爭議，尤其是在德國。"
+          "en-US": "In the EU the function for withdrawing must be easy to find for as long as the 14 days run. Germany asks the same of cancelling, and many hold that no sign-in may stand before it.",
+          "de-DE": "In der EU muss die Funktion zum Widerruf leicht zu finden sein, solange die 14 Tage laufen. Deutschland verlangt das auch für die Kündigung, und viele meinen, dass davor keine Anmeldung stehen darf.",
+          "fr-FR": "Dans l'UE, la fonction de rétractation doit être facile à trouver tant que courent les 14 jours. L'Allemagne exige la même chose pour la résiliation, et beaucoup estiment qu'aucune connexion ne peut la précéder.",
+          "da-DK": "I EU skal funktionen til at fortryde være let at finde, så længe de 14 dage løber. Tyskland kræver det samme for opsigelse, og mange mener, at der ikke må stå et login foran.",
+          "cs-CZ": "V EU musí být funkce pro odstoupení snadno k nalezení po celých 14 dní. Německo totéž žádá i pro výpověď a mnozí mají za to, že před ní nesmí být přihlášení.",
+          "ar-EG": "في الاتحاد الأوروبي يجب أن يكون العثور على وظيفة العدول سهلًا طوال مهلة الـ 14 يومًا. وتشترط ألمانيا ذلك للإلغاء أيضًا، ويرى كثيرون أنه لا يجوز أن يسبقه تسجيل دخول.",
+          "zh-CN": "在欧盟，撤回功能在 14 天期限内必须始终容易找到。德国对取消也有同样要求，许多人认为在此之前不得要求登录。",
+          "zh-TW": "在歐盟，解除功能在 14 天期限內必須始終容易找到。德國對取消也有同樣要求，許多人認為在此之前不得要求登入。"
         },
         "choice": {
-          "en-US": "Your withdrawal text is open to everybody. Say there how to withdraw and cancel without a sign-in, for example by e-mail, and act on such a message at once.",
-          "de-DE": "Ihr Text zum Widerruf ist für alle lesbar. Sagen Sie dort, wie man ohne Anmeldung widerruft und kündigt, etwa per E-Mail, und bearbeiten Sie so eine Nachricht sofort.",
-          "fr-FR": "Votre texte sur la rétractation est lisible par tous. Indiquez-y comment se rétracter et résilier sans connexion, par exemple par e-mail, et traitez aussitôt un tel message.",
-          "da-DK": "Din tekst om fortrydelse kan læses af alle. Skriv dér, hvordan man fortryder og opsiger uden login, for eksempel pr. e-mail, og behandl straks sådan en besked.",
-          "cs-CZ": "Váš text o odstoupení si může přečíst každý. Uveďte v něm, jak odstoupit a vypovědět bez přihlášení, třeba e-mailem, a takovou zprávu vyřiďte ihned.",
-          "ar-EG": "نص العدول لديك متاح للجميع. وضّح فيه كيفية العدول والإلغاء دون تسجيل دخول، بالبريد مثلًا، وتعامل مع هذه الرسالة فورًا.",
-          "zh-CN": "您的撤回说明对所有人开放。请在其中写明如何不登录即可撤回和取消，例如通过邮件，并立即处理此类消息。",
-          "zh-TW": "您的解除說明對所有人開放。請在其中寫明如何不登入即可解除和取消，例如透過郵件，並立即處理此類訊息。"
+          "en-US": "Name both links in your withdrawal text, look at Withdrawals every day, and give money back within 14 days of the day a notice arrived. Ask whether the words on the two links and buttons fit your country.",
+          "de-DE": "Nennen Sie beide Links in Ihrem Text zum Widerruf, sehen Sie täglich unter „Widerrufe“ nach und zahlen Sie innerhalb von 14 Tagen nach dem Eingang zurück. Fragen Sie, ob die Wörter auf den Links und Schaltflächen in Ihrem Land passen.",
+          "fr-FR": "Citez les deux liens dans votre texte sur la rétractation, consultez Rétractations chaque jour et remboursez dans les 14 jours suivant la réception. Demandez si les mots des liens et des boutons conviennent dans votre pays.",
+          "da-DK": "Nævn begge links i din tekst om fortrydelse, se under Fortrydelser hver dag, og giv pengene tilbage inden for 14 dage efter modtagelsen. Spørg, om ordene på links og knapper passer i dit land.",
+          "cs-CZ": "Uveďte oba odkazy ve svém textu o odstoupení, denně se dívejte do části Odstoupení a peníze vraťte do 14 dní od doručení. Zeptejte se, zda slova na odkazech a tlačítkách vyhovují ve vaší zemi.",
+          "ar-EG": "اذكر الرابطين في نص العدول لديك، وراجع «طلبات العدول» كل يوم، وأعد المال خلال 14 يومًا من وصول الطلب. واسأل هل تناسب كلمات الرابطين والأزرار بلدك.",
+          "zh-CN": "请在您的撤回说明中写明这两个链接，每天查看“撤回”，并在收到声明后 14 天内退款。请询问链接和按钮上的文字是否适合您所在的国家。",
+          "zh-TW": "請在您的解除說明中寫明這兩個連結，每天查看「解約」，並在收到聲明後 14 天內退款。請詢問連結和按鈕上的文字是否適合您所在的國家。"
         }
       },
       {
@@ -34979,6 +35599,7 @@
       "purchase": "purchase_id",
       "enrolment": "enrolment_id",
       "withdrawal": "withdrawal_id",
+      "notice": "notice_id",
       "membership": "membership_id",
       "release": "release_id",
       "change": "change_id",
@@ -35025,6 +35646,7 @@
       "enrolled": "learning-platform-enrolled",
       "withdrawal_received": "learning-platform-withdrawal-received",
       "withdrawal_outcome": "learning-platform-withdrawal-outcome",
+      "withdrawal_notice": "learning-platform-withdrawal-notice",
       "course_changes": "learning-platform-course-changes",
       "member_welcome": "learning-platform-member-welcome",
       "member_failed": "learning-platform-member-failed",
@@ -35070,6 +35692,7 @@
       "enrolled": "service",
       "withdrawal_received": "service",
       "withdrawal_outcome": "service",
+      "withdrawal_notice": "service",
       "course_changes": "service",
       "member_welcome": "service",
       "member_failed": "service",
@@ -35325,6 +35948,19 @@
             "refused"
           ]
         }
+      },
+      {
+        "kind": "withdrawal_notice",
+        "link": "notice_id",
+        "onCreate": {
+          "table": "withdrawal_notices"
+        },
+        "recipient": {
+          "column": "email",
+          "name": "name",
+          "language": "language"
+        },
+        "dailyCap": 50
       },
       {
         "kind": "course_changes",
@@ -37672,6 +38308,436 @@
             }
           ],
           "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：您在{{practice.school_name}}有帳號。"
+        }
+      }
+    },
+    {
+      "key": "learning-platform-withdrawal-notice",
+      "name": "withdrawal_notice",
+      "locales": {
+        "en-US": {
+          "subject": "We received your withdrawal {{notice.number}}",
+          "preheader": "Received {{notice.received_at.date}}, {{notice.received_at.time}}. This is your receipt.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We received your withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "This is your receipt. It repeats what was sent to {{practice.school_name}}, as it was typed."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "Name",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Course or membership",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "Received",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} checks it and writes back to you. If this was not you, reply to this e-mail."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWhy you got this: this address was typed on {{practice.school_name}}’s withdrawal page."
+        },
+        "de-DE": {
+          "subject": "Ihr Widerruf {{notice.number}} ist bei uns eingegangen",
+          "preheader": "Eingegangen am {{notice.received_at.date}}, {{notice.received_at.time}}. Dies ist Ihre Eingangsbestätigung.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihr Widerruf ist bei uns eingegangen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dies ist Ihre Eingangsbestätigung. Sie wiederholt, was an {{practice.school_name}} geschickt wurde, so wie es eingegeben wurde."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "Ihr Name",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Kurs oder Mitgliedschaft",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "Eingegangen",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} prüft den Widerruf und schreibt Ihnen. Wenn Sie das nicht waren, antworten Sie auf diese E-Mail."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nWarum Sie diese E-Mail erhalten: Diese Adresse wurde auf der Widerrufsseite von {{practice.school_name}} eingegeben."
+        },
+        "fr-FR": {
+          "subject": "Nous avons reçu votre rétractation {{notice.number}}",
+          "preheader": "Reçue le {{notice.received_at.date}}, {{notice.received_at.time}}. Voici votre accusé de réception.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nous avons reçu votre rétractation"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Voici votre accusé de réception. Il reprend ce qui a été envoyé à {{practice.school_name}}, tel que saisi."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "Nom",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Cours ou abonnement",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "Reçue le",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} la vérifie et vous répond. Si ce n'était pas vous, répondez à cet e-mail."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nPourquoi vous recevez ce message : cette adresse a été saisie sur la page de rétractation de {{practice.school_name}}."
+        },
+        "da-DK": {
+          "subject": "Vi har modtaget din fortrydelse {{notice.number}}",
+          "preheader": "Modtaget {{notice.received_at.date}}, {{notice.received_at.time}}. Dette er din kvittering.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vi har modtaget din fortrydelse"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dette er din kvittering. Den gentager, hvad der blev sendt til {{practice.school_name}}, som det blev skrevet."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "Navn",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Kursus eller medlemskab",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "Modtaget",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} ser på den og skriver til dig. Hvis det ikke var dig, så svar på denne e-mail."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nDerfor får du denne e-mail: adressen blev skrevet på fortrydelsessiden hos {{practice.school_name}}."
+        },
+        "cs-CZ": {
+          "subject": "Přijali jsme vaše odstoupení od smlouvy {{notice.number}}",
+          "preheader": "Přijato {{notice.received_at.date}}, {{notice.received_at.time}}. Toto je vaše potvrzení o přijetí.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Přijali jsme vaše odstoupení od smlouvy"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Toto je vaše potvrzení o přijetí. Opakuje, co bylo škole {{practice.school_name}} posláno, tak jak to bylo napsáno."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "Jméno",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Kurz nebo členství",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "Přijato",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} ho prověří a odepíše vám. Pokud jste to nebyli vy, odpovězte na tento e-mail."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nProč jste dostali tento e-mail: tuto adresu někdo zadal na stránce pro odstoupení od smlouvy školy {{practice.school_name}}."
+        },
+        "ar-EG": {
+          "subject": "استلمنا طلب العدول الخاص بك {{notice.number}}",
+          "preheader": "استُلم في {{notice.received_at.date}}, {{notice.received_at.time}}. هذا إيصالك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "استلمنا طلب العدول الخاص بك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "هذا إيصالك. يكرر ما أُرسل إلى {{practice.school_name}} كما كُتب."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "الاسم",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "الدورة أو العضوية",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "تاريخ الاستلام",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "تراجعه {{practice.school_name}} وترد عليك. إذا لم تكن أنت المرسل، فردّ على هذه الرسالة."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\nسبب تلقيك هذه الرسالة: كُتب هذا العنوان في صفحة العدول الخاصة بـ {{practice.school_name}}."
+        },
+        "zh-CN": {
+          "subject": "我们已收到您的撤回申请 {{notice.number}}",
+          "preheader": "收到时间：{{notice.received_at.date}}, {{notice.received_at.time}}。这是您的回执。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "我们已收到您的撤回申请"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "这是您的回执。它按填写原样重复发给 {{practice.school_name}} 的内容。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "姓名",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "课程或会员",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "收到时间",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}} 会核对并回复您。如果不是您本人提交，请回复此邮件。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到此邮件，是因为有人在 {{practice.school_name}} 的撤回页面上填写了此地址。"
+        },
+        "zh-TW": {
+          "subject": "我們已收到您的解約申請 {{notice.number}}",
+          "preheader": "收到時間：{{notice.received_at.date}}, {{notice.received_at.time}}。這是您的收據。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "我們已收到您的解約申請"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "這是您的收據。內容依填寫原樣重述送給{{practice.school_name}}的資料。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "kicker": "{{notice.number}}",
+                "lines": [
+                  {
+                    "label": "姓名",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "課程或會員方案",
+                    "amount": "{{notice.order_ref}}"
+                  },
+                  {
+                    "label": "收到時間",
+                    "amount": "{{notice.received_at.date}}, {{notice.received_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.school_name}}會核對並回覆您。如果不是您本人送出，請回覆這封郵件。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.school_name}} · {{practice.address}}\n您收到這封信的原因：有人在{{practice.school_name}}的解約頁面上填寫了此地址。"
         }
       }
     },

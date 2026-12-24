@@ -155,6 +155,7 @@
   "Course in a programme": "项目中的课程",
   "Course in an offer": "优惠中的课程",
   "Course month": "课程月份",
+  "Course or membership, as typed": "课程或会员（按填写原样）",
   "Course paid in parts": "分期付款的课程",
   "Course reviewed": "课程已审核",
   "Course reviews": "课程评价",
@@ -319,6 +320,7 @@
   "Kept": "保留",
   "Kept on withdrawal": "撤回时保留",
   "Kind": "类型",
+  "Kind of the course paid in parts": "分期付款课程的类型",
   "Language": "语言",
   "Lapsed": "已失效",
   "Last seen": "最近使用",
@@ -726,6 +728,7 @@
   "The school": "学校",
   "The student": "学生",
   "The student or guardian": "学生或监护人",
+  "The whole contract": "整份合同",
   "Their review may be shown": "其评价可被展示",
   "Through their own link": "通过自己的链接",
   "Thursday": "星期四",
@@ -789,7 +792,9 @@
   "Withdrawal": "撤回",
   "Withdrawal outcome": "撤回结果",
   "Withdrawal received": "已收到撤回申请",
+  "Withdrawal sent by form": "通过表单提交的撤回",
   "Withdrawals": "撤回",
+  "Withdrawals sent by form": "通过表单提交的撤回申请",
   "Withdrawn": "已撤回",
   "Withdrawn by": "撤回人",
   "Words sent": "发送的文字",
@@ -806,6 +811,5 @@
   "Year moves": "年级变动",
   "Yearly": "每年",
   "Years": "年级",
-  "Years, classes and an office": "年级、班级和教务处",
-  "Kind of the course paid in parts": "分期付款课程的类型"
+  "Years, classes and an office": "年级、班级和教务处"
 }

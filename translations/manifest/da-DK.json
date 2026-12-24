@@ -155,6 +155,7 @@
   "Course in a programme": "Kursus i en uddannelse",
   "Course in an offer": "Kursus i et tilbud",
   "Course month": "Kursusmåned",
+  "Course or membership, as typed": "Kursus eller medlemskab, som skrevet",
   "Course paid in parts": "Kursus betalt i rater",
   "Course reviewed": "Kursus gennemgået",
   "Course reviews": "Kursusanmeldelser",
@@ -319,6 +320,7 @@
   "Kept": "Beholdt",
   "Kept on withdrawal": "Beholdes ved fortrydelse",
   "Kind": "Type",
+  "Kind of the course paid in parts": "Type af kurset betalt i rater",
   "Language": "Sprog",
   "Lapsed": "Bortfaldet",
   "Last seen": "Sidst set",
@@ -726,6 +728,7 @@
   "The school": "Skolen",
   "The student": "Eleven",
   "The student or guardian": "Eleven eller værgen",
+  "The whole contract": "Hele aftalen",
   "Their review may be shown": "Deres anmeldelse må vises",
   "Through their own link": "Via eget link",
   "Thursday": "Torsdag",
@@ -789,7 +792,9 @@
   "Withdrawal": "Fortrydelse",
   "Withdrawal outcome": "Resultat af fortrydelse",
   "Withdrawal received": "Fortrydelse modtaget",
+  "Withdrawal sent by form": "Fortrydelse sendt med formular",
   "Withdrawals": "Fortrydelser",
+  "Withdrawals sent by form": "Fortrydelser sendt med formular",
   "Withdrawn": "Fortrudt",
   "Withdrawn by": "Fortrudt af",
   "Words sent": "Sendt tekst",
@@ -806,6 +811,5 @@
   "Year moves": "Årgangsskift",
   "Yearly": "Årligt",
   "Years": "Årgange",
-  "Years, classes and an office": "Årgange, hold og et kontor",
-  "Kind of the course paid in parts": "Type af kurset betalt i rater"
+  "Years, classes and an office": "Årgange, hold og et kontor"
 }

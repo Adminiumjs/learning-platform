@@ -94,6 +94,9 @@ export const DOORS: Door[] = [
   M.entry("Withdraw (form)", "withdrawals"),
   M.engine("Withdraw (confirm)", "payments.withdraw on the buyer's own purchase (LA26)"),
   M.engine("Withdraw from a membership", "memberships.withdraw"),
+  // Linked from the foot of every page, for anybody: the same answer to every address (§ 356a and § 312k BGB).
+  M.entry("Withdraw, no sign-in", "withdrawal_notices", "POST"),
+  M.engine("Cancel a membership, no sign-in", "memberships.cancelForm"),
 
   A.entry("Account (S20)", "people"),
   A.entry("Edit details", "people", "PATCH"),
@@ -127,7 +130,7 @@ export const WAIT_REASONS: string[] = [];
 /** Who reads a staff screen. `owner` is the install's admin: no role, every grant. */
 export type StaffRole = "office" | "finance" | "head" | "instructor" | "teacher" | "assistant" | "owner";
 /** T16's O1–O11, and the teachers' screens as T15 builds them (T15a: E1–E5, E7; T15b: E6, E8–E13, E16). */
-export type StaffScreen = "O1" | "O2" | "O3" | "O4" | "O5" | "O6" | "O7" | "O8" | "O9" | "O10" | "O11" | "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7" | "E8" | "E9" | "E10" | "E11" | "E12" | "E13" | "E16";
+export type StaffScreen = "O1" | "O2" | "O3" | "O4" | "O5" | "O6" | "O7" | "O8" | "O9" | "O10" | "O11" | "O12" | "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7" | "E8" | "E9" | "E10" | "E11" | "E12" | "E13" | "E16";
 
 /**
  * The eleven screens and who has each in their menu: the comps' `ROLE_NAV` (`designs/plan-92/build/lib.mjs:224`). The
@@ -146,6 +149,8 @@ export const STAFF_SCREENS: Partial<Record<StaffScreen, { title: string; roles: 
   O9: { title: "School settings", roles: ["owner"] },
   O10: { title: "Memberships", roles: ["finance", "head", "owner"] },
   O11: { title: "Set up your school", roles: ["owner"] },
+  // The withdrawals anybody sends by the form that needs no sign-in.
+  O12: { title: "Withdrawals sent by form", roles: ["office", "finance", "head", "owner"] },
   // T15a: the teachers' content screens (the comps' Teach › Today and Content › Courses).
   E1: { title: "Today", roles: ["teacher", "assistant", "instructor", "head", "owner"] },
   E2: { title: "Courses", roles: ["teacher", "instructor", "head", "owner"] },
@@ -176,7 +181,7 @@ const s = (screen: StaffScreen, roles: StaffRole[]) => ({
 });
 const O1 = s("O1", ["office", "head"]), O2 = s("O2", ["office", "head"]), O3 = s("O3", ["office", "head"]), O4 = s("O4", ["office", "head"]);
 const O5 = s("O5", ["finance", "head"]), O6 = s("O6", ["finance", "head"]), O7 = s("O7", ["office", "head"]), O8 = s("O8", ["office", "finance", "head"]);
-const O9 = s("O9", ["owner"]), O10 = s("O10", ["finance", "head"]), O11 = s("O11", ["owner"]);
+const O9 = s("O9", ["owner"]), O10 = s("O10", ["finance", "head"]), O11 = s("O11", ["owner"]), O12 = s("O12", ["office", "finance", "head"]);
 const E1 = s("E1", ["teacher", "assistant", "head"]);
 const E2 = s("E2", ["teacher", "instructor", "head"]);
 const E3 = s("E3", ["teacher", "instructor", "head"]);
@@ -285,6 +290,12 @@ export const STAFF_DOORS: StaffDoor[] = [
   O11.engine("A second factor for every role (Q24)", "roles.secondFactor (LA23)"),
   O11.engine("Payments: Studio, or none (D4)", "Studio › Payments"),
   O11.engine("Add sample data", "sample data job"),
+
+  O12.t("Withdrawals sent by form", "withdrawal_notices"),
+  O12.t("Link the purchase, note what was done, tick it off", "withdrawal_notices", "update"),
+  O12.t("The sender's purchases", "purchases"),
+  O12.t("The sender's memberships", "memberships"),
+  O12.t("Take a purchase back", "purchases", "update", ["finance", "head"]),
 
   // T15a E1: each part read under the person's own rows; a part a role may not read is left out (the instructor's
   // names, D50; an assistant's reports and extensions, E1r).

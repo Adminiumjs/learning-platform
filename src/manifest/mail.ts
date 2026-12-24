@@ -9,6 +9,7 @@
  *   enrolled              a place in a course begins (any way in); a bought one carries its start-now record (B1)
  *   withdrawal_received   a withdrawal is written: what, when, and the refund deadline (B3)
  *   withdrawal_outcome    a withdrawal is refunded or refused (B4)
+ *   withdrawal_notice     a withdrawal is sent by the form that needs no sign-in: the receipt, to the address typed
  *   course_changes        the school gives notice that a sold course changes: each active learner, the 30 days (B5)
  *   member_*              plan 90's seven, on the member row Adminium writes (M1–M7)
  *   lessons_opened        a class's release: each member, on the morning of the day it opens (L1)
@@ -48,6 +49,7 @@ export const MAIL_KINDS = {
   enrolled: "Enrolled",
   withdrawal_received: "Withdrawal received",
   withdrawal_outcome: "Withdrawal outcome",
+  withdrawal_notice: "Withdrawal sent by form",
   course_changes: "A course changes",
   member_welcome: "Membership welcome",
   member_failed: "Membership payment failed",
@@ -105,6 +107,7 @@ export const MAIL_LINKS = {
   purchase: ["purchase_id", "purchases", "Purchase"],
   enrolment: ["enrolment_id", "enrolments", "Enrolment"],
   withdrawal: ["withdrawal_id", "withdrawals", "Withdrawal"],
+  notice: ["notice_id", "withdrawal_notices", "Withdrawal sent by form"],
   membership: ["membership_id", "memberships", "Membership"],
   release: ["release_id", "class_releases", "Lesson release"],
   change: ["change_id", "timetable_changes", "Timetable change"],
@@ -210,6 +213,8 @@ export const ALL_PRODUCERS = [
   { kind: "enrolled", link: col("enrolment"), ...onCreate("enrolments", { column: "way", in: ["free", "paid", "parts", "bundle", "membership", "credit", "seat"] }) },
   { kind: "withdrawal_received", link: col("withdrawal"), ...onCreate("withdrawals") },
   { kind: "withdrawal_outcome", link: col("withdrawal"), ...onMove("withdrawals", "state", ["refunded", "refused"]) },
+  // The receipt for a withdrawal sent without signing in: to the address typed, whoever it is, capped by the day.
+  { kind: "withdrawal_notice", link: col("notice"), ...onCreate("withdrawal_notices"), recipient: { column: "email", name: "name", language: "language" }, dailyCap: 50 },
   // §327r: the notice, to each learner whose place is running, once per notice.
   { kind: "course_changes", link: col("course"), onChange: { table: "courses", columns: ["change_notice_at"], changed: true, where: { column: "change_notice_at", isNull: false } }, repeat: true, ...each("id", LEARNERS) },
   ...MEMBER_PRODUCERS,

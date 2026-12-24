@@ -18,6 +18,8 @@
  * land a learner reads no lesson body and writes no work through these
  * pages, so nothing a student writes can open a course (D43).
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
+
 import { setting } from "./columns.ts";
 import { CLASS_ACCESS, GATED_ACCESS, HELD_COURSES, heldBy } from "./gates.ts";
 
@@ -387,6 +389,9 @@ export const PUBLIC_ACCESS = [
   },
   // S7: the courses a membership opens by an unlock (a credit's, or a course being paid in parts, D36), the learner's own.
   { table: "course_unlocks", name: "my_unlocks", methods: ["GET"], select: ["id", "course_id", "kind", "period", "recalled_at"], ...mine },
+  // A withdrawal by anybody, without signing in (§ 356a BGB): it writes a notice and hands back its number and moment, the
+  // same for every address. A proof of work, two a day for one address and three an hour from one place.
+  withdrawEntry({ table: "withdrawal_notices" }),
   { table: "withdrawals", methods: ["GET"], select: ["id", "purchase_id", "received_at", "refund_by", "kind", "sessions_had", "sessions_of", "kept", "refund", "refunded_at", "state"], ...mine },
 
   // ── a course's own rows, held through the course (S9–S12; LA35) ─────────────

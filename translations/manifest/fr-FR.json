@@ -155,6 +155,7 @@
   "Course in a programme": "Cours d'un programme",
   "Course in an offer": "Cours d'une offre",
   "Course month": "Mois de cours",
+  "Course or membership, as typed": "Cours ou abonnement, tel que saisi",
   "Course paid in parts": "Cours payé en plusieurs fois",
   "Course reviewed": "Cours examiné",
   "Course reviews": "Avis sur les cours",
@@ -319,6 +320,7 @@
   "Kept": "Conservé",
   "Kept on withdrawal": "Conservé en cas de rétractation",
   "Kind": "Type",
+  "Kind of the course paid in parts": "Type du cours payé en plusieurs fois",
   "Language": "Langue",
   "Lapsed": "Expiré",
   "Last seen": "Dernière activité",
@@ -726,6 +728,7 @@
   "The school": "L'établissement",
   "The student": "L'élève",
   "The student or guardian": "L'élève ou le responsable légal",
+  "The whole contract": "Tout le contrat",
   "Their review may be shown": "Son avis peut être affiché",
   "Through their own link": "Par son propre lien",
   "Thursday": "Jeudi",
@@ -789,7 +792,9 @@
   "Withdrawal": "Rétractation",
   "Withdrawal outcome": "Issue de la rétractation",
   "Withdrawal received": "Rétractation reçue",
+  "Withdrawal sent by form": "Rétractation envoyée par formulaire",
   "Withdrawals": "Rétractations",
+  "Withdrawals sent by form": "Rétractations envoyées par formulaire",
   "Withdrawn": "Rétracté",
   "Withdrawn by": "Rétracté par",
   "Words sent": "Texte envoyé",
@@ -806,6 +811,5 @@
   "Year moves": "Passages d'année",
   "Yearly": "Annuel",
   "Years": "Années",
-  "Years, classes and an office": "Années, classes et un secrétariat",
-  "Kind of the course paid in parts": "Type du cours payé en plusieurs fois"
+  "Years, classes and an office": "Années, classes et un secrétariat"
 }

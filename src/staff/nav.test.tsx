@@ -75,7 +75,7 @@ describe("the frame (staffShell)", () => {
   });
   it("draws each person's groups, in the comps' order", () => {
     const groups = (p: Persona) => [...draw(p).matchAll(/class="s-group">([^<]+)</g)].map((m) => m[1]);
-    expect(groups("rui")).toEqual(["Teach", "Office", "Reports"]);
+    expect(groups("rui")).toEqual(["Teach", "Office", "Money", "Reports"]);
     expect(groups("beatriz")).toEqual(["Money", "Reports"]);
     expect(groups("kofi")).toEqual(["Teach", "Content", "Money"]);
     expect(groups("head")).toEqual(["Teach", "Content", "Office", "Money", "Reports"]);

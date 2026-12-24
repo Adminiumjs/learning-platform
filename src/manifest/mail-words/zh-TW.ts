@@ -7,6 +7,7 @@ export const ZH_TW: MailWords = {
   whyInvited: "您收到這封信的原因：{SCHOOL}邀請您擔任監護人。",
   whySeat: "您收到這封信的原因：您的公司為您提供了一個名額。",
   whyStaff: "你收到這封郵件的原因：你在 {SCHOOL} 任教。",
+  whyNotice: "您收到這封信的原因：有人在{SCHOOL}的解約頁面上填寫了此地址。",
   enrolled: {
     subject: "您已加入：{COURSE}",
     preview: "您在{COURSE}的名額已生效。",
@@ -35,6 +36,16 @@ export const ZH_TW: MailWords = {
     refunded: "我們已於 {DAY} 退款 {REFUND}。",
     refused: "我們無法將您的解約處理為退款。如果您認為有誤，請直接回覆這封電子郵件。",
     startedNote: "您要求提早開始，因此需支付已上課堂的費用。",
+  },
+  withdrawal_notice: {
+    subject: "我們已收到您的解約申請 {NO}",
+    preview: "收到時間：{WHEN}。這是您的收據。",
+    heading: "我們已收到您的解約申請",
+    body: "這是您的收據。內容依填寫原樣重述送給{SCHOOL}的資料。",
+    name: "姓名",
+    contract: "課程或會員方案",
+    received: "收到時間",
+    after: "{SCHOOL}會核對並回覆您。如果不是您本人送出，請回覆這封郵件。",
   },
   course_changes: {
     subject: "{COURSE}即將變更",

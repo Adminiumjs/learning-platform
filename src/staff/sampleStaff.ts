@@ -141,6 +141,22 @@ export function sampleExtra(): SampleExtra {
   };
 }
 
+/**
+ * O12's withdrawals sent by form: nobody's rows, so the shipped sample (its seeds) has none. One from Hugo, whose course
+ * is inside its 14 days, one from an address nobody has, and one dealt with.
+ */
+function sampleNotices(people: Row[]): Row[] {
+  const email = (name: string) => String(people.find((p) => p["name"] === name)?.["email"] ?? "");
+  const one = (id: number, at: string, name: string, words: string, address: string, more: Row = {}): Row => ({
+    id, number: `WD-${1000 + id}`, received_at: at, name, order_ref: words, scope: "all", which: null, email: address, language: "en-US", order_id: null, checked: false, staff_note: null, ...more,
+  });
+  return [
+    one(1, "2026-10-02T08:40:00.000Z", "Grace Kim", "All courses, monthly", email("Grace Kim"), { checked: true, staff_note: "Ended the same day, money back by card." }),
+    one(2, "2026-10-12T17:05:00.000Z", "Hugo Martins", "The course I bought last week", email("Hugo Martins")),
+    one(3, "2026-10-12T19:30:00.000Z", "H. Example", "Business English", "h.example@example.org"),
+  ];
+}
+
 export function sampleStaff(persona: Persona = "ines"): StaffPort {
   const role = PERSONAS[persona];
   const id = persona === "head" ? "ines" : persona;
@@ -154,7 +170,7 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     can: canAs(role),
   };
   const own = sampleRows();
-  const base: Record<string, Row[]> = { ...own, ...sampleEarningsRows(own) };
+  const base: Record<string, Row[]> = { ...own, ...sampleEarningsRows(own), withdrawal_notices: sampleNotices(own["people"] ?? []) };
   const tables = new Map<string, Row[]>();
   const rowsOf = (ref: string): Row[] => {
     let rows = tables.get(ref);

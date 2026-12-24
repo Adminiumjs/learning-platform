@@ -17,6 +17,11 @@ import { LEGAL_TITLE, LegalLinks } from "../screens/customer/shared/Legal.tsx";
 import type { CustomerView } from "../surface-nav.ts";
 import { Avatar, Icon } from "./ui.tsx";
 
+/** The two pages the law wants easy to find, by their links' words. */
+const LEAVING = [
+  { view: "withdraw", label: "leave.withdraw" },
+  { view: "cancel", label: "leave.cancel" },
+] as const;
 
 export interface ShellProps {
   school: School;
@@ -88,6 +93,22 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
       {t(i.labelKey)}
     </a>
   );
+  // Withdraw and cancel, beside the legal links: on every page, for a visitor and for somebody signed in.
+  const leaving = (cls?: string) =>
+    LEAVING.filter((x) => isOffered(x.view)).map((x) => (
+      <a
+        key={x.view}
+        className={cls}
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(false);
+          go(x.view);
+        }}
+      >
+        {t(x.label)}
+      </a>
+    ));
   const lang = locale.split("-")[0]!.toUpperCase();
   return (
     <>
@@ -207,6 +228,7 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
                       {t(LEGAL_TITLE[k])}
                     </a>
                   ))}
+                  {leaving("acct-item")}
                 </nav>
               </div>
             ) : null}
@@ -244,6 +266,7 @@ export function Shell({ school, shape, active, who, email = null, isOffered, go,
               {t(LEGAL_TITLE[k])}
             </a>
           ))}
+          {leaving()}
         </nav>
       </footer>
       {items.length > 0 ? (

@@ -53,6 +53,7 @@ export const STAFF_NAV: Record<NavGroup, NavItem[]> = {
     { key: "fees", label: "staffnav.fees", icon: "receipt" },
     { key: "earnings", label: "staffnav.earnings", icon: "hand-coins" },
     { key: "memberships", label: "staffnav.memberships", icon: "repeat" },
+    { key: "notices", label: "staffnav.notices", icon: "undo-2" },
   ],
   reports: [{ key: "reports", label: "staffnav.reports", icon: "chart-column" }],
   settings: [{ key: "settings", label: "staffnav.schoolSettings", icon: "settings" }],
@@ -65,7 +66,8 @@ export const ROLE_NAV: Record<StaffRole, Partial<Record<NavGroup, typeof ALL | s
   assistant: { teach: ["today", "grading", "discussion", "attendance"] },
   instructor: { teach: ["today", "grading", "discussion", "inbox"], content: ["courses"], money: ["earnings"] },
   // T15b (DT15b-2): the office also opens Classes (moves students, offers places) and Messages (O3's conversations).
-  office: { teach: ["classes", "attendance", "inbox"], office: ALL, reports: ALL },
+  // Of Money, the withdrawals sent by form: the office answers people first (O12).
+  office: { teach: ["classes", "attendance", "inbox"], office: ALL, money: ["notices"], reports: ALL },
   finance: { money: ALL, reports: ALL },
   head: { teach: ALL, content: ALL, office: ALL, money: ALL, reports: ALL },
   owner: { teach: ALL, content: ALL, office: ALL, money: ALL, reports: ALL, settings: ALL },
@@ -112,7 +114,7 @@ export function roleOf(slugs: readonly string[], prefix: string, ownsSettings: b
   return order.find((r) => held.has(r)) ?? null;
 }
 
-/** Each of T16's screens (`STAFF_SCREENS`, O1–O11) by the view that draws it. */
+/** Each of T16's screens (`STAFF_SCREENS`, O1–O12) by the view that draws it. */
 export const VIEW_OF_SCREEN = {
   O1: "programmes",
   O2: "timetable",
@@ -125,6 +127,7 @@ export const VIEW_OF_SCREEN = {
   O9: "settings",
   O10: "memberships",
   O11: "setup",
+  O12: "notices",
   // T15a
   E1: "today",
   E2: "courses",

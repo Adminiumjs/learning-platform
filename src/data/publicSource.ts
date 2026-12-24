@@ -17,7 +17,7 @@ import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
 import type { LegalShelf } from "./port.ts";
 import { MembershipsUnread, refusedStillPaying, stillPaying, StillPays, type StillPaying } from "./stillPaying.ts";
-import { SignInError, WaitingDoor, WithdrawRefused, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
+import { SignInError, TooMany, WaitingDoor, WithdrawRefused, type Application, type CodeResult, type Conversation, type Holding, type EnrolDone, type LearnerPort, type Me, type MyMembership } from "./port.ts";
 
 /** At most this many pages of one list: a catalogue is a school's, never a marketplace's. */
 const MOST_PAGES = 20;
@@ -72,6 +72,19 @@ export function problemOf(error: unknown): SignInError {
 const rethrow = (error: unknown): never => {
   throw problemOf(error);
 };
+
+/** Sent too often from one address or one place is not a line that is down: the page says another thing. */
+const tooMany = (error: unknown): never => {
+  if (error instanceof PublicApiError && (error.status === 429 || error.code === "PUBLIC_LIMIT_REACHED" || error.code === "PUBLIC_RATE_LIMITED")) throw new TooMany();
+  throw error;
+};
+
+/** The key of the plan somebody typed the name of, in any case and spacing; null when it is no plan's name. */
+export function planNamed(typed: string, plans: readonly Row[]): string | null {
+  const flat = (x: unknown) => String(x ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+  const found = plans.filter((p) => flat(p["name"]) === flat(typed));
+  return found.length === 1 ? String(found[0]!["id"]) : null;
+}
 
 /** What stands in the way of the erasure (`stillPaying.ts`). A failed read throws: not knowing is no reason to erase. */
 async function readStillPaying(client: PublicClient): Promise<StillPaying | null> {
@@ -392,6 +405,21 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       if (w === undefined) throw new SignInError("other");
       const purchase = purchases.find((x) => String(x["id"]) === purchaseId);
       return withdrawalOf(w, strOf(offers.find((o) => String(o["id"]) === String(purchase?.["offer_id"]))?.["title"]) ?? "");
+    },
+    // Anybody's, with no session asked for: the row is Adminium's to number and stamp, and the page is told nothing else.
+    withdrawNotice: async (notice, language, key) => {
+      const row = await client.create<Row>("withdrawal_notices", { name: notice.name, order_ref: notice.contract, scope: "all", email: notice.email, language, client_key: key }).catch(tooMany);
+      return { ...notice, number: strOf(row["number"]), receivedAt: strOf(row["received_at"]) ?? new Date().toISOString() };
+    },
+    cancelByForm: async (form, language) => {
+      // Adminium knows a plan by its key and the person by its name. Words that name no plan are sent as typed: the school
+      // is then asked to look, and nothing is guessed.
+      const plans = form.contract === "" ? [] : await listAll(client, "membership_plans").catch(() => [] as Row[]);
+      const plan = form.contract === "" ? null : (planNamed(form.contract, plans) ?? form.contract);
+      const receipt = await client.memberships
+        .cancelForm({ kind: form.kind, name: form.name, email: form.email, locale: language, ...(form.reason === null ? {} : { reason: form.reason }), ...(plan === null ? {} : { plan }), ...(form.endsOn === null ? {} : { endsOn: form.endsOn }) })
+        .catch(tooMany);
+      return { ...form, receivedAt: receipt.receivedAt, sentTo: receipt.sentTo };
     },
     invoices: () => myInvoices(client),
     // D49: the link's name, read by its code alone (the code opens only its own row); the click kept only on Allow.

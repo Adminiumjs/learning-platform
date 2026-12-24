@@ -14,6 +14,7 @@ import { StaffApp } from "../app/StaffApp.tsx";
 import SetUp from "../screens/staff/SetUp.tsx";
 import Admissions, { ConfirmLink } from "../screens/staff/Admissions.tsx";
 import Instructors, { loadInstructors, type InstructorsData } from "../screens/staff/Instructors.tsx";
+import Notices from "../screens/staff/Notices.tsx";
 import Memberships from "../screens/staff/Memberships.tsx";
 import Programmes, { loadProgrammes } from "../screens/staff/Programmes.tsx";
 import { CourseIO } from "../screens/staff/CourseIO.tsx";
@@ -329,6 +330,9 @@ const BOARDS: Record<string, () => ReactNode> = {
   "o10-member": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ member: "3" }} />, "beatriz"),
   "o10-price": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "price" }} />, "beatriz"),
   "o10-plan": () => owned("memberships", <Memberships port={sampleStaff("beatriz")} open={{ dialog: "plan" }} />, "beatriz"),
+  o12: () => owned("notices", <Notices port={sampleStaff("beatriz")} />, "beatriz"),
+  "o12-open": () => owned("notices", <Notices port={sampleStaff("beatriz")} open="2" />, "beatriz"),
+  "o12-office": () => owned("notices", <Notices port={sampleStaff("rui")} open="2" />, "rui"),
   o1: () => owned("programmes", <Programmes port={sampleStaff("rui")} />, "rui"),
   "o1-refused": () => owned("programmes", <Programmes port={sampleStaff("rui")} close="2" />, "rui"),
   // T18: E2s "Export and import", the panel T15 mounts in E2's tab (a 520 px card, as the comp's state).

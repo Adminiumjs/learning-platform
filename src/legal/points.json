@@ -269,54 +269,56 @@
     },
     {
       "key": "sign-in-to-leave",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "countries": [
         "EU"
       ],
       "where": [
+        "words:customer:leave.withdraw",
+        "words:customer:leave.cancel",
         "words:customer:legal.withdrawOnlineSub",
         "legal:withdrawal_info"
       ],
       "title": {
-        "en-US": "Leaving online needs a sign-in",
-        "de-DE": "Online kündigen und widerrufen nur mit Anmeldung",
-        "fr-FR": "Partir en ligne demande une connexion",
-        "da-DK": "Opsigelse og fortrydelse online kræver login",
-        "cs-CZ": "Odchod online vyžaduje přihlášení",
-        "ar-EG": "الإنهاء عبر الإنترنت يتطلب تسجيل الدخول",
-        "zh-CN": "在线退出需要登录",
-        "zh-TW": "線上退出需要登入"
+        "en-US": "Withdrawing and cancelling without a sign-in",
+        "de-DE": "Widerrufen und kündigen ohne Anmeldung",
+        "fr-FR": "Se rétracter et résilier sans connexion",
+        "da-DK": "Fortryde og opsige uden login",
+        "cs-CZ": "Odstoupení a zrušení bez přihlášení",
+        "ar-EG": "العدول والإلغاء دون تسجيل الدخول",
+        "zh-CN": "不登录即可撤回和取消",
+        "zh-TW": "不登入即可解除和取消"
       },
       "does": {
-        "en-US": "To withdraw or to cancel online, students sign in with a code sent to their e-mail address. There is no password.",
-        "de-DE": "Um online zu widerrufen oder zu kündigen, melden sich Lernende mit einem Code an, der an ihre E-Mail-Adresse geht. Ein Passwort gibt es nicht.",
-        "fr-FR": "Pour se rétracter ou résilier en ligne, les élèves se connectent avec un code envoyé à leur adresse e-mail. Il n'y a pas de mot de passe.",
-        "da-DK": "For at fortryde eller opsige online logger eleverne ind med en kode sendt til deres e-mail. Der er ingen adgangskode.",
-        "cs-CZ": "Pro odstoupení nebo výpověď online se studenti přihlásí kódem zaslaným na jejich e-mail. Heslo neexistuje.",
-        "ar-EG": "للعدول أو الإلغاء عبر الإنترنت يسجّل الطلاب الدخول برمز يُرسل إلى بريدهم. لا توجد كلمة مرور.",
-        "zh-CN": "要在线撤回或取消，学员使用发送到其邮箱的验证码登录。没有密码。",
-        "zh-TW": "要線上解除或取消，學員使用寄到其信箱的驗證碼登入。沒有密碼。"
+        "en-US": "Two links at the foot of every page, and in the Account menu on a phone, open a form anybody can send. The answer is the same for everybody, never says whether somebody is a student, and a receipt with date and time goes by e-mail. Your office finds a withdrawal under Withdrawals. A cancellation that fits one membership ends it; any other one goes to those who manage payments in Adminium.",
+        "de-DE": "Zwei Links am Fuß jeder Seite, auf dem Handy im Menü „Konto“, öffnen ein Formular, das alle senden können. Die Antwort ist für alle gleich und verrät nie, ob jemand bei Ihnen lernt. Eine Bestätigung mit Datum und Uhrzeit kommt per E-Mail. Ihr Büro findet einen Widerruf unter „Widerrufe“. Eine Kündigung, die zu genau einer Mitgliedschaft passt, beendet sie; jede andere geht an die Personen, die in Adminium die Zahlungen verwalten.",
+        "fr-FR": "Deux liens au bas de chaque page, et dans le menu Compte sur téléphone, ouvrent un formulaire que tout le monde peut envoyer. La réponse est la même pour tous et ne dit jamais si quelqu'un est élève ; un accusé de réception daté, avec l'heure, part par e-mail. Votre secrétariat trouve la rétractation sous Rétractations. Une résiliation qui correspond à un seul abonnement y met fin ; toute autre va aux personnes qui gèrent les paiements dans Adminium.",
+        "da-DK": "To links nederst på hver side, og i menuen Konto på mobilen, åbner en formular, som alle kan sende. Svaret er det samme til alle og røber aldrig, om nogen er elev. En kvittering med dato og klokkeslæt sendes på e-mail. Kontoret finder en fortrydelse under Fortrydelser. En opsigelse, der passer til ét medlemskab, afslutter det; alle andre går til dem, der styrer betalinger i Adminium.",
+        "cs-CZ": "Dva odkazy v patičce každé stránky, v telefonu v nabídce Účet, otevřou formulář, který může poslat kdokoli. Odpověď je pro všechny stejná a nikdy neprozradí, zda je někdo studentem. Potvrzení s datem a časem přijde e-mailem. Kancelář najde odstoupení v části Odstoupení. Zrušení, které odpovídá právě jednomu členství, ho ukončí; každé jiné dostanou ti, kdo v Adminiu spravují platby.",
+        "ar-EG": "رابطان في أسفل كل صفحة، وفي قائمة الحساب على الهاتف، يفتحان نموذجًا يمكن لأي شخص إرساله. الرد واحد للجميع ولا يكشف أبدًا ما إذا كان الشخص طالبًا لديك، ويُرسل إيصال بالتاريخ والوقت عبر البريد الإلكتروني. يجد مكتبك طلب العدول ضمن «طلبات العدول». الإلغاء الذي يطابق عضوية واحدة ينهيها، وأي إلغاء آخر يصل إلى من يديرون المدفوعات في Adminium.",
+        "zh-CN": "每个页面底部有两个链接（手机上在“账号”菜单中），打开任何人都可以提交的表单。对所有人的答复都相同，绝不透露某人是否为学员，并会通过邮件发送带有日期和时间的回执。办公室可在“撤回”中看到撤回声明。恰好对应一个会员的取消会使该会员结束；其他取消会通知在 Adminium 中管理付款的人员。",
+        "zh-TW": "每個頁面底部有兩個連結（手機上在「帳號」選單中），開啟任何人都可以送出的表單。對所有人的答覆都相同，絕不透露某人是否為學員，並會以電子郵件寄送附有日期和時間的回執。辦公室可在「解約」中看到解約聲明。恰好對應一個會員方案的取消會使該方案結束；其他取消會通知在 Adminium 中管理付款的人員。"
       },
       "why": {
-        "en-US": "The buttons for leaving must be easy to reach. Whether a sign-in may stand before them is disputed, in Germany above all.",
-        "de-DE": "Die Schaltflächen dafür müssen leicht erreichbar sein. Ob davor eine Anmeldung stehen darf, ist umstritten, vor allem in Deutschland.",
-        "fr-FR": "Les boutons pour partir doivent être faciles d'accès. Savoir si une connexion peut les précéder est discuté, surtout en Allemagne.",
-        "da-DK": "Knapperne til at komme ud skal være lette at nå. Om der må stå et login foran dem, er omstridt, især i Tyskland.",
-        "cs-CZ": "Tlačítka pro odchod musí být snadno dostupná. Zda před nimi smí být přihlášení, je sporné, zejména v Německu.",
-        "ar-EG": "يجب أن يكون الوصول إلى أزرار الإنهاء سهلًا. وهل يجوز أن يسبقها تسجيل دخول؟ هذا محل خلاف، ولا سيما في ألمانيا.",
-        "zh-CN": "退出按钮必须容易找到。之前能否要求登录存在争议，尤其是在德国。",
-        "zh-TW": "退出按鈕必須容易找到。之前能否要求登入存在爭議，尤其是在德國。"
+        "en-US": "In the EU the function for withdrawing must be easy to find for as long as the 14 days run. Germany asks the same of cancelling, and many hold that no sign-in may stand before it.",
+        "de-DE": "In der EU muss die Funktion zum Widerruf leicht zu finden sein, solange die 14 Tage laufen. Deutschland verlangt das auch für die Kündigung, und viele meinen, dass davor keine Anmeldung stehen darf.",
+        "fr-FR": "Dans l'UE, la fonction de rétractation doit être facile à trouver tant que courent les 14 jours. L'Allemagne exige la même chose pour la résiliation, et beaucoup estiment qu'aucune connexion ne peut la précéder.",
+        "da-DK": "I EU skal funktionen til at fortryde være let at finde, så længe de 14 dage løber. Tyskland kræver det samme for opsigelse, og mange mener, at der ikke må stå et login foran.",
+        "cs-CZ": "V EU musí být funkce pro odstoupení snadno k nalezení po celých 14 dní. Německo totéž žádá i pro výpověď a mnozí mají za to, že před ní nesmí být přihlášení.",
+        "ar-EG": "في الاتحاد الأوروبي يجب أن يكون العثور على وظيفة العدول سهلًا طوال مهلة الـ 14 يومًا. وتشترط ألمانيا ذلك للإلغاء أيضًا، ويرى كثيرون أنه لا يجوز أن يسبقه تسجيل دخول.",
+        "zh-CN": "在欧盟，撤回功能在 14 天期限内必须始终容易找到。德国对取消也有同样要求，许多人认为在此之前不得要求登录。",
+        "zh-TW": "在歐盟，解除功能在 14 天期限內必須始終容易找到。德國對取消也有同樣要求，許多人認為在此之前不得要求登入。"
       },
       "choice": {
-        "en-US": "Your withdrawal text is open to everybody. Say there how to withdraw and cancel without a sign-in, for example by e-mail, and act on such a message at once.",
-        "de-DE": "Ihr Text zum Widerruf ist für alle lesbar. Sagen Sie dort, wie man ohne Anmeldung widerruft und kündigt, etwa per E-Mail, und bearbeiten Sie so eine Nachricht sofort.",
-        "fr-FR": "Votre texte sur la rétractation est lisible par tous. Indiquez-y comment se rétracter et résilier sans connexion, par exemple par e-mail, et traitez aussitôt un tel message.",
-        "da-DK": "Din tekst om fortrydelse kan læses af alle. Skriv dér, hvordan man fortryder og opsiger uden login, for eksempel pr. e-mail, og behandl straks sådan en besked.",
-        "cs-CZ": "Váš text o odstoupení si může přečíst každý. Uveďte v něm, jak odstoupit a vypovědět bez přihlášení, třeba e-mailem, a takovou zprávu vyřiďte ihned.",
-        "ar-EG": "نص العدول لديك متاح للجميع. وضّح فيه كيفية العدول والإلغاء دون تسجيل دخول، بالبريد مثلًا، وتعامل مع هذه الرسالة فورًا.",
-        "zh-CN": "您的撤回说明对所有人开放。请在其中写明如何不登录即可撤回和取消，例如通过邮件，并立即处理此类消息。",
-        "zh-TW": "您的解除說明對所有人開放。請在其中寫明如何不登入即可解除和取消，例如透過郵件，並立即處理此類訊息。"
+        "en-US": "Name both links in your withdrawal text, look at Withdrawals every day, and give money back within 14 days of the day a notice arrived. Ask whether the words on the two links and buttons fit your country.",
+        "de-DE": "Nennen Sie beide Links in Ihrem Text zum Widerruf, sehen Sie täglich unter „Widerrufe“ nach und zahlen Sie innerhalb von 14 Tagen nach dem Eingang zurück. Fragen Sie, ob die Wörter auf den Links und Schaltflächen in Ihrem Land passen.",
+        "fr-FR": "Citez les deux liens dans votre texte sur la rétractation, consultez Rétractations chaque jour et remboursez dans les 14 jours suivant la réception. Demandez si les mots des liens et des boutons conviennent dans votre pays.",
+        "da-DK": "Nævn begge links i din tekst om fortrydelse, se under Fortrydelser hver dag, og giv pengene tilbage inden for 14 dage efter modtagelsen. Spørg, om ordene på links og knapper passer i dit land.",
+        "cs-CZ": "Uveďte oba odkazy ve svém textu o odstoupení, denně se dívejte do části Odstoupení a peníze vraťte do 14 dní od doručení. Zeptejte se, zda slova na odkazech a tlačítkách vyhovují ve vaší zemi.",
+        "ar-EG": "اذكر الرابطين في نص العدول لديك، وراجع «طلبات العدول» كل يوم، وأعد المال خلال 14 يومًا من وصول الطلب. واسأل هل تناسب كلمات الرابطين والأزرار بلدك.",
+        "zh-CN": "请在您的撤回说明中写明这两个链接，每天查看“撤回”，并在收到声明后 14 天内退款。请询问链接和按钮上的文字是否适合您所在的国家。",
+        "zh-TW": "請在您的解除說明中寫明這兩個連結，每天查看「解約」，並在收到聲明後 14 天內退款。請詢問連結和按鈕上的文字是否適合您所在的國家。"
       }
     },
     {

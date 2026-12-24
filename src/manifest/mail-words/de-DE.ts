@@ -7,6 +7,7 @@ export const DE_DE: MailWords = {
   whyInvited: "Warum Sie diese E-Mail erhalten: {SCHOOL} hat Sie als erziehungsberechtigte Person eingeladen.",
   whySeat: "Warum Sie diese E-Mail erhalten: Ihr Unternehmen hat Ihnen einen Firmenplatz gegeben.",
   whyStaff: "Warum Sie diese E-Mail erhalten: Sie unterrichten bei {SCHOOL}.",
+  whyNotice: "Warum Sie diese E-Mail erhalten: Diese Adresse wurde auf der Widerrufsseite von {SCHOOL} eingegeben.",
   enrolled: {
     subject: "Sie sind dabei: {COURSE}",
     preview: "Ihr Platz in {COURSE} hat begonnen.",
@@ -35,6 +36,16 @@ export const DE_DE: MailWords = {
     refunded: "Wir haben {REFUND} am {DAY} erstattet.",
     refused: "Wir konnten Ihren Widerruf nicht als Erstattung annehmen. Antworten Sie auf diese E-Mail, wenn Sie das für falsch halten.",
     startedNote: "Sie wollten vorzeitig beginnen, daher zahlen Sie für die abgehaltenen Stunden.",
+  },
+  withdrawal_notice: {
+    subject: "Ihr Widerruf {NO} ist bei uns eingegangen",
+    preview: "Eingegangen am {WHEN}. Dies ist Ihre Eingangsbestätigung.",
+    heading: "Ihr Widerruf ist bei uns eingegangen",
+    body: "Dies ist Ihre Eingangsbestätigung. Sie wiederholt, was an {SCHOOL} geschickt wurde, so wie es eingegeben wurde.",
+    name: "Ihr Name",
+    contract: "Kurs oder Mitgliedschaft",
+    received: "Eingegangen",
+    after: "{SCHOOL} prüft den Widerruf und schreibt Ihnen. Wenn Sie das nicht waren, antworten Sie auf diese E-Mail.",
   },
   course_changes: {
     subject: "{COURSE} ändert sich",

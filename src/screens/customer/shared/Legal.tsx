@@ -3,7 +3,7 @@
  * own text (Adminium's legal texts; accessibility a legal kind of its own, LA14), drawn from
  * its small Markdown as text nodes, never as HTML, and never translated: in
  * another language than the reader's it says so (C-ar). The withdrawal page
- * ends with the online way to withdraw (S20m), when the build offers it. An
+ * ends with the online ways to withdraw and to cancel. An
  * empty page has no link (P8 B); the owner's preview shows it empty
  * (C-acc-empty).
  */
@@ -65,7 +65,7 @@ function BlockOf({ b }: { b: Block }) {
 }
 
 /** C-terms, C-privacy, C-withdrawal, C-accessibility, C-ar: one page of the owner's. */
-export function LegalPage({ kind, shelf, onWithdraw }: { kind: LegalKind; shelf: LegalShelf; onWithdraw?: () => void }) {
+export function LegalPage({ kind, shelf, onWithdraw, onCancel }: { kind: LegalKind; shelf: LegalShelf; onWithdraw?: () => void; onCancel?: () => void }) {
   const { t, locale } = useI18n();
   const text = shelf.texts[kind];
   if (text === undefined) return null;
@@ -99,6 +99,11 @@ export function LegalPage({ kind, shelf, onWithdraw }: { kind: LegalKind; shelf:
           <Btn kind="primary" className="wide" onClick={onWithdraw}>
             {t("legal.withdrawButton")}
           </Btn>
+          {onCancel !== undefined ? (
+            <Btn className="wide" onClick={onCancel}>
+              {t("leave.cancel")}
+            </Btn>
+          ) : null}
         </section>
       ) : null}
     </article>

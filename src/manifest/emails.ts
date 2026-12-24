@@ -36,6 +36,12 @@ const MARKS: Record<MailKind, Marks> = {
     "{REFUND}": "{{withdrawal.refund.money}}",
     "{DAY}": "{{withdrawal.refunded_at.date}}",
   },
+  withdrawal_notice: {
+    "{NO}": "{{notice.number}}",
+    "{NAME}": "{{recipient.name}}",
+    "{CONTRACT}": "{{notice.order_ref}}",
+    "{WHEN}": "{{notice.received_at.date}}, {{notice.received_at.time}}",
+  },
   course_changes: { "{COURSE}": "{{course.title}}", "{DAY}": "{{course.change_notice_at.date}}" },
   member_welcome: { "{PLAN}": "{{membership.plan.name}}" },
   member_failed: { "{PLAN}": "{{membership.plan.name}}" },
@@ -127,6 +133,11 @@ function blocks(kind: MailKind, w: MailWords): Block[] {
         when("withdrawal.refunded_at", para("outcome", k.refunded), k.refused),
         when("withdrawal.kept", note("started", k.startedNote)),
       ];
+    }
+    case "withdrawal_notice": {
+      // The receipt (§ 356a BGB): what was sent, as it was typed, and the moment it arrived. No link: the reader may be anybody.
+      const k = w.withdrawal_notice;
+      return [heading(k.heading), para("body", k.body), card("declared", "{NO}", [k.name, "{NAME}"], [k.contract, "{CONTRACT}"], [k.received, "{WHEN}"]), para("after", k.after)];
     }
     case "course_changes":
       return [heading(w.course_changes.heading), para("body", w.course_changes.body), button(w.course_changes.button, page("courses/{{course.id}}"))];
@@ -245,6 +256,8 @@ function footer(kind: MailKind, w: MailWords): string {
   const why =
     kind === "guardian_invite"
       ? w.whyInvited
+      : kind === "withdrawal_notice"
+      ? w.whyNotice
       : TO_STAFF.has(kind)
         ? w.whyStaff
         : kind === "seat_invite"

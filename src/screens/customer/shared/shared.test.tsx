@@ -23,9 +23,9 @@ describe("P8 C the legal pages", () => {
     expect(terms).toContain("How long a purchase lasts");
     expect(terms).not.toContain("doesn't translate");
   });
-  it("Withdrawal ends with the online way to withdraw, when the build offers it", async () => {
+  it("Withdrawal ends with the online ways to withdraw and to cancel, when the build offers them", async () => {
     const shelf = await sampleSource().legal();
-    expect(text(html(<LegalPage kind="withdrawal" shelf={shelf} onWithdraw={nop} />))).toContain("Withdraw onlineInside 14 days? Withdraw here; we confirm by e-mail at once.Withdraw from a purchase");
+    expect(text(html(<LegalPage kind="withdrawal" shelf={shelf} onWithdraw={nop} onCancel={nop} />))).toContain("Withdraw onlineWithin 14 days, withdraw here, with or without an account. A membership can be cancelled here at any time. We confirm by e-mail at once.Withdraw from a purchaseCancel a contract");
     expect(text(html(<LegalPage kind="withdrawal" shelf={shelf} />))).not.toContain("Withdraw online");
   });
   it("C-ar: the owner's text in another language is marked as that language and said to be untranslated", () => {

@@ -396,6 +396,17 @@ input, button, select, textarea { font-family: inherit; }
 .lp .legal > .chip { margin-block-end: 10px; }
 .lp .legal > .note + .btn { margin-block-start: 14px; }
 .lp .legal-act p { margin: 0; }
+/* Withdraw and cancel with no sign-in: a form, then what was sent. */
+.lp .leave { max-width: 520px; gap: 18px; }
+.lp .leave > p { margin: 0; }
+.lp .leave-set { border: none; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.lp .leave-set > .lbl { margin-block-end: 10px; }
+.lp .leave-in { padding-inline-start: 30px; }
+.lp .leave-wrong { display: flex; align-items: center; gap: 6px; color: var(--danger); }
+.lp .leave-said { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px 16px; margin: 0; }
+.lp .leave-said dt { color: var(--fg-muted); font-size: 13px; }
+.lp .leave-said dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lp .leave h1:focus { outline: none; }
 .lp .privacy-line { display: flex; gap: 6px; align-items: flex-start; color: var(--fg-muted); margin: 0; }
 .lp .privacy-line svg { margin-block-start: 2px; }
 .lp .help-list { padding: 0 18px; }

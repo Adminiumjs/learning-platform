@@ -7,6 +7,7 @@ export const FR_FR: MailWords = {
   whyInvited: "Pourquoi vous recevez ce message : {SCHOOL} vous a invité en tant que responsable légal.",
   whySeat: "Pourquoi vous recevez ce message : votre entreprise vous a attribué une licence.",
   whyStaff: "Pourquoi vous recevez ce message : vous enseignez chez {SCHOOL}.",
+  whyNotice: "Pourquoi vous recevez ce message : cette adresse a été saisie sur la page de rétractation de {SCHOOL}.",
   enrolled: {
     subject: "Vous êtes inscrit : {COURSE}",
     preview: "Votre place dans {COURSE} est ouverte.",
@@ -35,6 +36,16 @@ export const FR_FR: MailWords = {
     refunded: "Nous avons remboursé {REFUND} le {DAY}.",
     refused: "Nous n'avons pas pu traiter votre rétractation par un remboursement. Répondez à cet e-mail si vous pensez qu'il s'agit d'une erreur.",
     startedNote: "Vous avez demandé à commencer de manière anticipée, vous payez donc les séances déjà tenues.",
+  },
+  withdrawal_notice: {
+    subject: "Nous avons reçu votre rétractation {NO}",
+    preview: "Reçue le {WHEN}. Voici votre accusé de réception.",
+    heading: "Nous avons reçu votre rétractation",
+    body: "Voici votre accusé de réception. Il reprend ce qui a été envoyé à {SCHOOL}, tel que saisi.",
+    name: "Nom",
+    contract: "Cours ou abonnement",
+    received: "Reçue le",
+    after: "{SCHOOL} la vérifie et vous répond. Si ce n'était pas vous, répondez à cet e-mail.",
   },
   course_changes: {
     subject: "{COURSE} change",

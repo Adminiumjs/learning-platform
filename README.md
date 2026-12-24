@@ -56,6 +56,9 @@ list to yours.
   school's rules; a membership keeps this right after it starts, and the member pays for the days
   used), company seats and an affiliate's referral page. A certificate is checked by
   anyone from its code.
+- **For anybody, without signing in**: a page to withdraw from a purchase or a membership and one to
+  cancel a membership, linked from the foot of every page. The answer is the same whether or not the
+  address is known, a receipt with date and time goes by e-mail, and the office sees each withdrawal.
 - **For guardians**: their students' grades, attendance, report cards, absence notes and fees, by
   invitation, with two proofs before a link is made.
 - **For the staff** (teachers, assistants, open-teaching instructors, the office, finance and the

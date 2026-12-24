@@ -19,12 +19,14 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals" | "students" | "student" | "week" | "invite" | "legal" | "help";
+export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals" | "students" | "student" | "week" | "invite" | "legal" | "help" | "withdraw" | "cancel";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView =
   | "today"
   // T16: the office, finance, the head, memberships and set-up (O1–O11).
   | "programmes" | "timetable" | "admissions" | "instructors" | "reportcards" | "fees" | "earnings" | "memberships" | "reports" | "settings" | "setup"
+  // O12: the withdrawals sent by the form that needs no sign-in.
+  | "notices"
   // T18: the extras' own screens (E14, E15), built ahead of T15's other teacher screens.
   | "gradebook" | "certificates"
   // T15a: the teachers' content screens (E1–E5, E7). E3–E5 and E7 are reached with an id (`SURFACE_PARAMS`).
@@ -73,6 +75,9 @@ export const SURFACE_NAV = [
   { id: "students", path: "students", view: "students", side: "customer", labelKey: "nav.students" },
   // Shared (slice 9): Help; the legal pages are `legal/<kind>`.
   { id: "help", path: "help", view: "help", side: "customer", labelKey: "help.title" },
+  // Withdraw and cancel with no sign-in: linked from the foot of every page (EU: the function stays easy to reach).
+  { id: "withdraw", path: "withdraw", view: "withdraw", side: "customer", labelKey: "leave.withdraw" },
+  { id: "cancel", path: "cancel", view: "cancel", side: "customer", labelKey: "leave.cancel" },
   // The staff side's first screen (T16 draws it; the manifest's staff route `today`).
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today" },
   /*
@@ -89,6 +94,8 @@ export const SURFACE_NAV = [
   { id: "fees", path: "fees", view: "fees", side: "staff", icon: "receipt", labelKey: "staffnav.fees", requires: "table:@payments:update" },
   { id: "earnings", path: "earnings", view: "earnings", side: "staff", icon: "hand-coins", labelKey: "staffnav.earnings" },
   { id: "memberships", path: "memberships", view: "memberships", side: "staff", icon: "repeat", labelKey: "staffnav.memberships", requires: "table:@payments:update" },
+  // The office, finance, the head and the owner: a right only they hold.
+  { id: "notices", path: "withdrawals", view: "notices", side: "staff", icon: "undo-2", labelKey: "staffnav.notices", requires: "table:@withdrawal_notices:update" },
   { id: "reports", path: "reports", view: "reports", side: "staff", icon: "chart-column", labelKey: "staffnav.reports", requires: "table:@purchases:read" },
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "staffnav.schoolSettings", requires: "table:@settings:update" },
   /*
