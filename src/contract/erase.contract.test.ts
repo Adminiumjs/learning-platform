@@ -57,11 +57,10 @@ async function joined(at: Tessera, school: School, email: string, key: string, c
 const withPayer = () =>
   appBundle({
     edit: (manifest) => {
-      const { requiredSchema, memberships, compatibility } = manifest as { requiredSchema: { tables: { ref: string; columns: Record<string, unknown>[] }[] }; memberships: { members: string; member: Record<string, unknown> }[]; compatibility: Record<string, unknown> };
+      const { requiredSchema, memberships } = manifest as { requiredSchema: { tables: { ref: string; columns: Record<string, unknown>[] }[] }; memberships: { members: string; member: Record<string, unknown> }[] };
       const columns = requiredSchema.tables.find((t) => t.ref === memberships[0]!.members)!.columns;
       columns.push({ ...columns.find((c) => c["ref"] === "person_id")!, ref: "payer_id", nullable: true });
       memberships[0]!.member["payer"] = "payer_id";
-      compatibility["minAdminiumVersion"] = "0.4.9";
     },
   });
 
