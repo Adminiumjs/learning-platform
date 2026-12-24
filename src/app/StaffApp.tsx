@@ -8,9 +8,10 @@ import { Suspense, useEffect } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { Frame, Page } from "../staff/Frame.tsx";
 import { menuFor, PARAM_PARENT } from "../staff/nav.ts";
-import { Loading, Note, Toast } from "../staff/parts.tsx";
+import { Loading, Note, ScreenFailed, Toast } from "../staff/parts.tsx";
 import { goStaff, staff, useStaff } from "../staff/state.ts";
 import type { StaffView } from "../surface-nav.ts";
+import { Catch } from "./Catch.tsx";
 import { STAFF_SCREENS_BUILT } from "./staffScreens.ts";
 
 const clearToast = () => staff.set({ toast: null });
@@ -34,16 +35,20 @@ export function StaffApp({ built = isBuilt }: { built?: (key: string) => boolean
   // E7, the live panel, is a narrow window of its own beside the call: drawn without the frame (T15a).
   if (view === "liveclass" && Screen !== undefined)
     return (
-      <Suspense fallback={<Loading />}>
-        <Screen port={port} />
-      </Suspense>
+      <Catch instead={<ScreenFailed />}>
+        <Suspense fallback={<Loading />}>
+          <Screen port={port} />
+        </Suspense>
+      </Catch>
     );
   return (
     <Frame school={school} me={me} view={view} go={goStaff} built={built} embedded={embedded} theme={theme}>
       {Screen !== undefined ? (
-        <Suspense fallback={<Loading />}>
-          <Screen port={port} />
-        </Suspense>
+        <Catch key={view} instead={<ScreenFailed />}>
+          <Suspense fallback={<Loading />}>
+            <Screen port={port} />
+          </Suspense>
+        </Catch>
       ) : (
         <Page title={t("staff.nothingHere")}>
           <Note tone={me.role === null ? "t-warn" : "t-info"} icon={me.role === null ? "circle-alert" : "info"}>

@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "Saisissez {word} pour confirmer",
   "staff.fewerThan5": "moins de 5",
   "staff.notYet": "n'est pas encore disponible sur cette installation.",
+  "staff.screenFailed": "Cet écran n'a pas pu s'ouvrir. L'application a peut-être été mise à jour pendant que cette page était ouverte : rechargez la page.",
+  "staff.loadAgain": "Recharger",
   "staff.noRole": "Votre compte n'a aucun rôle dans Learning Platform. Demandez au propriétaire de l'établissement de vous en attribuer un.",
   "staff.nothingHere": "Rien ici pour l'instant",
   "staff.nothingHereSub": "Cet écran arrive avec une prochaine mise à jour.",

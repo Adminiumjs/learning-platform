@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "Pro potvrzení napište {word}",
   "staff.fewerThan5": "méně než 5",
   "staff.notYet": "zatím v této instalaci není k dispozici.",
+  "staff.screenFailed": "Tuto obrazovku se nepodařilo otevřít. Aplikace se možná aktualizovala, zatímco byla stránka otevřená: načtěte stránku znovu.",
+  "staff.loadAgain": "Načíst znovu",
   "staff.noRole": "Váš účet nemá v aplikaci Learning Platform žádnou roli. Požádejte vlastníka školy, aby vám ji přidělil.",
   "staff.nothingHere": "Zatím tu nic není",
   "staff.nothingHereSub": "Tato obrazovka přijde s některou z dalších aktualizací.",

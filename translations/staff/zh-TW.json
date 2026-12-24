@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "輸入 {word} 以確認",
   "staff.fewerThan5": "少於 5",
   "staff.notYet": "在此安裝中尚未提供。",
+  "staff.screenFailed": "無法開啟此畫面。應用程式可能在此頁面開啟期間更新過：請重新載入頁面。",
+  "staff.loadAgain": "重新載入",
   "staff.noRole": "您的帳號沒有任何學習平台角色。請學校擁有者為您指派一個。",
   "staff.nothingHere": "這裡還沒有內容",
   "staff.nothingHereSub": "此畫面將在之後的更新中推出。",

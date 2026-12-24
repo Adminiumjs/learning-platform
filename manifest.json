@@ -33290,7 +33290,7 @@
         "table": "fee_invoices",
         "shape": true,
         "returnTo": "/account/money",
-        "receipt": "engine"
+        "receipt": "app"
       }
     ]
   },

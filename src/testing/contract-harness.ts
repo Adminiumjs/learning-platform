@@ -8,7 +8,7 @@
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHmac } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,6 +70,11 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     // A section's quiz keys (Forms) come in a file of their own.
     if (section.quizKeys !== undefined) files[section.quizKeys] = readFileSync(join(REPO, section.quizKeys));
   }
+  // The words ride beside the manifest, as `publish-app.mjs` packs them: the points to check name them, and Adminium
+  // refuses a point that names a word the package lacks. A released version's manifest comes without its words.
+  if (options.manifest === undefined)
+    for (const path of readdirSync(join(REPO, "translations"), { recursive: true, encoding: "utf8" }))
+      if (path.endsWith(".json") && !path.startsWith("status")) files[`translations/${path}`] = readFileSync(join(REPO, "translations", path));
   return { ...bundle(files), key: manifest.key, version };
 }
 

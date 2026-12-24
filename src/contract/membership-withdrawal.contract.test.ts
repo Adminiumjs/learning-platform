@@ -149,7 +149,14 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         expect([200, 201]).toContain((await at.owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(next.integrity)}`, next.buffer)).status);
         const plan = ok(await at.owner.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>("/api/v1/apps/plan", { key: next.key, version: next.version, connectionId: at.connectionId })).plan;
         expect([plan.installable, plan.problems], JSON.stringify(plan).slice(0, 2_000)).toEqual([true, []]);
-        const updated = await at.owner.post<{ from: string; to: string }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { planChecksum: plan.checksum });
+        const update = (more: Record<string, unknown> = {}) =>
+          at.owner.post<{ from: string; to: string; error?: { details?: { reason?: string; publicWider?: { columns: string[]; methods: string[]; rows: boolean }[] } } }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { planChecksum: plan.checksum, ...more });
+        // The pages now say how long a course is kept, the school's own number: the one thing visitors may read that
+        // they could not before, so the update asks its owner first.
+        const asked = await update();
+        expect([asked.status, asked.body.error?.details?.reason]).toEqual([422, "PUBLIC_WIDER"]);
+        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([[["keep_years"], [], false]]);
+        const updated = await update({ publicWider: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);
         expect([updated.body.from, updated.body.to]).toEqual([FROM, next.version]);
         await at.owner.signIn(ADMIN.email, ADMIN.password);
@@ -179,7 +186,11 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         const joined = await joinAndOpen(await planNamed("Library"), await courseId("Portuguese for Newcomers (A1)"));
         expect(await actionsOf(joined)).toContain("withdraw");
         await withdrawsWithAShareBack(joined);
-        expect(await refused(joined)).not.toBe("withdrawn");
+        // Asked again, Adminium answers the same (from 0.4.12), and gives nothing back a second time.
+        const refunds = async () => ok(await at.owner.get<{ data: { rows: { kind: string; refs: { attempt: string } }[] } }>("/api/v1/payments/activity")).data.rows.filter((r) => r.kind === "refund" && r.refs.attempt === joined.attempt).length;
+        expect(await refunds()).toBe(1);
+        expect(await refused(joined)).toBe("withdrawn");
+        expect(await refunds()).toBe(1);
       }, 240_000);
 
       it("a recorded course paid in parts is still a purchase of that course: its right ends at the first lesson", async () => {

@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "اكتب {word} للتأكيد",
   "staff.fewerThan5": "أقل من 5",
   "staff.notYet": "غير متاح في هذا التثبيت بعد.",
+  "staff.screenFailed": "تعذّر فتح هذه الشاشة. ربما جرى تحديث التطبيق والصفحة مفتوحة: أعد تحميل الصفحة.",
+  "staff.loadAgain": "إعادة التحميل",
   "staff.noRole": "لا يحمل حسابك أي دور في Learning Platform. اطلب من مالك المدرسة أن يمنحك دورًا.",
   "staff.nothingHere": "لا يوجد شيء هنا بعد",
   "staff.nothingHereSub": "تأتي هذه الشاشة مع تحديث لاحق.",

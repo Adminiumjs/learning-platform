@@ -9,6 +9,7 @@
  */
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
+import { Catch } from "../../../app/Catch.tsx";
 import { MdBlocks, mdSections } from "../../../components/Md.tsx";
 import { TabPanel, Tabs } from "../../../components/Tabs.tsx";
 import { Btn, Chip, Field, Icon, IconBtn, Mono, Note } from "../../../components/ui.tsx";
@@ -182,18 +183,20 @@ export default function Lesson(p: LessonProps) {
         </div>
       </div>
     ) : lesson.video.film !== null && playing ? (
-      <Suspense fallback={<div className="player" aria-busy="true" />}>
-        <Film
-          key={lesson.id}
-          film={lesson.video.film}
-          title={lesson.title}
-          startAt={at}
-          handle={film}
-          onTime={setAt}
-          onKeep={(seconds) => keep(seconds, true)}
-          onFailed={() => setFailed(true)}
-        />
-      </Suspense>
+      <Catch key={lesson.id} instead={null} onCaught={() => setFailed(true)}>
+        <Suspense fallback={<div className="player" aria-busy="true" />}>
+          <Film
+            key={lesson.id}
+            film={lesson.video.film}
+            title={lesson.title}
+            startAt={at}
+            handle={film}
+            onTime={setAt}
+            onKeep={(seconds) => keep(seconds, true)}
+            onFailed={() => setFailed(true)}
+          />
+        </Suspense>
+      </Catch>
     ) : lesson.video.embed !== null && playing ? (
       <Embed src={lesson.video.embed} title={lesson.title} onFailed={() => setFailed(true)} />
     ) : lesson.video.url !== null && playing ? (

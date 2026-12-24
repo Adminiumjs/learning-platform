@@ -454,6 +454,42 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await refusal((await as("Priyanka Rao")).port.work(item.id))).not.toBe("allowed");
         }, 180_000);
 
+        it("a row a person names is one they may read: another course's work, room or post is refused, to a student and to a guardian (floor 0.4.12)", async () => {
+          const owner = await at.port("owner");
+          const aylin = await as("Aylin Demir");
+          const carla = await as("Carla Santos");
+          const b1 = str(course("B1 Evenings — Term 1")["id"]);
+          const readBy = async (l: Learner, table: string): Promise<Row[]> => (await l.client.list<Row>(table, { limit: 200 }).catch(() => ({ data: [] as Row[] }))).data;
+          const hers = await readBy(aylin, "assignments");
+          const unseen = (await owner.rows("assignments")).find((a) => str(a["course_id"]) !== b1 && !hers.some((h) => str(h["id"]) === str(a["id"])))!;
+          expect(unseen, "work of a course Aylin does not hold").toBeDefined();
+          const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+          const written = async () => Object.fromEntries(await Promise.all(["extensions", "posts", "submissions"].map(async (table) => [table, (await owner.rows(table)).length] as const)));
+
+          // What she may name is still hers to name: more time for her own work.
+          const own = hers.find((a) => a["kind"] === "work" && str(a["course_id"]) === b1)!;
+          expect(await refusal(aylin.port.askExtension(str(own["id"]), until))).toBe("allowed");
+
+          const elsewhere = str(unseen["course_id"]);
+          const room = await owner.create("rooms", { course_id: elsewhere, name: `Elsewhere ${engine}` });
+          const post = await owner.create("posts", { course_id: elsewhere, body: `Elsewhere ${engine}`, staff_author: owner.me().id });
+          const sub = (await readBy(aylin, "submissions")).find((x) => str(x["assignment_id"]) === str(own["id"]))!;
+          expect(sub, "Aylin's own hand-in").toBeDefined();
+          const before = await written();
+          expect(await refusal(aylin.client.create("extensions", { assignment_id: unseen["id"], until }))).not.toBe("allowed");
+          expect(await refusal(aylin.client.create("submissions", { assignment_id: unseen["id"], body: "Hi", state: "draft" }))).not.toBe("allowed");
+          expect(await refusal(aylin.client.update("submissions", str(sub["id"]), { assignment_id: unseen["id"] }))).not.toBe("allowed");
+          expect(await refusal(aylin.client.create("posts#mine", { course_id: b1, room_id: room["id"], body: "Hi" }))).not.toBe("allowed");
+          expect(await refusal(aylin.client.create("posts#mine", { course_id: b1, parent_id: post["id"], body: "Hi" }))).not.toBe("allowed");
+          // Carla holds no course: Leo's work is his, and she writes nothing under it.
+          const leoWork = (await owner.rows("assignments")).find((a) => str(a["course_id"]) === str(course("Teen B1 — 2026/27")["id"])) ?? own;
+          expect(await refusal(carla.client.create("extensions", { assignment_id: leoWork["id"], until }))).not.toBe("allowed");
+          expect(await refusal(carla.client.create("submissions", { assignment_id: leoWork["id"], body: "Hi", state: "draft" }))).not.toBe("allowed");
+          expect(await refusal(carla.client.create("posts#mine", { course_id: leoWork["course_id"], body: "Hi" }))).not.toBe("allowed");
+          expect(await written()).toEqual(before);
+          expect(str((await owner.rows("submissions")).find((x) => str(x["id"]) === str(sub["id"]))!["assignment_id"])).toBe(str(own["id"]));
+        }, 180_000);
+
         it("a hand-in's files: uploaded, kept beside new ones, read back by their owner alone (LA50)", async () => {
           const aylin = await as("Aylin Demir");
           const item = (await aylin.port.workList()).find((w) => w.kind === "work" && w.title === "A complaint e-mail")!;
@@ -819,9 +855,9 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           const approval = (await owner.rows("approvals")).filter((a) => str(a["student_id"]) === leoId && str(a["offer_id"]) === str(leoOffer["id"])).at(-1)!;
           expect(approval["state"]).toBe("waiting");
           const carla = await signIn(at, rehearsing, await reachable(at, "Carla Santos"));
-          // Her yes makes her purchase for Leo, payable online by her (a live service's page). Adminium's own row is not
-          // a rehearsal's, so test money pays none of it: here she pays the school, and finance records it by hand (D4).
-          expect(await carla.port.answerApproval(str(approval["id"]), true, "en-US")).toBeNull();
+          // Her yes makes her purchase for Leo, payable online by her. What a rehearsal leads to is a rehearsal's too
+          // (Adminium 0.4.12), so she gets a test link here; the school may still take the money another way (D4).
+          expect(await carla.port.answerApproval(str(approval["id"]), true, "en-US")).toMatch(/\/pay\//);
           const carlaId = await personOf("Carla Santos");
           const hers = (await owner.rows("purchases")).find((p) => str(p["approval_id"]) === str(approval["id"]))!;
           expect([str(hers["buyer_id"]), str(hers["learner_id"]), Number(hers["price"])]).toEqual([carlaId, leoId, Number(leoOffer["price"])]);

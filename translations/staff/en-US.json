@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "Type {word} to confirm",
   "staff.fewerThan5": "fewer than 5",
   "staff.notYet": "isn't available on this install yet.",
+  "staff.screenFailed": "This screen could not open. The app may have been updated while this page was open: load the page again.",
+  "staff.loadAgain": "Load again",
   "staff.noRole": "Your account holds no Learning Platform role. Ask the school's owner to give you one.",
   "staff.nothingHere": "Nothing here yet",
   "staff.nothingHereSub": "This screen comes with a later update.",

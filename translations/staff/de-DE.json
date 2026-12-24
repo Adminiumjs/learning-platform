@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "Geben Sie zur Bestätigung {word} ein",
   "staff.fewerThan5": "weniger als 5",
   "staff.notYet": "ist in dieser Installation noch nicht verfügbar.",
+  "staff.screenFailed": "Diese Ansicht konnte nicht geöffnet werden. Vielleicht wurde die App aktualisiert, während diese Seite offen war: Laden Sie die Seite neu.",
+  "staff.loadAgain": "Neu laden",
   "staff.noRole": "Ihr Konto hat keine Rolle in der Learning Platform. Bitten Sie den Inhaber der Schule, Ihnen eine zu geben.",
   "staff.nothingHere": "Hier ist noch nichts",
   "staff.nothingHereSub": "Diese Ansicht kommt mit einem späteren Update.",

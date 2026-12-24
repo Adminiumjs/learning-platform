@@ -153,7 +153,8 @@ export const PAYMENTS = {
       returnTo: PURCHASE_RETURN,
       receipt: "engine",
     },
-    // A fee's invoice (O5), on the Invoices shape: paid online from its pay link, or recorded by hand by finance.
-    { table: "fee_invoices", shape: true, returnTo: PURCHASE_RETURN, receipt: "engine" },
+    // A fee's invoice (O5), on the Invoices shape: paid online from its pay link, or recorded by hand by finance. Its
+    // receipt is the school's own mail (`payment-receipt`, for either way of paying), so Adminium sends none beside it.
+    { table: "fee_invoices", shape: true, returnTo: PURCHASE_RETURN, receipt: "app" },
   ],
 };

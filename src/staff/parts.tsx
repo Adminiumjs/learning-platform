@@ -341,3 +341,18 @@ export function Failed({ message, onRetry }: { message: string; onRetry: () => v
     </div>
   );
 }
+
+/** A screen's own file did not load, or it broke while drawing: said, with the page to load again (`Catch`). */
+export function ScreenFailed() {
+  const { t } = useI18n();
+  return (
+    <div className="col" role="alert" style={{ alignItems: "flex-start", padding: 24 }}>
+      <Note tone="t-warn" icon="circle-alert">
+        {t("staff.screenFailed")}
+      </Note>
+      <Btn small icon="refresh-cw" onClick={() => location.reload()}>
+        {t("staff.loadAgain")}
+      </Btn>
+    </div>
+  );
+}

@@ -72,6 +72,11 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         expect(fees.invoices.find((i) => i.no === sent["number"])!.state).toBe("paid");
         // A session cancelled: a credit note for its part, numbered in its own series; never more than was paid.
         const payment = (await finance.rows("fee_invoice_payments")).find((p) => p["document_id"] === invoice["id"])!;
+        // The payer gets the school's own receipt, once (`receipt: "app"`: Adminium sends none beside it).
+        const owner = await at.port("owner");
+        const receipts = async () => (await owner.rows("outbox")).filter((m) => m["kind"] === "payment-receipt" && str(m["payment_id"]) === str(payment["id"]));
+        for (let n = 0; n < 40 && (await receipts()).length === 0; n += 1) await new Promise((r) => setTimeout(r, 250));
+        expect((await receipts()).map((m) => str(m["person_id"]))).toEqual([str(student["id"])]);
         await finance.create("fee_credit_notes", { document_id: invoice["id"], amount: 60, reason: "A session cancelled", payment_id: payment["id"] });
         await expect(finance.create("fee_credit_notes", { document_id: invoice["id"], amount: 1000, reason: "Too much" })).rejects.toThrow();
         fees = (await loadFees(finance))!;

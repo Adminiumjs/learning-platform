@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "输入 {word} 以确认",
   "staff.fewerThan5": "少于 5",
   "staff.notYet": "在此安装中尚不可用。",
+  "staff.screenFailed": "无法打开此页面。应用可能在此页面打开期间更新过：请重新加载页面。",
+  "staff.loadAgain": "重新加载",
   "staff.noRole": "您的账号没有 Learning Platform 角色。请让学校的所有者为您分配一个。",
   "staff.nothingHere": "这里还没有内容",
   "staff.nothingHereSub": "此页面将在后续更新中推出。",

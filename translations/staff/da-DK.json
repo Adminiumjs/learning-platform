@@ -8,6 +8,8 @@
   "staff.typeToConfirm": "Skriv {word} for at bekræfte",
   "staff.fewerThan5": "færre end 5",
   "staff.notYet": "er endnu ikke tilgængelig på denne installation.",
+  "staff.screenFailed": "Skærmen kunne ikke åbnes. Appen er måske blevet opdateret, mens siden var åben: genindlæs siden.",
+  "staff.loadAgain": "Genindlæs",
   "staff.noRole": "Din konto har ingen rolle i Learning Platform. Bed skolens ejer om at give dig en.",
   "staff.nothingHere": "Intet her endnu",
   "staff.nothingHereSub": "Denne skærm kommer med en senere opdatering.",
