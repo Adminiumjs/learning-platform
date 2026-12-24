@@ -33717,7 +33717,6 @@
           "GB"
         ],
         "where": [
-          "words:customer:enrol.startDigital",
           "words:customer:enrol.startDigitalSub",
           "email:learning-platform-enrolled"
         ],
