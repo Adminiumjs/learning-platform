@@ -433,6 +433,7 @@ CREATE TABLE learning_platform_peer_reviews (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "peer_assignment_id" INTEGER NOT NULL REFERENCES learning_platform_peer_assignments (id) UNIQUE,
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "reviewer_id" INTEGER REFERENCES learning_platform_people (id),
   "feedback" TEXT,
   "submitted_at" TIMESTAMPTZ,
   "hidden" BOOLEAN NOT NULL DEFAULT FALSE
@@ -862,6 +863,7 @@ CREATE TABLE learning_platform_report_card_lines (
   id SERIAL PRIMARY KEY,
   "report_card_id" INTEGER NOT NULL REFERENCES learning_platform_report_cards (id),
   "class_id" INTEGER REFERENCES learning_platform_classes (id),
+  "person_id" INTEGER REFERENCES learning_platform_people (id),
   "area" VARCHAR(80) NOT NULL,
   "mark" NUMERIC(18, 2),
   "comment" VARCHAR(500),
@@ -1007,6 +1009,7 @@ CREATE TABLE learning_platform_report_decisions (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "report_id" INTEGER NOT NULL REFERENCES learning_platform_reports (id) UNIQUE,
   "post_id" INTEGER REFERENCES learning_platform_posts (id),
+  "reporter_id" INTEGER REFERENCES learning_platform_people (id),
   "decision" TEXT NOT NULL CHECK ("decision" IN ('kept', 'hidden', 'removed')),
   "reason" VARCHAR(300),
   "decided_by" VARCHAR(64)
@@ -1040,6 +1043,7 @@ CREATE TABLE learning_platform_conversation_messages (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "conversation_id" INTEGER NOT NULL REFERENCES learning_platform_conversations (id),
+  "person_id" INTEGER REFERENCES learning_platform_people (id),
   "from" TEXT NOT NULL CHECK ("from" IN ('person', 'staff')),
   "staff_author" VARCHAR(64),
   "body" TEXT NOT NULL,
@@ -1397,6 +1401,7 @@ CREATE INDEX idx_peer_assignments_submission_id ON learning_platform_peer_assign
 CREATE INDEX idx_peer_assignments_reviewer_id ON learning_platform_peer_assignments ("reviewer_id");
 CREATE INDEX idx_peer_reviews_peer_assignment_id ON learning_platform_peer_reviews ("peer_assignment_id");
 CREATE INDEX idx_peer_reviews_course_id ON learning_platform_peer_reviews ("course_id");
+CREATE INDEX idx_peer_reviews_reviewer_id ON learning_platform_peer_reviews ("reviewer_id");
 CREATE INDEX idx_grade_categories_course_id ON learning_platform_grade_categories ("course_id");
 CREATE INDEX idx_grade_items_course_id ON learning_platform_grade_items ("course_id");
 CREATE INDEX idx_grade_items_category_id ON learning_platform_grade_items ("category_id");
@@ -1477,6 +1482,7 @@ CREATE INDEX idx_report_cards_class_id ON learning_platform_report_cards ("class
 CREATE INDEX idx_report_cards_term_id ON learning_platform_report_cards ("term_id");
 CREATE INDEX idx_report_card_lines_report_card_id ON learning_platform_report_card_lines ("report_card_id");
 CREATE INDEX idx_report_card_lines_class_id ON learning_platform_report_card_lines ("class_id");
+CREATE INDEX idx_report_card_lines_person_id ON learning_platform_report_card_lines ("person_id");
 CREATE INDEX idx_certificates_person_id ON learning_platform_certificates ("person_id");
 CREATE INDEX idx_certificates_course_id ON learning_platform_certificates ("course_id");
 CREATE INDEX idx_certificates_report_card_id ON learning_platform_certificates ("report_card_id");
@@ -1512,12 +1518,14 @@ CREATE INDEX idx_reports_post_id ON learning_platform_reports ("post_id");
 CREATE INDEX idx_reports_reporter_id ON learning_platform_reports ("reporter_id");
 CREATE INDEX idx_report_decisions_report_id ON learning_platform_report_decisions ("report_id");
 CREATE INDEX idx_report_decisions_post_id ON learning_platform_report_decisions ("post_id");
+CREATE INDEX idx_report_decisions_reporter_id ON learning_platform_report_decisions ("reporter_id");
 CREATE INDEX idx_announcements_course_id ON learning_platform_announcements ("course_id");
 CREATE INDEX idx_announcements_class_id ON learning_platform_announcements ("class_id");
 CREATE INDEX idx_announcements_year_level_id ON learning_platform_announcements ("year_level_id");
 CREATE INDEX idx_conversations_person_id ON learning_platform_conversations ("person_id");
 CREATE INDEX idx_conversations_course_id ON learning_platform_conversations ("course_id");
 CREATE INDEX idx_conversation_messages_conversation_id ON learning_platform_conversation_messages ("conversation_id");
+CREATE INDEX idx_conversation_messages_person_id ON learning_platform_conversation_messages ("person_id");
 CREATE INDEX idx_reviews_seen_course_id ON learning_platform_reviews_seen ("course_id");
 CREATE INDEX idx_membership_periods_membership_id ON learning_platform_membership_periods ("membership_id");
 CREATE INDEX idx_membership_periods_person_id ON learning_platform_membership_periods ("person_id");

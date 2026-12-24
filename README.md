@@ -22,7 +22,7 @@ programmes, a teen class with guardians, company seats and a membership.
 
 ## What it needs
 
-- Adminium **0.4.8** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
 - A working mail setup in Adminium, for sign-in links, invitations and receipts.
 - Nothing else. Four add-ons are offered at install, and the courses, classes and the school's
   own screens work with none of them:
@@ -41,6 +41,10 @@ Lesson videos are kept as files in Adminium's storage. Where Adminium is connect
 a video uploaded in the lesson editor goes there instead: it plays at a quality that suits the learner's
 connection, and the editor says while it is being prepared. Videos already uploaded stay where they are.
 A course export carries videos kept as files, and names the others as not carried.
+
+The school writes its own legal texts in Adminium. **Studio › Points to check** lists what a lawyer or a tax adviser
+in your country should look at, what the app does there and why. No lawyer or tax adviser has read the app: take the
+list to yours.
 
 ## What it does
 

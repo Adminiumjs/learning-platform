@@ -374,6 +374,8 @@ export const REPORT_CARD_LINES: Table = table(
     fk("report_card_id", "report_cards", "Report card"),
     // T19b A1: the card's class, so a teacher's own lines are two links from them, not three.
     fk("class_id", "classes", "Class", true, { rules: { copy: { via: "report_card_id", from: "class_id", mode: "always" } } }),
+    // The card's student: a hold on them keeps the lines with the card (`record-classes.ts`).
+    fk("person_id", "people", "Student", true, { rules: { copy: { via: "report_card_id", from: "person_id", mode: "always" } } }),
     text("area", 80, "Area"),
     decimal("mark", "Mark", 2, opt),
     text("comment", 500, "Comment", opt),

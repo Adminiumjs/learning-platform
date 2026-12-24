@@ -158,6 +158,13 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         expect(after.map((p) => [str(p["id"]), p["name"], Number(p["price"])]).sort()).toEqual(plans.map((p) => [str(p["id"]), p["name"], Number(p["price"])]).sort());
         // The course in parts is known by its course's kind from the update on; a plan of many courses has none.
         expect(Object.fromEntries(after.map((p) => [p["name"], p["parts_kind"] ?? null]))).toEqual({ Library: null, "Work collection": null, "Pick 3": null, "B1 Evenings — Term 1 in 3 parts": "live_online" });
+        // The lines written before the update say whose they are, so a hold on somebody keeps them (`record-classes.ts`).
+        for (const [line, via, row, person] of [["conversation_messages", "conversation_id", "conversations", "person_id"], ["report_card_lines", "report_card_id", "report_cards", "person_id"]] as const) {
+          const rows = new Map((await owner.rows(row)).map((r) => [str(r["id"]), str(r[person])]));
+          const lines = await owner.rows(line);
+          expect(lines.length, line).toBeGreaterThan(0);
+          expect(lines.map((l) => str(l[person])), line).toEqual(lines.map((l) => rows.get(str(l[via]))));
+        }
         // What a membership sells changed, so Adminium asks whoever manages payments before it sells one again.
         expect((await membershipSettings()).enabled).toBe(false);
       }, 300_000);

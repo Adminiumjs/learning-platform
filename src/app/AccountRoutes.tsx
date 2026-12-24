@@ -167,6 +167,9 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
   );
 }
 
+/** What the member is told once they withdrew, by what comes back. */
+const MEMBER_WITHDRAWN = { due: "money.memberWithdrawn", nothing: "money.memberWithdrawnNothing", pending: "money.memberWithdrawnPending" } as const;
+
 export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; school: School; me: Me; tab: MoneyTab }) {
   const { t, locale } = useI18n();
   const purchases = useAsync(() => port.purchases(), [port]);
@@ -217,7 +220,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
     if (x.withdrawUntil === null) return [];
     const its = catalogue?.plans.find((p) => p.id === x.planId);
     // A recorded course in parts can be withdrawn from only while it is not opened (or its start was not asked): all back.
-    return [{ id: x.id, planName: its?.name ?? "", until: x.withdrawUntil, back: x.renewalOnly ? "renewal" : its?.partsRecorded === true ? "all" : "days" }];
+    return [{ id: x.id, planName: its?.name ?? "", until: x.withdrawUntil, back: x.renewalOnly ? "renewal" : its?.partsRecorded === true ? "all" : "days", over: x.over }];
   });
   const open: PurchaseView[] = bought.filter((p) => p.withdrawUntil !== null);
   return (
@@ -226,6 +229,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
         zone={school.zone}
         currency={school.currency}
         school={school.name}
+        keepYears={school.keepYears}
         name={me.name ?? ""}
         tab={tab}
         purchases={bought}
@@ -258,10 +262,10 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
               port
                 .withdrawMembership(leaving.id)
                 .then(
-                  async () => {
+                  async (back) => {
                     await refreshMine();
                     setLeaving(null);
-                    app.set({ toast: "money.memberWithdrawn" });
+                    app.set({ toast: MEMBER_WITHDRAWN[back] });
                   },
                   (error: unknown) => (error instanceof WithdrawRefused ? app.set({ toast: "money.memberWithdrawRefused" }) : failed()),
                 )

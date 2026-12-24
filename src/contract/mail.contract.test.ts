@@ -98,6 +98,14 @@ describe.skipIf(why !== null)(`T17's mails on a built Adminium${why === null ? `
         expect(to(rows)).toEqual(["Carla Santos"]);
       });
 
+      it("a minor's ask for a course tells their guardian, whom the ask itself never names (K5)", async () => {
+        const owner = await at.port("owner");
+        const offer = (await owner.rows("offers"))[0]!;
+        const ask = await owner.create("approvals", { student_id: named("Leo Santos")["id"], offer_id: offer["id"] });
+        const rows = await queued("approval_asked", "approval_id", ask["id"]);
+        expect(to(rows)).toEqual(["Carla Santos"]);
+      });
+
       it("a post reported tells the course's teachers, at their own sign-in (T3, LA42)", async () => {
         const owner = await at.port("owner");
         const teen = (await owner.rows("courses")).find((c) => c["title"] === "Teen B1 — 2026/27")!;

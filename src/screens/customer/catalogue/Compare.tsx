@@ -9,10 +9,10 @@ import { useI18n } from "../../../i18n/index.tsx";
 import { soldBy, useMoney, wayPrice, wayWords } from "./parts.tsx";
 
 export default function Compare({ cat, school, course, onBack }: { cat: Catalogue; school: School; course: Course; onBack: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const m = useMoney(school);
   const ways = waysInto(cat, course);
-  const words = ways.map((w) => wayWords(t, cat, course, w, school));
+  const words = ways.map((w) => wayWords(t, locale, cat, course, w, school));
   const rows: [string, (i: number) => React.ReactNode][] = [
     [t("compare.gets"), (i) => words[i]!.gets],
     [t("compare.howLong"), (i) => words[i]!.howLong],

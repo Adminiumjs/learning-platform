@@ -260,7 +260,7 @@ const moneyBoard = () =>
     "creator",
     "Aylin Demir",
     "account",
-    <Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="purchases" purchases={aylinBought} withdrawals={[]} member={aylinMember} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />,
+    <Money zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="purchases" purchases={aylinBought} withdrawals={[]} member={aylinMember} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />,
   );
 // Slice 8: Carla follows Leo and Clara; Rita's and Joana's invitations.
 const carla = sampleSource({ as: "carla.santos@example.com" });
@@ -524,7 +524,7 @@ const BOARDS: Record<string, () => ReactNode> = {
     <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">
         {quizState("Cancel 1", sheet(<CancelSheet zone={school.zone} member={aylinMember} sending={false} onKeep={nop} onCancel={nop} />))}
-        {quizState("Cancel 2", sheet(<Money zone={school.zone} currency={school.currency} school={school.name} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={{ ...aylinMember, membership: { ...aylinMember.membership, ending: true, endsAt: aylinMember.membership.paidThrough, renewsAt: null, can: { cancel: false, undo: true, change: false, manage: true } } }} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />, 520))}
+        {quizState("Cancel 2", sheet(<Money zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={{ ...aylinMember, membership: { ...aylinMember.membership, ending: true, endsAt: aylinMember.membership.paidThrough, renewsAt: null, can: { cancel: false, undo: true, change: false, manage: true } } }} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />, 520))}
         {quizState("Withdraw 1", sheet(<WithdrawSteps zone={school.zone} currency={school.currency} name="Hugo Martins" open={hugoBought.filter((p) => p.withdrawUntil !== null)} sending={false} done={null} onSend={nop} onClose={nop} />))}
         {quizState("Withdraw from a membership", sheet(<WithdrawMembershipSheet membership={{ id: "m1", planName: pick3.name, until: "2026-10-15T08:00:00Z", back: "days" }} sending={false} onKeep={nop} onWithdraw={nop} />))}
         {quizState("Grace: received and refunded", sheet(<WithdrawalNote zone={school.zone} currency={school.currency} w={graceW!} />))}

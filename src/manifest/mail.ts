@@ -27,7 +27,7 @@
  *   guardian_invite       a guardian link the office or the student starts: the guardian, with a sign-in link (K3)
  *   student_invite        a student the office brings in from a file (O3, LA11): their sign-in link, seven days
  *   guardian_week         Monday at 07:00: each guardian of an active link, about their student's week (K4)
- *   approval_asked        a minor asks to buy: the guardian asked (K5)
+ *   approval_asked        a minor asks to buy: their guardians (K5)
  *   seat_invite           a seat is given: the address the buyer typed (K6)
  *   waiting_place         a waiting-list place is offered (K8)
  *   application_received  an application arrives, and `application_decided` when it is decided (K9, K10)
@@ -269,7 +269,7 @@ export const ALL_PRODUCERS = [
   },
   // K4: the guardian's Monday mail, for each active link (LA41: a producer by the week).
   { kind: "guardian_week", link: col("guardian_link"), every: { table: "guardian_links", day: "monday", at: "07:00", where: { column: "state", eq: "active" } }, ...each("id", { table: "guardian_links", from: "id", to: "guardian_id" }) },
-  { kind: "approval_asked", link: col("approval"), ...onCreate("approvals", { column: "state", eq: "waiting" }), ...each("id", { table: "approvals", from: "id", to: "asked_guardian_id" }) },
+  { kind: "approval_asked", link: col("approval"), ...onCreate("approvals", { column: "state", eq: "waiting" }), ...each("student_id", GUARDIANS) },
   // The buyer types the holder's address: the mail goes there, capped (anyone may type an address).
   { kind: "seat_invite", link: col("seat_holder"), ...onCreate("seat_holders"), recipient: { column: "email" }, dailyCap: 200 },
   { kind: "waiting_place", link: col("waiting"), ...onMove("waiting_list", "state", "offered"), repeat: true },

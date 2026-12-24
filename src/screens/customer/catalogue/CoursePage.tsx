@@ -217,7 +217,7 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
     )
   ) : (
     ways.map((w, i) => {
-      const words = wayWords(t, cat, course, w, school);
+      const words = wayWords(t, locale, cat, course, w, school);
       const mineCredit = w.kind === "credit" && member?.planId === w.plan.id && member.creditsLeft !== null;
       if (mineCredit) {
         const left = member.creditsLeft ?? 0;

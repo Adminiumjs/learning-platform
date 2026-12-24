@@ -72,9 +72,9 @@ describe("who each mail reaches", () => {
     const en = templates.find((t) => t.key === templateKey("guardian_invite"))!.locales["en-US"]!;
     expect(en.blocks.find((b) => b.block === "email.button")?.data["url"]).toBe("{{signInLink}}");
   });
-  it("a minor's purchase: the guardian asked to approve (K5)", () => {
-    // The guardian asked (LA45: `guardian_id` is the stamp of who answered).
-    expect(of("approval_asked").map(path)).toEqual(["id>approvals.asked_guardian_id"]);
+  it("a minor's purchase: each guardian of an active link, for any of them may answer (K5)", () => {
+    // Nobody writes whom they ask: the student's page sends the offer alone. The first answer decides it.
+    expect(of("approval_asked").map(path)).toEqual(["student_id>guardian_links.guardian_id"]);
   });
   it("a sold course's change (§327r): each learner whose place runs (B5)", () => {
     expect(of("course_changes").map(path)).toEqual(["id>enrolments.person_id"]);

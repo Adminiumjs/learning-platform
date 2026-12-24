@@ -9,7 +9,7 @@ import { courseIcon, type IconName } from "../../../components/icons.ts";
 import { Chip, Icon, Mono } from "../../../components/ui.tsx";
 import { alsoIn, cardPrice, type Catalogue, type Course, type CourseKind, type Plan, type Way } from "../../../data/catalogue.ts";
 import type { Holding, School } from "../../../data/port.ts";
-import { money } from "../../../i18n/format.ts";
+import { money, yearsOf } from "../../../i18n/format.ts";
 import { useI18n, type T } from "../../../i18n/index.tsx";
 import type { MessageKey } from "../../../i18n/messages.ts";
 
@@ -134,8 +134,9 @@ export function per(t: T, plan: Plan): string {
 const list = (t: T, courses: Course[]) => courses.map((c) => c.title).join(t("course.and"));
 
 /** What a way is called and says, in S2's stack and S18's columns. */
-export function wayWords(t: T, cat: Catalogue, course: Course, way: Way, school: School): { title: string; compareTitle: string; cond: string; icon: IconName; gets: string; howLong: string; ifStop: string } {
+export function wayWords(t: T, locale: string, cat: Catalogue, course: Course, way: Way, school: School): { title: string; compareTitle: string; cond: string; icon: IconName; gets: string; howLong: string; ifStop: string } {
   const others = alsoIn(cat, way, course.id);
+  const years = yearsOf(locale, school.keepYears);
   switch (way.kind) {
     case "credit":
       return {
@@ -161,20 +162,20 @@ export function wayWords(t: T, cat: Catalogue, course: Course, way: Way, school:
       return {
         title: t("way.buyTitle"),
         compareTitle: t("way.buyTitle"),
-        cond: t("way.buyCond", { school: school.name }),
+        cond: t("way.buyCond", { school: school.name, years }),
         icon: "badge-check",
         gets: t("way.getsThis"),
-        howLong: t("way.whileOffered", { school: school.name }),
+        howLong: t("way.whileOffered", { school: school.name, years }),
         ifStop: t("way.stopNothing"),
       };
     case "bundle":
       return {
         title: t("way.bundleTitle", { title: way.offer.title }),
         compareTitle: t("way.bundleTitle", { title: way.offer.title }),
-        cond: others.length === 1 ? t("way.bundleCondOne", { others: list(t, others) }) : t("way.bundleCond", { others: list(t, others) }),
+        cond: others.length === 1 ? t("way.bundleCondOne", { others: list(t, others), years }) : t("way.bundleCond", { others: list(t, others), years }),
         icon: "layers",
         gets: t("way.getsWith", { others: list(t, others) }),
-        howLong: t("way.whileOffered", { school: school.name }),
+        howLong: t("way.whileOffered", { school: school.name, years }),
         ifStop: t("way.stopNothing"),
       };
   }

@@ -31,6 +31,8 @@ export interface School {
   language: string;
   minimumAge: number;
   ageOfMajority: number;
+  /** How long a bought course stays at least, in years (O9): the pages promise it before anybody pays. */
+  keepYears: number;
   tagline: string | null;
   /** The VAT rate in per cent, and whether the prices shown include it (S2, S18's small print). */
   vatRate: number | null;
@@ -272,9 +274,11 @@ export interface LearnerPort {
   purchases(): Promise<PurchaseView[]>;
   /**
    * Withdraw from a membership within its 14 days (`memberships.withdraw`): it ends now, and Adminium gives back the
-   * unused days, or all of it when the member had not asked to start at once. A refusal is `WithdrawRefused`.
+   * unused days, or all of it when the member had not asked to start at once. One already ended may be withdrawn from
+   * too. What comes back: `due` something, `nothing` more, or `pending` once a payment still at the bank has arrived.
+   * A refusal is `WithdrawRefused`.
    */
-  withdrawMembership(id: string): Promise<void>;
+  withdrawMembership(id: string): Promise<"due" | "nothing" | "pending">;
   /** S20m / S20s withdrawals already asked for. Served. */
   withdrawals(): Promise<WithdrawalView[]>;
   /**
@@ -779,6 +783,8 @@ export interface MyMembership {
   current: boolean;
   /** Cancelled and ending at `endsAt`. */
   ending: boolean;
+  /** Already ended: it may still be withdrawn from within its days. */
+  over: boolean;
   paidThrough: string | null;
   endsAt: string | null;
   /** Credits left this period, where the source can say (LA1): null otherwise. */

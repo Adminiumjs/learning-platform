@@ -970,8 +970,8 @@ INSERT INTO learning_platform_peer_assignments ("id", "assignment_id", "course_i
   (1, 4, 7, 2, 1, '2026-10-14T22:59:00.000Z'::timestamptz),
   (2, 4, 7, 3, 1, '2026-10-14T22:59:00.000Z'::timestamptz);
 
-INSERT INTO learning_platform_peer_reviews ("id", "created_at", "peer_assignment_id", "course_id", "feedback", "submitted_at", "hidden") VALUES
-  (1, '2026-10-12T19:30:00.000Z'::timestamptz, 1, 7, 'Your opinion is clear in the first line. Give one more example.', '2026-10-12T19:45:00.000Z'::timestamptz, FALSE);
+INSERT INTO learning_platform_peer_reviews ("id", "created_at", "peer_assignment_id", "course_id", "reviewer_id", "feedback", "submitted_at", "hidden") VALUES
+  (1, '2026-10-12T19:30:00.000Z'::timestamptz, 1, 7, NULL, 'Your opinion is clear in the first line. Give one more example.', '2026-10-12T19:45:00.000Z'::timestamptz, FALSE);
 
 INSERT INTO learning_platform_extensions ("id", "created_at", "assignment_id", "person_id", "until", "state", "decided_by") VALUES
   (1, '2026-10-09T11:00:00.000Z'::timestamptz, 3, 4, '2026-10-18T22:59:00.000Z'::timestamptz, 'granted', 'daniel'),
@@ -1054,12 +1054,12 @@ INSERT INTO learning_platform_report_cards ("id", "created_at", "person_id", "cl
   (1, '2026-07-06T09:00:00.000Z'::timestamptz, 2, NULL, 1, '2025/26 · Term 3 · Teen A2', 'twenty', 10, 96, 'A steady year. Leo should read in English every week over the summer.', 'Promoted to Teen B1', 'published', '2026-07-10T11:00:00.000Z'::timestamptz, NULL, 'marta'),
   (2, '2026-10-12T09:00:00.000Z'::timestamptz, 2, 2, 2, '2026/27 · Term 1 · Teen B1', 'twenty', 10, NULL, NULL, NULL, 'draft', NULL, '2026-12-18', 'marta');
 
-INSERT INTO learning_platform_report_card_lines ("id", "report_card_id", "class_id", "area", "mark", "comment", "position") VALUES
-  (1, 1, NULL, 'Speaking', 15, 'Speaks with confidence in pairs.', 1),
-  (2, 1, NULL, 'Listening', 14, 'Follows longer recordings.', 2),
-  (3, 1, NULL, 'Reading', 16, 'Reads graded readers easily.', 3),
-  (4, 1, NULL, 'Writing', 13, 'Needs to plan paragraphs.', 4),
-  (5, 1, NULL, 'Grammar', 14, 'Past tenses secure.', 5);
+INSERT INTO learning_platform_report_card_lines ("id", "report_card_id", "class_id", "person_id", "area", "mark", "comment", "position") VALUES
+  (1, 1, NULL, NULL, 'Speaking', 15, 'Speaks with confidence in pairs.', 1),
+  (2, 1, NULL, NULL, 'Listening', 14, 'Follows longer recordings.', 2),
+  (3, 1, NULL, NULL, 'Reading', 16, 'Reads graded readers easily.', 3),
+  (4, 1, NULL, NULL, 'Writing', 13, 'Needs to plan paragraphs.', 4),
+  (5, 1, NULL, NULL, 'Grammar', 14, 'Past tenses secure.', 5);
 
 INSERT INTO learning_platform_certificates ("id", "created_at", "code", "person_id", "holder_name", "course_id", "report_card_id", "enrolment_id", "title", "issued_on", "expires_on", "revoked_at", "revoked_reason", "revoked_by") VALUES
   (1, '2026-09-28T17:05:00.000Z'::timestamptz, 'CRT-0000000001', 1, NULL, 1, NULL, 1, 'Portuguese for Newcomers (A1)', '2026-09-28', NULL, NULL, NULL, NULL),
@@ -1101,17 +1101,17 @@ INSERT INTO learning_platform_posts ("id", "created_at", "course_id", "lesson_id
 INSERT INTO learning_platform_reports ("id", "created_at", "post_id", "reporter_id", "reason", "note", "state") VALUES
   (1, '2026-10-11T11:30:00.000Z'::timestamptz, 5, 23, 'off_topic', NULL, 'decided');
 
-INSERT INTO learning_platform_report_decisions ("id", "created_at", "report_id", "post_id", "decision", "reason", "decided_by") VALUES
-  (1, '2026-10-11T13:00:00.000Z'::timestamptz, 1, NULL, 'hidden', 'Off-topic', 'daniel');
+INSERT INTO learning_platform_report_decisions ("id", "created_at", "report_id", "post_id", "reporter_id", "decision", "reason", "decided_by") VALUES
+  (1, '2026-10-11T13:00:00.000Z'::timestamptz, 1, NULL, NULL, 'hidden', 'Off-topic', 'daniel');
 
 INSERT INTO learning_platform_conversations ("id", "created_at", "person_id", "student_name", "course_id", "subject", "copies_guardian", "state") VALUES
   (1, '2026-10-12T16:50:00.000Z'::timestamptz, 2, NULL, 8, 'Room 4 on Wednesday', TRUE, 'open'),
   (2, '2026-10-12T09:05:00.000Z'::timestamptz, 2, NULL, NULL, 'Your term 1 invoice', TRUE, 'closed');
 
-INSERT INTO learning_platform_conversation_messages ("id", "created_at", "conversation_id", "from", "staff_author", "body", "read_at") VALUES
-  (1, '2026-10-12T09:05:00.000Z'::timestamptz, 2, 'staff', 'rui', 'Your term 1 invoice is paid. Thank you.', '2026-10-12T15:40:00.000Z'::timestamptz),
-  (2, '2026-10-12T16:50:00.000Z'::timestamptz, 1, 'staff', 'marta', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T17:15:00.000Z'::timestamptz),
-  (3, '2026-10-12T17:20:00.000Z'::timestamptz, 1, 'person', NULL, 'OK, thank you!', NULL);
+INSERT INTO learning_platform_conversation_messages ("id", "created_at", "conversation_id", "person_id", "from", "staff_author", "body", "read_at") VALUES
+  (1, '2026-10-12T09:05:00.000Z'::timestamptz, 2, NULL, 'staff', 'rui', 'Your term 1 invoice is paid. Thank you.', '2026-10-12T15:40:00.000Z'::timestamptz),
+  (2, '2026-10-12T16:50:00.000Z'::timestamptz, 1, NULL, 'staff', 'marta', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T17:15:00.000Z'::timestamptz),
+  (3, '2026-10-12T17:20:00.000Z'::timestamptz, 1, NULL, 'person', NULL, 'OK, thank you!', NULL);
 
 INSERT INTO learning_platform_announcements ("id", "created_at", "audience", "course_id", "class_id", "year_level_id", "title", "body", "sent_at", "sent_by") VALUES
   (1, '2026-10-12T16:50:00.000Z'::timestamptz, 'class', 8, 2, NULL, 'Room 4 on Wednesday', 'Wednesday we meet in Room 4. Bring your reading log.', '2026-10-12T16:50:00.000Z'::timestamptz, 'marta');

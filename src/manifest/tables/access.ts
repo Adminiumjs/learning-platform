@@ -253,7 +253,8 @@ export const APPROVALS: Table = table(
     id,
     createdAt,
     fk("student_id", "people", "Student"),
-    // The guardian asked, who gets the mail (D39): a guardian of the student's active link.
+    // The guardian the school notes as asked (D39). The student's page names nobody: the mail goes to every guardian of
+    // an active link, and `guardian_id` is the one who answered.
     fk("asked_guardian_id", "people", "Asked of", true),
     // The guardian who answered: Adminium's stamp of a guardian's session, never written by anyone (LA10, LA45).
     fk("guardian_id", "people", "Guardian", true),
@@ -370,6 +371,8 @@ export const REPORT_DECISIONS: Table = table(
     fk("report_id", "reports", "Report", false, { unique: true }),
     // T19b A1: the report's post, so a teacher's own decisions are two links from them, not three.
     fk("post_id", "posts", "Post", true, { rules: { copy: { via: "report_id", from: "post_id", mode: "always" } } }),
+    // Who reported it: a hold on them keeps the decision with the report (`record-classes.ts`).
+    fk("reporter_id", "people", "Reported by", true, { rules: { copy: { via: "report_id", from: "reporter_id", mode: "always" } } }),
     choice("decision", "Decision", { kept: "Kept", hidden: "Hidden", removed: "Removed" }),
     text("reason", 300, "Reason given to the author", opt),
     staffColumn("decided_by", "Decided by"),
@@ -423,6 +426,8 @@ export const CONVERSATION_MESSAGES: Table = table(
     id,
     createdAt,
     fk("conversation_id", "conversations", "Conversation"),
+    // Whose conversation it is: a hold on them keeps its messages too (`record-classes.ts`).
+    fk("person_id", "people", "With", true, { rules: { copy: { via: "conversation_id", from: "person_id", mode: "always" } } }),
     choice("from", "From", { person: "The student or guardian", staff: "The school" }),
     staffColumn("staff_author", "Written by staff"),
     longText("body", "Text", false),

@@ -418,6 +418,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
           planId: String(plan["id"]),
           current: true,
           ending: cancelled,
+          over: false,
           paidThrough: until,
           endsAt: cancelled ? until : null,
           creditsLeft: Math.max(0, (num(plan["credits"]) ?? 0) - used),

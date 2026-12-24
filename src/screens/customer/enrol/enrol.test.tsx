@@ -11,7 +11,7 @@ import Enrol, { type EnrolProps } from "./Enrol.tsx";
 import Plans, { opensRecorded } from "./Plans.tsx";
 import { enrolRest, parseEnrol } from "./route.ts";
 
-const MEMBER_REST = { renewsAt: null, cancelTakesAt: null, nextPlanId: null, withdrawUntil: null, renewalOnly: false, can: { cancel: false, undo: false, change: false, manage: false } };
+const MEMBER_REST = { over: false, renewsAt: null, cancelTakesAt: null, nextPlanId: null, withdrawUntil: null, renewalOnly: false, can: { cancel: false, undo: false, change: false, manage: false } };
 
 const rows = sampleRows();
 const cat = catalogueOf(sampleCatalogueRows(rows), sampleExtras(rows));

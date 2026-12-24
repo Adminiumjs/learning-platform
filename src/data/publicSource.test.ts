@@ -123,7 +123,7 @@ describe("the public source's enrolments (slice 2)", () => {
     const memberships = {
       mine: async () => ({ member: true, memberships: [{ id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlan: null, startedAt: "2026-10-01T08:00:00.000Z", actions: ["cancel", "change", "manage"] }] }),
     } as unknown as PublicClient["memberships"];
-    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, withdrawUntil: null, renewalOnly: false, can: { cancel: true, undo: false, change: true, manage: true } }]);
+    expect(await publicSource(fakeClient({ memberships })).memberships()).toEqual([{ id: "1", planId: "3", current: true, ending: false, over: false, paidThrough: "2026-10-31", endsAt: null, creditsLeft: null, renewsAt: "2026-11-01", cancelTakesAt: "2026-10-31", nextPlanId: null, withdrawUntil: null, renewalOnly: false, can: { cancel: true, undo: false, change: true, manage: true } }]);
   });
   it("a membership is withdrawn from while Adminium offers it: 14 days from joining, or a UK renewal's; a refusal says why", async () => {
     const line = { id: "1", plan: "3", status: "active", current: true, paidThrough: "2026-10-31", endsAt: null, renewsAt: null, cancelTakesAt: null, nextPlan: null, startedAt: "2026-10-01T08:00:00.000Z" };
@@ -133,13 +133,14 @@ describe("the public source's enrolments (slice 2)", () => {
       withdraw: async (id: string) => {
         if (id === "2") throw new PublicApiError("PUBLIC_MEMBERSHIP_REFUSED", 409, "no", undefined, { reason: "not-now" });
         asked.push(id);
-        return { url: null };
+        return { url: null, ...({ "1": { refund: "12.00", pending: false }, "3": { refund: null, pending: false }, "4": { refund: null, pending: true } } as const)[id as "1" | "3" | "4"] };
       },
     } as unknown as PublicClient["memberships"];
     const port = publicSource(fakeClient({ memberships }));
     expect((await port.memberships()).map((m) => [m.withdrawUntil, m.renewalOnly])).toEqual([["2026-10-15T08:00:00.000Z", false], ["2026-12-15T08:00:00.000Z", true]]);
-    await port.withdrawMembership("1");
-    expect(asked).toEqual(["1"]);
+    // What comes back, as Adminium answers it: something, nothing more, or once a payment at the bank has arrived.
+    expect([await port.withdrawMembership("1"), await port.withdrawMembership("3"), await port.withdrawMembership("4")]).toEqual(["due", "nothing", "pending"]);
+    expect(asked).toEqual(["1", "3", "4"]);
     await expect(port.withdrawMembership("2")).rejects.toMatchObject({ reason: "not-now" });
   });
   it("says whether a course's class is full (LA24); buying makes a purchase and starts its payment; free and credit go through the enrol door (LA36)", async () => {

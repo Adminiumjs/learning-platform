@@ -489,6 +489,8 @@ export const PEER_REVIEWS: Table = table(
     createdAt,
     fk("peer_assignment_id", "peer_assignments", "Review to do", false, { unique: true }),
     fk("course_id", "courses", "Course", false, { rules: { copy: { via: "peer_assignment_id", from: "course_id" } } }),
+    // Who wrote it: a hold on them keeps it (`record-classes.ts`).
+    fk("reviewer_id", "people", "Reviewer", true, { rules: { copy: { via: "peer_assignment_id", from: "reviewer_id", mode: "always" } } }),
     markdown("feedback", "Feedback", 5000),
     // Sent when the reviewer sends it: the row is made then (LA35), stamped by the server.
     at("submitted_at", "Sent", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),

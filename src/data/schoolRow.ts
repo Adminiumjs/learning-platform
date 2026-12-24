@@ -16,6 +16,7 @@ export function schoolOf(row: Record<string, unknown>): School {
     language: str(row["language"]) ?? "en",
     minimumAge: typeof row["minimum_age"] === "number" ? row["minimum_age"] : 16,
     ageOfMajority: typeof row["age_of_majority"] === "number" ? row["age_of_majority"] : 18,
+    keepYears: typeof row["keep_years"] === "number" ? row["keep_years"] : 5,
     tagline: str(row["tagline"]),
     vatRate: typeof row["vat_rate"] === "number" ? row["vat_rate"] : typeof row["vat_rate"] === "string" && row["vat_rate"] !== "" ? Number(row["vat_rate"]) : null,
     pricesIncludeVat: row["prices_include_vat"] !== false,

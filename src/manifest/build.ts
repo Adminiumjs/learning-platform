@@ -12,6 +12,7 @@
  * stays out of this file until the rc that carries it.
  */
 import { EARNINGS_SAMPLE_FILE, FORMS_SAMPLE_FILE, QUIZ_KEYS_FILE, SAMPLE_FILE, samplePeople } from "../data/sample.ts";
+import { POINTS_BLOCK } from "../legal/points.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
@@ -28,14 +29,14 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 /** This release. The reworked app began at 0.2.0 (D1, start clean: 0.1.0 was never released, so nothing migrates). */
-export const VERSION = "0.2.3";
+export const VERSION = "0.2.4";
 
 /**
  * The Adminium release that first reads everything below. Raised to the rc
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.8";
+export const MIN_ADMINIUM = "0.4.15";
 
 /**
  * The school's legal texts, kept by Adminium and written by the owner in Studio (P8 C): the band links only those
@@ -92,6 +93,7 @@ export function buildManifest(): Record<string, unknown> {
     memberships: MEMBERSHIPS,
     issues: ISSUES,
     legal: LEGAL,
+    points: POINTS_BLOCK,
     outbox: outbox(),
     emailTemplates: [...emailTemplates(), digestTemplate()],
     // T7 (LA51): the office's morning summary, by the clock.

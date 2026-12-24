@@ -14,6 +14,11 @@ export function money(locale: string, currency: string, amount: number): string 
   }
 }
 
+/** "5 years", in the language's own plural. */
+export function yearsOf(locale: string, n: number): string {
+  return new Intl.NumberFormat(tag(locale), { style: "unit", unit: "year", unitDisplay: "long" }).format(n);
+}
+
 const atNoon = (iso: string): Date => new Date(`${iso.slice(0, 10)}T12:00:00Z`);
 
 // English spells the comps' three-letter names ("Sep", never ICU's "Sept"), the same on every engine.

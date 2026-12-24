@@ -319,6 +319,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         planId: m.plan,
         current: m.current,
         ending: m.status === "cancelling",
+        over: m.status === "ended",
         paidThrough: m.paidThrough,
         endsAt: m.endsAt,
         creditsLeft: null,
@@ -334,10 +335,11 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     cancelMembership: async (id, lang) => (await client.memberships.cancel(id, { locale: lang })).url,
     undoCancel: async (id) => (await client.memberships.undoCancel(id)).url,
     withdrawMembership: async (id) => {
-      await client.memberships.withdraw(id).catch((error: unknown) => {
+      const answer = await client.memberships.withdraw(id).catch((error: unknown) => {
         if (error instanceof PublicApiError && error.code === "PUBLIC_MEMBERSHIP_REFUSED") throw new WithdrawRefused(String(error.params["reason"] ?? ""));
         throw error;
       });
+      return answer.pending === true ? "pending" : answer.refund === null ? "nothing" : "due";
     },
     changePlan: async (id, planId) => (await client.memberships.change(id, planId, "renewal")).url,
     manageCard: async (id, lang) => (await client.memberships.manage(id, { locale: lang })).url,

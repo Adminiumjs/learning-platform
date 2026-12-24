@@ -15,7 +15,7 @@ import { Btn, Check, Icon, Mono, Note, Radio } from "../../../components/ui.tsx"
 import { courseIcon } from "../../../components/icons.ts";
 import { alsoIn, planOpens, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
 import type { EnrolDone, EnrolRequest, Me, MyMembership, Places, School } from "../../../data/port.ts";
-import { dayOf, timeOf, zonedDay } from "../../../i18n/format.ts";
+import { dayOf, timeOf, yearsOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { byline, Fill, kindLabel, soldBy, useMoney } from "../catalogue/parts.tsx";
 import type { EnrolWay } from "./route.ts";
@@ -125,7 +125,7 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
           <bdi>{m(offer.price)}</bdi>
         </b>
       </div>
-      <p className="sub">{offer.kind === "mixed" ? t("enrol.mixedHow") : service ? t("enrol.serviceHow") : t("way.buyCond", { school: school.name })}</p>
+      <p className="sub">{offer.kind === "mixed" ? t("enrol.mixedHow") : service ? t("enrol.serviceHow") : t("way.buyCond", { school: school.name, years: yearsOf(locale, school.keepYears) })}</p>
     </section>
   );
   const minor = me.minor;

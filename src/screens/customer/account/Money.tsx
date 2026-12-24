@@ -14,7 +14,7 @@ import { useState } from "react";
 import { Tabs } from "../../../components/Tabs.tsx";
 import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../../components/ui.tsx";
 import type { MyInvoice, MyMembership, PurchaseView, WithdrawalView } from "../../../data/port.ts";
-import { dayOf, money, timeOf, zonedDay } from "../../../i18n/format.ts";
+import { dayOf, money, timeOf, yearsOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import type { MoneyTab } from "./Account.tsx";
 
@@ -38,12 +38,16 @@ export interface OpenMembership {
   until: string;
   /** What comes back: the unused days (all of it when they had not asked to start), a renewal's unused days, or all of it (a recorded course in parts, not opened). */
   back: "days" | "renewal" | "all";
+  /** Already ended: withdrawing only settles the money. */
+  over?: boolean;
 }
 
 export interface MoneyProps {
   zone: string;
   currency: string;
   school: string;
+  /** How long a bought course stays at least (`settings.keep_years`). */
+  keepYears: number;
   name: string;
   tab: MoneyTab;
   purchases: readonly PurchaseView[];
@@ -72,7 +76,7 @@ const useDay = (zone: string) => {
   return (iso: string) => dayOf(locale, iso.length === 10 ? iso : zonedDay(iso, zone));
 };
 
-function Purchases({ zone, currency, school, purchases }: Pick<MoneyProps, "zone" | "currency" | "school" | "purchases">) {
+function Purchases({ zone, currency, school, keepYears, purchases }: Pick<MoneyProps, "zone" | "currency" | "school" | "keepYears" | "purchases">) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
   return (
@@ -114,7 +118,7 @@ function Purchases({ zone, currency, school, purchases }: Pick<MoneyProps, "zone
                       )}
                     </span>
                   </th>
-                  <td>{p.until !== null ? t("money.until", { day: day(p.until) }) : t("money.whileOffered", { school })}</td>
+                  <td>{p.until !== null ? t("money.until", { day: day(p.until) }) : t("money.whileOffered", { school, years: yearsOf(locale, keepYears) })}</td>
                   <td dir="auto">{p.refundRule ?? ""}</td>
                   <td>
                     {p.finished ? (
@@ -416,7 +420,7 @@ export const moneyTabs = (t: T): { key: MoneyTab; label: string }[] => [
 export default function Money(props: MoneyProps) {
   const { tab, onTab } = props;
   const { t } = useI18n();
-  const purchases = <Purchases zone={props.zone} currency={props.currency} school={props.school} purchases={props.purchases} />;
+  const purchases = <Purchases zone={props.zone} currency={props.currency} school={props.school} keepYears={props.keepYears} purchases={props.purchases} />;
   const withdraw = <Withdraw {...props} />;
   const member = (
     <>
@@ -490,8 +494,8 @@ export function WithdrawMembershipSheet({ membership, sending, onKeep, onWithdra
       </h2>
       <b>{membership.planName}</b>
       <p className="sub">
-        {membership.back === "all" ? t("money.partsBackAll") : t("money.memberBack")}
-        {membership.back === "days" ? ` ${t("money.memberBackAll")}` : ""}
+        {membership.over === true ? t("money.memberBackOver") : membership.back === "all" ? t("money.partsBackAll") : t("money.memberBack")}
+        {membership.over !== true && membership.back === "days" ? ` ${t("money.memberBackAll")}` : ""}
       </p>
       <div className="row wrap" style={{ justifyContent: "flex-end" }}>
         <Btn kind="quiet" onClick={onKeep}>

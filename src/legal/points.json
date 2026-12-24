@@ -1,0 +1,1258 @@
+{
+  "repository": "https://github.com/Adminiumjs/learning-platform",
+  "country": {
+    "table": "settings",
+    "column": "country"
+  },
+  "list": [
+    {
+      "key": "recorded-start",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "words:customer:enrol.startDigital",
+        "words:customer:enrol.startDigitalSub",
+        "email:learning-platform-enrolled"
+      ],
+      "title": {
+        "en-US": "Starting a recorded course before the 14 days are over",
+        "de-DE": "Einen aufgezeichneten Kurs vor Ablauf der 14 Tage beginnen",
+        "fr-FR": "Commencer un cours enregistré avant la fin des 14 jours",
+        "da-DK": "Start på et optaget kursus før de 14 dage er gået",
+        "cs-CZ": "Zahájení kurzu ze záznamu před uplynutím 14 dnů",
+        "ar-EG": "بدء دورة مسجّلة قبل انتهاء الأيام الأربعة عشر",
+        "zh-CN": "在 14 天期满前开始录播课程",
+        "zh-TW": "在 14 天期滿前開始錄播課程"
+      },
+      "does": {
+        "en-US": "One box, never ticked for anybody, asks to start now and says that the right to withdraw ends with it.",
+        "de-DE": "Ein Kästchen, nie vorab angekreuzt, verlangt den sofortigen Beginn und sagt, dass das Widerrufsrecht damit endet.",
+        "fr-FR": "Une seule case, jamais cochée d'avance, demande à commencer tout de suite et indique que le droit de rétractation prend alors fin.",
+        "da-DK": "Ét felt, som aldrig er krydset af på forhånd, beder om at starte nu og siger, at fortrydelsesretten dermed ophører.",
+        "cs-CZ": "Jedno políčko, nikdy předem zaškrtnuté, žádá o okamžité zahájení a říká, že tím právo odstoupit končí.",
+        "ar-EG": "مربع واحد، غير محدد مسبقًا أبدًا، يطلب البدء الآن ويوضح أن حق العدول ينتهي بذلك.",
+        "zh-CN": "一个从不预先勾选的选项，请求立即开始，并说明撤回权随之终止。",
+        "zh-TW": "一個從不預先勾選的選項，請求立即開始，並說明解除權隨之終止。"
+      },
+      "why": {
+        "en-US": "The law asks for a clear request and for the buyer's knowledge that the right ends. It doesn't say whether one box may hold both.",
+        "de-DE": "Das Gesetz verlangt eine ausdrückliche Zustimmung und die Kenntnis, dass das Recht endet. Es sagt nicht, ob ein Kästchen für beides reicht.",
+        "fr-FR": "La loi exige une demande expresse et que l'acheteur sache que son droit prend fin. Elle ne dit pas si une seule case suffit pour les deux.",
+        "da-DK": "Loven kræver et udtrykkeligt ønske, og at køberen ved, at retten ophører. Den siger ikke, om ét felt må rumme begge dele.",
+        "cs-CZ": "Zákon vyžaduje výslovnou žádost a vědomí kupujícího, že právo končí. Neříká, zda na obojí stačí jedno políčko.",
+        "ar-EG": "يشترط القانون طلبًا صريحًا وعلم المشتري بأن حقه ينتهي. ولا يوضح هل يكفي مربع واحد للأمرين.",
+        "zh-CN": "法律要求明确的请求，并要求买家知道该权利将终止，但没有说明一个选项能否同时包含两者。",
+        "zh-TW": "法律要求明確的請求，並要求買家知道該權利將終止，但沒有說明一個選項能否同時包含兩者。"
+      },
+      "choice": {
+        "en-US": "One box with two plain sentences. The confirmation e-mail repeats what was asked. Without the tick, the 14 days stay.",
+        "de-DE": "Ein Kästchen mit zwei klaren Sätzen. Die Bestätigungsmail wiederholt, was verlangt wurde. Ohne Häkchen bleiben die 14 Tage.",
+        "fr-FR": "Une case avec deux phrases simples. L'e-mail de confirmation rappelle ce qui a été demandé. Sans la coche, les 14 jours restent.",
+        "da-DK": "Ét felt med to klare sætninger. Bekræftelsesmailen gentager, hvad der blev bedt om. Uden krydset gælder de 14 dage stadig.",
+        "cs-CZ": "Jedno políčko se dvěma jasnými větami. Potvrzovací e-mail zopakuje, o co kupující požádal. Bez zaškrtnutí zůstává 14 dní.",
+        "ar-EG": "مربع واحد بجملتين واضحتين. وتكرر رسالة التأكيد ما طُلب. ومن دون التحديد تبقى الأيام الأربعة عشر.",
+        "zh-CN": "一个选项，两句清楚的话。确认邮件会重复所请求的内容。不勾选则保留 14 天。",
+        "zh-TW": "一個選項，兩句清楚的話。確認郵件會重複所請求的內容。不勾選則保留 14 天。"
+      }
+    },
+    {
+      "key": "course-kind",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:courses.kind"
+      ],
+      "title": {
+        "en-US": "Recorded, live, or both",
+        "de-DE": "Aufgezeichnet, live oder beides",
+        "fr-FR": "Enregistré, en direct ou les deux",
+        "da-DK": "Optaget, live eller begge dele",
+        "cs-CZ": "Ze záznamu, živě, nebo obojí",
+        "ar-EG": "مسجّلة أو مباشرة أو كلتاهما",
+        "zh-CN": "录播、直播或两者兼有",
+        "zh-TW": "錄播、直播或兩者兼有"
+      },
+      "does": {
+        "en-US": "For each course you say whether it is recorded, live or both. That decides what a withdrawal gives back.",
+        "de-DE": "Für jeden Kurs geben Sie an, ob er aufgezeichnet, live oder beides ist. Danach richtet sich, was ein Widerruf zurückbringt.",
+        "fr-FR": "Pour chaque cours, vous indiquez s'il est enregistré, en direct ou les deux. Cela détermine ce qu'une rétractation rembourse.",
+        "da-DK": "For hvert kursus angiver du, om det er optaget, live eller begge dele. Det afgør, hvad en fortrydelse giver tilbage.",
+        "cs-CZ": "U každého kurzu určíte, zda je ze záznamu, živý, nebo obojí. Podle toho se řídí, co se při odstoupení vrací.",
+        "ar-EG": "تحدد لكل دورة هل هي مسجّلة أم مباشرة أم كلتاهما، وعلى ذلك يتوقف ما يُعاد عند العدول.",
+        "zh-CN": "您为每门课程注明是录播、直播还是两者兼有。这决定撤回时退还多少。",
+        "zh-TW": "您為每門課程註明是錄播、直播還是兩者兼有。這決定解除時退還多少。"
+      },
+      "why": {
+        "en-US": "Courts look at what a course mainly is. Answers from a teacher, or recordings of live classes, can change it.",
+        "de-DE": "Gerichte fragen, was ein Kurs in der Hauptsache ist. Antworten einer Lehrkraft oder Aufzeichnungen von Live-Stunden können das ändern.",
+        "fr-FR": "Les tribunaux regardent ce qu'un cours est principalement. Les réponses d'un enseignant ou l'enregistrement des séances en direct peuvent changer la donne.",
+        "da-DK": "Domstolene ser på, hvad et kursus hovedsagelig er. Svar fra en lærer eller optagelser af livetimer kan ændre det.",
+        "cs-CZ": "Soudy posuzují, čím kurz převážně je. Odpovědi učitele nebo záznamy živých hodin to mohou změnit.",
+        "ar-EG": "تنظر المحاكم إلى الطابع الغالب للدورة. وقد تغيّره إجابات المعلم أو تسجيلات الحصص المباشرة.",
+        "zh-CN": "法院看的是课程的主要性质。教师答疑或直播课的录像可能改变这一判断。",
+        "zh-TW": "法院看的是課程的主要性質。教師答疑或直播課的錄影可能改變這一判斷。"
+      },
+      "choice": {
+        "en-US": "A course with live classes follows the rule that is better for the student: they may withdraw within 14 days and pay for the classes held.",
+        "de-DE": "Für einen Kurs mit Live-Stunden gilt die für Lernende bessere Regel: Sie können binnen 14 Tagen widerrufen und zahlen die gehaltenen Stunden.",
+        "fr-FR": "Un cours avec des séances en direct suit la règle la plus favorable à l'élève : il peut se rétracter sous 14 jours et paie les séances tenues.",
+        "da-DK": "Et kursus med livetimer følger den regel, der er bedst for eleven: De kan fortryde inden for 14 dage og betaler for de afholdte timer.",
+        "cs-CZ": "Kurz s živými hodinami se řídí pravidlem výhodnějším pro studenta: může odstoupit do 14 dnů a zaplatí odučené hodiny.",
+        "ar-EG": "تتبع الدورة ذات الحصص المباشرة القاعدة الأفضل للطالب: له العدول خلال 14 يومًا ويدفع ثمن الحصص التي عُقدت.",
+        "zh-CN": "含直播课的课程适用对学员更有利的规则：可在 14 天内撤回，只支付已上的课。",
+        "zh-TW": "含直播課的課程適用對學員更有利的規則：可在 14 天內解除，只支付已上的課。"
+      }
+    },
+    {
+      "key": "membership-withdrawal",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "words:customer:plans.startSub",
+        "words:customer:compare.withdrawal"
+      ],
+      "title": {
+        "en-US": "Withdrawing from a membership after opening a lesson",
+        "de-DE": "Widerruf einer Mitgliedschaft nach der ersten Lektion",
+        "fr-FR": "Se rétracter d'un abonnement après avoir ouvert une leçon",
+        "da-DK": "Fortrydelse af et medlemskab efter den første lektion",
+        "cs-CZ": "Odstoupení od členství po otevření lekce",
+        "ar-EG": "العدول عن العضوية بعد فتح درس",
+        "zh-CN": "打开课时后撤回会员",
+        "zh-TW": "打開課程單元後解除會員方案"
+      },
+      "does": {
+        "en-US": "A member keeps the 14 days after they open a lesson. Whoever withdraws pays for the days used.",
+        "de-DE": "Mitglieder behalten die 14 Tage, auch wenn sie eine Lektion geöffnet haben. Wer widerruft, zahlt die genutzten Tage.",
+        "fr-FR": "Un membre garde ses 14 jours même après avoir ouvert une leçon. Qui se rétracte paie les jours utilisés.",
+        "da-DK": "Et medlem beholder de 14 dage, også efter at have åbnet en lektion. Den, der fortryder, betaler for de brugte dage.",
+        "cs-CZ": "Členovi zůstává 14 dní i po otevření lekce. Kdo odstoupí, zaplatí využité dny.",
+        "ar-EG": "يحتفظ العضو بالأيام الأربعة عشر حتى بعد فتح درس. ومن يعدل يدفع ثمن الأيام المستخدمة.",
+        "zh-CN": "会员打开课时后仍保留 14 天。撤回者只支付已使用的天数。",
+        "zh-TW": "會員打開課程單元後仍保留 14 天。解除者只支付已使用的天數。"
+      },
+      "why": {
+        "en-US": "The EU's court ruled on a streaming subscription in July 2026 (C-234/25). It didn't say what holds for a fixed set of recorded courses.",
+        "de-DE": "Der EuGH hat im Juli 2026 über ein Streaming-Abo entschieden (C-234/25). Was für eine feste Auswahl aufgezeichneter Kurse gilt, hat er nicht gesagt.",
+        "fr-FR": "La Cour de l'UE a statué en juillet 2026 sur un abonnement de streaming (C-234/25). Elle n'a rien dit d'un ensemble fixe de cours enregistrés.",
+        "da-DK": "EU-Domstolen afgjorde i juli 2026 en sag om et streamingabonnement (C-234/25). Den sagde ikke, hvad der gælder for en fast samling optagede kurser.",
+        "cs-CZ": "Soudní dvůr EU rozhodl v červenci 2026 o předplatném streamování (C-234/25). Co platí pro pevnou sadu kurzů ze záznamu, neřekl.",
+        "ar-EG": "أصدرت محكمة الاتحاد الأوروبي في يوليو 2026 حكمًا بشأن اشتراك بث (C-234/25)، ولم تبيّن ما ينطبق على مجموعة ثابتة من الدورات المسجّلة.",
+        "zh-CN": "欧盟法院于 2026 年 7 月就一项流媒体订阅作出裁决（C-234/25），但没有说明固定的录播课程库适用什么规则。",
+        "zh-TW": "歐盟法院於 2026 年 7 月就一項串流訂閱作出裁決（C-234/25），但沒有說明固定的錄播課程庫適用什麼規則。"
+      },
+      "choice": {
+        "en-US": "We treat every membership as a service. That is the careful reading, and the better one for the member.",
+        "de-DE": "Wir behandeln jede Mitgliedschaft als Dienstleistung. Das ist die vorsichtige Lesart und die bessere für das Mitglied.",
+        "fr-FR": "Nous traitons chaque abonnement comme un service. C'est la lecture prudente, et la plus favorable au membre.",
+        "da-DK": "Vi behandler hvert medlemskab som en tjeneste. Det er den forsigtige læsning og den bedste for medlemmet.",
+        "cs-CZ": "Každé členství bereme jako službu. Je to opatrný výklad a pro člena výhodnější.",
+        "ar-EG": "نعامل كل عضوية على أنها خدمة. هذه هي القراءة الأحوط والأفضل للعضو.",
+        "zh-CN": "我们把每项会员都视为服务。这是谨慎的理解，对会员也更有利。",
+        "zh-TW": "我們把每項會員方案都視為服務。這是謹慎的理解，對會員也更有利。"
+      }
+    },
+    {
+      "key": "paid-in-parts",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:membership_plans.parts_course_id",
+        "words:customer:money.partsBackAll"
+      ],
+      "title": {
+        "en-US": "A recorded course paid in parts",
+        "de-DE": "Ein aufgezeichneter Kurs in Raten",
+        "fr-FR": "Un cours enregistré payé en plusieurs fois",
+        "da-DK": "Et optaget kursus betalt i rater",
+        "cs-CZ": "Kurz ze záznamu placený na splátky",
+        "ar-EG": "دورة مسجّلة تُدفع على أقساط",
+        "zh-CN": "分期付款的录播课程",
+        "zh-TW": "分期付款的錄播課程"
+      },
+      "does": {
+        "en-US": "It is treated like the same course bought at once: whoever asked to start gives up the right to withdraw with the first lesson.",
+        "de-DE": "Er wird behandelt wie derselbe Kurs auf einmal gekauft: Wer den Beginn verlangt hat, gibt das Widerrufsrecht mit der ersten Lektion auf.",
+        "fr-FR": "Il est traité comme le même cours acheté en une fois : qui a demandé à commencer renonce au droit de rétractation dès la première leçon.",
+        "da-DK": "Det behandles som det samme kursus købt på én gang: Den, der har bedt om at starte, opgiver fortrydelsesretten med den første lektion.",
+        "cs-CZ": "Zachází se s ním jako s týmž kurzem koupeným najednou: kdo požádal o zahájení, vzdává se práva odstoupit první lekcí.",
+        "ar-EG": "تُعامل كالدورة نفسها المشتراة دفعة واحدة: من طلب البدء يتنازل عن حق العدول مع أول درس.",
+        "zh-CN": "它与一次性购买的同一课程同样处理：请求开始的人在打开第一课时后即放弃撤回权。",
+        "zh-TW": "它與一次性購買的同一課程同樣處理：請求開始的人在打開第一個單元後即放棄解除權。"
+      },
+      "why": {
+        "en-US": "It is one course, but it is paid like a membership. We found no ruling on it.",
+        "de-DE": "Es ist ein Kurs, aber bezahlt wird er wie eine Mitgliedschaft. Ein Urteil dazu haben wir nicht gefunden.",
+        "fr-FR": "C'est un seul cours, mais il se paie comme un abonnement. Nous n'avons trouvé aucune décision à ce sujet.",
+        "da-DK": "Det er ét kursus, men det betales som et medlemskab. Vi har ikke fundet nogen afgørelse om det.",
+        "cs-CZ": "Je to jeden kurz, ale platí se jako členství. Žádné rozhodnutí jsme k tomu nenašli.",
+        "ar-EG": "هي دورة واحدة، لكنها تُدفع كعضوية. ولم نجد حكمًا قضائيًا في ذلك.",
+        "zh-CN": "它是一门课程，付款方式却像会员。我们没有找到相关判例。",
+        "zh-TW": "它是一門課程，付款方式卻像會員方案。我們沒有找到相關判例。"
+      },
+      "choice": {
+        "en-US": "What is sold decides, not how it is paid. Once every part is paid, the course stays the student's.",
+        "de-DE": "Es zählt, was verkauft wird, nicht wie bezahlt wird. Sind alle Raten bezahlt, behält der Lernende den Kurs.",
+        "fr-FR": "C'est ce qui est vendu qui compte, non la façon de payer. Une fois tout payé, le cours reste à l'élève.",
+        "da-DK": "Det afgørende er, hvad der sælges, ikke hvordan der betales. Når alle rater er betalt, beholder eleven kurset.",
+        "cs-CZ": "Rozhoduje, co se prodává, ne jak se platí. Po zaplacení všech splátek kurz studentovi zůstává.",
+        "ar-EG": "العبرة بما يُباع لا بطريقة الدفع. وبعد سداد كل الأقساط تبقى الدورة للطالب.",
+        "zh-CN": "决定因素是出售的内容，而不是付款方式。全部付清后，课程归学员保留。",
+        "zh-TW": "決定因素是出售的內容，而不是付款方式。全部付清後，課程歸學員保留。"
+      }
+    },
+    {
+      "key": "withdrawal-receipt",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "email:learning-platform-withdrawal-received",
+        "email:learning-platform-member-ended"
+      ],
+      "title": {
+        "en-US": "The e-mail after a withdrawal",
+        "de-DE": "Die E-Mail nach einem Widerruf",
+        "fr-FR": "L'e-mail après une rétractation",
+        "da-DK": "E-mailen efter en fortrydelse",
+        "cs-CZ": "E-mail po odstoupení",
+        "ar-EG": "رسالة البريد بعد العدول",
+        "zh-CN": "撤回后的邮件",
+        "zh-TW": "解除後的郵件"
+      },
+      "does": {
+        "en-US": "Whoever withdraws from a course gets a receipt with the day and time. For a membership, the e-mail says that it has ended and on which day.",
+        "de-DE": "Wer einen Kurs widerruft, bekommt eine Eingangsbestätigung mit Tag und Uhrzeit. Bei einer Mitgliedschaft sagt die E-Mail, dass sie beendet ist und an welchem Tag.",
+        "fr-FR": "Qui se rétracte d'un cours reçoit un accusé avec le jour et l'heure. Pour un abonnement, l'e-mail dit qu'il a pris fin et quel jour.",
+        "da-DK": "Den, der fortryder et kursus, får en kvittering med dag og klokkeslæt. For et medlemskab siger e-mailen, at det er ophørt og hvilken dag.",
+        "cs-CZ": "Kdo odstoupí od kurzu, dostane potvrzení se dnem a časem. U členství e-mail říká, že skončilo a kterého dne.",
+        "ar-EG": "من يعدل عن دورة يتلقى إيصالًا باليوم والوقت. أما العضوية فتذكر الرسالة أنها انتهت وفي أي يوم.",
+        "zh-CN": "撤回课程的人会收到注明日期和时间的回执。会员的邮件则说明会员已结束及结束日期。",
+        "zh-TW": "解除課程的人會收到註明日期和時間的回執。會員方案的郵件則說明方案已結束及結束日期。"
+      },
+      "why": {
+        "en-US": "The law asks for a receipt with what was sent, and when. Whether the e-mail about the end of a membership is enough isn't settled.",
+        "de-DE": "Das Gesetz verlangt eine Bestätigung mit Inhalt und Zeitpunkt. Ob die E-Mail über das Ende der Mitgliedschaft reicht, ist nicht geklärt.",
+        "fr-FR": "La loi exige un accusé avec le contenu envoyé et sa date. Savoir si l'e-mail de fin d'abonnement suffit n'est pas tranché.",
+        "da-DK": "Loven kræver en kvittering med, hvad der blev sendt og hvornår. Om e-mailen om medlemskabets ophør er nok, er ikke afklaret.",
+        "cs-CZ": "Zákon vyžaduje potvrzení s tím, co bylo odesláno a kdy. Zda stačí e-mail o konci členství, není vyjasněno.",
+        "ar-EG": "يشترط القانون إيصالًا بما أُرسل ووقته. وليس محسومًا هل تكفي الرسالة بشأن انتهاء العضوية.",
+        "zh-CN": "法律要求回执注明发送的内容和时间。会员结束的邮件是否足够，尚无定论。",
+        "zh-TW": "法律要求回執註明發送的內容和時間。會員方案結束的郵件是否足夠，尚無定論。"
+      },
+      "choice": {
+        "en-US": "The member is told at once. You can change the words of every e-mail in Adminium, for example to name the withdrawal.",
+        "de-DE": "Das Mitglied erfährt es sofort. Den Wortlaut jeder E-Mail können Sie in Adminium ändern, etwa um den Widerruf zu nennen.",
+        "fr-FR": "Le membre est prévenu aussitôt. Vous pouvez modifier le texte de chaque e-mail dans Adminium, par exemple pour nommer la rétractation.",
+        "da-DK": "Medlemmet får besked med det samme. Du kan ændre teksten i hver e-mail i Adminium, for eksempel for at nævne fortrydelsen.",
+        "cs-CZ": "Člen se to dozví ihned. Text každého e-mailu můžete v Adminiu změnit, třeba tak, aby odstoupení jmenoval.",
+        "ar-EG": "يُبلَّغ العضو فورًا. ويمكنك تغيير نص أي رسالة في Adminium، مثلًا لذكر العدول.",
+        "zh-CN": "会员会立即收到通知。您可以在 Adminium 中修改每封邮件的文字，例如写明撤回。",
+        "zh-TW": "會員會立即收到通知。您可以在 Adminium 中修改每封郵件的文字，例如寫明解除。"
+      }
+    },
+    {
+      "key": "sign-in-to-leave",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "words:customer:legal.withdrawOnlineSub",
+        "legal:withdrawal_info"
+      ],
+      "title": {
+        "en-US": "Leaving online needs a sign-in",
+        "de-DE": "Online kündigen und widerrufen nur mit Anmeldung",
+        "fr-FR": "Partir en ligne demande une connexion",
+        "da-DK": "Opsigelse og fortrydelse online kræver login",
+        "cs-CZ": "Odchod online vyžaduje přihlášení",
+        "ar-EG": "الإنهاء عبر الإنترنت يتطلب تسجيل الدخول",
+        "zh-CN": "在线退出需要登录",
+        "zh-TW": "線上退出需要登入"
+      },
+      "does": {
+        "en-US": "To withdraw or to cancel online, students sign in with a code sent to their e-mail address. There is no password.",
+        "de-DE": "Um online zu widerrufen oder zu kündigen, melden sich Lernende mit einem Code an, der an ihre E-Mail-Adresse geht. Ein Passwort gibt es nicht.",
+        "fr-FR": "Pour se rétracter ou résilier en ligne, les élèves se connectent avec un code envoyé à leur adresse e-mail. Il n'y a pas de mot de passe.",
+        "da-DK": "For at fortryde eller opsige online logger eleverne ind med en kode sendt til deres e-mail. Der er ingen adgangskode.",
+        "cs-CZ": "Pro odstoupení nebo výpověď online se studenti přihlásí kódem zaslaným na jejich e-mail. Heslo neexistuje.",
+        "ar-EG": "للعدول أو الإلغاء عبر الإنترنت يسجّل الطلاب الدخول برمز يُرسل إلى بريدهم. لا توجد كلمة مرور.",
+        "zh-CN": "要在线撤回或取消，学员使用发送到其邮箱的验证码登录。没有密码。",
+        "zh-TW": "要線上解除或取消，學員使用寄到其信箱的驗證碼登入。沒有密碼。"
+      },
+      "why": {
+        "en-US": "The buttons for leaving must be easy to reach. Whether a sign-in may stand before them is disputed, in Germany above all.",
+        "de-DE": "Die Schaltflächen dafür müssen leicht erreichbar sein. Ob davor eine Anmeldung stehen darf, ist umstritten, vor allem in Deutschland.",
+        "fr-FR": "Les boutons pour partir doivent être faciles d'accès. Savoir si une connexion peut les précéder est discuté, surtout en Allemagne.",
+        "da-DK": "Knapperne til at komme ud skal være lette at nå. Om der må stå et login foran dem, er omstridt, især i Tyskland.",
+        "cs-CZ": "Tlačítka pro odchod musí být snadno dostupná. Zda před nimi smí být přihlášení, je sporné, zejména v Německu.",
+        "ar-EG": "يجب أن يكون الوصول إلى أزرار الإنهاء سهلًا. وهل يجوز أن يسبقها تسجيل دخول؟ هذا محل خلاف، ولا سيما في ألمانيا.",
+        "zh-CN": "退出按钮必须容易找到。之前能否要求登录存在争议，尤其是在德国。",
+        "zh-TW": "退出按鈕必須容易找到。之前能否要求登入存在爭議，尤其是在德國。"
+      },
+      "choice": {
+        "en-US": "Your withdrawal text is open to everybody. Say there how to withdraw and cancel without a sign-in, for example by e-mail, and act on such a message at once.",
+        "de-DE": "Ihr Text zum Widerruf ist für alle lesbar. Sagen Sie dort, wie man ohne Anmeldung widerruft und kündigt, etwa per E-Mail, und bearbeiten Sie so eine Nachricht sofort.",
+        "fr-FR": "Votre texte sur la rétractation est lisible par tous. Indiquez-y comment se rétracter et résilier sans connexion, par exemple par e-mail, et traitez aussitôt un tel message.",
+        "da-DK": "Din tekst om fortrydelse kan læses af alle. Skriv dér, hvordan man fortryder og opsiger uden login, for eksempel pr. e-mail, og behandl straks sådan en besked.",
+        "cs-CZ": "Váš text o odstoupení si může přečíst každý. Uveďte v něm, jak odstoupit a vypovědět bez přihlášení, třeba e-mailem, a takovou zprávu vyřiďte ihned.",
+        "ar-EG": "نص العدول لديك متاح للجميع. وضّح فيه كيفية العدول والإلغاء دون تسجيل دخول، بالبريد مثلًا، وتعامل مع هذه الرسالة فورًا.",
+        "zh-CN": "您的撤回说明对所有人开放。请在其中写明如何不登录即可撤回和取消，例如通过邮件，并立即处理此类消息。",
+        "zh-TW": "您的解除說明對所有人開放。請在其中寫明如何不登入即可解除和取消，例如透過郵件，並立即處理此類訊息。"
+      }
+    },
+    {
+      "key": "uk-memberships",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "GB"
+      ],
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "The new UK rules for subscriptions",
+        "de-DE": "Die neuen britischen Regeln für Abos",
+        "fr-FR": "Les nouvelles règles britanniques sur les abonnements",
+        "da-DK": "De nye britiske regler for abonnementer",
+        "cs-CZ": "Nová britská pravidla pro předplatné",
+        "ar-EG": "القواعد البريطانية الجديدة للاشتراكات",
+        "zh-CN": "英国的订阅新规",
+        "zh-TW": "英國的訂閱新規"
+      },
+      "does": {
+        "en-US": "Before joining, a member reads the price, how often it is paid and how to cancel, and keeps 14 days to withdraw.",
+        "de-DE": "Vor dem Beitritt lesen Mitglieder den Preis, wie oft gezahlt wird und wie man kündigt, und haben 14 Tage zum Widerruf.",
+        "fr-FR": "Avant d'adhérer, le membre lit le prix, la fréquence de paiement et la façon de résilier, et garde 14 jours pour se rétracter.",
+        "da-DK": "Før indmeldelsen læser medlemmet prisen, hvor ofte der betales, og hvordan man opsiger, og har 14 dage til at fortryde.",
+        "cs-CZ": "Před vstupem si člen přečte cenu, jak často se platí a jak členství vypovědět, a má 14 dní na odstoupení.",
+        "ar-EG": "قبل الانضمام يقرأ العضو السعر وتكرار الدفع وطريقة الإلغاء، وله 14 يومًا للعدول.",
+        "zh-CN": "加入前，会员会看到价格、付款频率和取消方式，并有 14 天可撤回。",
+        "zh-TW": "加入前，會員會看到價格、付款頻率和取消方式，並有 14 天可解除。"
+      },
+      "why": {
+        "en-US": "From 1 January 2027 the law also asks for reminders, a notice at the end and a second time to think it over. Which rules hold for memberships sold earlier depends on the details.",
+        "de-DE": "Ab dem 1. Januar 2027 verlangt das Gesetz auch Erinnerungen, eine Mitteilung zum Ende und eine zweite Bedenkzeit. Welche Regeln für früher verkaufte Mitgliedschaften gelten, hängt vom Einzelfall ab.",
+        "fr-FR": "À partir du 1er janvier 2027, la loi exige aussi des rappels, un avis de fin et un second délai de réflexion. Les règles valables pour les abonnements vendus avant dépendent des détails.",
+        "da-DK": "Fra 1. januar 2027 kræver loven også påmindelser, en besked ved ophør og en ny betænkningstid. Hvilke regler der gælder for tidligere solgte medlemskaber, afhænger af detaljerne.",
+        "cs-CZ": "Od 1. ledna 2027 zákon žádá také připomínky, oznámení o konci a druhou lhůtu na rozmyšlenou. Která pravidla platí pro dříve prodaná členství, závisí na podrobnostech.",
+        "ar-EG": "اعتبارًا من 1 يناير 2027 يشترط القانون أيضًا تذكيرات وإشعارًا عند الانتهاء ومهلة تفكير ثانية. وما ينطبق على العضويات المباعة قبل ذلك يتوقف على التفاصيل.",
+        "zh-CN": "自 2027 年 1 月 1 日起，法律还要求发送提醒、结束通知，并给予第二次考虑期。此前售出的会员适用哪些规则，取决于具体情况。",
+        "zh-TW": "自 2027 年 1 月 1 日起，法律還要求發送提醒、結束通知，並給予第二次考慮期。先前售出的會員方案適用哪些規則，取決於具體情況。"
+      },
+      "choice": {
+        "en-US": "Adminium has a switch for these rules under Payments. Ask when to turn it on, and read your terms again before January 2027.",
+        "de-DE": "Adminium hat dafür einen Schalter unter Zahlungen. Fragen Sie, ab wann er an sein soll, und lesen Sie Ihre AGB vor Januar 2027 noch einmal.",
+        "fr-FR": "Adminium propose un réglage pour ces règles sous Paiements. Demandez quand l'activer et relisez vos conditions avant janvier 2027.",
+        "da-DK": "Adminium har en kontakt til disse regler under Betalinger. Spørg, hvornår den skal slås til, og læs dine vilkår igen før januar 2027.",
+        "cs-CZ": "Adminium má pro tato pravidla přepínač v části Platby. Zeptejte se, kdy ho zapnout, a před lednem 2027 si znovu přečtěte své podmínky.",
+        "ar-EG": "في Adminium مفتاح لهذه القواعد ضمن المدفوعات. اسأل متى تشغّله، وراجع شروطك قبل يناير 2027.",
+        "zh-CN": "Adminium 的“付款”中有这些规则的开关。请询问何时开启，并在 2027 年 1 月前重新阅读您的条款。",
+        "zh-TW": "Adminium 的「付款」中有這些規則的開關。請詢問何時開啟，並在 2027 年 1 月前重新閱讀您的條款。"
+      }
+    },
+    {
+      "key": "terms",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "Your terms as a whole",
+        "de-DE": "Ihre AGB insgesamt",
+        "fr-FR": "Vos conditions générales dans leur ensemble",
+        "da-DK": "Dine vilkår som helhed",
+        "cs-CZ": "Vaše obchodní podmínky jako celek",
+        "ar-EG": "شروطك ككل",
+        "zh-CN": "您的整体条款",
+        "zh-TW": "您的整體條款"
+      },
+      "does": {
+        "en-US": "You write the terms. The app shows them before a purchase and keeps which version each buyer accepted.",
+        "de-DE": "Die AGB schreiben Sie. Die App zeigt sie vor dem Kauf und hält fest, welche Fassung jemand akzeptiert hat.",
+        "fr-FR": "Vous rédigez les conditions. L'application les montre avant l'achat et garde la version acceptée par chaque acheteur.",
+        "da-DK": "Du skriver vilkårene. Appen viser dem før et køb og gemmer, hvilken udgave hver køber accepterede.",
+        "cs-CZ": "Podmínky píšete vy. Aplikace je před nákupem ukáže a uloží, kterou verzi kupující přijal.",
+        "ar-EG": "أنت من يكتب الشروط. يعرضها التطبيق قبل الشراء ويحفظ النسخة التي قبلها كل مشترٍ.",
+        "zh-CN": "条款由您撰写。应用在购买前展示条款，并保存每位买家接受的版本。",
+        "zh-TW": "條款由您撰寫。應用程式在購買前展示條款，並保存每位買家接受的版本。"
+      },
+      "why": {
+        "en-US": "Courts judge standard terms clause by clause, and an invalid clause can fall away completely.",
+        "de-DE": "Gerichte prüfen AGB Klausel für Klausel, und eine unwirksame Klausel kann ganz wegfallen.",
+        "fr-FR": "Les tribunaux examinent les conditions clause par clause, et une clause invalide peut tomber entièrement.",
+        "da-DK": "Domstolene bedømmer standardvilkår punkt for punkt, og et ugyldigt punkt kan falde helt bort.",
+        "cs-CZ": "Soudy posuzují podmínky ustanovení po ustanovení a neplatné ustanovení může zcela odpadnout.",
+        "ar-EG": "تفحص المحاكم الشروط النموذجية بندًا بندًا، وقد يسقط البند الباطل كليًا.",
+        "zh-CN": "法院逐条审查格式条款，无效的条款可能完全失效。",
+        "zh-TW": "法院逐條審查定型化條款，無效的條款可能完全失效。"
+      },
+      "choice": {
+        "en-US": "The app writes no terms for you. Think of access, changes to a course, minimum terms, notice and what happens when a class is cancelled.",
+        "de-DE": "Die App schreibt keine AGB für Sie. Denken Sie an Zugang, Änderungen an Kursen, Mindestlaufzeit, Kündigung und ausgefallene Stunden.",
+        "fr-FR": "L'application ne rédige pas de conditions à votre place. Pensez à l'accès, aux changements d'un cours, à la durée minimale, au préavis et aux séances annulées.",
+        "da-DK": "Appen skriver ingen vilkår for dig. Tænk på adgang, ændringer i et kursus, bindingsperiode, opsigelse og aflyste timer.",
+        "cs-CZ": "Aplikace podmínky za vás nepíše. Myslete na přístup, změny kurzu, minimální dobu, výpověď a zrušené hodiny.",
+        "ar-EG": "لا يكتب التطبيق الشروط عنك. فكّر في الوصول وتغييرات الدورة والحد الأدنى للمدة والإشعار وما يحدث عند إلغاء حصة.",
+        "zh-CN": "应用不会替您撰写条款。请考虑访问权限、课程变更、最短期限、通知期以及课程取消时的处理。",
+        "zh-TW": "應用程式不會替您撰寫條款。請考慮存取權限、課程變更、最短期限、通知期以及課程取消時的處理。"
+      }
+    },
+    {
+      "key": "how-long",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.keep_years",
+        "words:customer:way.buyCond"
+      ],
+      "title": {
+        "en-US": "How long a bought course stays",
+        "de-DE": "Wie lange ein gekaufter Kurs bleibt",
+        "fr-FR": "Combien de temps un cours acheté reste accessible",
+        "da-DK": "Hvor længe et købt kursus bliver",
+        "cs-CZ": "Jak dlouho zůstává koupený kurz",
+        "ar-EG": "مدة بقاء الدورة المشتراة",
+        "zh-CN": "已购课程保留多久",
+        "zh-TW": "已購課程保留多久"
+      },
+      "does": {
+        "en-US": "The page promises a bought course for as long as you offer it, and at least for the years you set.",
+        "de-DE": "Die Seite verspricht einen gekauften Kurs, solange Sie ihn anbieten, mindestens aber so viele Jahre, wie Sie einstellen.",
+        "fr-FR": "La page promet un cours acheté tant que vous le proposez, et au moins pendant les années que vous fixez.",
+        "da-DK": "Siden lover et købt kursus, så længe du tilbyder det, og mindst i det antal år, du angiver.",
+        "cs-CZ": "Stránka slibuje koupený kurz, dokud ho nabízíte, nejméně však po dobu, kterou nastavíte.",
+        "ar-EG": "تعد الصفحة ببقاء الدورة المشتراة ما دمت تقدّمها، وعلى الأقل عدد السنوات الذي تحدده.",
+        "zh-CN": "页面承诺：只要您仍提供，已购课程就保留，且至少保留您设定的年数。",
+        "zh-TW": "頁面承諾：只要您仍提供，已購課程就保留，且至少保留您設定的年數。"
+      },
+      "why": {
+        "en-US": "Buyers may rely on that. Changing or removing a course earlier needs a clause in your terms, a good reason and a notice, and may let the buyer leave.",
+        "de-DE": "Darauf dürfen sich Käufer verlassen. Einen Kurs früher zu ändern oder zu entfernen braucht eine Klausel in den AGB, einen triftigen Grund und eine Mitteilung und kann ein Kündigungsrecht geben.",
+        "fr-FR": "Les acheteurs peuvent s'y fier. Modifier ou retirer un cours plus tôt demande une clause, une bonne raison et un avis, et peut permettre à l'acheteur de partir.",
+        "da-DK": "Køberne kan regne med det. At ændre eller fjerne et kursus før tid kræver et punkt i vilkårene, en god grund og en besked, og kan give køberen ret til at komme ud.",
+        "cs-CZ": "Kupující na to mohou spoléhat. Dřívější změna nebo odebrání kurzu vyžaduje ustanovení v podmínkách, dobrý důvod a oznámení a může kupujícímu dát právo odejít.",
+        "ar-EG": "يحق للمشترين الاعتماد على ذلك. وتغيير دورة أو إزالتها قبل ذلك يتطلب بندًا في شروطك وسببًا وجيهًا وإشعارًا، وقد يتيح للمشتري الانسحاب.",
+        "zh-CN": "买家可以信赖这一承诺。提前更改或移除课程需要条款依据、正当理由和通知，买家也可能因此有权退出。",
+        "zh-TW": "買家可以信賴這一承諾。提前更改或移除課程需要條款依據、正當理由和通知，買家也可能因此有權退出。"
+      },
+      "choice": {
+        "en-US": "We never say \"for life\". It is five years at first, and a new number shows on the pages at once.",
+        "de-DE": "Wir schreiben nie „lebenslang“. Am Anfang sind es fünf Jahre, und eine neue Zahl steht sofort auf den Seiten.",
+        "fr-FR": "Nous n'écrivons jamais « à vie ». C'est cinq ans au départ, et un nouveau nombre s'affiche aussitôt sur les pages.",
+        "da-DK": "Vi skriver aldrig \"for livet\". Det er fem år fra start, og et nyt tal vises straks på siderne.",
+        "cs-CZ": "Nikdy nepíšeme „na celý život“. Na začátku je to pět let a nové číslo se na stránkách ukáže ihned.",
+        "ar-EG": "لا نكتب أبدًا \"مدى الحياة\". المدة خمس سنوات في البداية، ويظهر الرقم الجديد في الصفحات فورًا.",
+        "zh-CN": "我们从不写“终身”。初始为五年，新的数字会立即显示在页面上。",
+        "zh-TW": "我們從不寫「終身」。初始為五年，新的數字會立即顯示在頁面上。"
+      }
+    },
+    {
+      "key": "distance-courses",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "DE"
+      ],
+      "where": [
+        "setting:settings.fernusg_notice",
+        "setting:courses.self_study"
+      ],
+      "title": {
+        "en-US": "The licence for distance courses (FernUSG)",
+        "de-DE": "Die Zulassung für Fernkurse (FernUSG)",
+        "fr-FR": "L'autorisation des cours à distance (FernUSG)",
+        "da-DK": "Godkendelsen af fjernkurser (FernUSG)",
+        "cs-CZ": "Povolení pro dálkové kurzy (FernUSG)",
+        "ar-EG": "ترخيص الدورات عن بُعد (FernUSG)",
+        "zh-CN": "远程课程许可（FernUSG）",
+        "zh-TW": "遠距課程許可（FernUSG）"
+      },
+      "does": {
+        "en-US": "The app can remind you of this law, and each course has a switch that takes away questions, marking and work to hand in.",
+        "de-DE": "Die App kann Sie an dieses Gesetz erinnern, und jeder Kurs hat einen Schalter, der Fragen, Bewertung und Abgaben abschaltet.",
+        "fr-FR": "L'application peut vous rappeler cette loi, et chaque cours a un réglage qui supprime les questions, les notes et les travaux à rendre.",
+        "da-DK": "Appen kan minde dig om denne lov, og hvert kursus har en kontakt, der fjerner spørgsmål, bedømmelse og afleveringer.",
+        "cs-CZ": "Aplikace vám tento zákon může připomenout a každý kurz má přepínač, který vypne dotazy, hodnocení a odevzdávání prací.",
+        "ar-EG": "يمكن للتطبيق تذكيرك بهذا القانون، ولكل دورة مفتاح يزيل الأسئلة والتقييم وتسليم الأعمال.",
+        "zh-CN": "应用可以提醒您注意该法律，每门课程都有一个开关，可关闭提问、评分和作业提交。",
+        "zh-TW": "應用程式可以提醒您注意該法律，每門課程都有一個開關，可關閉提問、評分和作業提交。"
+      },
+      "why": {
+        "en-US": "A paid course at a distance may need a licence from the ZFU when students can ask a teacher or are marked. Without one the contract is void and the price goes back. The government wants to end this duty from 1 July 2027; when we wrote this, it was not law yet.",
+        "de-DE": "Ein bezahlter Fernkurs kann eine Zulassung der ZFU brauchen, wenn Lernende eine Lehrkraft fragen können oder bewertet werden. Fehlt sie, ist der Vertrag nichtig und der Preis geht zurück. Die Regierung will die Pflicht zum 1. Juli 2027 abschaffen; als wir dies schrieben, war das noch nicht Gesetz.",
+        "fr-FR": "Un cours payant à distance peut nécessiter une autorisation de la ZFU si les élèves peuvent interroger un enseignant ou sont notés. Sans elle, le contrat est nul et le prix est rendu. Le gouvernement veut supprimer cette obligation au 1er juillet 2027 ; au moment où nous écrivons, ce n'est pas encore la loi.",
+        "da-DK": "Et betalt fjernkursus kan kræve en godkendelse fra ZFU, når eleverne kan spørge en lærer eller bliver bedømt. Uden den er aftalen ugyldig, og prisen skal betales tilbage. Regeringen vil afskaffe pligten fra 1. juli 2027; da vi skrev dette, var det endnu ikke lov.",
+        "cs-CZ": "Placený dálkový kurz může potřebovat povolení úřadu ZFU, pokud se studenti mohou ptát učitele nebo jsou hodnoceni. Bez něj je smlouva neplatná a cena se vrací. Vláda chce povinnost zrušit od 1. července 2027; když jsme to psali, zákon ještě neplatil.",
+        "ar-EG": "قد تحتاج دورة مدفوعة عن بُعد إلى ترخيص من هيئة ZFU إذا أمكن للطلاب سؤال معلم أو جرى تقييمهم. ومن دونه يكون العقد باطلًا ويُعاد الثمن. وتريد الحكومة إلغاء هذا الواجب اعتبارًا من 1 يوليو 2027، ولم يكن ذلك قانونًا بعد عند كتابة هذا النص.",
+        "zh-CN": "如果学员可以向教师提问或接受评分，付费远程课程可能需要 ZFU 的许可。没有许可，合同无效，费用须退还。政府计划自 2027 年 7 月 1 日起取消该义务；撰写本文时尚未成为法律。",
+        "zh-TW": "如果學員可以向教師提問或接受評分，付費遠距課程可能需要 ZFU 的許可。沒有許可，合約無效，費用須退還。政府計劃自 2027 年 7 月 1 日起取消該義務；撰寫本文時尚未成為法律。"
+      },
+      "choice": {
+        "en-US": "The app can't judge a course. Ask before you sell one with a teacher's answers, and ask about courses you sold already.",
+        "de-DE": "Die App kann einen Kurs nicht beurteilen. Fragen Sie, bevor Sie einen mit Antworten einer Lehrkraft verkaufen, und auch zu schon verkauften Kursen.",
+        "fr-FR": "L'application ne peut pas juger un cours. Demandez avant d'en vendre un avec les réponses d'un enseignant, et aussi pour ceux déjà vendus.",
+        "da-DK": "Appen kan ikke bedømme et kursus. Spørg, før du sælger et med svar fra en lærer, og spørg også om kurser, du allerede har solgt.",
+        "cs-CZ": "Aplikace kurz posoudit neumí. Zeptejte se, než začnete prodávat kurz s odpověďmi učitele, a také na kurzy, které jste už prodali.",
+        "ar-EG": "لا يستطيع التطبيق الحكم على دورة. اسأل قبل أن تبيع دورة تتضمن إجابات معلم، واسأل أيضًا عن الدورات التي بعتها.",
+        "zh-CN": "应用无法判断课程。在出售含教师答疑的课程前请先咨询，也请咨询已售出的课程。",
+        "zh-TW": "應用程式無法判斷課程。在出售含教師答疑的課程前請先諮詢，也請諮詢已售出的課程。"
+      }
+    },
+    {
+      "key": "minors",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "words:customer:enrol.minor",
+        "email:learning-platform-approval-asked"
+      ],
+      "title": {
+        "en-US": "Purchases for somebody under age",
+        "de-DE": "Käufe für Minderjährige",
+        "fr-FR": "Achats pour un mineur",
+        "da-DK": "Køb til en mindreårig",
+        "cs-CZ": "Nákupy pro nezletilé",
+        "ar-EG": "مشتريات القاصرين",
+        "zh-CN": "为未成年人购买",
+        "zh-TW": "為未成年人購買"
+      },
+      "does": {
+        "en-US": "A student under age asks, and a guardian approves, pays and is the buyer. Nothing is charged before.",
+        "de-DE": "Minderjährige fragen an, und ein Elternteil oder Vormund stimmt zu, zahlt und ist Käufer. Vorher wird nichts abgebucht.",
+        "fr-FR": "Un élève mineur fait la demande ; un responsable approuve, paie et est l'acheteur. Rien n'est débité avant.",
+        "da-DK": "En mindreårig elev spørger, og en værge godkender, betaler og er køberen. Intet trækkes før det.",
+        "cs-CZ": "Nezletilý student požádá a zákonný zástupce schválí, zaplatí a je kupujícím. Předtím se nic nestrhne.",
+        "ar-EG": "يطلب الطالب القاصر، ثم يوافق ولي الأمر ويدفع ويكون هو المشتري. ولا يُخصم شيء قبل ذلك.",
+        "zh-CN": "未成年学员提出请求，由监护人批准、付款并作为买家。在此之前不会扣款。",
+        "zh-TW": "未成年學員提出請求，由監護人批准、付款並作為買家。在此之前不會扣款。"
+      },
+      "why": {
+        "en-US": "Who may act for a child, whether one guardian is enough, and at what age somebody is of age depend on the family and the country.",
+        "de-DE": "Wer für ein Kind handeln darf, ob ein Elternteil genügt und ab wann jemand volljährig ist, hängt von Familie und Land ab.",
+        "fr-FR": "Qui peut agir pour un enfant, si un seul responsable suffit et l'âge de la majorité dépendent de la famille et du pays.",
+        "da-DK": "Hvem der må handle for et barn, om én værge er nok, og hvornår man er myndig, afhænger af familien og landet.",
+        "cs-CZ": "Kdo smí jednat za dítě, zda stačí jeden zástupce a kdy je člověk zletilý, závisí na rodině a zemi.",
+        "ar-EG": "من يحق له التصرف عن الطفل، وهل يكفي ولي أمر واحد، ومتى يبلغ الشخص سن الرشد، أمور تتوقف على الأسرة والبلد.",
+        "zh-CN": "谁可以代表孩子、一名监护人是否足够、几岁成年，取决于家庭和国家。",
+        "zh-TW": "誰可以代表孩子、一名監護人是否足夠、幾歲成年，取決於家庭和國家。"
+      },
+      "choice": {
+        "en-US": "One guardian's yes is enough. Every linked guardian gets the question, and the first answer counts.",
+        "de-DE": "Das Ja einer Person genügt. Alle verknüpften Erziehungsberechtigten bekommen die Frage, und die erste Antwort zählt.",
+        "fr-FR": "L'accord d'un seul responsable suffit. Tous les responsables liés reçoivent la question, et la première réponse compte.",
+        "da-DK": "Ét ja er nok. Alle tilknyttede værger får spørgsmålet, og det første svar tæller.",
+        "cs-CZ": "Stačí souhlas jednoho zástupce. Dotaz dostanou všichni propojení zástupci a platí první odpověď.",
+        "ar-EG": "تكفي موافقة ولي أمر واحد. يصل السؤال إلى جميع أولياء الأمور المرتبطين، ويُعتد بأول إجابة.",
+        "zh-CN": "一名监护人同意即可。所有关联的监护人都会收到询问，以第一个答复为准。",
+        "zh-TW": "一名監護人同意即可。所有連結的監護人都會收到詢問，以第一個答覆為準。"
+      }
+    },
+    {
+      "key": "minimum-age",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.minimum_age",
+        "words:customer:signin.ageQuestion"
+      ],
+      "title": {
+        "en-US": "From what age students sign up alone",
+        "de-DE": "Ab welchem Alter sich Lernende allein anmelden",
+        "fr-FR": "À partir de quel âge s'inscrire seul",
+        "da-DK": "Fra hvilken alder elever tilmelder sig selv",
+        "cs-CZ": "Od jakého věku se studenti registrují sami",
+        "ar-EG": "السن التي يسجّل فيها الطالب بنفسه",
+        "zh-CN": "几岁起可自行注册",
+        "zh-TW": "幾歲起可自行註冊"
+      },
+      "does": {
+        "en-US": "New students say that they are at least as old as you set. The app doesn't check it.",
+        "de-DE": "Neue Lernende geben an, dass sie mindestens so alt sind, wie Sie einstellen. Geprüft wird es nicht.",
+        "fr-FR": "Les nouveaux élèves déclarent avoir au moins l'âge que vous fixez. L'application ne le vérifie pas.",
+        "da-DK": "Nye elever angiver, at de er mindst så gamle, som du har bestemt. Appen kontrollerer det ikke.",
+        "cs-CZ": "Noví studenti uvedou, že mají alespoň věk, který nastavíte. Aplikace to neověřuje.",
+        "ar-EG": "يصرّح الطلاب الجدد بأنهم بلغوا على الأقل السن التي تحددها. ولا يتحقق التطبيق من ذلك.",
+        "zh-CN": "新学员声明自己至少达到您设定的年龄。应用不作核实。",
+        "zh-TW": "新學員聲明自己至少達到您設定的年齡。應用程式不作核實。"
+      },
+      "why": {
+        "en-US": "In Europe young people may agree to the use of their data from 13 to 16, depending on the country. Some countries ask for more than a yes.",
+        "de-DE": "In Europa dürfen junge Menschen je nach Land ab 13 bis 16 in die Nutzung ihrer Daten einwilligen. Manche Länder verlangen mehr als ein Ja.",
+        "fr-FR": "En Europe, les jeunes peuvent consentir à l'usage de leurs données entre 13 et 16 ans selon le pays. Certains pays demandent plus qu'un oui.",
+        "da-DK": "I Europa kan unge selv samtykke til brug af deres data fra 13 til 16 år, alt efter land. Nogle lande kræver mere end et ja.",
+        "cs-CZ": "V Evropě mohou mladí souhlasit s použitím svých údajů od 13 až 16 let podle země. Některé země chtějí víc než pouhé ano.",
+        "ar-EG": "في أوروبا يمكن للشباب الموافقة على استخدام بياناتهم من سن 13 إلى 16 حسب البلد. وتطلب بعض البلدان أكثر من مجرد نعم.",
+        "zh-CN": "在欧洲，青少年可自行同意使用其数据的年龄为 13 至 16 岁，因国家而异。有些国家要求的不只是一个“是”。",
+        "zh-TW": "在歐洲，青少年可自行同意使用其資料的年齡為 13 至 16 歲，因國家而異。有些國家要求的不只是一個「是」。"
+      },
+      "choice": {
+        "en-US": "It starts at 16, the highest age in the EU. Set another only when you know your country's.",
+        "de-DE": "Voreingestellt ist 16, das höchste Alter in der EU. Ändern Sie es nur, wenn Sie das Ihres Landes kennen.",
+        "fr-FR": "Le réglage de départ est 16 ans, l'âge le plus élevé de l'UE. N'en changez que si vous connaissez celui de votre pays.",
+        "da-DK": "Det starter på 16, den højeste alder i EU. Vælg kun en anden, når du kender dit lands.",
+        "cs-CZ": "Výchozí hodnota je 16, nejvyšší věk v EU. Jinou nastavte, jen když znáte věk platný ve vaší zemi.",
+        "ar-EG": "القيمة الأولية 16، وهي أعلى سن في الاتحاد الأوروبي. لا تغيّرها إلا إذا كنت تعرف السن في بلدك.",
+        "zh-CN": "初始为 16 岁，即欧盟的最高年龄。只有了解本国规定时才更改。",
+        "zh-TW": "初始為 16 歲，即歐盟的最高年齡。只有了解本國規定時才更改。"
+      }
+    },
+    {
+      "key": "guardians-read",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "email:learning-platform-guardian-week",
+        "email:learning-platform-guardian-invite"
+      ],
+      "title": {
+        "en-US": "What a guardian may read",
+        "de-DE": "Was Erziehungsberechtigte lesen dürfen",
+        "fr-FR": "Ce qu'un responsable peut lire",
+        "da-DK": "Hvad en værge må læse",
+        "cs-CZ": "Co smí číst zákonný zástupce",
+        "ar-EG": "ما يجوز لولي الأمر قراءته",
+        "zh-CN": "监护人可以查看什么",
+        "zh-TW": "監護人可以查看什麼"
+      },
+      "does": {
+        "en-US": "A linked guardian reads a student's marks, absences and report cards. An adult student must accept the link and can end it.",
+        "de-DE": "Verknüpfte Erziehungsberechtigte lesen Noten, Fehlzeiten und Zeugnisse. Volljährige Lernende müssen der Verknüpfung zustimmen und können sie beenden.",
+        "fr-FR": "Un responsable lié lit les notes, les absences et les bulletins d'un élève. Un élève majeur doit accepter ce lien et peut y mettre fin.",
+        "da-DK": "En tilknyttet værge læser en elevs karakterer, fravær og karakterblade. En myndig elev skal acceptere tilknytningen og kan afslutte den.",
+        "cs-CZ": "Propojený zástupce čte známky, absence a vysvědčení studenta. Zletilý student musí propojení přijmout a může ho ukončit.",
+        "ar-EG": "يقرأ ولي الأمر المرتبط درجات الطالب وغيابه وتقاريره. ويجب أن يقبل الطالب البالغ الارتباط، وله إنهاؤه.",
+        "zh-CN": "已关联的监护人可查看学员的成绩、缺勤和成绩单。成年学员须接受关联，并可随时终止。",
+        "zh-TW": "已連結的監護人可查看學員的成績、缺勤和成績單。成年學員須接受連結，並可隨時終止。"
+      },
+      "why": {
+        "en-US": "A parent has no right of their own to an adult's data. A teenager must know who reads along.",
+        "de-DE": "Eltern haben kein eigenes Recht auf Daten Volljähriger. Jugendliche müssen wissen, wer mitliest.",
+        "fr-FR": "Un parent n'a pas de droit propre sur les données d'un adulte. Un adolescent doit savoir qui lit.",
+        "da-DK": "En forælder har ingen selvstændig ret til en voksens data. En teenager skal vide, hvem der læser med.",
+        "cs-CZ": "Rodič nemá vlastní právo na údaje dospělého. Dospívající musí vědět, kdo je čte s ním.",
+        "ar-EG": "ليس للوالد حق مستقل في بيانات شخص بالغ. ويجب أن يعرف المراهق من يطّلع على بياناته.",
+        "zh-CN": "父母对成年人的数据没有当然的权利。青少年必须知道谁在查看。",
+        "zh-TW": "父母對成年人的資料沒有當然的權利。青少年必須知道誰在查看。"
+      },
+      "choice": {
+        "en-US": "Every student sees each link in their account. Check at the school that a guardian is who they say.",
+        "de-DE": "Alle Lernenden sehen jede Verknüpfung in ihrem Konto. Prüfen Sie in der Schule, ob jemand wirklich erziehungsberechtigt ist.",
+        "fr-FR": "Chaque élève voit tous les liens dans son compte. Vérifiez à l'école que le responsable est bien celui qu'il dit être.",
+        "da-DK": "Alle elever ser hver tilknytning på deres konto. Kontrollér på skolen, at en værge er den, de siger.",
+        "cs-CZ": "Každý student vidí ve svém účtu všechna propojení. Ve škole ověřte, že zástupce je tím, za koho se vydává.",
+        "ar-EG": "يرى كل طالب جميع الارتباطات في حسابه. تحقق في المدرسة من أن ولي الأمر هو من يدّعي.",
+        "zh-CN": "每位学员都能在账户中看到所有关联。请在学校核实监护人的身份。",
+        "zh-TW": "每位學員都能在帳戶中看到所有連結。請在學校核實監護人的身分。"
+      }
+    },
+    {
+      "key": "recordings",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.recordings_keep_days",
+        "words:customer:live.joinRecorded"
+      ],
+      "title": {
+        "en-US": "Recording a live class",
+        "de-DE": "Aufzeichnung einer Live-Stunde",
+        "fr-FR": "Enregistrer une séance en direct",
+        "da-DK": "Optagelse af en livetime",
+        "cs-CZ": "Nahrávání živé hodiny",
+        "ar-EG": "تسجيل حصة مباشرة",
+        "zh-CN": "录制直播课",
+        "zh-TW": "錄製直播課"
+      },
+      "does": {
+        "en-US": "Before they join, students read that a class is recorded. The recording is deleted after the days you set.",
+        "de-DE": "Vor dem Beitritt lesen Lernende, dass die Stunde aufgezeichnet wird. Die Aufnahme wird nach den Tagen gelöscht, die Sie einstellen.",
+        "fr-FR": "Avant de rejoindre la séance, les élèves lisent qu'elle est enregistrée. L'enregistrement est supprimé après le nombre de jours que vous fixez.",
+        "da-DK": "Før de går ind, læser eleverne, at timen optages. Optagelsen slettes efter det antal dage, du angiver.",
+        "cs-CZ": "Než se studenti připojí, přečtou si, že se hodina nahrává. Nahrávka se smaže po počtu dní, který nastavíte.",
+        "ar-EG": "قبل الانضمام يقرأ الطلاب أن الحصة مسجّلة. ويُحذف التسجيل بعد عدد الأيام الذي تحدده.",
+        "zh-CN": "学员加入前会看到课程将被录制。录像在您设定的天数后删除。",
+        "zh-TW": "學員加入前會看到課程將被錄製。錄影在您設定的天數後刪除。"
+      },
+      "why": {
+        "en-US": "In some countries, Germany among them, it can be a crime to record what people say without their consent. Reading a notice isn't always a consent.",
+        "de-DE": "In manchen Ländern, auch in Deutschland, kann es strafbar sein, Gesprochenes ohne Einwilligung aufzunehmen. Einen Hinweis zu lesen ist nicht immer eine Einwilligung.",
+        "fr-FR": "Dans certains pays, dont l'Allemagne, enregistrer des propos sans accord peut être un délit. Lire un avis ne vaut pas toujours accord.",
+        "da-DK": "I nogle lande, blandt andet Tyskland, kan det være en forbrydelse at optage, hvad folk siger, uden samtykke. At læse en besked er ikke altid et samtykke.",
+        "cs-CZ": "V některých zemích, i v Německu, může být trestné nahrávat, co lidé říkají, bez jejich souhlasu. Přečtení upozornění není vždy souhlas.",
+        "ar-EG": "في بعض البلدان، ومنها ألمانيا، قد يُعد تسجيل كلام الناس دون موافقتهم جريمة. وقراءة إشعار ليست دائمًا موافقة.",
+        "zh-CN": "在包括德国在内的一些国家，未经同意录下他人讲话可能构成犯罪。阅读提示并不总等于同意。",
+        "zh-TW": "在包括德國在內的一些國家，未經同意錄下他人講話可能構成犯罪。閱讀提示並不總等於同意。"
+      },
+      "choice": {
+        "en-US": "The notice comes before the meeting opens, and 90 days is the start. The app keeps no consent: collect it yourself, or record only the teacher.",
+        "de-DE": "Der Hinweis kommt, bevor das Treffen öffnet, und 90 Tage sind voreingestellt. Einwilligungen speichert die App nicht: Holen Sie sie selbst ein, oder nehmen Sie nur die Lehrkraft auf.",
+        "fr-FR": "L'avis s'affiche avant l'ouverture de la réunion, et le réglage de départ est 90 jours. L'application ne conserve aucun accord : recueillez-le vous-même ou n'enregistrez que l'enseignant.",
+        "da-DK": "Beskeden kommer, før mødet åbner, og der startes med 90 dage. Appen gemmer intet samtykke: Indhent det selv, eller optag kun læreren.",
+        "cs-CZ": "Upozornění se ukáže před otevřením schůzky a výchozí doba je 90 dní. Aplikace souhlasy neukládá: získejte je sami, nebo nahrávejte jen učitele.",
+        "ar-EG": "يظهر الإشعار قبل فتح الاجتماع، والمدة الأولية 90 يومًا. لا يحفظ التطبيق أي موافقة: اجمعها بنفسك أو سجّل المعلم وحده.",
+        "zh-CN": "提示会在会议打开前显示，初始保留 90 天。应用不保存同意记录：请自行征得同意，或只录制教师。",
+        "zh-TW": "提示會在會議開啟前顯示，初始保留 90 天。應用程式不保存同意紀錄：請自行徵得同意，或只錄製教師。"
+      }
+    },
+    {
+      "key": "student-talk",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:settings.study_rooms_on",
+        "setting:settings.peer_review_on",
+        "email:learning-platform-post-hidden"
+      ],
+      "title": {
+        "en-US": "What students write to each other",
+        "de-DE": "Was Lernende einander schreiben",
+        "fr-FR": "Ce que les élèves s'écrivent",
+        "da-DK": "Hvad elever skriver til hinanden",
+        "cs-CZ": "Co si studenti píšou navzájem",
+        "ar-EG": "ما يكتبه الطلاب بعضهم لبعض",
+        "zh-CN": "学员之间的交流内容",
+        "zh-TW": "學員之間的交流內容"
+      },
+      "does": {
+        "en-US": "Students can write under lessons, in study rooms and in peer feedback. Everybody can report a post, and whoever wrote a hidden one is told why.",
+        "de-DE": "Lernende können unter Lektionen, in Lernräumen und in gegenseitigem Feedback schreiben. Alle können einen Beitrag melden, und wer einen ausgeblendeten geschrieben hat, erfährt den Grund.",
+        "fr-FR": "Les élèves peuvent écrire sous les leçons, dans les salles d'étude et dans les retours entre pairs. Chacun peut signaler un message, et l'auteur d'un message masqué en apprend la raison.",
+        "da-DK": "Elever kan skrive under lektioner, i studierum og i feedback til hinanden. Alle kan anmelde et indlæg, og den, der har skrevet et skjult indlæg, får grunden at vide.",
+        "cs-CZ": "Studenti mohou psát pod lekce, ve studijních místnostech a ve vzájemné zpětné vazbě. Každý může příspěvek nahlásit a autor skrytého příspěvku se dozví důvod.",
+        "ar-EG": "يمكن للطلاب الكتابة تحت الدروس وفي غرف الدراسة وفي ملاحظات الأقران. ويمكن للجميع الإبلاغ عن منشور، ويُبلَّغ كاتب المنشور المخفي بالسبب.",
+        "zh-CN": "学员可以在课时下方、学习室和同伴反馈中发言。任何人都能举报帖子，被隐藏帖子的作者会得知原因。",
+        "zh-TW": "學員可以在課程單元下方、學習室和同儕回饋中發言。任何人都能檢舉貼文，被隱藏貼文的作者會得知原因。"
+      },
+      "why": {
+        "en-US": "Whoever hosts what others write must act on reports. The UK also asks for a written assessment of the risks when users can talk to each other.",
+        "de-DE": "Wer Beiträge anderer speichert, muss auf Meldungen reagieren. Großbritannien verlangt zusätzlich eine schriftliche Risikobewertung, wenn Nutzer miteinander schreiben können.",
+        "fr-FR": "Qui héberge les écrits d'autrui doit traiter les signalements. Le Royaume-Uni exige aussi une évaluation écrite des risques lorsque les utilisateurs peuvent échanger entre eux.",
+        "da-DK": "Den, der opbevarer andres indlæg, skal handle på anmeldelser. Storbritannien kræver også en skriftlig risikovurdering, når brugere kan skrive til hinanden.",
+        "cs-CZ": "Kdo ukládá příspěvky druhých, musí na hlášení reagovat. Spojené království navíc žádá písemné posouzení rizik, pokud si uživatelé mohou psát.",
+        "ar-EG": "من يستضيف ما يكتبه الآخرون يجب أن يتصرف بناءً على البلاغات. وتطلب المملكة المتحدة أيضًا تقييمًا مكتوبًا للمخاطر عندما يتمكن المستخدمون من التحدث معًا.",
+        "zh-CN": "托管他人内容的一方必须处理举报。如果用户之间可以交流，英国还要求书面的风险评估。",
+        "zh-TW": "託管他人內容的一方必須處理檢舉。如果使用者之間可以交流，英國還要求書面的風險評估。"
+      },
+      "choice": {
+        "en-US": "There are no private messages between students. You can switch off study rooms and peer review. Say who at the school answers reports.",
+        "de-DE": "Private Nachrichten zwischen Lernenden gibt es nicht. Lernräume und gegenseitiges Feedback können Sie abschalten. Legen Sie fest, wer in der Schule Meldungen bearbeitet.",
+        "fr-FR": "Il n'y a pas de messages privés entre élèves. Vous pouvez désactiver les salles d'étude et l'évaluation entre pairs. Désignez qui, à l'école, traite les signalements.",
+        "da-DK": "Der er ingen private beskeder mellem elever. Du kan slå studierum og elevfeedback fra. Aftal, hvem på skolen der svarer på anmeldelser.",
+        "cs-CZ": "Soukromé zprávy mezi studenty neexistují. Studijní místnosti i vzájemné hodnocení můžete vypnout. Určete, kdo ve škole hlášení vyřizuje.",
+        "ar-EG": "لا توجد رسائل خاصة بين الطلاب. ويمكنك إيقاف غرف الدراسة ومراجعة الأقران. حدّد من في المدرسة يرد على البلاغات.",
+        "zh-CN": "学员之间没有私信。您可以关闭学习室和同伴互评。请确定学校由谁处理举报。",
+        "zh-TW": "學員之間沒有私訊。您可以關閉學習室和同儕互評。請確定學校由誰處理檢舉。"
+      }
+    },
+    {
+      "key": "privacy-text",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "Your privacy page",
+        "de-DE": "Ihre Datenschutzerklärung",
+        "fr-FR": "Votre page de confidentialité",
+        "da-DK": "Din side om privatliv",
+        "cs-CZ": "Vaše stránka o soukromí",
+        "ar-EG": "صفحة الخصوصية لديك",
+        "zh-CN": "您的隐私页面",
+        "zh-TW": "您的隱私頁面"
+      },
+      "does": {
+        "en-US": "You write it. The app stores accounts, learning progress, work and marks, messages, purchases and, for guardians, their link to a student.",
+        "de-DE": "Sie schreiben sie. Die App speichert Konten, Lernfortschritt, Arbeiten und Noten, Nachrichten, Käufe und bei Erziehungsberechtigten die Verknüpfung.",
+        "fr-FR": "C'est vous qui l'écrivez. L'application conserve les comptes, la progression, les travaux et notes, les messages, les achats et, pour les responsables, leur lien avec un élève.",
+        "da-DK": "Du skriver den. Appen gemmer konti, læringsfremskridt, opgaver og karakterer, beskeder, køb og for værger deres tilknytning til en elev.",
+        "cs-CZ": "Píšete ji vy. Aplikace ukládá účty, postup ve výuce, práce a známky, zprávy, nákupy a u zástupců jejich propojení se studentem.",
+        "ar-EG": "أنت من يكتبها. يخزّن التطبيق الحسابات والتقدم في التعلم والأعمال والدرجات والرسائل والمشتريات، وبالنسبة لأولياء الأمور ارتباطهم بالطالب.",
+        "zh-CN": "由您撰写。应用会存储账户、学习进度、作业和成绩、消息、购买记录，以及监护人与学员的关联。",
+        "zh-TW": "由您撰寫。應用程式會儲存帳戶、學習進度、作業和成績、訊息、購買紀錄，以及監護人與學員的連結。"
+      },
+      "why": {
+        "en-US": "Only you know which hosting, e-mail, meeting and payment services you use, where they are, and what else you collect.",
+        "de-DE": "Nur Sie wissen, welche Dienste Sie für Hosting, E-Mail, Treffen und Zahlungen nutzen, wo diese sitzen und was Sie sonst erheben.",
+        "fr-FR": "Vous seul savez quels services d'hébergement, d'e-mail, de réunion et de paiement vous utilisez, où ils se trouvent et ce que vous collectez d'autre.",
+        "da-DK": "Kun du ved, hvilke tjenester du bruger til hosting, e-mail, møder og betaling, hvor de ligger, og hvad du ellers indsamler.",
+        "cs-CZ": "Jen vy víte, jaké služby pro hosting, e-mail, schůzky a platby používáte, kde sídlí a co dalšího shromažďujete.",
+        "ar-EG": "أنت وحدك تعرف خدمات الاستضافة والبريد والاجتماعات والدفع التي تستخدمها، وأماكنها، وما تجمعه غير ذلك.",
+        "zh-CN": "只有您知道自己使用哪些托管、邮件、会议和支付服务，它们位于何处，以及您还收集什么。",
+        "zh-TW": "只有您知道自己使用哪些託管、郵件、會議和付款服務，它們位於何處，以及您還收集什麼。"
+      },
+      "choice": {
+        "en-US": "Under the box for an absence the app asks not to write health details. If your videos go to a video service, name that service too.",
+        "de-DE": "Beim Feld für Fehlzeiten bittet die App, keine Angaben zur Gesundheit zu machen. Liegen Ihre Videos bei einem Videodienst, nennen Sie auch diesen.",
+        "fr-FR": "Sous le champ d'absence, l'application demande de ne pas donner de détails de santé. Si vos vidéos passent par un service vidéo, nommez-le aussi.",
+        "da-DK": "Under feltet for fravær beder appen om ikke at skrive helbredsoplysninger. Ligger dine videoer hos en videotjeneste, så nævn også den.",
+        "cs-CZ": "U pole pro absenci aplikace žádá, aby se neuváděly údaje o zdraví. Pokud vaše videa ukládá videoslužba, uveďte i ji.",
+        "ar-EG": "تحت خانة الغياب يطلب التطبيق عدم كتابة تفاصيل صحية. وإن كانت مقاطع الفيديو لديك تُحفظ في خدمة فيديو، فاذكرها أيضًا.",
+        "zh-CN": "在缺勤栏下方，应用提示不要填写健康信息。如果您的视频存放在视频服务中，也请写明该服务。",
+        "zh-TW": "在缺勤欄下方，應用程式提示不要填寫健康資訊。如果您的影片存放在影片服務中，也請寫明該服務。"
+      }
+    },
+    {
+      "key": "school-records",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "How long school records stay",
+        "de-DE": "Wie lange Schulunterlagen bleiben",
+        "fr-FR": "Combien de temps les dossiers scolaires sont gardés",
+        "da-DK": "Hvor længe skolens oplysninger gemmes",
+        "cs-CZ": "Jak dlouho se uchovávají školní záznamy",
+        "ar-EG": "مدة الاحتفاظ بالسجلات الدراسية",
+        "zh-CN": "学校记录保留多久",
+        "zh-TW": "學校紀錄保留多久"
+      },
+      "does": {
+        "en-US": "Work, quizzes and marks go after three years, messages, posts and notes after two, report cards after ten.",
+        "de-DE": "Arbeiten, Tests und Noten werden nach drei Jahren gelöscht, Nachrichten, Beiträge und Notizen nach zwei, Zeugnisse nach zehn.",
+        "fr-FR": "Travaux, quiz et notes sont supprimés après trois ans, messages, publications et remarques après deux, bulletins après dix.",
+        "da-DK": "Opgaver, quizzer og karakterer slettes efter tre år, beskeder, indlæg og noter efter to, karakterblade efter ti.",
+        "cs-CZ": "Práce, testy a známky se mažou po třech letech, zprávy, příspěvky a poznámky po dvou, vysvědčení po deseti.",
+        "ar-EG": "تُحذف الأعمال والاختبارات والدرجات بعد ثلاث سنوات، والرسائل والمنشورات والملاحظات بعد سنتين، والتقارير المدرسية بعد عشر.",
+        "zh-CN": "作业、测验和成绩在三年后删除，消息、帖子和笔记在两年后，成绩单在十年后。",
+        "zh-TW": "作業、測驗和成績在三年後刪除，訊息、貼文和筆記在兩年後，成績單在十年後。"
+      },
+      "why": {
+        "en-US": "The law names no number for most of it, only \"as long as needed\". For some schools, a school or exam law sets the time.",
+        "de-DE": "Für das meiste nennt das Gesetz keine Zahl, nur „solange nötig“. Für manche Schulen legt ein Schul- oder Prüfungsgesetz die Zeit fest.",
+        "fr-FR": "Pour l'essentiel, la loi ne donne aucun chiffre, seulement « tant que nécessaire ». Pour certaines écoles, une loi scolaire ou sur les examens fixe la durée.",
+        "da-DK": "For det meste nævner loven intet tal, kun \"så længe det er nødvendigt\". For nogle skoler fastsætter en skole- eller eksamenslov tiden.",
+        "cs-CZ": "Zákon u většiny neuvádí číslo, jen „po nezbytnou dobu“. U některých škol dobu stanoví školský nebo zkušební předpis.",
+        "ar-EG": "لا يحدد القانون رقمًا لمعظمها، بل \"ما دام ذلك ضروريًا\". ولبعض المدارس يحدد قانون التعليم أو الامتحانات المدة.",
+        "zh-CN": "对大部分内容，法律没有规定具体年数，只要求“必要期间”。某些学校的期限由学校法或考试法规定。",
+        "zh-TW": "對大部分內容，法律沒有規定具體年數，只要求「必要期間」。某些學校的期限由學校法或考試法規定。"
+      },
+      "choice": {
+        "en-US": "These are our numbers. You can change each in Adminium under Privacy; write the ones you use on your privacy page.",
+        "de-DE": "Das sind unsere Zahlen. Sie können jede in Adminium unter Datenschutz ändern; nennen Sie Ihre in der Datenschutzerklärung.",
+        "fr-FR": "Ce sont nos chiffres. Vous pouvez modifier chacun dans Adminium sous Confidentialité ; indiquez les vôtres sur votre page de confidentialité.",
+        "da-DK": "Det er vores tal. Du kan ændre hvert af dem i Adminium under Privatliv; skriv dem, du bruger, på din side om privatliv.",
+        "cs-CZ": "To jsou naše čísla. Každé můžete v Adminiu v části Soukromí změnit; ta svá uveďte na stránce o soukromí.",
+        "ar-EG": "هذه أرقامنا نحن. يمكنك تغيير كل منها في Adminium ضمن الخصوصية؛ واذكر ما تستخدمه في صفحة الخصوصية.",
+        "zh-CN": "这些是我们设定的年数。您可以在 Adminium 的“隐私”中逐项更改；请在隐私页面写明您采用的期限。",
+        "zh-TW": "這些是我們設定的年數。您可以在 Adminium 的「隱私」中逐項更改；請在隱私頁面寫明您採用的期限。"
+      }
+    },
+    {
+      "key": "referrals",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.affiliates_on",
+        "words:customer:legal.consent"
+      ],
+      "title": {
+        "en-US": "People who earn on their recommendations",
+        "de-DE": "Leute, die an Empfehlungen verdienen",
+        "fr-FR": "Les personnes rémunérées pour leurs recommandations",
+        "da-DK": "Folk, der tjener på deres anbefalinger",
+        "cs-CZ": "Lidé, kteří vydělávají na doporučeních",
+        "ar-EG": "من يكسبون من توصياتهم",
+        "zh-CN": "通过推荐获得收入的人",
+        "zh-TW": "透過推薦獲得收入的人"
+      },
+      "does": {
+        "en-US": "If you switch it on, people can share a link and earn on what it sells. A visitor is told whose link it was, and a cookie is set only with their yes.",
+        "de-DE": "Wenn Sie es einschalten, können Leute einen Link teilen und an Verkäufen verdienen. Besucher erfahren, von wem der Link kam, und ein Cookie gibt es nur mit ihrem Ja.",
+        "fr-FR": "Si vous l'activez, des personnes peuvent partager un lien et gagner sur les ventes. Le visiteur apprend de qui vient le lien, et un cookie n'est posé qu'avec son accord.",
+        "da-DK": "Hvis du slår det til, kan folk dele et link og tjene på salget. Besøgende får at vide, hvis link det var, og en cookie sættes kun med deres ja.",
+        "cs-CZ": "Když to zapnete, lidé mohou sdílet odkaz a vydělávat na prodejích. Návštěvník se dozví, čí odkaz to byl, a cookie se uloží jen s jeho souhlasem.",
+        "ar-EG": "إذا شغّلت ذلك، يمكن للناس مشاركة رابط والكسب مما يبيعه. ويُبلَّغ الزائر بصاحب الرابط، ولا يوضع ملف تعريف ارتباط إلا بموافقته.",
+        "zh-CN": "开启后，人们可以分享链接并从销售中获得收入。访客会得知链接来自谁，只有在其同意后才设置 Cookie。",
+        "zh-TW": "開啟後，人們可以分享連結並從銷售中獲得收入。訪客會得知連結來自誰，只有在其同意後才設定 Cookie。"
+      },
+      "why": {
+        "en-US": "Whoever is paid to recommend must say so where they post the link. You can be answerable for what they write.",
+        "de-DE": "Wer für eine Empfehlung Geld bekommt, muss das dort sagen, wo der Link steht. Für deren Texte können Sie mitverantwortlich sein.",
+        "fr-FR": "Qui est payé pour recommander doit le dire là où il publie le lien. Vous pouvez répondre de ce qu'il écrit.",
+        "da-DK": "Den, der får penge for at anbefale, skal sige det dér, hvor linket deles. Du kan komme til at hæfte for, hvad de skriver.",
+        "cs-CZ": "Kdo za doporučení dostává peníze, musí to uvést tam, kde odkaz sdílí. Za jeho text můžete odpovídat i vy.",
+        "ar-EG": "من يتقاضى مالًا مقابل التوصية يجب أن يذكر ذلك حيث ينشر الرابط. وقد تكون مسؤولًا عما يكتبه.",
+        "zh-CN": "收费推荐的人必须在发布链接处说明这一点。您可能要对其所写内容负责。",
+        "zh-TW": "收費推薦的人必須在發布連結處說明這一點。您可能要對其所寫內容負責。"
+      },
+      "choice": {
+        "en-US": "It is off at first. Agree in writing with each person that they mark their link as advertising.",
+        "de-DE": "Am Anfang ist es aus. Vereinbaren Sie mit allen schriftlich, dass sie ihren Link als Werbung kennzeichnen.",
+        "fr-FR": "C'est désactivé au départ. Convenez par écrit avec chacun qu'il signale son lien comme publicité.",
+        "da-DK": "Det er slået fra i starten. Aftal skriftligt med hver enkelt, at de markerer linket som reklame.",
+        "cs-CZ": "Na začátku je to vypnuté. S každým si písemně ujednejte, že svůj odkaz označí jako reklamu.",
+        "ar-EG": "يكون متوقفًا في البداية. اتفق كتابةً مع كل شخص على وسم رابطه بأنه إعلان.",
+        "zh-CN": "初始为关闭。请与每个人书面约定，将其链接标明为广告。",
+        "zh-TW": "初始為關閉。請與每個人書面約定，將其連結標明為廣告。"
+      }
+    },
+    {
+      "key": "certificates",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.certificate_title"
+      ],
+      "title": {
+        "en-US": "The words on a certificate",
+        "de-DE": "Die Worte auf einem Zertifikat",
+        "fr-FR": "Les mots d'un certificat",
+        "da-DK": "Ordene på et kursusbevis",
+        "cs-CZ": "Slova na certifikátu",
+        "ar-EG": "العبارات على الشهادة",
+        "zh-CN": "证书上的文字",
+        "zh-TW": "證書上的文字"
+      },
+      "does": {
+        "en-US": "You choose the certificate's title. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that.",
+        "de-DE": "Den Titel des Zertifikats wählen Sie. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen.",
+        "fr-FR": "Vous choisissez le titre du certificat. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi.",
+        "da-DK": "Du vælger titlen. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det.",
+        "cs-CZ": "Název certifikátu volíte vy. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil.",
+        "ar-EG": "أنت تختار عنوان الشهادة. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك.",
+        "zh-CN": "证书标题由您决定。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。",
+        "zh-TW": "證書標題由您決定。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。"
+      },
+      "why": {
+        "en-US": "Words such as \"diploma\", \"degree\", \"accredited\" or \"state-approved\" are protected or misleading in many countries when nothing stands behind them.",
+        "de-DE": "Wörter wie „Diplom“, „akademischer Grad“, „akkreditiert“ oder „staatlich anerkannt“ sind in vielen Ländern geschützt oder irreführend, wenn nichts dahintersteht.",
+        "fr-FR": "Des mots comme « diplôme », « grade », « accrédité » ou « reconnu par l'État » sont protégés ou trompeurs dans beaucoup de pays si rien ne les justifie.",
+        "da-DK": "Ord som \"diplom\", \"grad\", \"akkrediteret\" eller \"statsgodkendt\" er i mange lande beskyttede eller vildledende, når der ikke står noget bag.",
+        "cs-CZ": "Slova jako „diplom“, „titul“, „akreditovaný“ nebo „státem uznaný“ jsou v mnoha zemích chráněná nebo klamavá, pokud za nimi nic nestojí.",
+        "ar-EG": "كلمات مثل \"دبلوم\" أو \"درجة علمية\" أو \"معتمد\" أو \"معترف به من الدولة\" محمية أو مضللة في بلدان كثيرة إن لم يكن وراءها سند.",
+        "zh-CN": "“文凭”“学位”“经认证”或“国家认可”等字样在许多国家受保护，若无依据则具有误导性。",
+        "zh-TW": "「文憑」、「學位」、「經認證」或「國家認可」等字樣在許多國家受保護，若無依據則具有誤導性。"
+      },
+      "choice": {
+        "en-US": "It starts as \"Certificate of completion\", which only says that a course was finished.",
+        "de-DE": "Voreingestellt ist „Certificate of completion“, eine Teilnahmebestätigung: Sie sagt nur, dass ein Kurs abgeschlossen wurde.",
+        "fr-FR": "Le titre de départ est « Certificate of completion », une attestation de fin de cours : elle dit seulement qu'un cours a été terminé.",
+        "da-DK": "Den starter som \"Certificate of completion\", et kursusbevis, der kun siger, at et kursus er gennemført.",
+        "cs-CZ": "Výchozí název je „Certificate of completion“, osvědčení, které říká jen to, že kurz byl dokončen.",
+        "ar-EG": "العنوان الأولي هو \"Certificate of completion\"، أي شهادة إتمام لا تقول سوى أن الدورة أُنجزت.",
+        "zh-CN": "初始标题为“Certificate of completion”（结业证明），只说明课程已完成。",
+        "zh-TW": "初始標題為「Certificate of completion」（結業證明），只說明課程已完成。"
+      }
+    },
+    {
+      "key": "legal-notice",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "DE"
+      ],
+      "where": [
+        "legal:legal_notice"
+      ],
+      "title": {
+        "en-US": "Your legal notice (Impressum)",
+        "de-DE": "Ihr Impressum",
+        "fr-FR": "Vos mentions légales (Impressum)",
+        "da-DK": "Dine juridiske oplysninger (Impressum)",
+        "cs-CZ": "Vaše právní údaje (Impressum)",
+        "ar-EG": "البيانات القانونية لديك (Impressum)",
+        "zh-CN": "您的法律声明（Impressum）",
+        "zh-TW": "您的法律聲明（Impressum）"
+      },
+      "does": {
+        "en-US": "You write it. The pages link to it at the bottom as soon as it is published.",
+        "de-DE": "Sie schreiben es. Sobald es veröffentlicht ist, steht der Link unten auf den Seiten.",
+        "fr-FR": "Vous les rédigez. Dès leur publication, un lien apparaît en bas des pages.",
+        "da-DK": "Du skriver dem. Så snart de er udgivet, er der et link nederst på siderne.",
+        "cs-CZ": "Píšete je vy. Jakmile jsou zveřejněné, odkaz na ně je dole na stránkách.",
+        "ar-EG": "أنت من يكتبها. وتظهر في أسفل الصفحات رابطًا فور نشرها.",
+        "zh-CN": "由您撰写。发布后，页面底部会立即出现链接。",
+        "zh-TW": "由您撰寫。發布後，頁面底部會立即出現連結。"
+      },
+      "why": {
+        "en-US": "What belongs in it depends on your legal form and your register entry. A school that needs a permit also names the authority behind it.",
+        "de-DE": "Was hineingehört, hängt von Rechtsform und Registereintrag ab. Eine Schule mit Genehmigung nennt auch die zuständige Behörde.",
+        "fr-FR": "Leur contenu dépend de votre forme juridique et de votre inscription au registre. Une école soumise à autorisation nomme aussi l'autorité compétente.",
+        "da-DK": "Hvad der skal stå, afhænger af din virksomhedsform og registrering. En skole, der kræver tilladelse, nævner også myndigheden.",
+        "cs-CZ": "Co do nich patří, závisí na právní formě a zápisu v rejstříku. Škola, která potřebuje povolení, uvádí i příslušný úřad.",
+        "ar-EG": "يتوقف ما يجب أن تتضمنه على شكلك القانوني وقيدك في السجل. والمدرسة التي تحتاج إلى تصريح تذكر أيضًا الجهة المختصة.",
+        "zh-CN": "应包含的内容取决于您的法律形式和登记情况。需要许可的学校还须写明主管机关。",
+        "zh-TW": "應包含的內容取決於您的法律形式和登記情況。需要許可的學校還須寫明主管機關。"
+      },
+      "choice": {
+        "en-US": "The app fills in nothing for you. Publish it before you sell the first course, and never print your tax number (Steuernummer).",
+        "de-DE": "Die App füllt nichts für Sie aus. Veröffentlichen Sie es vor dem ersten Verkauf, und nennen Sie nie Ihre Steuernummer.",
+        "fr-FR": "L'application ne remplit rien à votre place. Publiez-les avant de vendre le premier cours et n'indiquez jamais votre numéro fiscal (Steuernummer).",
+        "da-DK": "Appen udfylder intet for dig. Udgiv dem, før du sælger det første kursus, og skriv aldrig dit skattenummer (Steuernummer).",
+        "cs-CZ": "Aplikace za vás nic nevyplní. Zveřejněte je před prodejem prvního kurzu a nikdy neuvádějte své daňové číslo (Steuernummer).",
+        "ar-EG": "لا يملأ التطبيق شيئًا عنك. انشرها قبل بيع أول دورة، ولا تذكر رقمك الضريبي (Steuernummer) أبدًا.",
+        "zh-CN": "应用不会替您填写。请在出售第一门课程前发布，切勿写上您的税号（Steuernummer）。",
+        "zh-TW": "應用程式不會替您填寫。請在出售第一門課程前發布，切勿寫上您的稅號（Steuernummer）。"
+      }
+    },
+    {
+      "key": "accessibility",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "legal:accessibility"
+      ],
+      "title": {
+        "en-US": "The accessibility statement",
+        "de-DE": "Die Erklärung zur Barrierefreiheit",
+        "fr-FR": "La déclaration d'accessibilité",
+        "da-DK": "Tilgængelighedserklæringen",
+        "cs-CZ": "Prohlášení o přístupnosti",
+        "ar-EG": "بيان إمكانية الوصول",
+        "zh-CN": "无障碍声明",
+        "zh-TW": "無障礙聲明"
+      },
+      "does": {
+        "en-US": "There is a place for your statement. The app's pages are built to meet WCAG 2.2, level AA.",
+        "de-DE": "Für Ihre Erklärung gibt es einen Platz. Die Seiten der App sind auf WCAG 2.2, Stufe AA, ausgelegt.",
+        "fr-FR": "Un emplacement est prévu pour votre déclaration. Les pages de l'application visent les WCAG 2.2, niveau AA.",
+        "da-DK": "Der er en plads til din erklæring. Appens sider er bygget til at opfylde WCAG 2.2, niveau AA.",
+        "cs-CZ": "Pro vaše prohlášení je připravené místo. Stránky aplikace jsou navržené podle WCAG 2.2, úroveň AA.",
+        "ar-EG": "هناك مكان لبيانك. وصفحات التطبيق مصممة لتلبية WCAG 2.2 بالمستوى AA.",
+        "zh-CN": "应用为您的声明留有位置。应用页面按 WCAG 2.2 AA 级设计。",
+        "zh-TW": "應用程式為您的聲明留有位置。應用程式頁面按 WCAG 2.2 AA 級設計。"
+      },
+      "why": {
+        "en-US": "The EU's rules hold for selling online, but not for services of the smallest businesses: fewer than ten people and at most two million euros a year.",
+        "de-DE": "Die EU-Regeln gelten für den Verkauf im Netz, aber nicht für Dienstleistungen der kleinsten Betriebe: unter zehn Beschäftigte und höchstens zwei Millionen Euro im Jahr.",
+        "fr-FR": "Les règles de l'UE valent pour la vente en ligne, mais pas pour les services des plus petites entreprises : moins de dix personnes et deux millions d'euros par an au plus.",
+        "da-DK": "EU's regler gælder for salg på nettet, men ikke for tjenester fra de mindste virksomheder: under ti ansatte og højst to millioner euro om året.",
+        "cs-CZ": "Pravidla EU platí pro prodej online, ne však pro služby nejmenších firem: méně než deset lidí a nejvýš dva miliony eur ročně.",
+        "ar-EG": "تنطبق قواعد الاتحاد الأوروبي على البيع عبر الإنترنت، لكن لا تنطبق على خدمات أصغر المنشآت: أقل من عشرة أشخاص ومليوني يورو سنويًا على الأكثر.",
+        "zh-CN": "欧盟规则适用于在线销售，但不适用于最小企业的服务：员工少于十人，且年营业额不超过两百万欧元。",
+        "zh-TW": "歐盟規則適用於線上銷售，但不適用於最小企業的服務：員工少於十人，且年營業額不超過兩百萬歐元。"
+      },
+      "choice": {
+        "en-US": "What you add counts too: videos need captions, files must be readable, and colours need contrast. The app takes captions for each video.",
+        "de-DE": "Auch Ihre Inhalte zählen: Videos brauchen Untertitel, Dateien müssen lesbar sein und Farben Kontrast haben. Zu jedem Video nimmt die App Untertitel auf.",
+        "fr-FR": "Vos contenus comptent aussi : sous-titres pour les vidéos, fichiers lisibles, couleurs contrastées. L'application accepte des sous-titres pour chaque vidéo.",
+        "da-DK": "Det, du tilføjer, tæller også: Videoer skal have undertekster, filer skal kunne læses, og farver skal have kontrast. Appen tager imod undertekster til hver video.",
+        "cs-CZ": "Počítá se i to, co přidáte: videa potřebují titulky, soubory musí být čitelné a barvy kontrastní. Ke každému videu lze titulky nahrát.",
+        "ar-EG": "ما تضيفه يُحسب أيضًا: تحتاج مقاطع الفيديو إلى ترجمة، ويجب أن تكون الملفات مقروءة والألوان متباينة. ويقبل التطبيق ترجمة لكل فيديو.",
+        "zh-CN": "您添加的内容同样重要：视频需要字幕，文件必须可读，颜色需有对比度。应用支持为每个视频添加字幕。",
+        "zh-TW": "您新增的內容同樣重要：影片需要字幕，檔案必須可讀，顏色需有對比度。應用程式支援為每部影片新增字幕。"
+      }
+    },
+    {
+      "key": "languages",
+      "rev": 1,
+      "ask": "lawyer",
+      "title": {
+        "en-US": "The words in other languages",
+        "de-DE": "Die Texte in anderen Sprachen",
+        "fr-FR": "Les textes dans d'autres langues",
+        "da-DK": "Teksterne på andre sprog",
+        "cs-CZ": "Texty v jiných jazycích",
+        "ar-EG": "النصوص باللغات الأخرى",
+        "zh-CN": "其他语言的文字",
+        "zh-TW": "其他語言的文字"
+      },
+      "does": {
+        "en-US": "The app speaks eight languages. We wrote English and German first; the others are our translations.",
+        "de-DE": "Die App spricht acht Sprachen. Englisch und Deutsch haben wir zuerst geschrieben, die anderen sind unsere Übersetzungen.",
+        "fr-FR": "L'application parle huit langues. Nous avons d'abord écrit l'anglais et l'allemand ; les autres sont nos traductions.",
+        "da-DK": "Appen taler otte sprog. Vi skrev engelsk og tysk først; de andre er vores oversættelser.",
+        "cs-CZ": "Aplikace mluví osmi jazyky. Nejdřív jsme psali anglicky a německy; ostatní jsou naše překlady.",
+        "ar-EG": "يتحدث التطبيق ثماني لغات. كتبنا الإنجليزية والألمانية أولًا، والبقية ترجماتنا.",
+        "zh-CN": "应用支持八种语言。我们先写了英语和德语，其余为我们的译文。",
+        "zh-TW": "應用程式支援八種語言。我們先寫了英語和德語，其餘為我們的譯文。"
+      },
+      "why": {
+        "en-US": "No native speaker has checked the other words, and a legal word can mean something else in another country.",
+        "de-DE": "Die anderen Texte hat niemand geprüft, dessen Muttersprache es ist, und ein Rechtsbegriff kann in einem anderen Land etwas anderes bedeuten.",
+        "fr-FR": "Aucune personne de langue maternelle n'a vérifié les autres textes, et un terme juridique peut avoir un autre sens dans un autre pays.",
+        "da-DK": "Ingen med sproget som modersmål har tjekket de andre tekster, og et juridisk ord kan betyde noget andet i et andet land.",
+        "cs-CZ": "Ostatní texty nezkontroloval rodilý mluvčí a právní pojem může v jiné zemi znamenat něco jiného.",
+        "ar-EG": "لم يراجع النصوص الأخرى متحدث أصلي، وقد يعني المصطلح القانوني شيئًا آخر في بلد آخر.",
+        "zh-CN": "其他语言的文字未经母语人士检查，法律用语在其他国家也可能含义不同。",
+        "zh-TW": "其他語言的文字未經母語人士檢查，法律用語在其他國家也可能含義不同。"
+      },
+      "choice": {
+        "en-US": "Your own legal texts are never translated by the app. If a word is wrong, please suggest a better one.",
+        "de-DE": "Ihre eigenen Rechtstexte übersetzt die App nie. Wenn ein Wort falsch ist, schlagen Sie bitte ein besseres vor.",
+        "fr-FR": "Vos propres textes juridiques ne sont jamais traduits par l'application. Si un mot est faux, proposez-en un meilleur.",
+        "da-DK": "Appen oversætter aldrig dine egne juridiske tekster. Hvis et ord er forkert, så foreslå gerne et bedre.",
+        "cs-CZ": "Vaše vlastní právní texty aplikace nikdy nepřekládá. Je-li některé slovo špatně, navrhněte prosím lepší.",
+        "ar-EG": "لا يترجم التطبيق نصوصك القانونية أبدًا. إن كانت كلمة خاطئة، فاقترح كلمة أفضل.",
+        "zh-CN": "应用从不翻译您自己的法律文本。如有用词不当，欢迎提出更好的建议。",
+        "zh-TW": "應用程式從不翻譯您自己的法律文本。如有用詞不當，歡迎提出更好的建議。"
+      }
+    },
+    {
+      "key": "one-vat-rate",
+      "rev": 1,
+      "ask": "tax",
+      "where": [
+        "setting:settings.vat_rate"
+      ],
+      "title": {
+        "en-US": "One VAT rate for every buyer",
+        "de-DE": "Ein Mehrwertsteuersatz für alle",
+        "fr-FR": "Un seul taux de TVA pour tous les acheteurs",
+        "da-DK": "Én momssats for alle købere",
+        "cs-CZ": "Jedna sazba DPH pro všechny kupující",
+        "ar-EG": "نسبة ضريبة واحدة لكل المشترين",
+        "zh-CN": "所有买家适用同一增值税率",
+        "zh-TW": "所有買家適用同一增值稅率"
+      },
+      "does": {
+        "en-US": "Every course and every membership is sold with the one rate you set, wherever the buyer lives.",
+        "de-DE": "Jeder Kurs und jede Mitgliedschaft wird mit dem einen Satz verkauft, den Sie einstellen, egal wo jemand wohnt.",
+        "fr-FR": "Chaque cours et chaque abonnement est vendu au taux unique que vous fixez, où que vive l'acheteur.",
+        "da-DK": "Hvert kursus og hvert medlemskab sælges med den ene sats, du angiver, uanset hvor køberen bor.",
+        "cs-CZ": "Každý kurz i členství se prodává s jednou sazbou, kterou nastavíte, ať kupující žije kdekoli.",
+        "ar-EG": "تُباع كل دورة وكل عضوية بالنسبة الواحدة التي تحددها أينما كان المشتري.",
+        "zh-CN": "无论买家住在哪里，每门课程和每项会员都按您设定的同一税率出售。",
+        "zh-TW": "無論買家住在哪裡，每門課程和每項會員方案都按您設定的同一稅率出售。"
+      },
+      "why": {
+        "en-US": "In the EU, online courses sold to private people are often taxed where the buyer lives. Lessons can also be free of VAT, depending on the school and the subject.",
+        "de-DE": "In der EU werden Online-Kurse an Privatleute oft dort besteuert, wo der Käufer wohnt. Unterricht kann je nach Schule und Fach auch steuerfrei sein.",
+        "fr-FR": "Dans l'UE, les cours en ligne vendus à des particuliers sont souvent taxés là où vit l'acheteur. L'enseignement peut aussi être exonéré, selon l'école et la matière.",
+        "da-DK": "I EU beskattes onlinekurser til private ofte dér, hvor køberen bor. Undervisning kan også være momsfri, alt efter skole og fag.",
+        "cs-CZ": "V EU se online kurzy prodané soukromým osobám často daní tam, kde kupující žije. Výuka může být podle školy a předmětu také osvobozená.",
+        "ar-EG": "في الاتحاد الأوروبي تُفرض الضريبة على الدورات المباعة للأفراد عبر الإنترنت غالبًا حيث يعيش المشتري. وقد يُعفى التعليم أيضًا حسب المدرسة والمادة.",
+        "zh-CN": "在欧盟，向个人出售的在线课程通常按买家居住地征税。教学也可能免征增值税，取决于学校和科目。",
+        "zh-TW": "在歐盟，向個人出售的線上課程通常按買家居住地課稅。教學也可能免徵增值稅，取決於學校和科目。"
+      },
+      "choice": {
+        "en-US": "One rate keeps prices simple. The payment's country is kept where the payment service names it. Ask before you sell to private people in other countries.",
+        "de-DE": "Ein Satz hält die Preise einfach. Das Land der Zahlung wird festgehalten, wenn der Zahlungsdienst es nennt. Fragen Sie, bevor Sie an Privatleute in anderen Ländern verkaufen.",
+        "fr-FR": "Un seul taux simplifie les prix. Le pays du paiement est conservé quand le service de paiement l'indique. Demandez avant de vendre à des particuliers d'autres pays.",
+        "da-DK": "Én sats holder priserne enkle. Betalingens land gemmes, når betalingstjenesten oplyser det. Spørg, før du sælger til private i andre lande.",
+        "cs-CZ": "Jedna sazba udrží ceny jednoduché. Země platby se uloží, pokud ji platební služba uvede. Než začnete prodávat soukromým osobám v jiných zemích, zeptejte se.",
+        "ar-EG": "نسبة واحدة تُبقي الأسعار بسيطة. ويُحفظ بلد الدفع إذا ذكرته خدمة الدفع. اسأل قبل البيع لأفراد في بلدان أخرى.",
+        "zh-CN": "单一税率让价格简单。支付服务提供付款国家时，应用会予以保存。向其他国家的个人出售前，请先咨询。",
+        "zh-TW": "單一稅率讓價格簡單。付款服務提供付款國家時，應用程式會予以保存。向其他國家的個人出售前，請先諮詢。"
+      }
+    },
+    {
+      "key": "instructors",
+      "rev": 1,
+      "ask": "tax",
+      "where": [
+        "setting:settings.instructor_share"
+      ],
+      "title": {
+        "en-US": "Teachers and instructors: employed or self-employed",
+        "de-DE": "Lehrkräfte: angestellt oder selbstständig",
+        "fr-FR": "Enseignants : salariés ou indépendants",
+        "da-DK": "Lærere: ansatte eller selvstændige",
+        "cs-CZ": "Učitelé: zaměstnaní, nebo samostatní",
+        "ar-EG": "المعلمون: موظفون أم مستقلون",
+        "zh-CN": "教师：受雇还是自雇",
+        "zh-TW": "教師：受僱還是自僱"
+      },
+      "does": {
+        "en-US": "The app works out what an instructor's courses earn and can keep a statement for each month. It doesn't say whether they are an employee.",
+        "de-DE": "Die App rechnet aus, was die Kurse einer Lehrkraft einbringen, und kann für jeden Monat eine Abrechnung ablegen. Ob jemand angestellt ist, sagt sie nicht.",
+        "fr-FR": "L'application calcule ce que rapportent les cours d'un enseignant et peut garder un relevé par mois. Elle ne dit pas s'il est salarié.",
+        "da-DK": "Appen beregner, hvad en undervisers kurser tjener, og kan gemme en opgørelse for hver måned. Den siger ikke, om de er ansat.",
+        "cs-CZ": "Aplikace spočítá, kolik kurzy učitele vydělají, a může uložit vyúčtování za každý měsíc. Zda je zaměstnancem, neříká.",
+        "ar-EG": "يحسب التطبيق ما تكسبه دورات المدرّس ويمكنه حفظ كشف لكل شهر. لكنه لا يحدد هل هو موظف.",
+        "zh-CN": "应用计算教师课程的收入，并可保存每月结算单，但不判断其是否为雇员。",
+        "zh-TW": "應用程式計算教師課程的收入，並可保存每月結算單，但不判斷其是否為受僱者。"
+      },
+      "why": {
+        "en-US": "Whoever works like an employee may count as one, and you may owe social insurance later. An invoice you write for somebody else needs their agreement first.",
+        "de-DE": "Wer wie angestellt arbeitet, kann als angestellt gelten, und Sie schulden später Sozialabgaben. Eine Rechnung, die Sie für andere schreiben, braucht vorher deren Zustimmung.",
+        "fr-FR": "Qui travaille comme un salarié peut être considéré comme tel, et vous pourriez devoir des cotisations plus tard. Une facture que vous rédigez pour autrui exige son accord préalable.",
+        "da-DK": "Den, der arbejder som en ansat, kan regnes for ansat, og du kan senere komme til at skylde sociale bidrag. En faktura, du skriver for en anden, kræver først deres accept.",
+        "cs-CZ": "Kdo pracuje jako zaměstnanec, může se za něj považovat a vy můžete později dlužit pojistné. Faktura, kterou vystavíte za někoho jiného, vyžaduje jeho předchozí souhlas.",
+        "ar-EG": "من يعمل كموظف قد يُعد موظفًا، وقد تستحق عليك اشتراكات التأمين الاجتماعي لاحقًا. والفاتورة التي تكتبها نيابة عن غيرك تحتاج إلى موافقته أولًا.",
+        "zh-CN": "工作方式与雇员相同的人可能被视为雇员，您之后可能需补缴社会保险。代他人开具的发票须事先征得其同意。",
+        "zh-TW": "工作方式與受僱者相同的人可能被視為受僱者，您之後可能需補繳社會保險。代他人開立的發票須事先徵得其同意。"
+      },
+      "choice": {
+        "en-US": "The school sells every course in its own name, and the instructor is paid by the school. Put the rest in a written contract.",
+        "de-DE": "Die Schule verkauft jeden Kurs im eigenen Namen und bezahlt die Lehrkraft. Regeln Sie alles Weitere in einem schriftlichen Vertrag.",
+        "fr-FR": "L'école vend chaque cours en son propre nom et paie l'enseignant. Réglez le reste dans un contrat écrit.",
+        "da-DK": "Skolen sælger hvert kursus i eget navn og betaler underviseren. Aftal resten i en skriftlig kontrakt.",
+        "cs-CZ": "Škola prodává každý kurz vlastním jménem a učitele platí ona. Zbytek upravte v písemné smlouvě.",
+        "ar-EG": "تبيع المدرسة كل دورة باسمها وتدفع للمدرّس. وضع ما عدا ذلك في عقد مكتوب.",
+        "zh-CN": "学校以自己的名义出售每门课程，并向教师付款。其余事项请写入书面合同。",
+        "zh-TW": "學校以自己的名義出售每門課程，並向教師付款。其餘事項請寫入書面合約。"
+      }
+    },
+    {
+      "key": "sales-records",
+      "rev": 1,
+      "ask": "tax",
+      "where": [
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "How long sales are kept",
+        "de-DE": "Wie lange Verkäufe aufbewahrt werden",
+        "fr-FR": "Combien de temps les ventes sont conservées",
+        "da-DK": "Hvor længe salg gemmes",
+        "cs-CZ": "Jak dlouho se uchovávají prodeje",
+        "ar-EG": "مدة الاحتفاظ بالمبيعات",
+        "zh-CN": "销售记录保留多久",
+        "zh-TW": "銷售紀錄保留多久"
+      },
+      "does": {
+        "en-US": "Purchases, payments and withdrawals are kept for ten years or longer, also when somebody asks to erase their account.",
+        "de-DE": "Käufe, Zahlungen und Widerrufe bleiben zehn Jahre oder länger, auch wenn jemand sein Konto löschen lässt.",
+        "fr-FR": "Achats, paiements et rétractations sont conservés dix ans ou plus, même si quelqu'un demande l'effacement de son compte.",
+        "da-DK": "Køb, betalinger og fortrydelser gemmes i ti år eller længere, også når nogen beder om at få slettet sin konto.",
+        "cs-CZ": "Nákupy, platby a odstoupení se uchovávají deset let nebo déle, i když někdo požádá o výmaz účtu.",
+        "ar-EG": "تُحفظ المشتريات والمدفوعات وحالات العدول عشر سنوات أو أكثر، حتى لو طلب شخص محو حسابه.",
+        "zh-CN": "购买、付款和撤回记录保留十年或更久，即使有人要求删除账户。",
+        "zh-TW": "購買、付款和解除紀錄保留十年或更久，即使有人要求刪除帳戶。"
+      },
+      "why": {
+        "en-US": "Each country has its own time. Germany asks for eight years for receipts and ten for books, counted from the end of the year.",
+        "de-DE": "Jedes Land hat eigene Fristen. In Deutschland sind es acht Jahre für Belege und zehn für Bücher, ab dem Ende des Jahres.",
+        "fr-FR": "Chaque pays a sa durée. L'Allemagne demande huit ans pour les justificatifs et dix pour les livres, à compter de la fin de l'année.",
+        "da-DK": "Hvert land har sin egen tid. Tyskland kræver otte år for bilag og ti for regnskabsbøger, regnet fra årets udgang.",
+        "cs-CZ": "Každá země má vlastní dobu. Německo žádá osm let u dokladů a deset u účetních knih, počítáno od konce roku.",
+        "ar-EG": "لكل بلد مدته. تطلب ألمانيا ثماني سنوات للإيصالات وعشرًا للدفاتر، من نهاية السنة.",
+        "zh-CN": "各国期限不同。德国要求凭证保存八年、账簿保存十年，从年末起算。",
+        "zh-TW": "各國期限不同。德國要求憑證保存八年、帳簿保存十年，從年末起算。"
+      },
+      "choice": {
+        "en-US": "Ten years covers receipts in Germany. Keep your books outside the app, and check your country's time.",
+        "de-DE": "Zehn Jahre reichen in Deutschland für Belege. Führen Sie Ihre Bücher außerhalb der App, und prüfen Sie die Frist Ihres Landes.",
+        "fr-FR": "Dix ans couvrent les justificatifs en Allemagne. Tenez vos livres hors de l'application et vérifiez la durée de votre pays.",
+        "da-DK": "Ti år dækker bilag i Tyskland. Før dit regnskab uden for appen, og tjek dit lands frist.",
+        "cs-CZ": "Deset let v Německu pro doklady stačí. Účetnictví veďte mimo aplikaci a ověřte si lhůtu své země.",
+        "ar-EG": "عشر سنوات تكفي للإيصالات في ألمانيا. احتفظ بدفاترك خارج التطبيق وتحقق من مدة بلدك.",
+        "zh-CN": "十年足以满足德国对凭证的要求。请在应用之外记账，并核实本国期限。",
+        "zh-TW": "十年足以滿足德國對憑證的要求。請在應用程式之外記帳，並核實本國期限。"
+      }
+    }
+  ]
+}
