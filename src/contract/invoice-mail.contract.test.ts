@@ -54,7 +54,7 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const after = await sendInvoice(at, "Aylin Demir");
         expect(after.mail["status"], JSON.stringify(after.mail).slice(0, 800)).toBe("sent");
         await opensOnlyFor(at, after, billed, other);
-        await opensOnlyFor(at, before, billed, other, false);
+        await opensOnlyFor(at, before, billed, other);
       }, 300_000);
     });
   });

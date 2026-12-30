@@ -17,6 +17,12 @@ export interface SentInvoice {
   mail: Row;
 }
 
+/** Whether an address was sent a mail that names an invoice. */
+async function mailed(at: Tessera, email: string, no: string): Promise<boolean> {
+  const messages = (await (await fetch(`${at.server.sink}/messages`)).json()) as { to: string[]; subject: string; text: string }[];
+  return messages.some((m) => m.to.some((to) => to.includes(email)) && `${m.subject} ${m.text}`.includes(no));
+}
+
 /** Finance bills a sample person and sends the invoice. */
 export async function sendInvoice(at: Tessera, name: string): Promise<SentInvoice> {
   const finance = await at.port("finance");
@@ -28,15 +34,15 @@ export async function sendInvoice(at: Tessera, name: string): Promise<SentInvoic
   const no = str((await finance.rows("fee_invoices")).find((i) => i["id"] === id)!["number"]);
   const mail = await until(async () => {
     const found = (await owner.rows("outbox")).find((m) => str(m["invoice_id"]) === str(id) && m["kind"] === "invoice-sent");
-    return ["sent", "failed", "skipped"].includes(str(found?.["status"])) ? found : undefined;
+    // "sent" is written as Adminium starts to send it: gone is what the sink holds.
+    if (found?.["status"] === "sent") return (await mailed(at, str(buyer["email"]), no)) ? found : undefined;
+    return ["failed", "skipped"].includes(str(found?.["status"])) ? found : undefined;
   }, "the invoice's mail to go", 180_000);
   return { id, no, buyer, mail };
 }
 
-/** The one it bills has the mail (or, not `mailed`, has none) and opens the invoice on their page; another person does not. It names its buyer. */
-export async function opensOnlyFor(at: Tessera, invoice: SentInvoice, billed: Learner, other: Learner, mailed = true): Promise<void> {
-  const messages = (await (await fetch(`${at.server.sink}/messages`)).json()) as { to: string[]; subject: string; text: string }[];
-  expect(messages.some((m) => m.to.some((to) => to.includes(billed.email)) && `${m.subject} ${m.text}`.includes(invoice.no))).toBe(mailed);
+/** The one it bills opens the invoice on their page; another person does not. It names its buyer. */
+export async function opensOnlyFor(at: Tessera, invoice: SentInvoice, billed: Learner, other: Learner): Promise<void> {
   const open = async (who: Learner) => {
     const { refs } = await who.client.config();
     return who.raw.send<{ data: { id: string } }>("POST", "/public/documents/render", { kind: "invoice", ref: refFor(refs, "fee_invoices", "read"), id: invoice.id });
