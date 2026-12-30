@@ -425,6 +425,8 @@ export const PUBLIC_ACCESS = [
     methods: ["GET"],
     select: ["id", "number", "title", "status", "issued_on", "due_on", "total", "paid", "balance", "credited", "currency", "student_id", "pause_overdue", "pause_counts"],
     filters: [{ column: "status", op: "in", value: ["sent", "void"] }],
+    // The printed invoice, and by this claim whose it is: the one it bills.
+    documents: ["invoice"],
     claimedBy: { table: "people", column: "buyer_id" },
     level: "verified",
   },

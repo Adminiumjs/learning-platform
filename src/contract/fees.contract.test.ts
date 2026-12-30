@@ -19,9 +19,9 @@ import { recordPayment } from "../screens/staff/Fees.tsx";
 import { filePayment, loadFees, outstanding, pauseFees } from "../staff/fees.ts";
 import type { Row } from "../staff/port.ts";
 import { INVOICES_ADD_ON, invoicesMissing, packAddOn } from "../testing/addOns.ts";
-import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
+import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
-import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+import { installTessera, KEY, type Tessera } from "../testing/staffInstall.ts";
 
 const why = missing() ?? invoicesMissing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1" && missing() !== null) throw new Error(`the contract must run here, and cannot: ${why}`);
@@ -109,6 +109,38 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         const mail = (await owner.rows("outbox")).find((m) => str(m["invoice_id"]) === str(invoice["id"]) && m["kind"] === "invoice-sent");
         expect(mail, "the invoice-sent message").toBeDefined();
       }, 180_000);
+
+      it("the invoice goes out with its mail, drawn for the one it bills: they open it on their page, and nobody else does", async () => {
+        const [billed, other] = [await as("Aylin Demir"), await as("Rita Costa")];
+        const finance = await at.port("finance");
+        const owner = await at.port("owner");
+        const buyer = (await owner.rows("people")).find((p) => p["name"] === "Aylin Demir")!;
+        const invoice = await finance.create("fee_invoices", { title: "Printed", buyer_id: buyer["id"], student_id: buyer["id"] });
+        await finance.create("fee_invoice_lines", { document_id: invoice["id"], position: 1, description: "Printed line", qty: 1, rate: 75 });
+        await finance.update("fee_invoices", invoice["id"] as string, { status: "sent" });
+        const no = str((await finance.rows("fee_invoices")).find((i) => i["id"] === invoice["id"])!["number"]);
+        const letter = async () => (await owner.rows("outbox")).find((m) => str(m["invoice_id"]) === str(invoice["id"]) && m["kind"] === "invoice-sent");
+        const done = await until(async () => {
+          const m = await letter();
+          return m !== undefined && ["sent", "failed", "skipped"].includes(str(m["status"])) ? m : undefined;
+        }, "the invoice's mail to go", 120_000);
+        expect([done["status"], str(done["person_id"])], JSON.stringify(done).slice(0, 800)).toEqual(["sent", str(buyer["id"])]);
+        const messages = (await (await fetch(`${at.server.sink}/messages`)).json()) as { to: string[]; subject: string; text: string }[];
+        expect(messages.some((m) => m.to.some((to) => to.includes(billed.email)) && `${m.subject} ${m.text}`.includes(no))).toBe(true);
+
+        const draw = async (who: Learner) => {
+          const { refs } = await who.client.config();
+          return who.raw.send<{ data: { id: string; title?: string } }>("POST", "/public/documents/render", { kind: "invoice", ref: refFor(refs, "fee_invoices", "read"), id: invoice["id"] });
+        };
+        const paper = (await draw(billed)).data;
+        expect(paper.id).not.toBe("");
+        await expect(draw(other)).rejects.toThrow();
+        // What it says: the number, the line and the name of the one it bills.
+        const office = at.callers.owner;
+        const drawn = ok(await office.post<{ printUrl: string }>(`/api/v1/apps/${KEY}/documents/render`, { kind: "invoice", ref: "fee_invoices", pk: { id: invoice["id"] }, locale: "en-US" }), 200);
+        const page = await (await office.fetcher()(`${at.server.base}${drawn.printUrl}`)).text();
+        for (const said of [no, "Printed line", "Aylin Demir"]) expect(page, said).toContain(said);
+      }, 240_000);
 
       it("D38: a fee that pauses access closes Leo's class past its due day and opens it the moment it is paid; his progress is kept; Carla, who pays, reads why", async () => {
         const owner = await at.port("owner");

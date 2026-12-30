@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "learning-platform",
   "name": "Learning Platform",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -33278,6 +33278,9 @@
           ]
         }
       ],
+      "documents": [
+        "invoice"
+      ],
       "claimedBy": {
         "table": "people",
         "column": "buyer_id"
@@ -34290,6 +34293,38 @@
         },
         "start_now_at": {
           "from": "start_now_at"
+        }
+      }
+    }
+  ],
+  "documents": [
+    {
+      "kind": "invoice",
+      "addOn": "invoices",
+      "table": "fee_invoices",
+      "name": {
+        "en-US": "Invoice",
+        "de-DE": "Rechnung",
+        "fr-FR": "Facture",
+        "da-DK": "Faktura",
+        "cs-CZ": "Faktura",
+        "ar-EG": "الفاتورة",
+        "zh-CN": "发票",
+        "zh-TW": "發票"
+      },
+      "module": "fees",
+      "feature": "fees",
+      "mapping": {
+        "customerName": {
+          "via": "buyer_id",
+          "column": "name"
+        },
+        "customerEmail": {
+          "via": "buyer_id",
+          "column": "email"
+        },
+        "customerTaxNumber": {
+          "column": "buyer_tax_id"
         }
       }
     }

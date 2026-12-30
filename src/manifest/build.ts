@@ -18,6 +18,7 @@ import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { MODULES } from "./modules.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
+import { DOCUMENTS } from "./documents.ts";
 import { PEOPLE } from "./people.ts";
 import { ISSUES } from "./issues.ts";
 import { emailTemplates } from "./emails.ts";
@@ -29,7 +30,7 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 /** This release. The reworked app began at 0.2.0 (D1, start clean: 0.1.0 was never released, so nothing migrates). */
-export const VERSION = "0.2.5";
+export const VERSION = "0.2.6";
 
 /**
  * The Adminium release that first reads everything below. Raised to the rc
@@ -92,6 +93,7 @@ export function buildManifest(): Record<string, unknown> {
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     issues: ISSUES,
+    documents: DOCUMENTS,
     legal: LEGAL,
     points: POINTS_BLOCK,
     outbox: outbox(),
