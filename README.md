@@ -84,6 +84,23 @@ served at `/apps/learning-platform/customer/`.
 demo data only. This version is a new app: it installs under its own `learning_platform_` names
 and leaves anything else in the database as it was.
 
+## Updating to 0.2.6
+
+**Invoice e-mails sent before this version may never have gone out.** Up to 0.2.5 the e-mail that sends
+a fee or seat invoice failed, because the printed invoice did not say whom it bills. From 0.2.6 on it
+goes out with the printed invoice attached.
+
+The old ones are **not sent again by themselves**: some of those invoices are paid by now. To see them,
+open **E-mails** in Adminium and look for the kind `invoice-sent` with the status `failed`. To send one
+again, the owner of the Adminium opens that message and
+
+1. checks **Sent to** first: the message keeps the address it was written with, and the person may have
+   another one since. Correct it there if so;
+2. sets **Status** to `queued` and saves. It goes out within a few minutes, with the printed invoice.
+
+The finance role can't do this. Reminders wait for finance to approve them, as before; before approving one
+for an older invoice, check that the invoice itself has arrived.
+
 ## This app's words
 
 Every word the school's pages and the staff screens show is in `translations/` (format
