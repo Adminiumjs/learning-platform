@@ -1,13 +1,13 @@
 /**
- * Fees (O5; CR-INV-1, CR-INV-2): the school's invoices, built on the Invoices add-on's `invoices/invoice@3` shape,
+ * Fees (O5; CR-INV-1, CR-INV-2): the school's invoices, built on the Invoices add-on's `invoices/invoice@4` shape,
  * so Adminium keeps the shape's rules on them (numbers without gaps, each line's tax, the balance falling as payments
  * are recorded, a sent invoice locked, credit notes that never pass what was paid, reminders), and the add-on prints
- * them. The app spells out every column of each part, as the shape has it (`shapes/invoices-invoice-3.json`, a copy of
- * Invoices 1.0.51's), naming its own tables where the shape names a part, and adds its own: whom the invoice is for.
+ * them. The app spells out every column of each part, as the shape has it (`shapes/invoices-invoice-4.json`, a copy of
+ * Invoices 1.0.70's), naming its own tables where the shape names a part, and adds its own: whom the invoice is for.
  *
  * In the Fees part (`modules.ts`), on while Invoices is installed and connected; out of an install without it.
  */
-import shape from "../shapes/invoices-invoice-3.json" with { type: "json" };
+import shape from "../shapes/invoices-invoice-4.json" with { type: "json" };
 import quoteShape from "../shapes/invoices-quote-1.json" with { type: "json" };
 import { bool, fk, int, KEPT_FOR_TAX, opt, text, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
@@ -50,7 +50,7 @@ const partOf = (part: Part, ref: string, label: string, plural: string, own: Col
     label: l(label),
     labelPlural: l(plural),
     module: "fees",
-    builtOn: "invoices/invoice@3",
+    builtOn: "invoices/invoice@4",
     part,
     columns: [...(named(parts[part].columns) as Column[]), ...own],
     ...(states === undefined ? {} : { states }),

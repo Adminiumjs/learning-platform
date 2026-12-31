@@ -37,7 +37,7 @@ export const VERSION = "0.2.7";
  * that carries plan 92's core asks as they land (T07–T11); the validator pin
  * (`@adminiumjs/manifest`) moves with it.
  */
-export const MIN_ADMINIUM = "0.4.15";
+export const MIN_ADMINIUM = "0.4.33";
 
 /**
  * The school's legal texts, kept by Adminium and written by the owner in Studio (P8 C): the band links only those

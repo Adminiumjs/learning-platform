@@ -1,7 +1,7 @@
 {
   "name": "invoice",
-  "version": 3,
-  "from": "@adminium/add-on-invoices 1.0.51",
+  "version": 4,
+  "from": "@adminium/add-on-invoices 1.0.70",
   "parts": {
     "document": {
       "columns": [
@@ -167,6 +167,60 @@
           }
         },
         {
+          "ref": "buyer_street",
+          "type": "text",
+          "maxLength": 500,
+          "nullable": true
+        },
+        {
+          "ref": "buyer_postcode",
+          "type": "text",
+          "maxLength": 20,
+          "nullable": true
+        },
+        {
+          "ref": "buyer_city",
+          "type": "text",
+          "maxLength": 120,
+          "nullable": true
+        },
+        {
+          "ref": "buyer_country",
+          "type": "text",
+          "maxLength": 2,
+          "nullable": true,
+          "rules": {
+            "normalize": "code"
+          }
+        },
+        {
+          "ref": "buyer_private",
+          "type": "bool",
+          "nullable": true
+        },
+        {
+          "ref": "buyer_reference",
+          "type": "text",
+          "maxLength": 100,
+          "nullable": true
+        },
+        {
+          "ref": "order_number",
+          "type": "text",
+          "maxLength": 100,
+          "nullable": true
+        },
+        {
+          "ref": "service_from",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "ref": "service_to",
+          "type": "date",
+          "nullable": true
+        },
+        {
           "ref": "tax_note",
           "type": "enum",
           "enum": [
@@ -182,6 +236,23 @@
           "nullable": true
         },
         {
+          "ref": "tax_by",
+          "type": "text",
+          "maxLength": 8,
+          "nullable": true,
+          "rules": {
+            "stamp": {
+              "set": {
+                "byOrigin": {
+                  "public": "rate",
+                  "staff": "rate"
+                }
+              },
+              "on": "create"
+            }
+          }
+        },
+        {
           "ref": "lines_tax",
           "type": "decimal",
           "scale": "currency",
@@ -191,6 +262,21 @@
               "from": "lines",
               "via": "document_id",
               "sum": "tax"
+            }
+          }
+        },
+        {
+          "ref": "rates_tax",
+          "type": "decimal",
+          "scale": "currency",
+          "nullable": true,
+          "rules": {
+            "rollup": {
+              "from": "lines",
+              "via": "document_id",
+              "sum": "amount",
+              "percentBy": "tax_rate",
+              "unlessSet": "exempt_reason"
             }
           }
         },
@@ -219,9 +305,25 @@
                   "isNull": "tax_note"
                 },
                 {
-                  "coalesce": [
-                    "lines_tax",
-                    0
+                  "if": [
+                    {
+                      "eq": [
+                        "tax_by",
+                        "rate"
+                      ]
+                    },
+                    {
+                      "coalesce": [
+                        "rates_tax",
+                        0
+                      ]
+                    },
+                    {
+                      "coalesce": [
+                        "lines_tax",
+                        0
+                      ]
+                    }
                   ]
                 },
                 0
@@ -507,15 +609,26 @@
           "nullable": true
         },
         {
+          "ref": "service_on",
+          "type": "date",
+          "nullable": true
+        },
+        {
           "ref": "qty",
           "type": "decimal",
           "scale": 3,
           "default": 1
         },
         {
+          "ref": "unit",
+          "type": "text",
+          "maxLength": 20,
+          "nullable": true
+        },
+        {
           "ref": "rate",
           "type": "decimal",
-          "scale": "currency",
+          "scale": 4,
           "nullable": true,
           "rules": {
             "copy": {
@@ -1010,6 +1123,18 @@
           "rules": {
             "validation": {
               "min": 0.001
+            }
+          }
+        },
+        {
+          "ref": "tax_rate",
+          "type": "decimal",
+          "scale": 3,
+          "nullable": true,
+          "rules": {
+            "validation": {
+              "min": 0,
+              "max": 100
             }
           }
         },

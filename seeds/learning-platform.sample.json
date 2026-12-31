@@ -193,7 +193,7 @@
           "name": "Priyanka Rao",
           "email": "priyanka.rao@example.com",
           "language": "en",
-          "age_confirmed": true,
+          "age_confirmed": false,
           "birth_date": null,
           "minor": false,
           "state": "active",
@@ -263,7 +263,15 @@
           "birth_date": null,
           "minor": false,
           "state": "active",
-          "certificate_name": "initials"
+          "certificate_name": "initials",
+          "bill_business": true,
+          "bill_company": "Harbourline Logística S.L.",
+          "bill_street": "Rúa do Exemplo 12",
+          "bill_postcode": "36201",
+          "bill_city": "Vigo",
+          "bill_country": "ES",
+          "bill_tax_id": "ESB00000000SAMPLE",
+          "bill_reference": null
         },
         {
           "@label": "person:carla",
@@ -13226,7 +13234,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Carla Santos",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0142",
@@ -13254,7 +13266,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Rita Costa",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0143",
@@ -13282,7 +13298,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Duarte Sousa",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0144",
@@ -13310,7 +13330,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Matilde Rocha",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0145",
@@ -13338,7 +13362,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Gonçalo Pinto",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0146",
@@ -13366,7 +13394,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Carolina Nunes",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0147",
@@ -13394,7 +13426,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Rodrigo Vieira",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0148",
@@ -13422,7 +13458,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Lara Mendes",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0149",
@@ -13450,7 +13490,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Afonso Correia",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0150",
@@ -13478,7 +13522,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Mariana Silva",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0151",
@@ -13506,7 +13554,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Salvador Moreira",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0152",
@@ -13534,7 +13586,11 @@
           },
           "class_id": {
             "@ref": "class:c8"
-          }
+          },
+          "billed_to": "Yasmin Aziz",
+          "buyer_private": true,
+          "service_from": "2026-09-14",
+          "service_to": "2026-12-18"
         },
         {
           "@label": "fee:TSR-2026-0130",
@@ -13558,7 +13614,17 @@
           "course_id": null,
           "class_id": null,
           "tax_note": "reverse-charge",
-          "buyer_tax_id": "ESB00000000SAMPLE"
+          "billed_to": "Harbourline Logística S.L.",
+          "buyer_tax_id": "ESB00000000SAMPLE",
+          "buyer_street": "Rúa do Exemplo 12",
+          "buyer_postcode": "36201",
+          "buyer_city": "Vigo",
+          "buyer_country": "ES",
+          "buyer_private": false,
+          "buyer_reference": null,
+          "order_number": null,
+          "service_from": null,
+          "service_to": null
         }
       ]
     },

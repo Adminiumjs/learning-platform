@@ -7,7 +7,7 @@
  *                     course reviews (plan 91's moderated reviews).
  *   Invoices          fees and company-seat invoices, credit notes on a refund
  *                     (CR-INV-1, CR-INV-2): the Fees part's tables are built
- *                     on its `invoice@3` shape (`tables/fees.ts`).
+ *                     on its `invoice@4` shape (`tables/fees.ts`).
  *   Earnings          the ledger for instructors and affiliates (Q23 A, D48):
  *                     each payment posts its sale, each money event its
  *                     refund or dispute; staff and affiliates link to their
@@ -19,12 +19,13 @@
  * Earnings to 1.0.50, whose `lines` an affiliate reads (LA54, Adminium 0.4.1), then 1.0.51, whose actions let the
  * app's sample post (LA58, Adminium 0.4.2); then all to 1.0.52, the release beside Adminium 0.4.3, whose Forms lets an
  * app's role read a form's questions and published copy (LA34, the course export); then 1.0.53, whose Forms lets it
- * write the builder's columns (a teacher publishes their own quiz, LA67).
+ * write the builder's columns (a teacher publishes their own quiz, LA67). Invoices to 1.0.70, whose `invoice@4` holds
+ * the buyer's address, the VAT for each rate and a credit note's own paper (Adminium 0.4.33).
  */
 import { l } from "./labels.ts";
 
 export const FORMS_RANGE = "^1.0.53";
-export const INVOICES_RANGE = "^1.0.53";
+export const INVOICES_RANGE = "^1.0.70";
 export const OFFERS_RANGE = "^1.0.53";
 export const EARNINGS_RANGE = "^1.0.53";
 

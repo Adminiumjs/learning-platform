@@ -1,7 +1,7 @@
 /**
  * O5 FEES ON THE INVOICES SHAPE, ON A BUILT ADMINIUM 0.4.2, ON EVERY ENGINE (plan 92; CR-INV-1, CR-INV-2).
  *
- * Tessera installed with the Invoices add-on: the Fees part's tables are built on `invoices/invoice@3`, so Adminium
+ * Tessera installed with the Invoices add-on: the Fees part's tables are built on `invoices/invoice@4`, so Adminium
  * numbers each invoice, works out its total and balance, and lowers the balance as payments are recorded. Finance
  * sends a term's invoice, records a payment made by bank transfer (O5), and adds a credit note for money given back,
  * never more than was paid; the office reads and records nothing. D38: a fee that pauses access closes the student's

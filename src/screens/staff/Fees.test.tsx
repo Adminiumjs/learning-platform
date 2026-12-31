@@ -86,17 +86,20 @@ describe("O5 sends a draft with whom it is made out to", () => {
     const { port, made } = liveFees();
     const draft = (await loadFees(port))!.drafts[0]!;
     const billing = { ...draft.billing, street: " Kai 1 ", postcode: "20457", city: "Hamburg" };
-    await saveBilling(port, draft, billing);
-    await sendInvoice(port, draft, billing);
+    const about = { order: " PO-7 ", from: "2026-09-14", to: "" };
+    await saveBilling(port, draft, billing, about);
+    await sendInvoice(port, draft, billing, about);
+    const said = { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", buyer_street: "Kai 1", buyer_postcode: "20457", buyer_city: "Hamburg", buyer_country: "DE", buyer_private: false, buyer_reference: null, order_number: "PO-7", service_from: "2026-09-14", service_to: null };
     expect(made[0]).toEqual(["people/7", { bill_business: true, bill_company: "Harbour GmbH", bill_street: "Kai 1", bill_postcode: "20457", bill_city: "Hamburg", bill_country: "DE", bill_tax_id: "DE000000000", bill_reference: null }]);
-    expect(made[1]).toEqual(["fee_invoices/3", { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000" }]);
-    expect(made[2]).toEqual(["fee_invoices/3", { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", status: "sent" }]);
+    expect(made[1]).toEqual(["fee_invoices/3", said]);
+    expect(made[2]).toEqual(["fee_invoices/3", { ...said, status: "sent" }]);
   });
   it("names the person, and nothing of a business, where they buy privately", async () => {
     const { port, made } = liveFees();
     const draft = (await loadFees(port))!.drafts[0]!;
     await sendInvoice(port, draft, { ...draft.billing, business: false });
-    expect(made).toEqual([["fee_invoices/3", { billed_to: "Duarte Sousa", buyer_tax_id: null, status: "sent" }]]);
+    expect(made).toHaveLength(1);
+    expect(made[0]![1]).toMatchObject({ billed_to: "Duarte Sousa", buyer_tax_id: null, buyer_private: true, buyer_country: "DE", status: "sent" });
   });
 });
 

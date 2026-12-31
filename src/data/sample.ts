@@ -28,6 +28,8 @@
  * Every address is on `example.com`, which Adminium never sends to. Texts are English only until T17 brings the
  * other seven languages (`@t`).
  */
+import { billingRow, type Billing } from "../lib/billing.ts";
+import { onInvoice } from "../staff/fees.ts";
 import * as D from "./school-data.js";
 
 export const SAMPLE_FORMAT = "adminium.sample/1";
@@ -100,6 +102,12 @@ function everyone(): { key: string; name: string }[] {
   for (const p of D.PEOPLE as { id: string; name: string }[]) out.set(p.id, p.name);
   for (const roster of Object.values(D.ROSTERS) as string[][]) for (const name of roster) if (!out.has(keyOf(name))) out.set(keyOf(name), name);
   return [...out].map(([key, name]) => ({ key, name }));
+}
+
+/** Whom Harbourline's invoices are made out to: the company Nuno buys for. */
+function nunoBilling(): Billing {
+  const nuno = D.person("nuno") as { company: string; vat: string };
+  return { business: true, company: nuno.company, street: "Rúa do Exemplo 12", postcode: "36201", city: "Vigo", country: "ES", taxId: nuno.vat.replace(/[^A-Z0-9]/g, ""), reference: "" };
 }
 
 // ── staff ───────────────────────────────────────────────────────────────────
@@ -337,11 +345,13 @@ export function buildSample(): SampleBundle {
         name,
         email: emailOf(name),
         language: "en",
-        age_confirmed: !minor,
+        // Priyanka was enrolled by the office: her first sign-in asks her age.
+        age_confirmed: !minor && name !== "Priyanka Rao",
         birth_date: BIRTH[key] ?? null,
         minor,
         state: "active",
         certificate_name: key === "aylin" ? "full" : "initials",
+        ...(key === "nuno" ? billingRow(nunoBilling()) : {}),
       };
     }).concat(
       // O3s's two invitations: one waiting (it expires after 7 days), one bounced. Neither has signed in yet.
@@ -890,6 +900,8 @@ export function buildSample(): SampleBundle {
   // charge; and Maya's credit note for her two weeks late. Adminium works out each total and balance as it adds them.
   type Fee = { no: string; to: string; student?: string; what: string; amount: number; state: "paid" | "due"; due?: string; paid?: string | null; seats?: number; perSeat?: number; reverseCharge?: boolean };
   const guardianOf = (student: string) => (D.GUARDIAN_LINKS as Link[]).find((l) => l.student === keyOf(student) || l.student === student)?.guardian;
+  const nameOf = (key: string | undefined) => everyone().find((p) => p.key === key)?.name ?? key ?? null;
+  const term1 = (D.TERMS as { from: string; to: string }[])[0]!;
   const fees = D.INVOICES as Fee[];
   const feeLabel = (no: string) => `fee:${no}`;
   put(
@@ -910,7 +922,10 @@ export function buildSample(): SampleBundle {
       student_id: f.student === undefined ? null : personRef(f.student),
       course_id: f.student === undefined ? null : ref("course:c8"),
       class_id: f.student === undefined ? null : ref("class:c8"),
-      ...(f.reverseCharge === true ? { tax_note: "reverse-charge", buyer_tax_id: (D.person("nuno") as { vat: string }).vat.replace(/[^A-Z0-9]/g, "") } : {}),
+      // Whom it was made out to, kept as it was sent.
+      ...(f.reverseCharge === true
+        ? { tax_note: "reverse-charge", ...onInvoice(nunoBilling(), "", { order: "", from: "", to: "" }) }
+        : { billed_to: nameOf(guardianOf(f.student ?? "") ?? f.student), buyer_private: true, service_from: term1.from, service_to: term1.to }),
     })),
   );
   put(

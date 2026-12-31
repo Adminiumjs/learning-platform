@@ -85,7 +85,7 @@ export const MAIL_KINDS = {
   to_grade: "Work to mark",
   post_reported: "Post reported",
   course_reviewed: "Course reviewed",
-  // The Invoices shape's own (`invoices/invoice@3`): an app built on it sends each of them (O5, the Fees part).
+  // The Invoices shape's own (`invoices/invoice@4`): an app built on it sends each of them (O5, the Fees part).
   "invoice-sent": "Invoice sent",
   "invoice-rung-1": "Invoice reminder",
   "invoice-rung-2": "Invoice overdue",
@@ -174,7 +174,7 @@ const MEMBER_PRODUCERS = [
 ] as const;
 
 /**
- * The Invoices shape's mails, as the shape's outbox writes them (`invoices/invoice@3`), each to whom the invoice bills:
+ * The Invoices shape's mails, as the shape's outbox writes them (`invoices/invoice@4`), each to whom the invoice bills:
  * the invoice when it is sent, three reminders held for finance to approve or skip (a later one overtakes an earlier,
  * paying or voiding drops them), and a receipt for each payment. In the Fees part, as the tables are. The invoice-sent
  * mail carries the printed invoice through the outbox's link to it, a link of the part (Adminium 0.4.3,

@@ -2,7 +2,7 @@
  * O5 Fees (the school; finance and the head; comp P5 O5, `designs/plan-92/build/p5.mjs:72–80`). A class's term
  * invoices, an outside payment recorded against one, the pause-access switch (D38), a credit note on a refund
  * (CR-INV-1) and a B2B invoice with reverse charge (CR-INV-2). On the sample they are the comps' (`extra.invoices`),
- * the payment a `payments` row. On live they are the Fees part's tables on the Invoices add-on's `invoice@3` shape
+ * the payment a `payments` row. On live they are the Fees part's tables on the Invoices add-on's `invoice@4` shape
  * (`staff/fees.ts`): the sent invoices and the credit notes, and a payment recorded as a row of the invoice's payments,
  * which lowers its balance; without Invoices the part is off and the screen says so. Map: `workplan/92-t16/12-o5.md`.
  */
@@ -241,24 +241,27 @@ const reasonText = (reason: HeldReason, locale: string): string =>
  */
 function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: Draft; onClose: () => void; onDone: () => void }) {
   const { t, locale } = useI18n();
+  const id = useId();
   const [billing, setBilling] = useState(draft.billing);
+  const [about, setAbout] = useState(draft.about);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [lacks, setLacks] = useState<HeldReason[]>([]);
   // Adminium refuses these two as well; said here first, in plain words.
   const empty = draft.lines === 0 || draft.amount <= 0 ? t("o5.sendEmpty") : draft.personId === null ? t("o5.sendNobody") : null;
+  const backwards = about.from !== "" && about.to !== "" && about.to < about.from;
   const send = async () => {
     setBusy(true);
     setProblem(null);
     setLacks([]);
     try {
-      await saveBilling(port, draft, billing);
+      await saveBilling(port, draft, billing, about);
       const found = await port.invoiceLacks(draft.key);
       if (found.length > 0) {
         setLacks(found);
         return;
       }
-      await sendInvoice(port, draft, billing);
+      await sendInvoice(port, draft, billing, about);
       say(t("o5.sentOut"));
       onDone();
       onClose();
@@ -277,7 +280,7 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
           <Btn kind="quiet" onClick={onClose}>
             {t("o3.cancel")}
           </Btn>
-          <Btn kind="primary" disabled={busy || empty !== null} onClick={() => void send()}>
+          <Btn kind="primary" disabled={busy || empty !== null || backwards} onClick={() => void send()}>
             {t("o5.sendNow")}
           </Btn>
         </>
@@ -289,6 +292,17 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
       </p>
       {empty !== null ? <Note tone="t-warn">{empty}</Note> : null}
       <BillingFields value={billing} onChange={setBilling} own={false} />
+      <Field id={`${id}-o`} label={t("o5.orderNumber")}>
+        <input id={`${id}-o`} className="in" value={about.order} onChange={(e) => setAbout({ ...about, order: e.target.value })} maxLength={100} autoComplete="off" />
+      </Field>
+      <div className="bill-town">
+        <Field id={`${id}-f`} label={t("o5.serviceFrom")}>
+          <input id={`${id}-f`} className="in m" type="date" value={about.from} onChange={(e) => setAbout({ ...about, from: e.target.value })} />
+        </Field>
+        <Field id={`${id}-u`} label={t("o5.serviceTo")} {...(backwards ? { hint: t("o5.serviceBackwards") } : {})}>
+          <input id={`${id}-u`} className="in m" type="date" value={about.to} min={about.from} onChange={(e) => setAbout({ ...about, to: e.target.value })} {...(backwards ? { "aria-invalid": true, "aria-describedby": `${id}-u-h` } : {})} />
+        </Field>
+      </div>
       <p className="tiny">{t("o5.sendHint")}</p>
       {lacks.length > 0 ? (
         <Note tone="t-warn" icon="circle-alert">
