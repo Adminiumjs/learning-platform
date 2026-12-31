@@ -70,13 +70,14 @@ export const SHAPE_WAY = { bank: "bank-transfer", cash: "cash", other: "other" }
 /** O5's block from the Fees tables as this person reads them; null while the Fees part is off (no Invoices here). */
 export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
   if (!port.me().can("fee_invoices", "read")) return null;
-  const [invoices, lines, payments, credits, people, mails, seats, terms, links] = await Promise.all([
+  const [invoices, lines, payments, credits, people, mails, written, seats, terms, links] = await Promise.all([
     port.rows("fee_invoices"),
     port.rows("fee_invoice_lines"),
     port.rows("fee_invoice_payments"),
     port.rows("fee_credit_notes"),
     port.rows("people").catch(() => [] as Row[]),
     port.rows("outbox", { column: "status", is: "failed" }).catch(() => [] as Row[]),
+    port.rows("outbox", { column: "kind", is: "invoice-sent" }).catch(() => [] as Row[]),
     port.rows("seats").catch(() => [] as Row[]),
     port.rows("terms").catch(() => [] as Row[]),
     port.rows("guardian_links").catch(() => [] as Row[]),
@@ -152,6 +153,8 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       const reminder = String(m["kind"]).startsWith("invoice-rung-");
       if (invoice === undefined) return [];
       const paid = num(invoice["total"]) > 0 && num(invoice["balance"]) <= 0;
+      // The invoice's e-mail was written again since: that one says how it went.
+      if (written.some((w) => m["kind"] === "invoice-sent" && String(w["invoice_id"]) === String(invoice["id"]) && Number(w["id"]) > Number(m["id"]))) return [];
       // Nobody is reminded of an invoice that is paid.
       if (reminder && paid) return [];
       return [
@@ -220,20 +223,23 @@ export const onInvoice = (billing: Billing, name: string, about: About): Row => 
   };
 };
 
+/** The details in one save, said to be this buyer's also where they read as the ones before did (`details_said_at`). */
+const theirs = (draft: Draft, billing: Billing, about: About): Row => ({ ...onInvoice(billing, draft.to, about), details_said_at: new Date().toISOString() });
+
 /** An invoice nothing names a currency on takes the school's own, the one its payments are charged in. */
 const inCurrency = (port: StaffPort, draft: Draft): Row => (draft.currency === null ? { currency: port.currency() } : {});
 
 /** The details typed for a draft: written on it, and kept on the person for their next one (a company they only ordered for is not). */
 export async function saveBilling(port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about): Promise<void> {
   if (draft.personId !== null && !draft.forCompany) await port.update("people", draft.personId, billingRow(billing));
-  await port.update("fee_invoices", draft.key, { ...onInvoice(billing, draft.to, about), ...inCurrency(port, draft) });
+  await port.update("fee_invoices", draft.key, { ...theirs(draft, billing, about), ...inCurrency(port, draft) });
 }
 
-/** Bill somebody else than the draft does: Adminium writes that person's name and details on it. */
+/** Bill somebody else than the draft does: Adminium writes that person's name on it, and the window their details. */
 export const billInstead = (port: StaffPort, draft: Draft, personId: string) => port.update("fee_invoices", draft.key, { buyer_id: Number(personId) });
 
 /** Send a draft: the details go in the same save that locks it. Its e-mail follows by itself. */
-export const sendInvoice = (port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about) => port.update("fee_invoices", draft.key, { ...onInvoice(billing, draft.to, about), ...inCurrency(port, draft), status: "sent" });
+export const sendInvoice = (port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about) => port.update("fee_invoices", draft.key, { ...theirs(draft, billing, about), ...inCurrency(port, draft), status: "sent" });
 
 /** What the window has already told its reader: a second press sends the invoice in spite of it. */
 export interface Told {
@@ -280,8 +286,8 @@ export const stuck = (mail: FailedMail): boolean => mail.minor || (moved(mail) &
 
 /**
  * Send a failed e-mail again. To the address it was written to, it goes back in the queue. Nobody types another one:
- * where the person's address moved, Adminium writes the invoice's e-mail anew, to the one they have now, and this one
- * is left unsent.
+ * where the person's address moved, Adminium writes the invoice's e-mail anew, to the one they have now. The failed one
+ * stays as it is; a later one of the same invoice takes it off the list (`loadFees`).
  */
 export async function sendAgain(port: StaffPort, mail: FailedMail): Promise<void> {
   if (!moved(mail)) {
@@ -289,7 +295,6 @@ export async function sendAgain(port: StaffPort, mail: FailedMail): Promise<void
     return;
   }
   await port.update("fee_invoices", mail.invoiceId, { mail_again_at: new Date().toISOString() });
-  await port.update("outbox", mail.id, { status: "skipped" });
 }
 
 /** D38 on live: the fee's invoices pause access while overdue, or stop pausing (the switch stays writable once sent). */

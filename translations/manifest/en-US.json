@@ -822,5 +822,11 @@
   "VAT ID": "VAT ID",
   "Reference the buyer asks for": "Reference the buyer asks for",
   "Name on an invoice": "Name on an invoice",
-  "Name on the invoice": "Name on the invoice"
+  "Name on the invoice": "Name on the invoice",
+  "Buyer set at": "Buyer set at",
+  "Details confirmed at": "Details confirmed at",
+  "Details set at": "Details set at",
+  "Another buyer's details": "Another buyer's details",
+  "Bills a minor": "Bills a minor",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first."
 }

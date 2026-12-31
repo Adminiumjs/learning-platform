@@ -24327,11 +24327,6 @@
                 "in": [
                   "reverse-charge"
                 ]
-              },
-              "personal": true,
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_tax_id"
               }
             }
           },
@@ -24339,40 +24334,19 @@
             "ref": "buyer_street",
             "type": "text",
             "maxLength": 500,
-            "nullable": true,
-            "rules": {
-              "personal": true,
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_street"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "buyer_postcode",
             "type": "text",
             "maxLength": 20,
-            "nullable": true,
-            "rules": {
-              "personal": true,
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_postcode"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "buyer_city",
             "type": "text",
             "maxLength": 120,
-            "nullable": true,
-            "rules": {
-              "personal": true,
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_city"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "buyer_country",
@@ -24380,37 +24354,19 @@
             "maxLength": 2,
             "nullable": true,
             "rules": {
-              "normalize": "code",
-              "personal": true,
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_country"
-              }
+              "normalize": "code"
             }
           },
           {
             "ref": "buyer_private",
             "type": "bool",
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_private"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "buyer_reference",
             "type": "text",
             "maxLength": 100,
-            "nullable": true,
-            "rules": {
-              "personal": true,
-              "copy": {
-                "via": "buyer_id",
-                "from": "bill_reference"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "order_number",
@@ -24769,6 +24725,174 @@
               "copy": {
                 "via": "buyer_id",
                 "from": "billed_name"
+              }
+            }
+          },
+          {
+            "ref": "buyer_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Buyer set at",
+              "de-DE": "Käufer gesetzt am",
+              "fr-FR": "Acheteur défini le",
+              "da-DK": "Køber angivet",
+              "cs-CZ": "Kupující nastaven",
+              "ar-EG": "وقت تحديد المشتري",
+              "zh-CN": "购买方设定时间",
+              "zh-TW": "購買方設定時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "columns": [
+                    "buyer_id"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "details_said_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Details confirmed at",
+              "de-DE": "Angaben bestätigt am",
+              "fr-FR": "Coordonnées confirmées le",
+              "da-DK": "Oplysninger bekræftet",
+              "cs-CZ": "Údaje potvrzeny",
+              "ar-EG": "وقت تأكيد البيانات",
+              "zh-CN": "信息确认时间",
+              "zh-TW": "資料確認時間"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "details_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Details set at",
+              "de-DE": "Angaben gesetzt am",
+              "fr-FR": "Coordonnées saisies le",
+              "da-DK": "Oplysninger angivet",
+              "cs-CZ": "Údaje nastaveny",
+              "ar-EG": "وقت كتابة البيانات",
+              "zh-CN": "信息填写时间",
+              "zh-TW": "資料填寫時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "columns": [
+                    "buyer_tax_id",
+                    "buyer_street",
+                    "buyer_postcode",
+                    "buyer_city",
+                    "buyer_country",
+                    "buyer_private",
+                    "buyer_reference",
+                    "details_said_at"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "anothers_details",
+            "type": "int",
+            "label": {
+              "en-US": "Another buyer's details",
+              "de-DE": "Angaben eines anderen Käufers",
+              "fr-FR": "Coordonnées d’un autre acheteur",
+              "da-DK": "En anden købers oplysninger",
+              "cs-CZ": "Údaje jiného kupujícího",
+              "ar-EG": "بيانات مشترٍ آخر",
+              "zh-CN": "其他购买方的信息",
+              "zh-TW": "其他購買方的資料"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "neq": [
+                          "status",
+                          "sent"
+                        ]
+                      },
+                      {
+                        "isNull": "buyer_at"
+                      }
+                    ]
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "isNull": "details_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "hoursBetween": [
+                                  "details_at",
+                                  "buyer_at"
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              },
+              "validation": {
+                "not": {
+                  "from": 1,
+                  "to": 1,
+                  "say": {
+                    "en-US": "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.",
+                    "de-DE": "Der Käufer dieser Rechnung wurde geändert. Adresse und USt-IdNr. können noch die des vorigen Käufers sein. Senden Sie sie über Gebühren: Dort übernimmt sie die Angaben ihres Käufers. Oder tragen Sie die Angaben zuerst hier ein.",
+                    "fr-FR": "L’acheteur de cette facture a changé : l’adresse et le numéro de TVA peuvent encore être ceux du précédent. Envoyez-la depuis Frais de scolarité : elle reprend alors les coordonnées de son acheteur. Ou saisissez-les d’abord ici.",
+                    "da-DK": "Køberen på denne faktura er ændret, og adressen og momsnummeret kan stadig være den forrige købers. Send den fra Gebyrer: så får den sin købers oplysninger. Eller skriv dem her først.",
+                    "cs-CZ": "Kupující na této faktuře byl změněn. Adresa a DIČ mohou být ještě předchozího kupujícího. Odešlete ji ze stránky Poplatky: převezme údaje svého kupujícího. Nebo je nejprve vyplňte zde.",
+                    "ar-EG": "تغيّر المشتري في هذه الفاتورة، وقد يكون العنوان والرقم الضريبي ما زالا للمشتري السابق. أرسلها من صفحة «الرسوم» فتأخذ بيانات مشتريها، أو اكتب بياناته هنا أولًا.",
+                    "zh-CN": "此发票的购买方已更改，地址和税号可能仍是上一位购买方的。请从“学费”页面发送：发票会采用其购买方的信息。也可以先在这里填写。",
+                    "zh-TW": "此發票的購買方已變更，地址和稅號可能仍是上一位購買方的。請從「學費」頁面傳送：發票會採用其購買方的資料。也可以先在這裡填寫。"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "buyer_minor",
+            "type": "bool",
+            "label": {
+              "en-US": "Bills a minor",
+              "de-DE": "Geht an Minderjährige",
+              "fr-FR": "Facture un mineur",
+              "da-DK": "Faktureres en mindreårig",
+              "cs-CZ": "Účtuje se nezletilému",
+              "ar-EG": "فاتورة على قاصر",
+              "zh-CN": "向未成年人开票",
+              "zh-TW": "向未成年人開立"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "buyer_id",
+                "from": "minor"
               }
             }
           },
@@ -30195,6 +30319,7 @@
             "title",
             "buyer_id",
             "billed_to",
+            "details_said_at",
             "mail_again_at",
             "student_id",
             "class_id",
@@ -31057,6 +31182,7 @@
             "title",
             "buyer_id",
             "billed_to",
+            "details_said_at",
             "mail_again_at",
             "student_id",
             "class_id",
@@ -36609,7 +36735,11 @@
         "onChange": {
           "table": "fee_invoices",
           "column": "status",
-          "to": "sent"
+          "to": "sent",
+          "where": {
+            "column": "buyer_minor",
+            "eq": false
+          }
         },
         "hold": true,
         "due": {
@@ -36668,7 +36798,11 @@
         "onChange": {
           "table": "fee_invoices",
           "column": "status",
-          "to": "sent"
+          "to": "sent",
+          "where": {
+            "column": "buyer_minor",
+            "eq": false
+          }
         },
         "hold": true,
         "due": {
@@ -36727,7 +36861,11 @@
         "onChange": {
           "table": "fee_invoices",
           "column": "status",
-          "to": "sent"
+          "to": "sent",
+          "where": {
+            "column": "buyer_minor",
+            "eq": false
+          }
         },
         "hold": true,
         "due": {

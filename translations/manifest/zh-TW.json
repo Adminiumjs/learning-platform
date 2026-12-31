@@ -822,5 +822,11 @@
   "VAT ID": "增值稅號",
   "Reference the buyer asks for": "買方要求的參考編號",
   "Name on an invoice": "發票上的名稱",
-  "Name on the invoice": "此發票上的名稱"
+  "Name on the invoice": "此發票上的名稱",
+  "Buyer set at": "購買方設定時間",
+  "Details confirmed at": "資料確認時間",
+  "Details set at": "資料填寫時間",
+  "Another buyer's details": "其他購買方的資料",
+  "Bills a minor": "向未成年人開立",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "此發票的購買方已變更，地址和稅號可能仍是上一位購買方的。請從「學費」頁面傳送：發票會採用其購買方的資料。也可以先在這裡填寫。"
 }

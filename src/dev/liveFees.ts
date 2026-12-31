@@ -30,7 +30,7 @@ export function liveFees(canRead = true) {
     seats: [{ id: 4, buyer_id: 7, invoice_id: 3, company: "Harbour GmbH", vat_number: "DE000000000", company_country: "DE" }],
     outbox: [
       { id: 21, kind: "invoice-sent", status: "failed", invoice_id: 1, person_id: 8, to_address: "old@example.com", error: "The mail service refused it" },
-      { id: 22, kind: "invoice-sent", status: "sent", invoice_id: 1, person_id: 8, to_address: "ana@example.com" },
+      { id: 20, kind: "invoice-sent", status: "sent", invoice_id: 1, person_id: 8, to_address: "ana@example.com" },
       { id: 23, kind: "invoice-sent", status: "failed", invoice_id: 2, person_id: 7, to_address: "duarte@example.com", error: null },
       { id: 24, kind: "invoice-rung-1", status: "failed", invoice_id: 2, person_id: 7, to_address: "duarte@example.com" },
       { id: 25, kind: "invoice-rung-1", status: "failed", invoice_id: 1, person_id: 8, to_address: "old@example.com" },

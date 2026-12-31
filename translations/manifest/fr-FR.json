@@ -822,5 +822,11 @@
   "VAT ID": "Numéro de TVA",
   "Reference the buyer asks for": "Référence demandée par l'acheteur",
   "Name on an invoice": "Nom sur la facture",
-  "Name on the invoice": "Nom sur cette facture"
+  "Name on the invoice": "Nom sur cette facture",
+  "Buyer set at": "Acheteur défini le",
+  "Details confirmed at": "Coordonnées confirmées le",
+  "Details set at": "Coordonnées saisies le",
+  "Another buyer's details": "Coordonnées d’un autre acheteur",
+  "Bills a minor": "Facture un mineur",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "L’acheteur de cette facture a changé : l’adresse et le numéro de TVA peuvent encore être ceux du précédent. Envoyez-la depuis Frais de scolarité : elle reprend alors les coordonnées de son acheteur. Ou saisissez-les d’abord ici."
 }

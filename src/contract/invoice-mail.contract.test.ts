@@ -110,10 +110,9 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const mails = async () => (await owner.rows("outbox")).filter((m) => m["kind"] === "invoice-sent" && String(m["invoice_id"]) === String(before.id));
         const gone = await until(async () => (await mails()).find((m) => String(m["id"]) !== failed.id && !["queued", "held"].includes(String(m["status"]))), "the invoice's mail to go again", 180_000);
         expect([gone["status"], gone["to_address"]], JSON.stringify(gone)).toEqual(["sent", now]);
-        expect((await mails()).map((m) => m["status"]).sort()).toEqual(["sent", "skipped"]);
+        expect((await mails()).map((m) => m["status"]).sort()).toEqual(["failed", "sent"]);
         await until(async () => ((await mailed(at, now, before.no)) ? true : undefined), "the invoice in the new mailbox", 60_000);
-        // It went: nobody queues it once more, and it is no longer listed.
-        await expect(finance.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
+        // It went: the failed one is no longer listed.
         expect((await loadFees(finance))!.failed.filter((m) => m.invoice === before.no)).toEqual([]);
         // A message that is no invoice's stays the owner's.
         const other = await owner.create("outbox", { kind: "enrolled", status: "held", to_address: now });
@@ -180,13 +179,36 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         // Sent, it is locked: nobody writes another buyer on it.
         await finance.update("fee_invoices", String(id), { buyer_city: "Porto" }).catch(() => undefined);
         expect(await sent()).toMatchObject(kept);
-        // A draft is written with its buyer's details; moved to somebody else it takes theirs, and keeps nothing of the first.
-        const { id: moving } = await finance.create("fee_invoices", { title: "For somebody else", buyer_id: (await person())["id"] });
-        const draftOf = async () => (await finance.rows("fee_invoices")).find((i) => String(i["id"]) === String(moving))!;
-        expect(await draftOf()).toMatchObject({ billed_to: "Another Lda", buyer_tax_id: "PT000000000", buyer_street: "Rua Um 1", buyer_private: false });
+        // A draft moved to somebody else still holds the first one's address: it is refused as it is sent, on its record too.
         const aylin = (await owner.rows("people")).find((p) => p["name"] === "Aylin Demir")!;
-        await finance.update("fee_invoices", String(moving), { buyer_id: aylin["id"] });
-        expect(await draftOf()).toMatchObject({ billed_to: "Aylin Demir", buyer_tax_id: null, buyer_street: null, buyer_postcode: null, buyer_city: null, buyer_country: null, buyer_private: true, buyer_reference: null });
+        const drafted = async (title: string) => {
+          const { id: made } = await finance.create("fee_invoices", { title, buyer_id: (await person())["id"], buyer_street: "Rua Um 1", buyer_tax_id: "PT000000000" });
+          await finance.create("fee_invoice_lines", { document_id: made, position: 1, description: "Printed line", qty: 1, rate: 75 });
+          return String(made);
+        };
+        const rowOf = async (key: string) => (await finance.rows("fee_invoices")).find((i) => String(i["id"]) === key)!;
+        const press = (key: string) => finance.update("fee_invoices", key, { status: "sent" });
+        const moving = await drafted("For somebody else");
+        // MySQL keeps its moments to the second: nobody moves a draft in the one they wrote it in.
+        await new Promise((resolve) => setTimeout(resolve, 1_100));
+        await finance.update("fee_invoices", moving, { buyer_id: aylin["id"] });
+        const refused = (await press(moving).then(() => undefined, (e: unknown) => e)) as { status?: number; details?: { fields?: Record<string, { code: string; words?: Record<string, string> }> } } | undefined;
+        expect(refused?.status).toBe(422);
+        const said = refused?.details?.fields?.["anothers_details"];
+        expect([said?.code, said?.words?.["de-DE"]], JSON.stringify(refused?.details)).toEqual(["refused-range", expect.stringContaining("Gebühren")]);
+        expect(await rowOf(moving)).toMatchObject({ status: "draft", billed_to: "Aylin Demir" });
+        // Fees writes its buyer's own details on it, or none, and it goes.
+        const window = (await loadFees(finance))!.drafts.find((d) => d.key === moving)!;
+        await sendDraft(finance, window, window.billing);
+        expect(await rowOf(moving)).toMatchObject({ status: "sent", billed_to: "Aylin Demir", buyer_street: null, buyer_tax_id: null });
+        // One whose details were written after the buyer was changed goes from its record, and so does one never moved.
+        const again = await drafted("Typed again");
+        await finance.update("fee_invoices", again, { buyer_id: aylin["id"] });
+        await finance.update("fee_invoices", again, { buyer_street: "Kanalstraße 8", buyer_tax_id: null });
+        await press(again);
+        const never = await drafted("Never moved");
+        await press(never);
+        for (const key of [again, never]) expect((await rowOf(key))["status"]).toBe("sent");
         // Taken back, a sent one is owed no more: its payer reads that it is void.
         const { id: wrong } = await finance.create("fee_invoices", { title: "By mistake", buyer_id: (await person())["id"] });
         await finance.create("fee_invoice_lines", { document_id: wrong, position: 1, description: "Printed line", qty: 1, rate: 75 });

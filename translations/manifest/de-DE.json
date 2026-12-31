@@ -822,5 +822,11 @@
   "VAT ID": "USt-IdNr.",
   "Reference the buyer asks for": "Vom Käufer verlangte Referenz",
   "Name on an invoice": "Name auf der Rechnung",
-  "Name on the invoice": "Name auf dieser Rechnung"
+  "Name on the invoice": "Name auf dieser Rechnung",
+  "Buyer set at": "Käufer gesetzt am",
+  "Details confirmed at": "Angaben bestätigt am",
+  "Details set at": "Angaben gesetzt am",
+  "Another buyer's details": "Angaben eines anderen Käufers",
+  "Bills a minor": "Geht an Minderjährige",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "Der Käufer dieser Rechnung wurde geändert. Adresse und USt-IdNr. können noch die des vorigen Käufers sein. Senden Sie sie über Gebühren: Dort übernimmt sie die Angaben ihres Käufers. Oder tragen Sie die Angaben zuerst hier ein."
 }

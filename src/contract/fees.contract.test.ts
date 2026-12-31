@@ -208,8 +208,18 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         });
         expect(saved.status, JSON.stringify(saved.body).slice(0, 800)).toBe(200);
         const buyer = (await finance.rows("people")).find((p) => p["name"] === "Rita Costa")!;
-        const { id } = await finance.create("fee_invoices", { title: "Term 1 fee", buyer_id: buyer["id"], tax_rate: 19 });
-        await finance.create("fee_invoice_lines", { document_id: id, position: 1, description: "Teen B1 · Term 1 fee", qty: 1, unit: "piece", rate: 300 });
+        const drafted = async () => {
+          const { id: key } = await finance.create("fee_invoices", { title: "Term 1 fee", buyer_id: buyer["id"], tax_rate: 19 });
+          await finance.create("fee_invoice_lines", { document_id: key, position: 1, description: "Teen B1 · Term 1 fee", qty: 1, unit: "piece", rate: 300 });
+          return key;
+        };
+        // Somebody who buys for themselves gets no e-invoice, so nothing of one is asked for.
+        const own = str(await drafted());
+        const theirs = (await loadFees(finance))!.drafts.find((d) => d.key === own)!;
+        await saveBilling(finance, theirs, theirs.billing, { order: "", from: "", to: "" });
+        expect((await finance.invoiceCheck(own)).reasons).toEqual([]);
+        await finance.update("people", buyer["id"] as number, { bill_private: false });
+        const id = await drafted();
         const draft = (await loadFees(finance))!.drafts.find((d) => d.key === str(id))!;
         const { reasons: lacks } = await finance.invoiceCheck(draft.key);
         expect(lacks.length).toBeGreaterThan(0);

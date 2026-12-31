@@ -822,5 +822,11 @@
   "VAT ID": "الرقم الضريبي",
   "Reference the buyer asks for": "المرجع الذي يطلبه المشتري",
   "Name on an invoice": "الاسم على الفاتورة",
-  "Name on the invoice": "الاسم على هذه الفاتورة"
+  "Name on the invoice": "الاسم على هذه الفاتورة",
+  "Buyer set at": "وقت تحديد المشتري",
+  "Details confirmed at": "وقت تأكيد البيانات",
+  "Details set at": "وقت كتابة البيانات",
+  "Another buyer's details": "بيانات مشترٍ آخر",
+  "Bills a minor": "فاتورة على قاصر",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "تغيّر المشتري في هذه الفاتورة، وقد يكون العنوان والرقم الضريبي ما زالا للمشتري السابق. أرسلها من صفحة «الرسوم» فتأخذ بيانات مشتريها، أو اكتب بياناته هنا أولًا."
 }

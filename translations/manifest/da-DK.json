@@ -822,5 +822,11 @@
   "VAT ID": "Momsnummer",
   "Reference the buyer asks for": "Reference, køberen beder om",
   "Name on an invoice": "Navn på fakturaen",
-  "Name on the invoice": "Navn på denne faktura"
+  "Name on the invoice": "Navn på denne faktura",
+  "Buyer set at": "Køber angivet",
+  "Details confirmed at": "Oplysninger bekræftet",
+  "Details set at": "Oplysninger angivet",
+  "Another buyer's details": "En anden købers oplysninger",
+  "Bills a minor": "Faktureres en mindreårig",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "Køberen på denne faktura er ændret, og adressen og momsnummeret kan stadig være den forrige købers. Send den fra Gebyrer: så får den sin købers oplysninger. Eller skriv dem her først."
 }

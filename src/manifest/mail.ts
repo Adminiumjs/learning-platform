@@ -182,11 +182,13 @@ const MEMBER_PRODUCERS = [
  */
 const BILLED: Hop[] = [{ table: "fee_invoices", from: "id", to: "buyer_id" }, { table: "people", from: "id", to: "id", where: [{ column: "minor", in: [false] }] }];
 const SENT = onMove("fee_invoices", "status", "sent");
+/** A reminder waits for a person, and Adminium makes one that is missing again: the invoice itself says it is no minor's. */
+const SENT_TO_GROWN = onMove("fee_invoices", "status", "sent", { column: "buyer_minor", eq: false });
 const rung = (index: number) => ({
   module: "fees",
   kind: `invoice-rung-${String(index + 1)}` as const,
   link: col("invoice"),
-  ...SENT,
+  ...SENT_TO_GROWN,
   hold: true,
   // The days after the due day by the invoice's own ladder (gentle, standard, firm), Invoices' setting: read by a
   // producer of the Fees part, whose feature needs Invoices (Adminium 0.4.3, `outbox.settingInPart`, LA61).

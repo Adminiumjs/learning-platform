@@ -60,7 +60,7 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
     await expect(recordPayment(port, inv, "bank", "2026-10-13", t)).rejects.toThrow("already paid");
   });
   it("lists the invoices' e-mails that failed, no reminder of a paid one, and sends one again: to a moved address only Adminium writes it", async () => {
-    const { port, made } = liveFees();
+    const { port, made, tables } = liveFees();
     const { failed } = (await loadFees(port))!;
     expect(failed.map((m) => [m.id, m.invoice, m.reminder, m.paid, moved(m)])).toEqual([
       ["21", "INV-0001", false, false, true],
@@ -72,10 +72,12 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
     // The first person's address moved: the invoice asks for its e-mail anew, and no address is ever sent along.
     expect(made).toEqual([
       ["fee_invoices/1", { mail_again_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) }],
-      ["outbox/21", { status: "skipped" }],
       ["outbox/23", { status: "queued" }],
     ]);
     expect(failed.map(stuck)).toEqual([false, false, true]);
+    // Written anew, the invoice has a later e-mail: the failed one is off the list. A reminder that failed stays on it.
+    tables["outbox"]!.push({ id: 30, kind: "invoice-sent", status: "queued", invoice_id: 1, person_id: 8, to_address: "ana@example.com" });
+    expect((await loadFees(port))!.failed.map((m) => m.id)).toEqual(["23", "25"]);
   });
   it("offers no e-mail again that went to somebody under age", async () => {
     const { port, tables } = liveFees();
@@ -113,7 +115,7 @@ describe("O5 sends a draft with whom it is made out to", () => {
     const about = { order: " PO-7 ", from: "2026-09-14", to: "" };
     await saveBilling(port, draft, billing, about);
     await sendInvoice(port, draft, billing, about);
-    const said = { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", buyer_street: "Kai 1", buyer_postcode: "20457", buyer_city: "Hamburg", buyer_country: "DE", buyer_private: false, buyer_reference: null, order_number: "PO-7", service_from: "2026-09-14", service_to: null, currency: "EUR" };
+    const said = { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", buyer_street: "Kai 1", buyer_postcode: "20457", buyer_city: "Hamburg", buyer_country: "DE", buyer_private: false, buyer_reference: null, order_number: "PO-7", service_from: "2026-09-14", service_to: null, currency: "EUR", details_said_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) as unknown };
     expect(made[0]).toEqual(["people/7", { bill_private: false, bill_company: "Harbour GmbH", bill_street: "Kai 1", bill_postcode: "20457", bill_city: "Hamburg", bill_country: "DE", bill_tax_id: "DE000000000", bill_reference: null }]);
     expect(made[1]).toEqual(["fee_invoices/3", said]);
     expect(made[2]).toEqual(["fee_invoices/3", { ...said, status: "sent" }]);

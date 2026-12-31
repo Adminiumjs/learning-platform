@@ -447,10 +447,10 @@ const WRITTEN_ROLES = [
  */
 const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp"]);
 /**
- * On an invoice some of them are only a start, which whoever writes invoices may set otherwise: whom it is made out to
- * (name, address, VAT ID, reference), its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
+ * On an invoice some of them are only a start, which whoever writes invoices may set otherwise: the name it is made out
+ * to, its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
  */
-export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on", "buyer_tax_id", "buyer_street", "buyer_postcode", "buyer_city", "buyer_country", "buyer_private", "buyer_reference"], fee_invoice_lines: ["rate", "tax_rate"] };
+export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on"], fee_invoice_lines: ["rate", "tax_rate"] };
 const WRITABLE = new Map(
   TABLES.map((t) => [
     t.ref,

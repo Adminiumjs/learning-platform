@@ -822,5 +822,11 @@
   "VAT ID": "DIČ",
   "Reference the buyer asks for": "Reference požadovaná kupujícím",
   "Name on an invoice": "Jméno na faktuře",
-  "Name on the invoice": "Jméno na této faktuře"
+  "Name on the invoice": "Jméno na této faktuře",
+  "Buyer set at": "Kupující nastaven",
+  "Details confirmed at": "Údaje potvrzeny",
+  "Details set at": "Údaje nastaveny",
+  "Another buyer's details": "Údaje jiného kupujícího",
+  "Bills a minor": "Účtuje se nezletilému",
+  "The buyer of this invoice was changed, and its address and VAT ID may still be the ones of the buyer before. Send it from Fees: it then takes the details of its buyer. Or write them here first.": "Kupující na této faktuře byl změněn. Adresa a DIČ mohou být ještě předchozího kupujícího. Odešlete ji ze stránky Poplatky: převezme údaje svého kupujícího. Nebo je nejprve vyplňte zde."
 }
