@@ -93,7 +93,9 @@ this app.
 
 - The payer types a company, address, VAT ID and reference once, under **Money › Invoices** in their account.
   Finance and the head can type them in **Fees** when they send the invoice.
-- For seats bought by a company, what it gave when buying is already filled in.
+- For seats bought by a company, what it gave when buying is already filled in. Its address was not asked then:
+  type it in **Fees**. It stays on that invoice and is not kept as the address of the person who ordered.
+- A draft whose buyer you change takes the new buyer's details, or none. It keeps nothing of the first one.
 - Sending an invoice keeps the details on it, with the buyer's order number and the days the teaching runs from
   and to. A later change of address does not change an invoice that was sent.
 - **Invoices you already sent stay as they are.** No address is added to them.
@@ -103,7 +105,15 @@ this app.
 finance and the head open them in **Fees**.
 
 **An invoice e-mail that failed can be sent again in Fees.** The page says why it failed and to which address it
-goes now. Finance and the head can do this themselves; the owner no longer has to change the message by hand.
+goes now: the person's own address as it is in their record. Finance and the head can do this themselves; the owner
+no longer has to change the message by hand.
+
+**Somebody under age is not sent mail about money.** When an invoice bills a minor, Fees asks you to bill a parent
+or guardian instead. You can still make it out to the minor with a second press; no invoice, reminder or receipt is
+e-mailed then, so hand it over yourself. Reminders that already wait for a minor from before this update are still
+under **E-mails** in Adminium: skip them there.
+
+**A void invoice says so to its payer.** Their account no longer shows it as due.
 
 **E-invoices.** If you turn on e-invoices in the settings of the Invoices add-on, Fees says what is still missing
 on an invoice before it is sent, and sends it once that is filled in. It also says when the PDF can't show a
