@@ -432,7 +432,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     saveBilling: async (billing) => {
       const id = (await client.list<Row>("people", { limit: 1 })).data[0]?.["id"];
       if (id === undefined) throw new SignInError("other");
-      await client.update("people", String(id), billingRow(billing));
+      await client.update("people#details", String(id), billingRow(billing));
     },
     invoicePaper: (invoice, locale) => invoicePaper(client, raw, invoice, locale),
     // D49: the link's name, read by its code alone (the code opens only its own row); the click kept only on Allow.
