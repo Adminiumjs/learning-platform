@@ -218,7 +218,7 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         const numbered = (await row())["number"];
         await expect(finance.update("fee_invoices", draft.key, { status: "sent" })).rejects.toThrow(/missing/);
         expect([(await row())["status"], (await row())["number"]]).toEqual(["draft", numbered]);
-        const billing = { ...draft.billing, business: true, company: "Costa Lda", street: "Rua Um 1", postcode: "1000-001", city: "Lisboa", country: "PT", taxId: "", reference: "" };
+        const billing = { ...draft.billing, business: true, company: "Costa Handel GmbH", street: "Mühlenweg 3", postcode: "20095", city: "Hamburg", country: "DE", taxId: "", reference: "" };
         const about = { order: "", from: "2026-09-14", to: "2026-12-18" };
         // A name the PDF has no letters for holds nothing back: it is said, with what the PDF would read.
         await saveBilling(finance, draft, { ...billing, company: "上海语言学校" }, about);
@@ -236,7 +236,7 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
           return reply.status === 200 ? reply.body : undefined;
         }, "the cancellation to be drawn", 60_000);
         const paper = await (await at.callers.finance.fetcher()(`${at.server.base}${drawn.printUrl}`)).text();
-        for (const said of [str((await row())["number"]), "Costa Lda", "Rua Um 1", "357.00"]) expect(paper, said).toContain(said);
+        for (const said of [str((await row())["number"]), "Costa Handel GmbH", "Mühlenweg 3", "357.00"]) expect(paper, said).toContain(said);
       }, 240_000);
     });
   });

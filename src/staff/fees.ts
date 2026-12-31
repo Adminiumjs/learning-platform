@@ -152,7 +152,6 @@ function forSeats(billing: Billing, seat: Row | undefined): Billing {
   return { ...billing, business: true, company: str(seat["company"]) ?? "", taxId: billing.taxId || (str(seat["vat_number"]) ?? ""), country: billing.country || (str(seat["company_country"]) ?? "") };
 }
 
-/** What an invoice says of whom it is made out to: kept on it, so it goes on saying it whatever the person changes. */
 /** What an invoice keeps of whom it is made out to (a private buyer by the name given), and of the service. */
 export const onInvoice = (billing: Billing, name: string, about: About): Row => {
   const row = billingRow(billing);
