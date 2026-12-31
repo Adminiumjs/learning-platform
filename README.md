@@ -106,7 +106,14 @@ finance and the head open them in **Fees**.
 goes now. Finance and the head can do this themselves; the owner no longer has to change the message by hand.
 
 **E-invoices.** If you turn on e-invoices in the settings of the Invoices add-on, Fees says what is still missing
-on an invoice before it is sent, and sends it once that is filled in. They are off until you turn them on.
+on an invoice before it is sent, and sends it once that is filled in. It also says when the PDF can't show a
+buyer's name as it is written, for example in Chinese. They are off until you turn them on.
+
+**An invoice declared void has a paper of its own.** In Adminium its record prints a cancellation that names the
+invoice it takes back.
+
+**A link to somebody's own page asks them to sign in there.** Until now a link from an e-mail said "This page isn't
+here" to anybody who was signed out.
 
 **The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
 on the account page can no longer be saved empty.
