@@ -16,6 +16,7 @@ import Courses from "../screens/customer/catalogue/Courses.tsx";
 import Programmes from "../screens/customer/catalogue/Programmes.tsx";
 import Saved from "../screens/customer/catalogue/Saved.tsx";
 import SignIn from "../screens/customer/SignIn.tsx";
+import { afterSignIn } from "../screens/customer/signInFlow.ts";
 import Enrol from "../screens/customer/enrol/Enrol.tsx";
 import Plans from "../screens/customer/enrol/Plans.tsx";
 import { enrolRest, parseEnrol, type EnrolWay } from "../screens/customer/enrol/route.ts";
@@ -83,7 +84,13 @@ const ACTIVE: Record<CustomerView, string | null> = {
 
 export function CustomerApp() {
   const { t, locale, dir } = useI18n();
-  const { port, view, rest, after, query, catalogue, mine, theme, school, me, modules, link, offline, toast } = useApp((s) => s);
+  const { port, view, rest, after, query, catalogue, mine, theme, school, me: person, modules, link, offline, toast } = useApp((s) => s);
+  // Somebody who came back signed in without having said their age (D15) is a visitor until they have: a device kept
+  // signed in passes S6 by, and the question with it.
+  // Somebody else's link, opened on that device, is opened first.
+  const [byLink] = useState(link !== null);
+  const asking = afterSignIn(person) === "age" && !(byLink && view === "signin");
+  const me = asking ? null : person;
   const [sending, setSending] = useState<string | null>(null);
   const [pickedPlan, setPickedPlan] = useState<string | null>(null);
   const [done, setDone] = useState<{ rest: string; done: EnrolDone } | null>(null);
@@ -156,13 +163,36 @@ export function CustomerApp() {
         return <Help />;
       // Before the catalogue is read, and whoever is asking: nothing stands between the link and the form.
       case "withdraw":
-        return <Withdraw key={me?.id ?? ""} port={port} school={school} me={me} onCancel={() => go("cancel")} />;
+        return <Withdraw key={person?.id ?? ""} port={port} school={school} me={person} onCancel={() => go("cancel")} />;
       case "cancel": {
         const plans = (catalogue?.plans ?? []).filter((p) => p.partsOf == null);
         const running = (mine?.memberships ?? []).filter((m) => !m.over);
         const held = running.length === 1 ? (catalogue?.plans.find((p) => p.id === running[0]!.planId)?.name ?? "") : "";
-        return <Cancel key={me?.id ?? ""} port={port} school={school} me={me} held={held} example={plans[0]?.name ?? null} />;
+        return <Cancel key={person?.id ?? ""} port={port} school={school} me={person} held={held} example={plans[0]?.name ?? null} />;
       }
+    }
+    // Everything but the pages above, which are open to all, waits for the answer.
+    if (asking)
+      return (
+        <SignIn
+          key="age"
+          port={port}
+          school={school}
+          link={null}
+          start={{ step: "age" }}
+          onLinkTaken={() => undefined}
+          onSignedIn={() => {
+            void refresh().then(() => {
+              if (app.get().view === "signin") go("day");
+            });
+          }}
+          onBack={() => {
+            app.set({ me: null, mine: null });
+            go("home");
+          }}
+        />
+      );
+    switch (view) {
       case "signin":
         return (
           <SignIn

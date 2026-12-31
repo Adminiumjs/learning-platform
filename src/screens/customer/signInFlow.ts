@@ -2,7 +2,8 @@
  * S6's steps and checks, apart from the screen so they are tested without a
  * page. E-mail → the code and link (20 minutes, Adminium's) → signed in; a
  * learner who has never said they are at least the school's minimum age is
- * asked once (D15), and "No" signs them out with nothing of theirs kept.
+ * asked once (D15), and "No" signs them out with nothing of theirs kept. A device
+ * that is kept signed in has no such steps: `CustomerApp` asks there.
  */
 import type { Me, SignInProblem } from "../../data/port.ts";
 import type { MessageKey } from "../../i18n/messages.ts";
