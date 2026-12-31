@@ -159,6 +159,8 @@ input, button, select, textarea { font-family: inherit; }
 .lp .tbl th{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-subtle);padding:8px 12px;border-bottom:1px solid var(--border);text-align:start;white-space:nowrap;background:var(--surface-2)}
 .lp .tbl td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;height:36px}
 .lp .tbl tr:last-child td{border-bottom:none}
+.lp .tbl .link{text-align:start}
+@media (max-width:640px){.lp .tbl th,.lp .tbl td{padding-inline:6px}}
 .lp .tbl td .m,.lp .tbl td.m{white-space:nowrap}
 .lp .tbl-box{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-card)}
 .lp .courses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
