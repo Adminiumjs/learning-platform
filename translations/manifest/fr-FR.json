@@ -811,5 +811,14 @@
   "Year moves": "Passages d'année",
   "Yearly": "Annuel",
   "Years": "Années",
-  "Years, classes and an office": "Années, classes et un secrétariat"
+  "Years, classes and an office": "Années, classes et un secrétariat",
+  "Buys as a business": "Achète en tant qu'entreprise",
+  "Street and number": "Rue et numéro",
+  "Postcode": "Code postal",
+  "Town": "Ville",
+  "Country of the address": "Pays de l'adresse",
+  "VAT ID": "Numéro de TVA",
+  "Reference the buyer asks for": "Référence demandée par l'acheteur",
+  "Name on an invoice": "Nom sur la facture",
+  "Name on the invoice": "Nom sur cette facture"
 }

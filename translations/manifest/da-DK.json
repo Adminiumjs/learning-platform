@@ -811,5 +811,14 @@
   "Year moves": "Årgangsskift",
   "Yearly": "Årligt",
   "Years": "Årgange",
-  "Years, classes and an office": "Årgange, hold og et kontor"
+  "Years, classes and an office": "Årgange, hold og et kontor",
+  "Buys as a business": "Køber som virksomhed",
+  "Street and number": "Vej og nummer",
+  "Postcode": "Postnummer",
+  "Town": "By",
+  "Country of the address": "Adressens land",
+  "VAT ID": "Momsnummer",
+  "Reference the buyer asks for": "Reference, køberen beder om",
+  "Name on an invoice": "Navn på fakturaen",
+  "Name on the invoice": "Navn på denne faktura"
 }

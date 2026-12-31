@@ -86,11 +86,11 @@ export const SURFACE_NAV = [
    * offers each row to them alone. Earnings has none: the instructor, finance and the head share no right only they
    * hold (DT16-6), so the screen itself says who may open it.
    */
-  { id: "programmes", path: "programmes", view: "programmes", side: "staff", icon: "layers", labelKey: "nav.programmes", requires: "table:@people:update" },
-  { id: "timetable", path: "timetable", view: "timetable", side: "staff", icon: "calendar-days", labelKey: "staffnav.timetable", requires: "table:@people:update" },
-  { id: "admissions", path: "admissions", view: "admissions", side: "staff", icon: "user-plus", labelKey: "staffnav.admissions", requires: "table:@people:update" },
-  { id: "instructors", path: "instructors", view: "instructors", side: "staff", icon: "id-card", labelKey: "staffnav.instructors", requires: "table:@people:update" },
-  { id: "reportcards", path: "report-cards", view: "reportcards", side: "staff", icon: "file-text", labelKey: "staffnav.reportcards", requires: "table:@people:update" },
+  { id: "programmes", path: "programmes", view: "programmes", side: "staff", icon: "layers", labelKey: "nav.programmes", requires: "table:@people:create" },
+  { id: "timetable", path: "timetable", view: "timetable", side: "staff", icon: "calendar-days", labelKey: "staffnav.timetable", requires: "table:@people:create" },
+  { id: "admissions", path: "admissions", view: "admissions", side: "staff", icon: "user-plus", labelKey: "staffnav.admissions", requires: "table:@people:create" },
+  { id: "instructors", path: "instructors", view: "instructors", side: "staff", icon: "id-card", labelKey: "staffnav.instructors", requires: "table:@people:create" },
+  { id: "reportcards", path: "report-cards", view: "reportcards", side: "staff", icon: "file-text", labelKey: "staffnav.reportcards", requires: "table:@people:create" },
   { id: "fees", path: "fees", view: "fees", side: "staff", icon: "receipt", labelKey: "staffnav.fees", requires: "table:@payments:update" },
   { id: "earnings", path: "earnings", view: "earnings", side: "staff", icon: "hand-coins", labelKey: "staffnav.earnings" },
   { id: "memberships", path: "memberships", view: "memberships", side: "staff", icon: "repeat", labelKey: "staffnav.memberships", requires: "table:@payments:update" },

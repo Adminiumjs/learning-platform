@@ -21,5 +21,19 @@
   "startup.noKey": "Diese Seite ist noch mit keiner Schule verbunden.",
   "startup.closed": "Die Schule hat diese Seiten vorübergehend geschlossen.",
   "startup.noServer": "Der Server der Schule ist nicht erreichbar.",
-  "startup.noConfig": "Für diese Seite wurde keine Einrichtung gefunden."
+  "startup.noConfig": "Für diese Seite wurde keine Einrichtung gefunden.",
+  "bill.title": "Rechnungsempfänger",
+  "bill.intro": "Die nächste Rechnung trägt diesen Namen und diese Anschrift. Eine Rechnung, die Sie schon haben, bleibt, wie sie ist.",
+  "bill.business": "Ich kaufe als Unternehmen",
+  "bill.businessTheirs": "Kauft als Unternehmen",
+  "bill.company": "Firma",
+  "bill.companyHint": "Die Rechnung nennt die Firma.",
+  "bill.street": "Straße und Hausnummer",
+  "bill.postcode": "Postleitzahl",
+  "bill.city": "Ort",
+  "bill.country": "Land",
+  "bill.noCountry": "Land wählen",
+  "bill.taxId": "USt-IdNr.",
+  "bill.reference": "Ihre Referenz (freiwillig)",
+  "bill.referenceHint": "Manche Stellen verlangen sie auf jeder Rechnung, zum Beispiel eine Leitweg-ID."
 }

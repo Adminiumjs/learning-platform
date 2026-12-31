@@ -3,6 +3,7 @@
  * `invoice@3` shape (`manifest/tables/fees.ts`). Adminium keeps their numbers, totals and balance; O5 reads them and
  * records a payment made outside (a bank transfer, cash) as a row of the invoice's payments, which lowers the balance.
  */
+import { billingOf, billingRow, type Billing } from "../lib/billing.ts";
 import type { Row, SampleExtra, StaffPort } from "./port.ts";
 
 type Invoice = SampleExtra["invoices"][number] & { key?: string; pause?: boolean; balance?: number; term?: string | null };
@@ -11,8 +12,21 @@ export interface FeesBlock {
   invoices: Invoice[];
   creditNotes: CreditNote[];
   pauseOverdue: boolean;
+  /** Invoices written and not sent. */
+  drafts: Draft[];
   /** The invoices' e-mails that did not go out. */
   failed: FailedMail[];
+}
+/** An invoice not sent yet: whom it bills, what for, and whom it is made out to as the person's record says now. */
+export interface Draft {
+  key: string;
+  personId: string | null;
+  /** The person billed, and what they are to be named by when the invoice is not a business's. */
+  to: string;
+  what: string;
+  amount: number;
+  lines: number;
+  billing: Billing;
 }
 /** An invoice's e-mail Adminium could not send: why, the address it was written to, and the person's own as it is now. */
 export interface FailedMail {
@@ -35,13 +49,14 @@ export const SHAPE_WAY = { bank: "bank-transfer", cash: "cash", other: "other" }
 /** O5's block from the Fees tables as this person reads them; null while the Fees part is off (no Invoices here). */
 export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
   if (!port.me().can("fee_invoices", "read")) return null;
-  const [invoices, lines, payments, credits, people, mails] = await Promise.all([
+  const [invoices, lines, payments, credits, people, mails, seats] = await Promise.all([
     port.rows("fee_invoices"),
     port.rows("fee_invoice_lines"),
     port.rows("fee_invoice_payments"),
     port.rows("fee_credit_notes"),
     port.rows("people").catch(() => [] as Row[]),
     port.rows("outbox", { column: "status", is: "failed" }).catch(() => [] as Row[]),
+    port.rows("seats").catch(() => [] as Row[]),
   ]);
   const nameOf = (id: unknown) => str(people.find((p) => String(p["id"]) === String(id))?.["name"]);
   const sent = invoices.filter((i) => i["status"] !== "void" && i["status"] !== "draft");
@@ -81,6 +96,21 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       why: str(c["reason"]) ?? "",
     })),
     pauseOverdue: sent.some((i) => i["pause_overdue"] === true || i["pause_overdue"] === 1),
+    drafts: invoices
+      .filter((i) => i["status"] === "draft")
+      .map((i) => {
+        const mine = lines.filter((l) => String(l["document_id"]) === String(i["id"])).sort((a, b) => num(a["position"]) - num(b["position"]));
+        const person = people.find((p) => String(p["id"]) === String(i["buyer_id"]));
+        return {
+          key: String(i["id"]),
+          personId: str(i["buyer_id"]),
+          to: str(person?.["name"]) ?? "",
+          what: str(i["title"]) ?? str(mine[0]?.["description"]) ?? "",
+          amount: num(i["total"]),
+          lines: mine.length,
+          billing: forSeats(billingOf(person ?? {}), seats.find((s) => String(s["invoice_id"]) === String(i["id"]))),
+        };
+      }),
     failed: mails.flatMap((m): FailedMail[] => {
       const invoice = sent.find((i) => str(m["invoice_id"]) !== null && String(i["id"]) === String(m["invoice_id"]));
       const reminder = String(m["kind"]).startsWith("invoice-rung-");
@@ -102,6 +132,27 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
     }),
   };
 }
+
+/** The company typed with a seat purchase, where the person's record names none: typed once is enough. */
+function forSeats(billing: Billing, seat: Row | undefined): Billing {
+  if (seat === undefined || billing.company !== "") return billing;
+  return { ...billing, business: true, company: str(seat["company"]) ?? "", taxId: billing.taxId || (str(seat["vat_number"]) ?? ""), country: billing.country || (str(seat["company_country"]) ?? "") };
+}
+
+/** What an invoice says of whom it is made out to: kept on it, so it goes on saying it whatever the person changes. */
+const onInvoice = (draft: Draft, billing: Billing): Row => {
+  const row = billingRow(billing);
+  return { billed_to: row["bill_company"] ?? draft.to, buyer_tax_id: row["bill_tax_id"] };
+};
+
+/** The details typed for a draft: kept on the person for the next invoice, and written on this one. */
+export async function saveBilling(port: StaffPort, draft: Draft, billing: Billing): Promise<void> {
+  if (draft.personId !== null) await port.update("people", draft.personId, billingRow(billing));
+  await port.update("fee_invoices", draft.key, onInvoice(draft, billing));
+}
+
+/** Send a draft: the details go in the same save that locks it. Its e-mail follows by itself. */
+export const sendInvoice = (port: StaffPort, draft: Draft, billing: Billing) => port.update("fee_invoices", draft.key, { ...onInvoice(draft, billing), status: "sent" });
 
 /** Whether the person has another address now than the one the e-mail was written to. */
 export const moved = (mail: FailedMail): boolean => mail.now !== null && mail.to !== null && mail.now.trim().toLowerCase() !== mail.to.trim().toLowerCase();

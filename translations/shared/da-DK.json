@@ -21,5 +21,19 @@
   "startup.noKey": "Denne side er endnu ikke forbundet til en skole.",
   "startup.closed": "Skolen har lukket disse sider indtil videre.",
   "startup.noServer": "Kan ikke få forbindelse til skolens server.",
-  "startup.noConfig": "Der blev ikke fundet nogen opsætning til denne side."
+  "startup.noConfig": "Der blev ikke fundet nogen opsætning til denne side.",
+  "bill.title": "Hvem fakturaer udstedes til",
+  "bill.intro": "Den næste faktura får dette navn og denne adresse. En faktura, du allerede har, forbliver, som den er.",
+  "bill.business": "Jeg køber som virksomhed",
+  "bill.businessTheirs": "Køber som virksomhed",
+  "bill.company": "Virksomhed",
+  "bill.companyHint": "Fakturaen udstedes i virksomhedens navn.",
+  "bill.street": "Vej og nummer",
+  "bill.postcode": "Postnummer",
+  "bill.city": "By",
+  "bill.country": "Land",
+  "bill.noCountry": "Vælg et land",
+  "bill.taxId": "Momsnummer",
+  "bill.reference": "Din reference (valgfrit)",
+  "bill.referenceHint": "Nogle kontorer kræver den på hver faktura, for eksempel et EAN-nummer."
 }

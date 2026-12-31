@@ -83,6 +83,28 @@ export const SETTINGS: Table = table(
   { keyField: "school_name" },
 );
 
+/** Read on a person by whoever may read personal data, and by the person: never on a teacher's page. */
+const personal = { ...opt, rules: { personal: true } } as const;
+
+/**
+ * Who a person's invoices are made out to (the Fees part): typed once, by the person in their account or by finance and
+ * the office, and copied onto each invoice as it is sent, which then keeps what it said. A company is named on the
+ * invoice in the person's place (`billed_name`): without the company's name and address a business can't use it.
+ */
+const BILLING = [
+  bool("bill_business", "Buys as a business", false),
+  text("bill_company", 200, "Company", personal),
+  text("bill_street", 500, "Street and number", personal),
+  text("bill_postcode", 20, "Postcode", personal),
+  text("bill_city", 120, "Town", personal),
+  text("bill_country", 2, "Country of the address", { ...opt, rules: { personal: true, normalize: "code", validation: { minLength: 2, maxLength: 2 } } }),
+  text("bill_tax_id", 32, "VAT ID", personal),
+  text("bill_reference", 100, "Reference the buyer asks for", personal),
+  text("billed_name", 200, "Name on an invoice", { ...opt, rules: { personal: true, formula: { if: [{ isNull: "bill_company" }, "name", { join: ["bill_company", " "] }] } } }),
+];
+/** The ones a person or a role writes. */
+export const BILLING_WRITTEN = BILLING.map((c) => c.ref).filter((ref) => ref !== "billed_name");
+
 const PERSON_STATES = { active: "Active", invited: "Invited", blocked: "Blocked" };
 
 export const PEOPLE_TABLE: Table = table(
@@ -115,6 +137,7 @@ export const PEOPLE_TABLE: Table = table(
     text("shown_name", 120, "Name on a certificate check", { ...opt, rules: { formula: { if: [{ eq: ["certificate_name", "full"] }, "name", { initials: "name" }] } } }),
     // "Ana S." (LA39): what a row about the person shows to someone who reads no people (an instructor, a classmate).
     text("short_name", 80, "Short name", { ...opt, rules: { formula: { shortName: "name" } } }),
+    ...BILLING,
   ],
   { keyField: "name" },
 );

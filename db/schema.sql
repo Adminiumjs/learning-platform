@@ -149,7 +149,16 @@ CREATE TABLE learning_platform_people (
   "certificate_name" TEXT NOT NULL DEFAULT 'initials' CHECK ("certificate_name" IN ('initials', 'full')),
   "note" VARCHAR(500),
   "shown_name" VARCHAR(120),
-  "short_name" VARCHAR(80)
+  "short_name" VARCHAR(80),
+  "bill_business" BOOLEAN NOT NULL DEFAULT FALSE,
+  "bill_company" VARCHAR(200),
+  "bill_street" VARCHAR(500),
+  "bill_postcode" VARCHAR(20),
+  "bill_city" VARCHAR(120),
+  "bill_country" VARCHAR(2),
+  "bill_tax_id" VARCHAR(32),
+  "bill_reference" VARCHAR(100),
+  "billed_name" VARCHAR(200)
 );
 
 CREATE TABLE learning_platform_guardian_links (
@@ -1228,6 +1237,7 @@ CREATE TABLE learning_platform_fee_invoices (
   "share_pct" NUMERIC(18, 2),
   "title" VARCHAR(120),
   "buyer_id" INTEGER REFERENCES learning_platform_people (id),
+  "billed_to" VARCHAR(200),
   "student_id" INTEGER REFERENCES learning_platform_people (id),
   "class_id" INTEGER REFERENCES learning_platform_classes (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),

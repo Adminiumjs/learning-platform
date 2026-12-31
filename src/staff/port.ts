@@ -61,6 +61,13 @@ export interface MemberPanel {
   unused: { periodId: string; amount: string } | null;
 }
 
+/** One thing an invoice lacks: whose detail it is, and the add-on's sentence in each language. */
+export interface HeldReason {
+  code: string;
+  about: "customer" | "invoice" | "settings";
+  text: Readonly<Record<string, string>>;
+}
+
 /** A column of an import: the file's header, the table's column, and for a link the column its row is named by. */
 export interface ImportColumn {
   from: string;
@@ -104,6 +111,8 @@ export interface StaffPort {
   addOns(): readonly string[];
   /** Every row of a table this person reads; `where` keeps the rows whose column holds a value. */
   rows(ref: string, where?: { column: string; is: string }): Promise<Row[]>;
+  /** What a draft invoice still lacks to go out, in the Invoices add-on's words; nothing where nothing does. */
+  invoiceLacks(id: string): Promise<HeldReason[]>;
   /** Where the printed invoice opens in a tab of its own, drawn by Adminium; null on the sample, which draws none. */
   invoicePaper(id: string, locale: string): Promise<string | null>;
   create(ref: string, values: Row): Promise<Row>;

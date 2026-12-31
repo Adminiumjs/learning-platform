@@ -811,5 +811,14 @@
   "Year moves": "升年級",
   "Yearly": "每年",
   "Years": "年級",
-  "Years, classes and an office": "年級、班級與辦公室"
+  "Years, classes and an office": "年級、班級與辦公室",
+  "Buys as a business": "以企業身分購買",
+  "Street and number": "街道與門牌號碼",
+  "Postcode": "郵遞區號",
+  "Town": "城市",
+  "Country of the address": "地址所在國家或地區",
+  "VAT ID": "增值稅號",
+  "Reference the buyer asks for": "買方要求的參考編號",
+  "Name on an invoice": "發票上的名稱",
+  "Name on the invoice": "此發票上的名稱"
 }

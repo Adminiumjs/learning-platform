@@ -11,6 +11,7 @@ import { named, refFor, type RawDoors } from "./doors.ts";
 import { liveDoors } from "./publicLive.ts";
 import { liveTalk } from "./publicTalk.ts";
 import { liveQuiz } from "./publicQuiz.ts";
+import { billingOf, billingRow } from "../lib/billing.ts";
 import { invoicePaper, myInvoices } from "./publicFees.ts";
 import { referralCookie, setReferralCookie } from "./referralCookie.ts";
 import { schoolOf } from "./schoolRow.ts";
@@ -422,6 +423,17 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       return { ...form, receivedAt: receipt.receivedAt, sentTo: receipt.sentTo };
     },
     invoices: () => myInvoices(client),
+    billing: async () => {
+      // The Fees part's own entry says whether the school makes invoices at all.
+      if (refFor((await client.config()).refs, "fee_invoices", "read") === undefined) return null;
+      const row = (await client.list<Row>("people", { limit: 1 })).data[0];
+      return row === undefined ? null : billingOf(row);
+    },
+    saveBilling: async (billing) => {
+      const id = (await client.list<Row>("people", { limit: 1 })).data[0]?.["id"];
+      if (id === undefined) throw new SignInError("other");
+      await client.update("people", String(id), billingRow(billing));
+    },
     invoicePaper: (invoice, locale) => invoicePaper(client, raw, invoice, locale),
     // D49: the link's name, read by its code alone (the code opens only its own row); the click kept only on Allow.
     referrer: async (code) => (await linkOf(code))?.name ?? null,

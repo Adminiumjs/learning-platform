@@ -27,6 +27,7 @@ import { WITHDRAWAL_STAFF_WRITABLE } from "@adminiumjs/legal-kit/manifest";
 
 import { CLASS_ROWS, COURSE_ROWS, PERSON_ROWS, REPORT_ROWS, TALK_ROWS } from "./belongs.ts";
 import { PAGE_REFS } from "./pages.ts";
+import { BILLING_WRITTEN } from "./tables/people.ts";
 import { TABLES } from "./tables.ts";
 
 const read = (table: string) => `table:@${table}:read`;
@@ -406,10 +407,12 @@ const WRITTEN_ROLES = [
       ...grant("course_months", "update"),
       ...NOTICE_WORK,
       ...grant("outbox", "update"),
+      // Whom a person's invoices are made out to, and nothing else of the person.
+      ...grant("people", "update"),
       ...pages("purchases", "payments", "withdrawals", "withdrawal-notices", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
     tables: earningsRead(EARNINGS_TABLES),
-    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, ...MAIL_LIMITS, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
+    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, ...MAIL_LIMITS, people: { writable: [...BILLING_WRITTEN] }, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
   },
   {
     key: "head",

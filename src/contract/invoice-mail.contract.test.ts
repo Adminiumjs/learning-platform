@@ -10,7 +10,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { INVOICES_ADD_ON, invoicesMissing, packAddOn } from "../testing/addOns.ts";
 import { invoicePaper, myInvoices } from "../data/publicFees.ts";
-import { loadFees, sendAgain } from "../staff/fees.ts";
+import { publicSource } from "../data/publicSource.ts";
+import type { Billing } from "../lib/billing.ts";
+import { loadFees, saveBilling, sendAgain, sendInvoice as sendDraft } from "../staff/fees.ts";
 import { appBundle, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { mailed, opensOnlyFor, sendInvoice, type SentInvoice } from "../testing/invoiceMail.ts";
 import { openSchool, reachable, signIn } from "../testing/learners.ts";
@@ -67,7 +69,7 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
       it("finance sends the failed one again, to the address as it is now, and no other role or message is changed", async () => {
         const finance = await at.port("finance");
         const owner = await at.port("owner");
-        const now = "aylin.new@example.net";
+        const now = "aylin.new@tessera-learners.dev";
         await owner.update("people", before.buyer["id"], { email: now });
         const failed = (await loadFees(finance))!.failed.find((m) => m.invoice === before.no)!;
         expect([failed.now, failed.reminder, failed.paid, (failed.why ?? "").length > 0]).toEqual([now, false, false, true]);
@@ -75,9 +77,13 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         await expect(office.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
         await expect(finance.update("outbox", failed.id, { kind: "enrolled" })).rejects.toMatchObject({ status: 403 });
         await sendAgain(finance, failed);
-        await until(async () => ((await mailed(at, now, before.no)) ? true : undefined), "the invoice's mail to go again", 180_000);
-        const gone = (await owner.rows("outbox")).find((m) => String(m["id"]) === failed.id)!;
-        expect([gone["status"], gone["to_address"]]).toEqual(["sent", now]);
+        const read = async () => (await owner.rows("outbox")).find((m) => String(m["id"]) === failed.id)!;
+        const gone = await until(async () => {
+          const row = await read();
+          return row["status"] === "queued" ? undefined : row;
+        }, "the failed mail to go again", 180_000);
+        expect([gone["status"], gone["to_address"]], JSON.stringify(gone)).toEqual(["sent", now]);
+        await until(async () => ((await mailed(at, now, before.no)) ? true : undefined), "the invoice in the new mailbox", 60_000);
         // It went: nobody queues it once more, and it is no longer listed.
         await expect(finance.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
         expect((await loadFees(finance))!.failed.filter((m) => m.invoice === before.no)).toEqual([]);
@@ -89,6 +95,46 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const waiting = (await finance.rows("outbox", { column: "status", is: "held" })).find((m) => m["kind"] === "invoice-rung-1" && String(m["invoice_id"]) === String(before.id))!;
         await finance.update("outbox", waiting["id"], { status: "skipped" });
         expect((await owner.rows("outbox")).find((m) => m["id"] === waiting["id"])!["status"]).toBe("skipped");
+      }, 300_000);
+
+      it("an invoice is made out to the company its buyer names, and keeps that name when they name another", async () => {
+        const finance = await at.port("finance");
+        const owner = await at.port("owner");
+        const school = await openSchool(at);
+        const rita = await signIn(at, school, await reachable(at, "Rita Costa"));
+        const person = async () => (await owner.rows("people")).find((p) => p["name"] === "Rita Costa")!;
+        // Every person was given their name on an invoice by the update.
+        expect((await person())["billed_name"]).toBe("Rita Costa");
+        // The payer types it in their account: their own row only.
+        const mine = publicSource(rita.client, rita.raw);
+        const typed: Billing = { business: true, company: "Costa Lda", street: "Rua Um 1", postcode: "1000-001", city: "Lisboa", country: "PT", taxId: "PT000000000", reference: "R-7" };
+        expect(await mine.billing()).toMatchObject({ business: false, company: "" });
+        await mine.saveBilling(typed);
+        expect(await mine.billing()).toEqual(typed);
+        expect(await person()).toMatchObject({ bill_company: "Costa Lda", billed_name: "Costa Lda", bill_country: "PT" });
+        expect((await owner.rows("people")).filter((p) => p["bill_company"] !== null)).toHaveLength(1);
+        // A teacher reads none of it, finance changes nothing else of the person.
+        const teacher = await at.port("teacher");
+        for (const p of await teacher.rows("people")) for (const c of Object.keys(p)) expect(c).not.toMatch(/^bill/);
+        await expect(finance.update("people", (await person())["id"], { name: "Somebody" })).rejects.toMatchObject({ status: 403 });
+
+        const { id } = await finance.create("fee_invoices", { title: "For the company", buyer_id: (await person())["id"] });
+        await finance.create("fee_invoice_lines", { document_id: id, position: 1, description: "Printed line", qty: 1, rate: 75 });
+        const draft = (await loadFees(finance))!.drafts.find((d) => d.key === String(id))!;
+        expect(draft).toMatchObject({ to: "Rita Costa", amount: 75, lines: 1, billing: typed });
+        await saveBilling(finance, draft, draft.billing);
+        expect(await finance.invoiceLacks(draft.key)).toEqual([]);
+        await sendDraft(finance, draft, draft.billing);
+        const says = async () => {
+          const url = (await finance.invoicePaper(String(id), "en-US"))!;
+          return (await at.callers.finance.fetcher()(`${at.server.base}${url}`)).text();
+        };
+        expect(await says()).toContain("Costa Lda");
+        await mine.saveBilling({ ...typed, company: "Another Lda" });
+        const later = await says();
+        expect(later).toContain("Costa Lda");
+        expect(later).not.toContain("Another Lda");
+        expect((await owner.rows("fee_invoices")).find((i) => i["id"] === id)).toMatchObject({ status: "sent", billed_to: "Costa Lda", buyer_tax_id: "PT000000000" });
       }, 300_000);
     });
   });

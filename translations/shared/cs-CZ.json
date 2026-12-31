@@ -21,5 +21,19 @@
   "startup.noKey": "Tato stránka zatím není připojena k žádné škole.",
   "startup.closed": "Škola tyto stránky zatím uzavřela.",
   "startup.noServer": "Server školy není dostupný.",
-  "startup.noConfig": "Pro tuto stránku nebylo nalezeno žádné nastavení."
+  "startup.noConfig": "Pro tuto stránku nebylo nalezeno žádné nastavení.",
+  "bill.title": "Komu se faktury vystavují",
+  "bill.intro": "Příští faktura ponese toto jméno a adresu. Faktura, kterou už máte, zůstane beze změny.",
+  "bill.business": "Nakupuji jako firma",
+  "bill.businessTheirs": "Nakupuje jako firma",
+  "bill.company": "Firma",
+  "bill.companyHint": "Na faktuře bude uvedena firma.",
+  "bill.street": "Ulice a číslo",
+  "bill.postcode": "PSČ",
+  "bill.city": "Město",
+  "bill.country": "Země",
+  "bill.noCountry": "Vyberte zemi",
+  "bill.taxId": "DIČ",
+  "bill.reference": "Vaše reference (nepovinné)",
+  "bill.referenceHint": "Některé úřady ji vyžadují na každé faktuře, například číslo objednávky."
 }

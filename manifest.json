@@ -1752,6 +1752,192 @@
                 "shortName": "name"
               }
             }
+          },
+          {
+            "ref": "bill_business",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Buys as a business",
+              "de-DE": "Kauft als Unternehmen",
+              "fr-FR": "Achète en tant qu'entreprise",
+              "da-DK": "Køber som virksomhed",
+              "cs-CZ": "Nakupuje jako firma",
+              "ar-EG": "يشتري بصفته شركة",
+              "zh-CN": "以企业身份购买",
+              "zh-TW": "以企業身分購買"
+            }
+          },
+          {
+            "ref": "bill_company",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Company",
+              "de-DE": "Unternehmen",
+              "fr-FR": "Entreprise",
+              "da-DK": "Virksomhed",
+              "cs-CZ": "Firma",
+              "ar-EG": "الشركة",
+              "zh-CN": "公司",
+              "zh-TW": "公司"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "bill_street",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Street and number",
+              "de-DE": "Straße und Hausnummer",
+              "fr-FR": "Rue et numéro",
+              "da-DK": "Vej og nummer",
+              "cs-CZ": "Ulice a číslo",
+              "ar-EG": "الشارع والرقم",
+              "zh-CN": "街道和门牌号",
+              "zh-TW": "街道與門牌號碼"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "bill_postcode",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Postcode",
+              "de-DE": "Postleitzahl",
+              "fr-FR": "Code postal",
+              "da-DK": "Postnummer",
+              "cs-CZ": "PSČ",
+              "ar-EG": "الرمز البريدي",
+              "zh-CN": "邮政编码",
+              "zh-TW": "郵遞區號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "bill_city",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Town",
+              "de-DE": "Ort",
+              "fr-FR": "Ville",
+              "da-DK": "By",
+              "cs-CZ": "Město",
+              "ar-EG": "المدينة",
+              "zh-CN": "城市",
+              "zh-TW": "城市"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "bill_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Country of the address",
+              "de-DE": "Land der Anschrift",
+              "fr-FR": "Pays de l'adresse",
+              "da-DK": "Adressens land",
+              "cs-CZ": "Země adresy",
+              "ar-EG": "بلد العنوان",
+              "zh-CN": "地址所在国家或地区",
+              "zh-TW": "地址所在國家或地區"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "normalize": "code",
+              "validation": {
+                "minLength": 2,
+                "maxLength": 2
+              }
+            }
+          },
+          {
+            "ref": "bill_tax_id",
+            "type": "text",
+            "maxLength": 32,
+            "label": {
+              "en-US": "VAT ID",
+              "de-DE": "USt-IdNr.",
+              "fr-FR": "Numéro de TVA",
+              "da-DK": "Momsnummer",
+              "cs-CZ": "DIČ",
+              "ar-EG": "الرقم الضريبي",
+              "zh-CN": "增值税号",
+              "zh-TW": "增值稅號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "bill_reference",
+            "type": "text",
+            "maxLength": 100,
+            "label": {
+              "en-US": "Reference the buyer asks for",
+              "de-DE": "Vom Käufer verlangte Referenz",
+              "fr-FR": "Référence demandée par l'acheteur",
+              "da-DK": "Reference, køberen beder om",
+              "cs-CZ": "Reference požadovaná kupujícím",
+              "ar-EG": "المرجع الذي يطلبه المشتري",
+              "zh-CN": "买方要求的参考编号",
+              "zh-TW": "買方要求的參考編號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "billed_name",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Name on an invoice",
+              "de-DE": "Name auf der Rechnung",
+              "fr-FR": "Nom sur la facture",
+              "da-DK": "Navn på fakturaen",
+              "cs-CZ": "Jméno na faktuře",
+              "ar-EG": "الاسم على الفاتورة",
+              "zh-CN": "发票上的名称",
+              "zh-TW": "發票上的名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "bill_company"
+                  },
+                  "name",
+                  {
+                    "join": [
+                      "bill_company",
+                      " "
+                    ]
+                  }
+                ]
+              }
+            }
           }
         ],
         "keyField": "name",
@@ -24418,6 +24604,29 @@
             "nullable": true
           },
           {
+            "ref": "billed_to",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Name on the invoice",
+              "de-DE": "Name auf dieser Rechnung",
+              "fr-FR": "Nom sur cette facture",
+              "da-DK": "Navn på denne faktura",
+              "cs-CZ": "Jméno na této faktuře",
+              "ar-EG": "الاسم على هذه الفاتورة",
+              "zh-CN": "此发票上的名称",
+              "zh-TW": "此發票上的名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "billed_name"
+              }
+            }
+          },
+          {
             "ref": "student_id",
             "type": "fk",
             "references": "people",
@@ -24633,7 +24842,10 @@
             "when": "numbered"
           }
         },
-        "keyField": "number"
+        "keyField": "number",
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "fee_invoice_lines",
@@ -24896,7 +25108,10 @@
               }
             }
           }
-        ]
+        ],
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "fee_invoice_payments",
@@ -25139,7 +25354,10 @@
               }
             }
           }
-        ]
+        ],
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "fee_credit_notes",
@@ -25344,6 +25562,9 @@
           "noDelete": {
             "when": "numbered"
           }
+        },
+        "keep": {
+          "law": "tax"
         }
       }
     ]
@@ -29524,6 +29745,7 @@
         "table:@withdrawal_notices:update",
         "table:@withdrawal_notices:read_pii",
         "table:@outbox:update",
+        "table:@people:update",
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
@@ -29616,6 +29838,18 @@
               "payment-receipt"
             ]
           }
+        },
+        "people": {
+          "writable": [
+            "bill_business",
+            "bill_company",
+            "bill_street",
+            "bill_postcode",
+            "bill_city",
+            "bill_country",
+            "bill_tax_id",
+            "bill_reference"
+          ]
         },
         "member_months": {
           "writable": [
@@ -29743,6 +29977,34 @@
             "amount",
             "due",
             "state"
+          ]
+        },
+        "fee_invoices": {
+          "writable": [
+            "number_seq",
+            "number",
+            "status",
+            "terms",
+            "currency",
+            "tax_name",
+            "tax_rate",
+            "buyer_tax_id",
+            "tax_note",
+            "tax_note_text",
+            "balance",
+            "creditable",
+            "ladder",
+            "void_reason",
+            "from_quote_id",
+            "share_pct",
+            "title",
+            "buyer_id",
+            "student_id",
+            "class_id",
+            "course_id",
+            "term_id",
+            "place_id",
+            "pause_overdue"
           ]
         },
         "fee_invoice_lines": {
@@ -30561,6 +30823,34 @@
             "discount"
           ]
         },
+        "fee_invoices": {
+          "writable": [
+            "number_seq",
+            "number",
+            "status",
+            "terms",
+            "currency",
+            "tax_name",
+            "tax_rate",
+            "buyer_tax_id",
+            "tax_note",
+            "tax_note_text",
+            "balance",
+            "creditable",
+            "ladder",
+            "void_reason",
+            "from_quote_id",
+            "share_pct",
+            "title",
+            "buyer_id",
+            "student_id",
+            "class_id",
+            "course_id",
+            "term_id",
+            "place_id",
+            "pause_overdue"
+          ]
+        },
         "fee_invoice_lines": {
           "writable": [
             "document_id",
@@ -30626,6 +30916,12 @@
           "column": "to_address",
           "holds": "email",
           "via": "person_id"
+        },
+        {
+          "table": "fee_invoices",
+          "column": "billed_to",
+          "holds": "name",
+          "via": "buyer_id"
         },
         {
           "table": "withdrawal_notices",
@@ -31930,7 +32226,15 @@
         "language",
         "age_confirmed",
         "minor",
-        "certificate_name"
+        "certificate_name",
+        "bill_business",
+        "bill_company",
+        "bill_street",
+        "bill_postcode",
+        "bill_city",
+        "bill_country",
+        "bill_tax_id",
+        "bill_reference"
       ],
       "claim": {
         "verify": "email-link",
@@ -32001,7 +32305,14 @@
           "name",
           "email",
           "birth_date",
-          "note"
+          "note",
+          "bill_company",
+          "bill_street",
+          "bill_postcode",
+          "bill_city",
+          "bill_country",
+          "bill_tax_id",
+          "bill_reference"
         ],
         "copies": true
       }
@@ -32016,13 +32327,29 @@
         "name",
         "language",
         "certificate_name",
-        "age_confirmed"
+        "age_confirmed",
+        "bill_business",
+        "bill_company",
+        "bill_street",
+        "bill_postcode",
+        "bill_city",
+        "bill_country",
+        "bill_tax_id",
+        "bill_reference"
       ],
       "writable": [
         "name",
         "language",
         "certificate_name",
-        "age_confirmed"
+        "age_confirmed",
+        "bill_business",
+        "bill_company",
+        "bill_street",
+        "bill_postcode",
+        "bill_city",
+        "bill_country",
+        "bill_tax_id",
+        "bill_reference"
       ],
       "writableValues": {
         "age_confirmed": [
@@ -34342,8 +34669,7 @@
       "feature": "fees",
       "mapping": {
         "customerName": {
-          "via": "buyer_id",
-          "column": "name"
+          "column": "billed_to"
         },
         "customerEmail": {
           "via": "buyer_id",

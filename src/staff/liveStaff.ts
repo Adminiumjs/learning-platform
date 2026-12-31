@@ -14,7 +14,7 @@ import { APP_KEY } from "../surface-nav.ts";
 import { normalise } from "./columns.ts";
 import { parseCsv } from "./csv.ts";
 import { roleOf } from "./nav.ts";
-import { FilmRefused, type FilmState, type ImportResult, type MemberPanel, type ModuleId, type Row, type StaffMe, type StaffPort } from "./port.ts";
+import { FilmRefused, type FilmState, type HeldReason, type ImportResult, type MemberPanel, type ModuleId, type Row, type StaffMe, type StaffPort } from "./port.ts";
 
 const PAGE = 500;
 
@@ -80,6 +80,10 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const drawn = await whenMade(() => send<{ printUrl?: string }>(`/api/v1/apps/${APP_KEY}/documents/render`, "POST", { kind: "invoice", ref: "fee_invoices", pk: { id: Number(id) }, locale }));
       if (typeof drawn.printUrl !== "string") throw new Error("Adminium answered no address for the invoice");
       return drawn.printUrl;
+    },
+    invoiceLacks: async (id) => {
+      const { reasons } = await send<{ reasons?: HeldReason[] }>(`/api/v1/apps/${APP_KEY}/documents/check`, "POST", { kind: "invoice", ref: "fee_invoices", pk: { id: Number(id) } });
+      return Array.isArray(reasons) ? reasons : [];
     },
     rows: async (ref, where) => {
       const out: Row[] = [];

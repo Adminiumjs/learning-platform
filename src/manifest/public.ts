@@ -21,6 +21,7 @@
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
 import { setting } from "./columns.ts";
+import { BILLING_WRITTEN } from "./tables/people.ts";
 import { CLASS_ACCESS, GATED_ACCESS, HELD_COURSES, heldBy } from "./gates.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
@@ -144,7 +145,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "people",
     methods: ["GET"],
-    select: ["id", "name", "language", "age_confirmed", "minor", "certificate_name"],
+    select: ["id", "name", "language", "age_confirmed", "minor", "certificate_name", ...BILLING_WRITTEN],
     // "Keep me signed in on this device" (S6, LA13): unticked; at most 30 days and 7 idle, lowered by the school (O9).
     claim: {
       verify: "email-link",
@@ -181,13 +182,14 @@ export const PUBLIC_ACCESS = [
       ends: "ends_at",
     },
     // "Erase my account" (S20): Adminium blanks these and the copies `people.ts` names; money stays for the tax years.
-    forget: { columns: ["name", "email", "birth_date", "note"], copies: true },
+    forget: { columns: ["name", "email", "birth_date", "note", ...BILLING_WRITTEN.filter((c) => c !== "bill_business")], copies: true },
   },
   {
     table: "people",
     methods: ["PATCH"],
-    select: ["id", "name", "language", "certificate_name", "age_confirmed"],
-    writable: ["name", "language", "certificate_name", "age_confirmed"],
+    select: ["id", "name", "language", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
+    // S20, and whom their invoices are made out to (S20m).
+    writable: ["name", "language", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
     writableValues: { age_confirmed: [true], certificate_name: ["initials", "full"] },
     claimedBy: { table: "people", column: "id" },
     level: "verified",

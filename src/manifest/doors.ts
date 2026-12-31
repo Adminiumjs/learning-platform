@@ -240,6 +240,8 @@ export const STAFF_DOORS: StaffDoor[] = [
   O5.t("Credit note on a refund", "fee_credit_notes", "create"),
   O5.t("B2B: VAT number and reverse charge", "fee_invoices", "update"),
   O5.t("Pause access while a fee is overdue (D38)", "fee_invoices", "update"),
+  O5.t("Send an invoice, with whom it is made out to", "fee_invoices", "update"),
+  O5.t("Whom a person's invoices are made out to", "people", "update", ["finance", "head"]),
   O5.t("Send an invoice's e-mail again", "outbox", "update", ["finance", "head"]),
 
   O6.engine("Ledger lines, append-only", "Earnings' lines, posted by payments and money events, read through roles[].tables"),

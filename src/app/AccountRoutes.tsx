@@ -176,6 +176,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
   const purchases = useAsync(() => port.purchases(), [port]);
   const withdrawals = useAsync(() => port.withdrawals(), [port]);
   const invoices = useAsync(() => port.invoices(), [port]);
+  const billing = useAsync(() => port.billing(), [port]);
   const { mine, catalogue } = app.get();
   const [sending, setSending] = useState(false);
   const [sheet, setSheet] = useState<{ kind: "cancel" | "change"; card: MemberCard } | { kind: "withdraw"; card: null } | null>(null);
@@ -239,6 +240,17 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
         openMemberships={openMemberships}
         others={others}
         invoices={invoices.status === "waiting" ? null : (ready(invoices) ?? [])}
+        billing={ready(billing)}
+        onBilling={(next) => {
+          setSending(true);
+          port
+            .saveBilling(next)
+            .then(() => {
+              billing.reload();
+              app.set({ toast: "acct.saved" });
+            }, failed)
+            .finally(() => setSending(false));
+        }}
         onOpenInvoice={(i) => void openPaper(() => port.invoicePaper(i, locale), t("common.loading")).catch(() => app.set({ toast: "money.notOpened" }))}
         canWithdraw={partOffered("money", "withdraw", port.source)}
         sending={sending}

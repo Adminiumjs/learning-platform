@@ -9,7 +9,7 @@
  */
 import shape from "../shapes/invoices-invoice-3.json" with { type: "json" };
 import quoteShape from "../shapes/invoices-quote-1.json" with { type: "json" };
-import { bool, fk, int, opt, text, type Column, type Table } from "../columns.ts";
+import { bool, fk, int, KEPT_FOR_TAX, opt, text, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
 
 /** The shape's parts, and the app's table for each. */
@@ -63,6 +63,9 @@ export const FEE_INVOICES: Table = partOf("document", FEE_TABLES.document, "Invo
   text("title", 120, "For", opt),
   // Whom it bills and for whom (a guardian or a company pays for a student, D39, D41), and what it is a fee of.
   fk("buyer_id", "people", "Billed to", true),
+  // The name on it, taken from the buyer as the invoice is written (`people.billed_name`) and written again as it is
+  // sent: a sent invoice keeps the name it went out with, whatever the person's record says later.
+  text("billed_to", 200, "Name on the invoice", { ...opt, rules: { personal: true, copy: { via: "buyer_id", from: "billed_name" } } }),
   fk("student_id", "people", "Student", true),
   fk("class_id", "classes", "Class", true),
   fk("course_id", "courses", "Course", true),
@@ -77,13 +80,13 @@ export const FEE_INVOICES: Table = partOf("document", FEE_TABLES.document, "Invo
     default: 0,
     rules: { formula: { if: [{ and: [{ eq: ["pause_overdue", true] }, { eq: ["status", "sent"] }, { neq: ["balance", 0] }] }, 1, 0] } },
   }),
-], { keyField: "number" }, ["pause_overdue"]);
-export const FEE_INVOICE_LINES: Table = partOf("lines", FEE_TABLES.lines, "Invoice line", "Invoice lines");
-export const FEE_INVOICE_PAYMENTS: Table = partOf("payments", FEE_TABLES.payments, "Invoice payment", "Invoice payments");
+], { keyField: "number", keep: KEPT_FOR_TAX }, ["pause_overdue"]);
+export const FEE_INVOICE_LINES: Table = partOf("lines", FEE_TABLES.lines, "Invoice line", "Invoice lines", [], { keep: KEPT_FOR_TAX });
+export const FEE_INVOICE_PAYMENTS: Table = partOf("payments", FEE_TABLES.payments, "Invoice payment", "Invoice payments", [], { keep: KEPT_FOR_TAX });
 // Whom the credit note's invoice bills, kept on it so the payer reads their own credit notes by their own row.
 export const FEE_CREDIT_NOTES: Table = partOf("credits", FEE_TABLES.credits, "Credit note", "Credit notes", [
   { ...fk("buyer_id", "people", "Billed to", true), rules: { copy: { via: "document_id", from: "buyer_id", mode: "always", follow: true } } },
-]);
+], { keep: KEPT_FOR_TAX });
 
 const quoteParts = quoteShape.parts as unknown as Record<"document" | "lines", { columns: Column[]; states?: Record<string, unknown> }>;
 const quotePartOf = (part: "document" | "lines", label: string, plural: string, more: Partial<Table> = {}): Table => ({

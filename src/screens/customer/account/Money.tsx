@@ -12,10 +12,12 @@
 import { useState } from "react";
 
 import { Tabs } from "../../../components/Tabs.tsx";
+import { BillingFields } from "../../../components/BillingFields.tsx";
 import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../../components/ui.tsx";
 import type { MyInvoice, MyMembership, PurchaseView, WithdrawalView } from "../../../data/port.ts";
 import { dayOf, money, timeOf, yearsOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { billingRow, type Billing } from "../../../lib/billing.ts";
 import type { MoneyTab } from "./Account.tsx";
 
 type T = ReturnType<typeof useI18n>["t"];
@@ -60,6 +62,9 @@ export interface MoneyProps {
   /** null: invoices wait on the Invoices add-on. */
   invoices: readonly MyInvoice[] | null;
   onOpenInvoice: (invoice: MyInvoice) => void;
+  /** Who the person's invoices are made out to; null: read yet, or the school makes none. */
+  billing: Billing | null;
+  onBilling: (billing: Billing) => void;
   /** Whether withdrawing can be sent here (LA26). */
   canWithdraw: boolean;
   sending: boolean;
@@ -418,6 +423,38 @@ function Invoices({ zone, currency, invoices, onOpenInvoice }: Pick<MoneyProps, 
   );
 }
 
+/** Whom the next invoices are made out to: the person writes it here, and an invoice already sent keeps what it says. */
+function InvoiceDetails({ billing, sending, onSave }: { billing: Billing; sending: boolean; onSave: (billing: Billing) => void }) {
+  const { t } = useI18n();
+  const [form, setForm] = useState(billing);
+  const changed = JSON.stringify(billingRow(form)) !== JSON.stringify(billingRow(billing));
+  return (
+    <section className="card pad col" style={{ gap: 12 }} aria-labelledby="mo-bill">
+      <h2 className="h3" id="mo-bill">
+        {t("bill.title")}
+      </h2>
+      <p className="sub">{t("bill.intro")}</p>
+      <form
+        className="col"
+        style={{ gap: 12 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (changed) onSave(form);
+        }}
+      >
+        <BillingFields value={form} onChange={setForm} own />
+        {changed ? (
+          <div className="row">
+            <Btn small kind="primary" type="submit" disabled={sending}>
+              {t("acct.save")}
+            </Btn>
+          </div>
+        ) : null}
+      </form>
+    </section>
+  );
+}
+
 export const moneyTabs = (t: T): { key: MoneyTab; label: string }[] => [
   { key: "purchases", label: t("money.tabPurchases") },
   { key: "membership", label: t("money.tabMembership") },
@@ -454,8 +491,9 @@ export default function Money(props: MoneyProps) {
         ) : tab === "membership" ? (
           <div className="money-one col" style={{ gap: 16 }}>{member}</div>
         ) : tab === "invoices" ? (
-          <div className="money-one">
+          <div className="money-one col" style={{ gap: 16 }}>
             <Invoices zone={props.zone} currency={props.currency} invoices={props.invoices} onOpenInvoice={props.onOpenInvoice} />
+            {props.billing !== null ? <InvoiceDetails billing={props.billing} sending={props.sending} onSave={props.onBilling} /> : null}
           </div>
         ) : (
           <div className="money-one">{withdraw}</div>

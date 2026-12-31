@@ -21,5 +21,19 @@
   "startup.noKey": "Cette page n'est pas encore reliée à un établissement.",
   "startup.closed": "L'établissement a fermé ces pages pour le moment.",
   "startup.noServer": "Impossible de joindre le serveur de l'établissement.",
-  "startup.noConfig": "Aucune configuration trouvée pour cette page."
+  "startup.noConfig": "Aucune configuration trouvée pour cette page.",
+  "bill.title": "Destinataire des factures",
+  "bill.intro": "La prochaine facture portera ce nom et cette adresse. Une facture déjà reçue reste telle quelle.",
+  "bill.business": "J'achète en tant qu'entreprise",
+  "bill.businessTheirs": "Achète en tant qu'entreprise",
+  "bill.company": "Entreprise",
+  "bill.companyHint": "La facture porte le nom de l'entreprise.",
+  "bill.street": "Rue et numéro",
+  "bill.postcode": "Code postal",
+  "bill.city": "Ville",
+  "bill.country": "Pays",
+  "bill.noCountry": "Choisir un pays",
+  "bill.taxId": "Numéro de TVA",
+  "bill.reference": "Votre référence (facultatif)",
+  "bill.referenceHint": "Certains services en demandent une sur chaque facture, par exemple un numéro d'engagement."
 }

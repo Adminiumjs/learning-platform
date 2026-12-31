@@ -21,5 +21,19 @@
   "startup.noKey": "This page isn't connected to a school yet.",
   "startup.closed": "The school has closed these pages for now.",
   "startup.noServer": "Can't reach the school's server.",
-  "startup.noConfig": "No set-up was found for this page."
+  "startup.noConfig": "No set-up was found for this page.",
+  "bill.title": "Who invoices are made out to",
+  "bill.intro": "The next invoice carries this name and address. An invoice you already have stays as it is.",
+  "bill.business": "I buy as a business",
+  "bill.businessTheirs": "Buys as a business",
+  "bill.company": "Company",
+  "bill.companyHint": "The invoice names the company.",
+  "bill.street": "Street and number",
+  "bill.postcode": "Postcode",
+  "bill.city": "Town",
+  "bill.country": "Country",
+  "bill.noCountry": "Choose a country",
+  "bill.taxId": "VAT ID",
+  "bill.reference": "Your reference (optional)",
+  "bill.referenceHint": "Some offices ask for one on every invoice, for example a routing number."
 }

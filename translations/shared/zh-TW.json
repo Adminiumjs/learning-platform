@@ -21,5 +21,19 @@
   "startup.noKey": "此頁面尚未連結到學校。",
   "startup.closed": "學校目前已關閉這些頁面。",
   "startup.noServer": "無法連線到學校的伺服器。",
-  "startup.noConfig": "找不到此頁面的設定。"
+  "startup.noConfig": "找不到此頁面的設定。",
+  "bill.title": "發票開給誰",
+  "bill.intro": "下一張發票會使用這個名稱和地址。您已收到的發票維持不變。",
+  "bill.business": "我以企業身分購買",
+  "bill.businessTheirs": "以企業身分購買",
+  "bill.company": "公司",
+  "bill.companyHint": "發票上會寫公司名稱。",
+  "bill.street": "街道與門牌號碼",
+  "bill.postcode": "郵遞區號",
+  "bill.city": "城市",
+  "bill.country": "國家或地區",
+  "bill.noCountry": "選擇國家或地區",
+  "bill.taxId": "增值稅號",
+  "bill.reference": "您的參考編號（選填）",
+  "bill.referenceHint": "有些機關要求每張發票都註明，例如路由編號。"
 }

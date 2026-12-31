@@ -21,5 +21,19 @@
   "startup.noKey": "此页面尚未连接到学校。",
   "startup.closed": "学校暂时关闭了这些页面。",
   "startup.noServer": "无法连接到学校的服务器。",
-  "startup.noConfig": "没有找到此页面的设置。"
+  "startup.noConfig": "没有找到此页面的设置。",
+  "bill.title": "发票开给谁",
+  "bill.intro": "下一张发票会使用这个名称和地址。您已收到的发票保持不变。",
+  "bill.business": "我以企业身份购买",
+  "bill.businessTheirs": "以企业身份购买",
+  "bill.company": "公司",
+  "bill.companyHint": "发票上会写公司名称。",
+  "bill.street": "街道和门牌号",
+  "bill.postcode": "邮政编码",
+  "bill.city": "城市",
+  "bill.country": "国家或地区",
+  "bill.noCountry": "选择国家或地区",
+  "bill.taxId": "增值税号",
+  "bill.reference": "您的参考编号（选填）",
+  "bill.referenceHint": "有些机构要求每张发票都写明，例如路由编号。"
 }

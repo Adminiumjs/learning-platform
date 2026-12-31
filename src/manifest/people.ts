@@ -23,6 +23,8 @@ export const PEOPLE = [
     copies: [
       { table: "seat_holders", column: "email", holds: "email", via: "person_id" },
       { table: "outbox", column: "to_address", holds: "email", via: "person_id" },
+      // The invoice keeps the name it went out with, for the tax years (`keep`).
+      { table: "fee_invoices", column: "billed_to", holds: "name", via: "buyer_id" },
       ...withdrawalPeopleCopies("withdrawal_notices"),
     ],
   },

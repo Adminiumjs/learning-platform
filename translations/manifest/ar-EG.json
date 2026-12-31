@@ -811,5 +811,14 @@
   "Year moves": "الانتقال بين الأعوام",
   "Yearly": "سنويًا",
   "Years": "الأعوام",
-  "Years, classes and an office": "أعوام وصفوف ومكتب مدرسة"
+  "Years, classes and an office": "أعوام وصفوف ومكتب مدرسة",
+  "Buys as a business": "يشتري بصفته شركة",
+  "Street and number": "الشارع والرقم",
+  "Postcode": "الرمز البريدي",
+  "Town": "المدينة",
+  "Country of the address": "بلد العنوان",
+  "VAT ID": "الرقم الضريبي",
+  "Reference the buyer asks for": "المرجع الذي يطلبه المشتري",
+  "Name on an invoice": "الاسم على الفاتورة",
+  "Name on the invoice": "الاسم على هذه الفاتورة"
 }

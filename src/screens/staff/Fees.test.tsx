@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
-import { loadFees, moved, sendAgain } from "../../staff/fees.ts";
+import { loadFees, moved, saveBilling, sendAgain, sendInvoice } from "../../staff/fees.ts";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
@@ -49,14 +49,16 @@ function liveFees(canRead = true) {
     fee_invoices: [
       { id: 1, number: "INV-0001", status: "sent", buyer_id: 8, student_id: 7, total: 360, paid: 0, balance: 360, due_on: "2026-10-20" },
       { id: 2, number: "INV-0002", status: "sent", buyer_id: 7, student_id: 7, total: 120, paid: 120, balance: 0, due_on: "2026-10-01" },
-      { id: 3, number: null, status: "draft", buyer_id: 7, student_id: 7, total: 50, paid: 0, balance: 50 },
+      { id: 3, number: null, title: "Term 2 fee", status: "draft", buyer_id: 7, student_id: 7, total: 50, paid: 0, balance: 50 },
     ],
     fee_invoice_lines: [
       { id: 1, document_id: 1, position: 1, description: "Teen B1 · Term 1 fee" },
       { id: 2, document_id: 2, position: 1, description: "Workbook" },
+      { id: 3, document_id: 3, position: 1, description: "Term 2" },
     ],
     fee_invoice_payments: [{ id: 5, document_id: 2, amount: 120, method: "cash", paid_on: "2026-09-30", recorded_by: "Beatriz", voided: false }],
     fee_credit_notes: [{ id: 9, number: "CN-0001", document_id: 2, amount: 20, issued_on: "2026-10-02", reason: "A session cancelled" }],
+    seats: [{ id: 4, buyer_id: 7, invoice_id: 3, company: "Harbour GmbH", vat_number: "DE000000000", company_country: "DE" }],
     outbox: [
       { id: 21, kind: "invoice-sent", status: "failed", invoice_id: 1, person_id: 8, to_address: "old@example.com", error: "The mail service refused it" },
       { id: 22, kind: "invoice-sent", status: "sent", invoice_id: 1, person_id: 8, to_address: "ana@example.com" },
@@ -119,6 +121,30 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
       ["outbox/21", { status: "queued", to_address: "ana@example.com" }],
       ["outbox/23", { status: "queued" }],
     ]);
+  });
+});
+
+describe("O5 sends a draft with whom it is made out to", () => {
+  it("lists a draft with the company typed at the seat purchase, where the person's record names none", async () => {
+    const [draft, ...none] = (await loadFees(liveFees().port))!.drafts;
+    expect(none).toEqual([]);
+    expect(draft).toMatchObject({ key: "3", to: "Duarte Sousa", what: "Term 2 fee", amount: 50, lines: 1, billing: { business: true, company: "Harbour GmbH", taxId: "DE000000000", country: "DE" } });
+  });
+  it("keeps the details on the person and on the invoice, and sends them in the save that locks it", async () => {
+    const { port, made } = liveFees();
+    const draft = (await loadFees(port))!.drafts[0]!;
+    const billing = { ...draft.billing, street: " Kai 1 ", postcode: "20457", city: "Hamburg" };
+    await saveBilling(port, draft, billing);
+    await sendInvoice(port, draft, billing);
+    expect(made[0]).toEqual(["people/7", { bill_business: true, bill_company: "Harbour GmbH", bill_street: "Kai 1", bill_postcode: "20457", bill_city: "Hamburg", bill_country: "DE", bill_tax_id: "DE000000000", bill_reference: null }]);
+    expect(made[1]).toEqual(["fee_invoices/3", { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000" }]);
+    expect(made[2]).toEqual(["fee_invoices/3", { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", status: "sent" }]);
+  });
+  it("names the person, and nothing of a business, where they buy privately", async () => {
+    const { port, made } = liveFees();
+    const draft = (await loadFees(port))!.drafts[0]!;
+    await sendInvoice(port, draft, { ...draft.billing, business: false });
+    expect(made).toEqual([["fee_invoices/3", { billed_to: "Duarte Sousa", buyer_tax_id: null, status: "sent" }]]);
   });
 });
 

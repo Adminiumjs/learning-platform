@@ -9,14 +9,15 @@
 import { useEffect, useId, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { BillingFields } from "../../components/BillingFields.tsx";
 import { Check } from "../../components/ui.tsx";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
-import type { SampleExtra, StaffPort } from "../../staff/port.ts";
+import type { HeldReason, SampleExtra, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
-import { filePayment, loadFees, moved, pauseFees, sendAgain, type FailedMail, type FeesBlock } from "../../staff/fees.ts";
+import { filePayment, loadFees, moved, pauseFees, saveBilling, sendAgain, sendInvoice, type Draft, type FailedMail, type FeesBlock } from "../../staff/fees.ts";
 
 type Invoice = SampleExtra["invoices"][number];
 export type Way = "bank" | "cash" | "other";
@@ -56,6 +57,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   const [, setTick] = useState(0);
   const [recording, setRecording] = useState<string | null>(startRecord);
   const [more, setMore] = useState(false);
+  const [sending, setSending] = useState<Draft | null>(null);
   // The sample's block at once; the Fees tables on live (null while the Fees part is off), read again after a write.
   const [live, setLive] = useState<FeesBlock | null | undefined>(port.source === "sample" ? null : undefined);
   const [reads, setReads] = useState(0);
@@ -191,18 +193,119 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   );
 
   const inv = recording === null ? undefined : extra.invoices.find((i) => i.no === recording);
+  const drafts = port.source === "sample" ? [] : (live?.drafts ?? []);
   const failed = port.source === "sample" ? [] : (live?.failed ?? []);
   return (
     <Page title={title} picker={picker}>
       {failed.length > 0 ? <FailedMails port={port} mails={failed} onDone={() => setReads((n) => n + 1)} /> : null}
+      {drafts.length > 0 ? (
+        <Card title={t("o5.drafts", { n: drafts.length })}>
+          <Table
+            label={t("o5.draftsLabel")}
+            cols={[t("o5.for"), t("o5.billedTo"), t("o6.amount"), ""]}
+            rowKey={(i) => drafts[i]!.key}
+            rows={drafts.map((d) => [
+              d.what === "" ? "—" : d.what,
+              d.billing.company === "" ? d.to : `${d.billing.company} · ${d.to}`,
+              money(d.amount),
+              me.can("fee_invoices", "update") ? (
+                <Btn small onClick={() => setSending(d)}>
+                  {t("o5.checkAndSend")}
+                </Btn>
+              ) : (
+                ""
+              ),
+            ])}
+          />
+        </Card>
+      ) : null}
       <div className="s-cols r15">
         <div className="col" style={{ gap: 16 }}>
           {lists.length === 0 ? <Note>{t("o5.none")}</Note> : lists}
         </div>
         {side}
       </div>
+      {sending !== null ? <SendDialog port={port} draft={sending} onClose={() => setSending(null)} onDone={() => setReads((n) => n + 1)} /> : null}
       {inv !== undefined ? <RecordDialog port={port} inv={inv} onClose={() => setRecording(null)} onDone={() => (port.source === "sample" ? setTick((n) => n + 1) : setReads((n) => n + 1))} /> : null}
     </Page>
+  );
+}
+
+/** A reason in the page's language, else its near one, else English. */
+const reasonText = (reason: HeldReason, locale: string): string =>
+  reason.text[locale] ?? Object.entries(reason.text).find(([tag]) => tag.split("-")[0] === locale.split("-")[0])?.[1] ?? reason.text["en-US"] ?? reason.code;
+
+/**
+ * A draft on its way out: whom it is made out to, then what it still lacks, asked of Adminium before it goes, because a
+ * sent invoice is locked. Nothing lacking, it goes in the same press.
+ */
+function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: Draft; onClose: () => void; onDone: () => void }) {
+  const { t, locale } = useI18n();
+  const [billing, setBilling] = useState(draft.billing);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [lacks, setLacks] = useState<HeldReason[]>([]);
+  // Adminium refuses these two as well; said here first, in plain words.
+  const empty = draft.lines === 0 || draft.amount <= 0 ? t("o5.sendEmpty") : draft.personId === null ? t("o5.sendNobody") : null;
+  const send = async () => {
+    setBusy(true);
+    setProblem(null);
+    setLacks([]);
+    try {
+      await saveBilling(port, draft, billing);
+      const found = await port.invoiceLacks(draft.key);
+      if (found.length > 0) {
+        setLacks(found);
+        return;
+      }
+      await sendInvoice(port, draft, billing);
+      say(t("o5.sentOut"));
+      onDone();
+      onClose();
+    } catch (e: unknown) {
+      setProblem(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog
+      title={t("o5.sendTitle")}
+      onClose={onClose}
+      foot={
+        <>
+          <Btn kind="quiet" onClick={onClose}>
+            {t("o3.cancel")}
+          </Btn>
+          <Btn kind="primary" disabled={busy || empty !== null} onClick={() => void send()}>
+            {t("o5.sendNow")}
+          </Btn>
+        </>
+      }
+    >
+      <p className="sub">
+        {draft.to}
+        {draft.what === "" ? "" : ` · ${draft.what}`} · <b className="m">{fmtMoney(draft.amount, port.currency())}</b>
+      </p>
+      {empty !== null ? <Note tone="t-warn">{empty}</Note> : null}
+      <BillingFields value={billing} onChange={setBilling} own={false} />
+      <p className="tiny">{t("o5.sendHint")}</p>
+      {lacks.length > 0 ? (
+        <Note tone="t-warn" icon="circle-alert">
+          <p>{t("o5.sendLacks")}</p>
+          <ul>
+            {lacks.map((r) => (
+              <li key={r.code}>{reasonText(r, locale)}</li>
+            ))}
+          </ul>
+        </Note>
+      ) : null}
+      {problem !== null ? (
+        <Note tone="t-danger" icon="circle-alert">
+          {problem}
+        </Note>
+      ) : null}
+    </Dialog>
   );
 }
 

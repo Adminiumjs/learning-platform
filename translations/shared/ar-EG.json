@@ -21,5 +21,19 @@
   "startup.noKey": "هذه الصفحة غير مرتبطة بمدرسة بعد.",
   "startup.closed": "أغلقت المدرسة هذه الصفحات مؤقتًا.",
   "startup.noServer": "تعذّر الوصول إلى خادم المدرسة.",
-  "startup.noConfig": "لم يُعثر على إعداد لهذه الصفحة."
+  "startup.noConfig": "لم يُعثر على إعداد لهذه الصفحة.",
+  "bill.title": "لمن تصدر الفواتير",
+  "bill.intro": "ستحمل الفاتورة القادمة هذا الاسم وهذا العنوان. أما الفاتورة التي لديك فتبقى كما هي.",
+  "bill.business": "أشتري بصفتي شركة",
+  "bill.businessTheirs": "يشتري بصفته شركة",
+  "bill.company": "الشركة",
+  "bill.companyHint": "تحمل الفاتورة اسم الشركة.",
+  "bill.street": "الشارع والرقم",
+  "bill.postcode": "الرمز البريدي",
+  "bill.city": "المدينة",
+  "bill.country": "البلد",
+  "bill.noCountry": "اختر البلد",
+  "bill.taxId": "الرقم الضريبي",
+  "bill.reference": "مرجعك (اختياري)",
+  "bill.referenceHint": "تطلبه بعض الجهات في كل فاتورة، مثل رقم توجيه."
 }

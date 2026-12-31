@@ -23,6 +23,7 @@ import { StillPays } from "./stillPaying.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { WaitingDoor, WithdrawRefused, SignInError } from "./port.ts";
+import { billingOf, billingRow } from "../lib/billing.ts";
 import { strippedName } from "../lib/peer.ts";
 import { videoLink } from "../lib/lesson.ts";
 import { lastWeek, nextWeekOf, weekOf as weekCounts } from "../lib/week.ts";
@@ -561,6 +562,15 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const names = new Set([str(people.find((x) => x["id"] === signedIn())?.["name"]), ...myWards().map((p) => str(p["name"]))]);
       const all = D.INVOICES as readonly { no: string; what: string; amount: number; state: string; student?: string; due?: string; paid?: string | null }[];
       return all.filter((i) => names.has(i.student ?? null)).map((i) => ({ no: i.no, what: i.what, amount: i.amount / 100, state: i.state === "paid" ? "paid" : "due", due: i.due ?? null, paid: i.paid ?? null }));
+    },
+    billing: async () => {
+      const row = byEmail(session ?? "");
+      return row === undefined ? null : billingOf(row);
+    },
+    saveBilling: async (billing) => {
+      const row = byEmail(session ?? "");
+      if (row === undefined) throw new SignInError("other");
+      Object.assign(row, billingRow(billing));
     },
     // The sample school draws no papers: its invoices have no key to open one by.
     invoicePaper: () => Promise.reject(new WaitingDoor(["the printed invoice"])),
