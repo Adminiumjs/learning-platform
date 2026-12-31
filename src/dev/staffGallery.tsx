@@ -22,6 +22,7 @@ import { loadAffiliates } from "../screens/staff/Affiliates.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
 import Earnings from "../screens/staff/Earnings.tsx";
 import Fees from "../screens/staff/Fees.tsx";
+import { liveFees } from "../testing/liveFees.ts";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";
@@ -354,6 +355,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   // T18: O6 with the Affiliates card (Ella), loaded up front.
   "o6-affiliates": () => owned("earnings", <Earnings port={sampleStaff("beatriz")} affiliates={affiliates} />, "beatriz"),
   o5: () => owned("fees", <Fees port={sampleStaff("beatriz")} />, "beatriz"),
+  "o5-live": () => owned("fees", <Fees port={liveFees().port} />, "beatriz"),
   "o5-record": () => owned("fees", <Fees port={sampleStaff("beatriz")} record="TSR-2026-0143" />, "beatriz"),
   o8: () => owned("reports", <Reports port={sampleStaff("head")} />, "head"),
   "o8-office": () => owned("reports", <Reports port={sampleStaff("rui")} />, "rui"),

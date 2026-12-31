@@ -526,6 +526,38 @@ const BOARDS: Record<string, () => ReactNode> = {
     </div>
   ),
   s20m: () => moneyBoard(),
+  "s20m-invoices": () =>
+    frame(
+      "creator",
+      "Rita Costa",
+      "account",
+    <Money
+      billing={{ business: true, company: "Costa Lda", street: "Rua Um 1", postcode: "1000-001", city: "Lisboa", country: "PT", taxId: "PT000000000", reference: "" }}
+      onBilling={() => undefined}
+      onOpenInvoice={() => undefined}
+      zone={school.zone}
+      currency={school.currency}
+      school={school.name}
+      keepYears={school.keepYears}
+      name="Rita Costa"
+      tab="invoices"
+      purchases={[]}
+      withdrawals={[]}
+      member={null}
+      invoices={[
+        { id: "1", no: "INV-0007", what: "Teen B1 · Term 1 fee", amount: 360, state: "due", due: "2026-10-20", paid: null, pauses: true },
+        { id: "2", no: "INV-0003", what: "Workbook", amount: 24, state: "paid", due: "2026-10-01", paid: null, credits: [{ no: "CN-0001", amount: 4, date: "2026-10-02", why: null }] },
+      ]}
+      canWithdraw
+      sending={false}
+      onTab={nop}
+      onCancel={nop}
+      onUndo={nop}
+      onChange={nop}
+      onCard={nop}
+      onWithdraw={nop}
+    />,
+    ),
   "s20s-money": () => (
     <div className="lp" data-skin={skin} data-theme={theme} dir={dir} lang={lang.split("-")[0]} style={{ padding: 24 }}>
       <div className="enrol-states">

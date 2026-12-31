@@ -389,35 +389,37 @@ function Invoices({ zone, currency, invoices, onOpenInvoice }: Pick<MoneyProps, 
       ) : invoices.length === 0 ? (
         <p className="sub">{t("money.noInvoices")}</p>
       ) : (
-        <table className="tbl" aria-labelledby="mo-invoices">
-          <thead>
-            <tr>
-              <th scope="col">{t("money.invoice")}</th>
-              <th scope="col">{t("money.what")}</th>
-              <th scope="col">{t("money.amount")}</th>
-              <th scope="col">
-                <span className="vh">{t("money.state")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {invoices.map((i) => (
-              <tr key={i.no}>
-                <th scope="row">
-                  <Mono>{i.no}</Mono>
+        <div className="tbl-box" style={{ border: "none" }} tabIndex={0} role="region" aria-labelledby="mo-invoices">
+          <table className="tbl" aria-labelledby="mo-invoices">
+            <thead>
+              <tr>
+                <th scope="col">{t("money.invoice")}</th>
+                <th scope="col">{t("money.what")}</th>
+                <th scope="col">{t("money.amount")}</th>
+                <th scope="col">
+                  <span className="vh">{t("money.state")}</span>
                 </th>
-                <td>
-                  {i.what}
-                  <InvoiceNotes invoice={i} zone={zone} currency={currency} onOpen={onOpenInvoice} />
-                </td>
-                <td>
-                  <Mono>{money(locale, currency, i.amount)}</Mono>
-                </td>
-                <td>{i.state === "paid" ? <Chip tone="t-pos">{i.paid !== null ? t("money.paidOn", { day: day(i.paid) }) : t("money.paidChip")}</Chip> : <Chip tone="t-warn">{i.due !== null ? t("money.dueOn", { day: day(i.due) }) : t("money.dueChip")}</Chip>}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {invoices.map((i) => (
+                <tr key={i.no}>
+                  <th scope="row">
+                    <Mono>{i.no}</Mono>
+                  </th>
+                  <td>
+                    {i.what}
+                    <InvoiceNotes invoice={i} zone={zone} currency={currency} onOpen={onOpenInvoice} />
+                  </td>
+                  <td>
+                    <Mono>{money(locale, currency, i.amount)}</Mono>
+                  </td>
+                  <td>{i.state === "paid" ? <Chip tone="t-pos">{i.paid !== null ? t("money.paidOn", { day: day(i.paid) }) : t("money.paidChip")}</Chip> : <Chip tone="t-warn">{i.due !== null ? t("money.dueOn", { day: day(i.due) }) : t("money.dueChip")}</Chip>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

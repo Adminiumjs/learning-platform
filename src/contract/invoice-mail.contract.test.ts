@@ -88,9 +88,8 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         await expect(finance.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
         expect((await loadFees(finance))!.failed.filter((m) => m.invoice === before.no)).toEqual([]);
         // A message that is no invoice's stays the owner's.
-        const others = (await owner.rows("outbox")).filter((m) => !/^(invoice-|payment-receipt)/.test(String(m["kind"])));
-        expect(others.length).toBeGreaterThan(0);
-        await expect(finance.update("outbox", others[0]!["id"], { status: "skipped" })).rejects.toMatchObject({ status: 403 });
+        const other = await owner.create("outbox", { kind: "enrolled", status: "held", to_address: now });
+        await expect(finance.update("outbox", other["id"], { status: "skipped" })).rejects.toMatchObject({ status: 403 });
         // A reminder that waits is finance's to skip.
         const waiting = (await finance.rows("outbox", { column: "status", is: "held" })).find((m) => m["kind"] === "invoice-rung-1" && String(m["invoice_id"]) === String(before.id))!;
         await finance.update("outbox", waiting["id"], { status: "skipped" });
@@ -113,6 +112,10 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         expect(await mine.billing()).toEqual(typed);
         expect(await person()).toMatchObject({ bill_company: "Costa Lda", billed_name: "Costa Lda", bill_country: "PT" });
         expect((await owner.rows("people")).filter((p) => p["bill_company"] !== null)).toHaveLength(1);
+        // The other two things a person writes on their own row go the same way.
+        await mine.saveDetails("Rita Costa", "de-DE");
+        await mine.confirmAge();
+        expect(await person()).toMatchObject({ language: "de-DE", age_confirmed: expect.toSatisfy((x) => x === true || x === 1) });
         // A teacher reads none of it, finance changes nothing else of the person.
         const teacher = await at.port("teacher");
         for (const p of await teacher.rows("people")) for (const c of Object.keys(p)) expect(c).not.toMatch(/^bill/);
