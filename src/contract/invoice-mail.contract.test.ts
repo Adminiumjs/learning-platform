@@ -45,6 +45,14 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
       }, 240_000);
 
       it("updated, the next invoice goes out with its mail, and the one before opens for the one it bills", async () => {
+        const fees = async () => {
+          const owner = await at.port("owner");
+          const all: Record<string, unknown>[][] = [];
+          for (const table of ["fee_invoices", "fee_invoice_lines", "fee_invoice_payments", "fee_credit_notes"] as const) all.push(await owner.rows(table));
+          return all;
+        };
+        const was = await fees();
+        expect(was[0]!.length).toBeGreaterThan(1);
         const next = appBundle();
         expect([200, 201]).toContain((await at.owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(next.integrity)}`, next.buffer)).status);
         const plan = ok(await at.owner.post<{ plan: { installable: boolean; problems: unknown[] } }>("/api/v1/apps/plan", { key: next.key, version: next.version, connectionId: at.connectionId })).plan;
@@ -52,6 +60,18 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const updated = await at.owner.post<{ from: string; to: string }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { publicWider: true, publicAccess: true });
         expect([updated.status, updated.body.from, updated.body.to], JSON.stringify(updated.body).slice(0, 2_000)).toEqual([200, FROM, next.version]);
         await at.owner.signIn(ADMIN.email, ADMIN.password);
+        // What was billed, paid and credited before says after the update what it said.
+        const now = await fees();
+        was.forEach((rows, table) => {
+          expect(now[table]!.length).toBe(rows.length);
+          for (const row of rows) {
+            const same = now[table]!.find((r) => String(r["id"]) === String(row["id"]))!;
+            for (const [column, value] of Object.entries(row)) {
+              if (column === "updated_at") continue;
+              expect(typeof value === "number" || column === "rate" ? Number(same[column]) : same[column], `${String(table)} ${String(row["id"])} ${column}`).toEqual(column === "rate" ? Number(value) : value);
+            }
+          }
+        });
         const school = await openSchool(at);
         const billed = await signIn(at, school, await reachable(at, "Aylin Demir"));
         const other = await signIn(at, school, await reachable(at, "Rita Costa"));
