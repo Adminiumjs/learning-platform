@@ -23,6 +23,7 @@ import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { setting } from "./columns.ts";
 import { BILLING_WRITTEN } from "./tables/people.ts";
 import { CLASS_ACCESS, GATED_ACCESS, HELD_COURSES, heldBy } from "./gates.ts";
+import { LANGUAGES } from "../i18n/locale.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, level: "verified" }) as const;
@@ -190,7 +191,8 @@ export const PUBLIC_ACCESS = [
     select: ["id", "name", "language", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
     // S20, and whom their invoices are made out to (S20m).
     writable: ["name", "language", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
-    writableValues: { age_confirmed: [true], certificate_name: ["initials", "full"] },
+    // The languages the pages speak (`i18n/locale.ts`).
+    writableValues: { language: [...LANGUAGES], age_confirmed: [true], certificate_name: ["initials", "full"] },
     claimedBy: { table: "people", column: "id" },
     level: "verified",
   },

@@ -287,7 +287,7 @@ export interface LearnerPort {
 
   // ── account (slice 7: S20, S20m, S21, S23) ──
   /** S20 Details: the learner's name and language. Served (`people` PATCH). */
-  saveDetails(name: string, language: string): Promise<void>;
+  saveDetails(name: string, language: string | null): Promise<void>;
   /** S20 Who follows my learning (LA10). */
   guardianLinks(): Promise<GuardianLinkView[]>;
   /** Accept or decline a guardian's request (S20; LA10). */

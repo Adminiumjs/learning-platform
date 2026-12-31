@@ -363,7 +363,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       const { data } = await client.list<Record<string, unknown>>("people", { limit: 1 });
       const id = data[0]?.["id"];
       if (id === undefined) throw new SignInError("other");
-      await client.update("people#details", String(id), { name: name.trim(), language });
+      await client.update("people#details", String(id), { name: name.trim(), ...(language === null ? {} : { language }) });
     },
     stillPaying: () => readStillPaying(client),
     forgetMe: async () => {

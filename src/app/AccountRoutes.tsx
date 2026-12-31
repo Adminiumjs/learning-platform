@@ -20,6 +20,7 @@ import Team from "../screens/customer/account/Team.tsx";
 import { app, go, refresh, refreshMine } from "../state/app.ts";
 import { useAsync } from "../state/useAsync.ts";
 import { partOffered } from "./screens.ts";
+import { setLanguage } from "../i18n/locale.ts";
 
 type A<T> = { status: string; value?: T };
 const ready = <T,>(a: A<T>): T | null => (a.status === "ready" ? (a.value ?? null) : null);
@@ -84,6 +85,7 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
           port
             .saveDetails(name, language)
             .then(async () => {
+              if (language !== null) setLanguage(language, true);
               await refresh();
               app.set({ toast: "acct.saved" });
             }, failed)

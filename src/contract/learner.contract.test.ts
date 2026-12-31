@@ -417,17 +417,17 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 240_000);
 
         it("saves their name and language on the account page", async () => {
-          await nora.port.saveDetails(" Nora Vance-Lind ", "pt");
-          expect(await nora.port.me()).toMatchObject({ name: "Nora Vance-Lind", language: "pt" });
-          expect(await rowOf((await nora.port.me())!.id)).toMatchObject({ name: "Nora Vance-Lind", language: "pt" });
+          await nora.port.saveDetails(" Nora Vance-Lind ", "de-DE");
+          expect(await nora.port.me()).toMatchObject({ name: "Nora Vance-Lind", language: "de-DE" });
+          expect(await rowOf((await nora.port.me())!.id)).toMatchObject({ name: "Nora Vance-Lind", language: "de-DE" });
         }, 60_000);
 
         it("reaches no other person's record, and no other column of their own", async () => {
           const id = (await nora.port.me())!.id;
           const [mine, theirs] = [await rowOf(id), await rowOf(emil["id"])];
           expect((await nora.client.list<Row>("people", { limit: 50 })).data.map((p) => str(p["id"]))).toEqual([id]);
-          for (const values of [{ name: "Not Emil" }, { language: "pt" }, { age_confirmed: true }]) expect(await refusal(nora.client.update("people#details", str(emil["id"]), values)), Object.keys(values)[0]).toBe(404);
-          for (const values of [{ minor: true }, { email: "else@tessera-learners.dev" }, { birth_date: "1990-01-01" }, { age_confirmed: false }, { state: "active" }]) expect(await refusal(nora.client.update("people#details", id, values)), Object.keys(values)[0]).not.toBe("allowed");
+          for (const values of [{ name: "Not Emil" }, { language: "de-DE" }, { age_confirmed: true }]) expect(await refusal(nora.client.update("people#details", str(emil["id"]), values)), Object.keys(values)[0]).toBe(404);
+          for (const values of [{ minor: true }, { email: "else@tessera-learners.dev" }, { birth_date: "1990-01-01" }, { age_confirmed: false }, { state: "active" }, { name: "" }, { name: "  " }, { name: null }, { language: "tlh" }, { language: "" }]) expect(await refusal(nora.client.update("people#details", id, values)), Object.keys(values)[0]).not.toBe("allowed");
           expect([await rowOf(id), await rowOf(emil["id"])]).toEqual([mine, theirs]);
         }, 60_000);
 

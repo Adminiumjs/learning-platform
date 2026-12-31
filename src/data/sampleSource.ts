@@ -457,7 +457,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const row = byEmail(session ?? "");
       if (row === undefined) throw new SignInError("other");
       row["name"] = name.trim();
-      row["language"] = language;
+      if (language !== null) row["language"] = language;
     },
     guardianLinks: async (): Promise<GuardianLinkView[]> => {
       const who = signedIn();

@@ -116,7 +116,7 @@ export const PEOPLE_TABLE: Table = table(
     createdAt,
     clientKey,
     // Both empty only once the person asked to be erased (S20): the row stays for the money it points at.
-    text("name", 120, "Name", { semantic: "name", ...opt }),
+    text("name", 120, "Name", { semantic: "name", ...opt, rules: { validation: { minLength: 1 } } }),
     text("email", 254, "E-mail", { semantic: "email", unique: true, ...opt, rules: { validation: { format: "email" } } }),
     text("language", 16, "Language", opt),
     // "I am at least N" (D15): yes/no, never a birth date by default.

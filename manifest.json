@@ -1459,7 +1459,12 @@
               "zh-TW": "名稱"
             },
             "semantic": "name",
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "minLength": 1
+              }
+            }
           },
           {
             "ref": "email",
@@ -32352,6 +32357,16 @@
         "bill_reference"
       ],
       "writableValues": {
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
+        ],
         "age_confirmed": [
           true
         ],

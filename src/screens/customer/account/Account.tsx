@@ -15,14 +15,9 @@ import type { DeviceView, GuardianLinkView, Me } from "../../../data/port.ts";
 import type { StillPaying } from "../../../data/stillPaying.ts";
 import { dateOf, dayOf, timeOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { LANGUAGES, matchLanguage, NATIVE, type Language } from "../../../i18n/locale.ts";
 
 export type MoneyTab = "purchases" | "membership" | "invoices" | "withdraw";
-
-/** The languages a learner can pick (the comps' English and Português). */
-export const LANGUAGES: readonly { tag: string; name: string }[] = [
-  { tag: "en", name: "English" },
-  { tag: "pt", name: "Português" },
-];
 
 const initials = (name: string) =>
   name
@@ -42,7 +37,8 @@ export interface AccountProps {
   devices: readonly DeviceView[] | null;
   canDownload: boolean;
   saving: boolean;
-  onSave: (name: string, language: string) => void;
+  /** `language`: null where it stays as it is. */
+  onSave: (name: string, language: Language | null) => void;
   onAnswer: (linkId: string, accept: boolean) => void;
   onEnd: (link: GuardianLinkView) => void;
   onMoney: (tab: MoneyTab) => void;
@@ -124,8 +120,9 @@ export default function Account(props: AccountProps) {
   const { zone, me, applications, links, devices, canDownload, saving, onSave, onMoney, onSignOutEverywhere, onDownload, onErase } = props;
   const { t, locale } = useI18n();
   const [name, setName] = useState(me.name ?? "");
-  const [lang, setLang] = useState(me.language ?? "en");
-  const changed = name.trim() !== (me.name ?? "") || lang !== (me.language ?? "en");
+  // The office may have typed any language there. One the pages don't speak stays until another is picked.
+  const [lang, setLang] = useState<Language | null>(null);
+  const changed = name.trim() !== (me.name ?? "") || (lang !== null && lang !== me.language);
   const day = (iso: string) => dayOf(locale, zonedDay(iso, zone));
   const details = (
     <section className="card pad col" style={{ gap: 12 }} aria-labelledby="ac-details">
@@ -137,17 +134,17 @@ export default function Account(props: AccountProps) {
         style={{ gap: 12 }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (changed && name.trim() !== "") onSave(name, lang);
+          if (changed && name.trim() !== "") onSave(name, lang === me.language ? null : lang);
         }}
       >
         <Field id="ac-n" label={t("acct.name")}>
           <input id="ac-n" className="in" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required maxLength={120} />
         </Field>
         <Field id="ac-l" label={t("acct.language")}>
-          <select id="ac-l" className="in" value={lang} onChange={(e) => setLang(e.target.value)}>
+          <select id="ac-l" className="in" value={lang ?? matchLanguage(me.language) ?? locale} onChange={(e) => setLang(e.target.value as Language)}>
             {LANGUAGES.map((l) => (
-              <option key={l.tag} value={l.tag} lang={l.tag}>
-                {l.name}
+              <option key={l} value={l} lang={l}>
+                {NATIVE[l]}
               </option>
             ))}
           </select>

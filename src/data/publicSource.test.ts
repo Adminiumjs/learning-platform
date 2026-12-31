@@ -46,8 +46,9 @@ describe("the public source", () => {
     const refs = { learning_platform_people_claimed: { actions: ["read"], expose: ["id", "name", "minor"] }, learning_platform_people_verified: { actions: ["update"], expose: ["id", "name"] } };
     const port = publicSource(fakeClient({ config: (async () => ({ refs })) as unknown as PublicClient["config"], update: (async (...args: unknown[]) => calls.push(args)) as unknown as PublicClient["update"] }));
     await port.confirmAge();
-    await port.saveDetails(" Aylin Demir ", "pt");
-    expect(calls).toEqual([["learning_platform_people_verified", "7", { age_confirmed: true }], ["learning_platform_people_verified", "7", { name: "Aylin Demir", language: "pt" }]]);
+    await port.saveDetails(" Aylin Demir ", "de-DE");
+    await port.saveDetails("Aylin Demir", null);
+    expect(calls).toEqual([["learning_platform_people_verified", "7", { age_confirmed: true }], ["learning_platform_people_verified", "7", { name: "Aylin Demir", language: "de-DE" }], ["learning_platform_people_verified", "7", { name: "Aylin Demir" }]]);
   });
   it("keep me signed in (LA13): asked before the code is checked, sent with it", async () => {
     const sent: unknown[] = [];
