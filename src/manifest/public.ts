@@ -188,11 +188,22 @@ export const PUBLIC_ACCESS = [
   {
     table: "people",
     methods: ["PATCH"],
-    select: ["id", "name", "language", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
-    // S20, and whom their invoices are made out to (S20m).
-    writable: ["name", "language", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
+    select: ["id", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
+    // The age answer (S6), S20, and whom their invoices are made out to (S20m).
+    writable: ["certificate_name", "age_confirmed", ...BILLING_WRITTEN],
+    writableValues: { age_confirmed: [true], certificate_name: ["initials", "full"] },
+    claimedBy: { table: "people", column: "id" },
+    level: "verified",
+  },
+  {
+    // Their name and language (S20), an entry of its own: a name is never written empty, and no other write has to send one.
+    table: "people",
+    methods: ["PATCH"],
+    select: ["id", "name", "language"],
+    writable: ["name", "language"],
+    requires: ["name"],
     // The languages the pages speak (`i18n/locale.ts`).
-    writableValues: { language: [...LANGUAGES], age_confirmed: [true], certificate_name: ["initials", "full"] },
+    writableValues: { language: [...LANGUAGES] },
     claimedBy: { table: "people", column: "id" },
     level: "verified",
   },

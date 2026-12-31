@@ -41,14 +41,14 @@ describe("the public source", () => {
     expect(await port.verifyCode("a@example.com", "111111")).toEqual({ ok: false, triesLeft: 3 });
   });
   // The entry a person signs in by is read only; their own details go through the second one on the same table.
-  it("writes the age answer, the name and the language to the entry that may be written", async () => {
+  it("writes the age answer, and the name with the language, each to its entry that may be written", async () => {
     const calls: unknown[] = [];
-    const refs = { learning_platform_people_claimed: { actions: ["read"], expose: ["id", "name", "minor"] }, learning_platform_people_verified: { actions: ["update"], expose: ["id", "name"] } };
+    const refs = { learning_platform_people_claimed: { actions: ["read"], expose: ["id", "name", "minor"] }, learning_platform_people_verified: { actions: ["update"], expose: ["id", "age_confirmed"] }, learning_platform_people_verified_2: { actions: ["update"], expose: ["id", "name"] } };
     const port = publicSource(fakeClient({ config: (async () => ({ refs })) as unknown as PublicClient["config"], update: (async (...args: unknown[]) => calls.push(args)) as unknown as PublicClient["update"] }));
     await port.confirmAge();
     await port.saveDetails(" Aylin Demir ", "de-DE");
     await port.saveDetails("Aylin Demir", null);
-    expect(calls).toEqual([["learning_platform_people_verified", "7", { age_confirmed: true }], ["learning_platform_people_verified", "7", { name: "Aylin Demir", language: "de-DE" }], ["learning_platform_people_verified", "7", { name: "Aylin Demir" }]]);
+    expect(calls).toEqual([["learning_platform_people_verified", "7", { age_confirmed: true }], ["learning_platform_people_verified_2", "7", { name: "Aylin Demir", language: "de-DE" }], ["learning_platform_people_verified_2", "7", { name: "Aylin Demir" }]]);
   });
   it("keep me signed in (LA13): asked before the code is checked, sent with it", async () => {
     const sent: unknown[] = [];

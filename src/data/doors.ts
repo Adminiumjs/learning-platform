@@ -45,9 +45,10 @@ export const VARIANTS: Record<string, Variant> = {
   // The learner's own work, and the work they were given to review (D7).
   submissions: { has: ["state"] },
   "submissions#peer": { lacks: ["state"] },
-  // The identity entry signs in; the second is the person's own details to write.
+  // The identity entry signs in; the others are the person's own to write: the age answer and their billing, and their name.
   people: { has: ["minor"] },
-  "people#details": { lacks: ["minor"] },
+  "people#details": { has: ["age_confirmed"], lacks: ["minor"] },
+  "people#name": { has: ["name"], lacks: ["minor"] },
   // A held course's talk, and the learner's own posts with the hidden ones (LA35).
   posts: { lacks: ["hidden"] },
   "posts#mine": { has: ["hidden"] },
