@@ -22,7 +22,7 @@ import { loadAffiliates } from "../screens/staff/Affiliates.tsx";
 import ReportCards from "../screens/staff/ReportCards.tsx";
 import Earnings from "../screens/staff/Earnings.tsx";
 import Fees from "../screens/staff/Fees.tsx";
-import { liveFees } from "../testing/liveFees.ts";
+import { liveFees } from "./liveFees.ts";
 import Reports from "../screens/staff/Reports.tsx";
 import Timetable from "../screens/staff/Timetable.tsx";
 import Settings from "../screens/staff/Settings.tsx";

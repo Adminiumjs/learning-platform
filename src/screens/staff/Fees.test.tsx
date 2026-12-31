@@ -10,7 +10,7 @@ import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { loadFees, moved, saveBilling, sendAgain, sendInvoice } from "../../staff/fees.ts";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import { liveFees } from "../../testing/liveFees.ts";
+import { liveFees } from "../../dev/liveFees.ts";
 import Fees, { feeGroups, recordPayment, totals } from "./Fees.tsx";
 
 const t = translator("en-US");
