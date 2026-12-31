@@ -18,9 +18,15 @@
  *
  * Runs where `contract.test.ts` runs; four ports from `LEARNER_PORT_BASE` (5021).
  */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DoorError, refFor } from "../data/doors.ts";
+import { afterSignIn } from "../screens/customer/signInFlow.ts";
+import { enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { loadRecordings, uploadRecording } from "../screens/staff/Recordings.tsx";
 import { translator } from "../i18n/index.tsx";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
@@ -379,6 +385,63 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect([bytes[0], bytes[1]]).toEqual([0x50, 0x4b]);
           expect(data.filename).toMatch(/\.zip$/);
         }, 180_000);
+      });
+
+      describe("somebody the office enrols signs in for the first time", () => {
+        const NAMES = ["Nora Vance", "Emil Brandt"];
+        let nora: Learner;
+        let emil: Row;
+        const rowOf = async (id: unknown) => (await (await at.port("owner")).rows("people")).find((p) => str(p["id"]) === str(id))!;
+
+        beforeAll(async () => {
+          // Enrolled as the office does it in Admissions: a new person, invited, who has said nothing about their age.
+          const office = await at.port("office");
+          const made: Row[] = [];
+          for (const name of NAMES) {
+            const data = await loadAdmissions(office);
+            const cls = data.classes.find((c) => str(c["course_id"]) === str(course("B1 Evenings — Term 1")["id"]))!;
+            made.push((await enrol(office, data, { personId: null, name, email: `${name.toLowerCase().replace(" ", ".")}@tessera-learners.dev`, classId: str(cls["id"]), paid: "none", amount: "" }, t)).person);
+          }
+          emil = made[1]!;
+          nora = await signIn(at, school, str(made[0]!["email"]));
+        }, 300_000);
+
+        it("is asked their age once: the answer is kept, and the next sign-in goes straight on", async () => {
+          const before = await nora.port.me();
+          expect(before).toMatchObject({ name: "Nora Vance", ageConfirmed: false, minor: false });
+          expect(afterSignIn(before)).toBe("age");
+          await nora.port.confirmAge();
+          expect(afterSignIn(await nora.port.me())).toBe("done");
+          expect(await rowOf(before!.id)).toMatchObject({ age_confirmed: true, minor: false });
+          expect(afterSignIn(await (await signIn(at, school, nora.email)).port.me())).toBe("done");
+        }, 240_000);
+
+        it("saves their name and language on the account page", async () => {
+          await nora.port.saveDetails(" Nora Vance-Lind ", "pt");
+          expect(await nora.port.me()).toMatchObject({ name: "Nora Vance-Lind", language: "pt" });
+          expect(await rowOf((await nora.port.me())!.id)).toMatchObject({ name: "Nora Vance-Lind", language: "pt" });
+        }, 60_000);
+
+        it("reaches no other person's record, and no other column of their own", async () => {
+          const id = (await nora.port.me())!.id;
+          const [mine, theirs] = [await rowOf(id), await rowOf(emil["id"])];
+          expect((await nora.client.list<Row>("people", { limit: 50 })).data.map((p) => str(p["id"]))).toEqual([id]);
+          for (const values of [{ name: "Not Emil" }, { language: "pt" }, { age_confirmed: true }]) expect(await refusal(nora.client.update("people#details", str(emil["id"]), values)), Object.keys(values)[0]).toBe(404);
+          for (const values of [{ minor: true }, { email: "else@tessera-learners.dev" }, { birth_date: "1990-01-01" }, { age_confirmed: false }, { state: "active" }]) expect(await refusal(nora.client.update("people#details", id, values)), Object.keys(values)[0]).not.toBe("allowed");
+          expect([await rowOf(id), await rowOf(emil["id"])]).toEqual([mine, theirs]);
+        }, 60_000);
+
+        it("every write the school's pages make has an entry that allows it", async () => {
+          const { refs } = await nora.client.config();
+          const folder = fileURLToPath(new URL("../data/", import.meta.url));
+          const code = readdirSync(folder).filter((f) => f.startsWith("public") && !f.includes(".test.")).map((f) => readFileSync(join(folder, f), "utf8")).join("\n");
+          const writes = [
+            ...[...code.matchAll(/client\.(create|update)(?:<\w+>)?\("([^"]+)"/g)].map((m) => [m[2]!, m[1]!] as const),
+            ...[...code.matchAll(/\.ref\("([^"]+)", "(create|update)"\)/g)].map((m) => [m[1]!, m[2]!] as const),
+          ];
+          expect(writes.length).toBeGreaterThan(25);
+          expect(writes.filter(([name, action]) => refFor(refs, name, action as "create" | "update") === null)).toEqual([]);
+        }, 60_000);
       });
 
       describe("a class's recording (LA33 upload, LA3 playback)", () => {

@@ -84,6 +84,23 @@ served at `/apps/learning-platform/customer/`.
 demo data only. This version is a new app: it installs under its own `learning_platform_` names
 and leaves anything else in the database as it was.
 
+## Updating to 0.2.7
+
+**Adults who sign in for the first time get in again.** Up to 0.2.6 the page asks "Are you at least 16?"
+(or your school's own minimum age), and the answer was refused with "Something went wrong. Try again."
+Everybody without a tick at **Said they are at least the minimum age** was stopped there: every adult your
+office had enrolled or invited, unless you had set the tick yourself. Students marked as minors are not
+asked and were not stopped. In the same way, a changed name or language on the account page answered "Not
+sent. Try again." and was not kept.
+
+No wrong answer was stored and nothing was lost. After the update:
+
+- **Tell the people who could not get in** to sign in again with the same e-mail address and answer the
+  question once. You don't need to enrol or invite them again.
+- To see who may have been stopped, open **People** in Adminium and look for adults without that tick.
+- If you set the tick yourself for somebody, it stays as you set it.
+- Somebody who tried to change their name or language does it once more on the account page.
+
 ## Updating to 0.2.6
 
 **Invoice e-mails sent before this version may never have gone out.** Up to 0.2.5 the e-mail that sends
