@@ -7,7 +7,7 @@ import type { PublicClient } from "@adminiumjs/public-client";
 
 import { paperOf, whenMade, type Paper } from "../lib/paper.ts";
 import { refFor, type RawDoors } from "./doors.ts";
-import { WaitingDoor, type MyInvoice } from "./port.ts";
+import { WaitingDoor, type FeePaper, type MyInvoice } from "./port.ts";
 import { listAll } from "./publicSource.ts";
 
 type Row = Record<string, unknown>;
@@ -40,18 +40,19 @@ export async function myInvoices(client: Pick<PublicClient, "list">): Promise<My
         student: str(i["student_id"]),
         credits: credits
           .filter((c) => String(c["document_id"]) === String(i["id"]))
-          .map((c) => ({ no: str(c["number"]) ?? "", amount: num(c["amount"]), date: day(c["issued_on"]), why: str(c["reason"]) })),
+          .map((c) => ({ id: String(c["id"]), no: str(c["number"]) ?? "", amount: num(c["amount"]), date: day(c["issued_on"]), why: str(c["reason"]) })),
         pauses: num(i["pause_counts"]) === 1,
       };
     });
 }
 
-/** The printed invoice: Adminium draws it (or finds the one drawn), the page fetches it with the person's session. */
-export async function invoicePaper(client: PublicClient, raw: RawDoors | null, invoice: MyInvoice, locale: string): Promise<Paper> {
-  const { id } = invoice;
+/** The printed invoice or credit note: Adminium draws it (or finds the one drawn), the page fetches it with the person's session. */
+export async function invoicePaper(client: PublicClient, raw: RawDoors | null, paper: FeePaper, locale: string): Promise<Paper> {
+  const { id } = paper;
+  const [kind, table] = paper.credit === true ? (["credit-note", "fee_credit_notes"] as const) : (["invoice", "fee_invoices"] as const);
   if (raw === null || id === undefined) throw new WaitingDoor(["the printed invoice"]);
-  const ref = refFor((await client.config()).refs, "fee_invoices", "read") ?? "fee_invoices";
-  const drawn = await whenMade(() => client.documents.render({ kind: "invoice", ref, id, locale }));
+  const ref = refFor((await client.config()).refs, table, "read") ?? table;
+  const drawn = await whenMade(() => client.documents.render({ kind, ref, id, locale }));
   const file = await raw.file(client.documents.contentUrl(drawn.id));
-  return paperOf(file.blob, file.disposition, invoice.no);
+  return paperOf(file.blob, file.disposition, paper.no);
 }

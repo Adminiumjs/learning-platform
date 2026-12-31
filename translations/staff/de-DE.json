@@ -669,6 +669,7 @@
   "o5.recorded": "Zahlung für {no} erfasst",
   "o5.outside": "Außerhalb von Adminium bezahlt: Dies erfasst die Zahlung, es wird nichts berechnet.",
   "o5.openNo": "Rechnung {no} öffnen",
+  "o5.openCreditNo": "Gutschrift {no} öffnen",
   "o5.notOpened": "Die Rechnung konnte nicht geöffnet werden. Versuchen Sie es noch einmal.",
   "o5.mailsFailed": "Nicht gesendete Rechnungs-E-Mails: {n}",
   "o5.mailHint": "Sehen Sie zuerst nach dem Grund. Schlägt eine E-Mail wieder fehl, steht sie wieder hier.",

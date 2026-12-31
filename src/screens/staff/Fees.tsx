@@ -108,7 +108,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
           cols={[t("o5.invoice"), t("o7.student"), t("o6.amount"), t("o5.state"), ""]}
           rowKey={(i) => shown[i]!.no}
           rows={shown.map((i) => [
-            <InvoiceNo port={port} invoice={i} locale={locale} />,
+            <PaperNo port={port} paper={i} locale={locale} />,
             i.student ?? i.to,
             money(i.amount),
             i.state === "paid" ? <Chip tone="t-pos">{t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.dueOn", { day: i.due === null ? "—" : fmtDay(i.due, zone) })}</Chip>,
@@ -162,7 +162,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   const side = (
     <div className="col" style={{ gap: 16 }}>
       {cn !== undefined ? (
-        <Card title={t("o5.creditNote")} right={<span className="m">{cn.no}</span>}>
+        <Card title={t("o5.creditNote")} right={<PaperNo port={port} paper={cn} credit locale={locale} />}>
           <p>
             {t("o5.for")} <span className="m">{cn.invoice}</span> · {cnInvoice?.student ?? cnInvoice?.to ?? ""} · <b className="m">{fmtMoney(cn.amount, port.currency())}</b>
           </p>
@@ -323,21 +323,21 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
   );
 }
 
-/** The invoice's number: on live it opens the printed invoice in a tab of its own. */
-function InvoiceNo({ port, invoice, locale }: { port: StaffPort; invoice: Invoice; locale: string }) {
+/** The number of an invoice or a credit note: on live it opens the printed paper in a tab of its own. */
+function PaperNo({ port, paper, credit = false, locale }: { port: StaffPort; paper: { key?: string; no: string }; credit?: boolean; locale: string }) {
   const { t } = useI18n();
-  const key = (invoice as Invoice & { key?: string }).key;
-  if (key === undefined) return <span className="m">{invoice.no}</span>;
+  const { key, no } = paper;
+  if (key === undefined) return <span className="m">{no}</span>;
   return (
     <button
       type="button"
       className="link m"
-      aria-label={t("o5.openNo", { no: invoice.no })}
+      aria-label={t(credit ? "o5.openCreditNo" : "o5.openNo", { no })}
       onClick={() => {
         // The tab opens on the press, so no pop-up blocker stops it; the address follows once Adminium has drawn it.
         const tab = window.open("about:blank", "_blank");
         if (tab !== null) tab.opener = null;
-        port.invoicePaper(key, locale).then(
+        port.invoicePaper(key, locale, credit).then(
           (url) => {
             if (url === null) tab?.close();
             else if (tab === null) location.assign(url);
@@ -350,7 +350,7 @@ function InvoiceNo({ port, invoice, locale }: { port: StaffPort; invoice: Invoic
         );
       }}
     >
-      {invoice.no}
+      {no}
     </button>
   );
 }

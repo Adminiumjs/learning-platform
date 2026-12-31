@@ -334,7 +334,7 @@ export interface LearnerPort {
   billing(): Promise<Billing | null>;
   saveBilling(billing: Billing): Promise<void>;
   /** The printed invoice, as Adminium draws it for whom it bills (an invoice with an `id`). */
-  invoicePaper(invoice: MyInvoice, lang: string): Promise<Paper>;
+  invoicePaper(paper: FeePaper, lang: string): Promise<Paper>;
   /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */
   cancelMembership(id: string, lang: string): Promise<string | null>;
   undoCancel(id: string): Promise<string | null>;
@@ -676,6 +676,13 @@ export interface WithdrawalView {
   state: "received" | "refunded" | "refused";
 }
 
+/** A printed paper of the Fees part: an invoice, or a credit note on one. */
+export interface FeePaper {
+  id?: string;
+  no: string;
+  credit?: true;
+}
+
 export interface MyInvoice {
   /** Live: the invoice's key; an invoice without one has no printed paper to open. */
   id?: string;
@@ -688,7 +695,7 @@ export interface MyInvoice {
   /** Live: what is still to pay, the student it is for (a person key), and the credit notes on it. */
   balance?: number;
   student?: string | null;
-  credits?: { no: string; amount: number; date: string | null; why: string | null }[];
+  credits?: { id?: string; no: string; amount: number; date: string | null; why: string | null }[];
   /** D38: unpaid, and the school pauses the student's access once it is past its due day, until it is paid. */
   pauses?: boolean;
 }

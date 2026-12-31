@@ -44,7 +44,9 @@ describe("the printed invoice", () => {
     });
     expect(await invoicePaper(c, raw, invoice, "de-DE")).toEqual({ url: "blob:1", name: "INV-0007.pdf", drawn: true });
     expect(asked[0]).toMatchObject({ kind: "invoice", id: "7", locale: "de-DE" });
-    expect(sent).toEqual([["https://school.example/api/v1/public/documents/doc-1/content", { authorization: "Bearer key", "x-adminium-public-session": "held" }]]);
+    await invoicePaper(c, raw, { id: "9", no: "CN-0001", credit: true }, "de-DE");
+    expect(asked[1]).toMatchObject({ kind: "credit-note", id: "9" });
+    expect(sent.slice(0, 1)).toEqual([["https://school.example/api/v1/public/documents/doc-1/content", { authorization: "Bearer key", "x-adminium-public-session": "held" }]]);
   });
 
   it("passes a refusal on, with its code", async () => {

@@ -669,6 +669,7 @@
   "o5.recorded": "Payment recorded for {no}",
   "o5.outside": "Paid outside Adminium: this records it, nothing is charged.",
   "o5.openNo": "Open invoice {no}",
+  "o5.openCreditNo": "Open credit note {no}",
   "o5.notOpened": "The invoice couldn't be opened. Try again.",
   "o5.mailsFailed": "Invoice e-mails that didn't go out: {n}",
   "o5.mailHint": "Look at the reason first. An e-mail that fails again shows here again.",

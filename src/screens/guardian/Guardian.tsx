@@ -10,7 +10,7 @@ import { useState, type ReactNode } from "react";
 
 import { Tabs } from "../../components/Tabs.tsx";
 import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../components/ui.tsx";
-import type { ClassChange, GuardianInvite, MyInvoice, School, WardCard, WardView, WardWeek } from "../../data/port.ts";
+import type { ClassChange, GuardianInvite, FeePaper, School, WardCard, WardView, WardWeek } from "../../data/port.ts";
 import { dayOf, dayTimeOf, money, spanOf, timeOf, zonedDay } from "../../i18n/format.ts";
 import { InvoiceNotes } from "../customer/account/Money.tsx";
 import { useI18n } from "../../i18n/index.tsx";
@@ -74,7 +74,7 @@ export interface StudentsProps {
   onAbsence: () => void;
   onStudent: () => void;
   onWeek: () => void;
-  onOpenInvoice: (invoice: MyInvoice) => void;
+  onOpenInvoice: (paper: FeePaper) => void;
 }
 
 /** G1 My students (and G1b, the same page for the other student). */

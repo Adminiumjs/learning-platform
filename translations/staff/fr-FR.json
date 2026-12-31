@@ -669,6 +669,7 @@
   "o5.recorded": "Paiement enregistré pour {no}",
   "o5.outside": "Payé en dehors d'Adminium : ceci l'enregistre, rien n'est débité.",
   "o5.openNo": "Ouvrir la facture {no}",
+  "o5.openCreditNo": "Ouvrir l’avoir {no}",
   "o5.notOpened": "La facture n'a pas pu être ouverte. Réessayez.",
   "o5.mailsFailed": "E-mails de facture non partis : {n}",
   "o5.mailHint": "Regardez d'abord la raison. Un e-mail qui échoue encore réapparaît ici.",

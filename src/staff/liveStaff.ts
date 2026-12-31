@@ -76,9 +76,9 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     today,
     modules: () => ({ ...modules }),
     addOns: () => Object.keys(config.addOns ?? {}),
-    invoicePaper: async (id, locale) => {
-      const drawn = await whenMade(() => send<{ printUrl?: string }>(`/api/v1/apps/${APP_KEY}/documents/render`, "POST", { kind: "invoice", ref: "fee_invoices", pk: { id: Number(id) }, locale }));
-      if (typeof drawn.printUrl !== "string") throw new Error("Adminium answered no address for the invoice");
+    invoicePaper: async (id, locale, credit = false) => {
+      const drawn = await whenMade(() => send<{ printUrl?: string }>(`/api/v1/apps/${APP_KEY}/documents/render`, "POST", { kind: credit ? "credit-note" : "invoice", ref: credit ? "fee_credit_notes" : "fee_invoices", pk: { id: Number(id) }, locale }));
+      if (typeof drawn.printUrl !== "string") throw new Error("Adminium answered no address for the paper");
       return drawn.printUrl;
     },
     invoiceLacks: async (id) => {

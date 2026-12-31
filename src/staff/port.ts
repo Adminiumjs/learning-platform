@@ -45,7 +45,7 @@ export interface SampleExtra {
   answers: Record<string, [string, string][]>;
   invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null; recordedBy: string | null; place: string | null; vatNo: string | null }[];
   /** Credit notes on refunds (CR-INV-1): O5. Amounts in units. */
-  creditNotes: { no: string; invoice: string; amount: number; date: string; why: string }[];
+  creditNotes: { key?: string; no: string; invoice: string; amount: number; date: string; why: string }[];
   /** Pause a student's access while their fee is overdue (D38; LA1). Off by default. */
   pauseOverdue: boolean;
 }
@@ -113,8 +113,8 @@ export interface StaffPort {
   rows(ref: string, where?: { column: string; is: string }): Promise<Row[]>;
   /** What a draft invoice still lacks to go out, in the Invoices add-on's words; nothing where nothing does. */
   invoiceLacks(id: string): Promise<HeldReason[]>;
-  /** Where the printed invoice opens in a tab of its own, drawn by Adminium; null on the sample, which draws none. */
-  invoicePaper(id: string, locale: string): Promise<string | null>;
+  /** Where the printed invoice, or a credit note, opens in a tab of its own, drawn by Adminium; null on the sample, which draws none. */
+  invoicePaper(id: string, locale: string, credit?: boolean): Promise<string | null>;
   create(ref: string, values: Row): Promise<Row>;
   update(ref: string, id: unknown, patch: Row): Promise<Row>;
   /** Delete a row (a collection's course taken off a plan). */

@@ -96,7 +96,8 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
         term: str(i["term_id"]),
       };
     }),
-    creditNotes: credits.map((c) => ({
+    creditNotes: [...credits].sort((a, b) => num(b["id"]) - num(a["id"])).map((c) => ({
+      key: String(c["id"]),
       no: str(c["number"]) ?? `#${String(c["id"])}`,
       invoice: str(invoices.find((i) => String(i["id"]) === String(c["document_id"]))?.["number"]) ?? "",
       amount: num(c["amount"]),

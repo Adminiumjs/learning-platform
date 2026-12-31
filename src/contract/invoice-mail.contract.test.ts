@@ -64,6 +64,14 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const paper = await invoicePaper(billed.client, billed.raw, listed, "en-US");
         expect([paper.drawn, paper.name.endsWith(".pdf")], paper.name).toEqual([true, true]);
         await expect(invoicePaper(other.client, other.raw, listed, "en-US")).rejects.toThrow();
+        // A credit note on the invoice sent before the update prints too, for the same person alone.
+        const finance = await at.port("finance");
+        const payment = await finance.create("fee_invoice_payments", { document_id: before.id, amount: 75, method: "bank-transfer", paid_on: "2026-10-20" });
+        await finance.create("fee_credit_notes", { document_id: before.id, amount: 20, reason: "A session cancelled", payment_id: payment["id"] });
+        const note = { ...(await myInvoices(billed.client)).find((i) => i.no === before.no)!.credits![0]!, credit: true as const };
+        const paid = await invoicePaper(billed.client, billed.raw, note, "en-US");
+        expect([paid.drawn, paid.name.endsWith(".pdf")], paid.name).toEqual([true, true]);
+        await expect(invoicePaper(other.client, other.raw, note, "en-US")).rejects.toThrow();
       }, 300_000);
 
       it("finance sends the failed one again, to the address as it is now, and no other role or message is changed", async () => {
@@ -125,9 +133,10 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         await finance.create("fee_invoice_lines", { document_id: id, position: 1, description: "Printed line", qty: 1, rate: 75 });
         const draft = (await loadFees(finance))!.drafts.find((d) => d.key === String(id))!;
         expect(draft).toMatchObject({ to: "Rita Costa", amount: 75, lines: 1, billing: typed });
-        await saveBilling(finance, draft, draft.billing);
+        const about = { order: "PO-7", from: "2026-09-14", to: "2026-12-18" };
+        await saveBilling(finance, draft, draft.billing, about);
         expect(await finance.invoiceLacks(draft.key)).toEqual([]);
-        await sendDraft(finance, draft, draft.billing);
+        await sendDraft(finance, draft, draft.billing, about);
         const says = async () => {
           const url = (await finance.invoicePaper(String(id), "en-US"))!;
           return (await at.callers.finance.fetcher()(`${at.server.base}${url}`)).text();
@@ -135,9 +144,20 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         expect(await says()).toContain("Costa Lda");
         await mine.saveBilling({ ...typed, company: "Another Lda" });
         const later = await says();
-        expect(later).toContain("Costa Lda");
+        for (const said of ["Costa Lda", "Rua Um 1", "1000-001", "Lisboa", "PT000000000", "PO-7"]) expect(later, said).toContain(said);
         expect(later).not.toContain("Another Lda");
-        expect((await owner.rows("fee_invoices")).find((i) => i["id"] === id)).toMatchObject({ status: "sent", billed_to: "Costa Lda", buyer_tax_id: "PT000000000" });
+        const kept = { status: "sent", billed_to: "Costa Lda", buyer_tax_id: "PT000000000", buyer_street: "Rua Um 1", buyer_postcode: "1000-001", buyer_city: "Lisboa", buyer_country: "PT", buyer_private: false, buyer_reference: "R-7", order_number: "PO-7", service_from: "2026-09-14", service_to: "2026-12-18" };
+        const sent = async () => (await finance.rows("fee_invoices")).find((i) => String(i["id"]) === String(id));
+        expect(await sent()).toMatchObject(kept);
+        // Sent, it is locked: nobody writes another buyer on it.
+        await finance.update("fee_invoices", String(id), { buyer_city: "Porto" }).catch(() => undefined);
+        expect(await sent()).toMatchObject(kept);
+        // A credit note names the buyer its invoice names.
+        const payment = await finance.create("fee_invoice_payments", { document_id: id, amount: 75, method: "bank-transfer", paid_on: "2026-10-20" });
+        const { id: note } = await finance.create("fee_credit_notes", { document_id: id, amount: 25, reason: "A session cancelled", payment_id: payment["id"] });
+        const credit = await (await at.callers.finance.fetcher()(`${at.server.base}${(await finance.invoicePaper(String(note), "en-US", true))!}`)).text();
+        expect(credit).toContain("Costa Lda");
+        expect(credit).not.toContain("Another Lda");
       }, 300_000);
     });
   });

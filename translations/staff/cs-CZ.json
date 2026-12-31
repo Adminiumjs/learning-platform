@@ -669,6 +669,7 @@
   "o5.recorded": "Platba zaznamenána pro {no}",
   "o5.outside": "Zaplaceno mimo Adminium: tímto se platba zaznamená, nic se neúčtuje.",
   "o5.openNo": "Otevřít fakturu {no}",
+  "o5.openCreditNo": "Otevřít dobropis {no}",
   "o5.notOpened": "Fakturu se nepodařilo otevřít. Zkuste to znovu.",
   "o5.mailsFailed": "Neodeslané e-maily s fakturami: {n}",
   "o5.mailHint": "Nejprve se podívejte na důvod. E-mail, který znovu selže, se tu objeví znovu.",

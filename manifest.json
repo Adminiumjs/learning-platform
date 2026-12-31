@@ -33835,6 +33835,9 @@
         "amount",
         "reason"
       ],
+      "documents": [
+        "credit-note"
+      ],
       "claimedBy": {
         "table": "people",
         "column": "buyer_id"

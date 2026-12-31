@@ -669,6 +669,7 @@
   "o5.recorded": "已为 {no} 记录付款",
   "o5.outside": "在 Adminium 之外付款：此操作仅作记录，不会扣款。",
   "o5.openNo": "打开发票 {no}",
+  "o5.openCreditNo": "打开红字发票 {no}",
   "o5.notOpened": "无法打开发票，请重试。",
   "o5.mailsFailed": "未发出的发票邮件：{n}",
   "o5.mailHint": "请先查看原因。再次失败的邮件会重新显示在这里。",

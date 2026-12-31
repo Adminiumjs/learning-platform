@@ -46,7 +46,7 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
       ["INV-0002", "Duarte Sousa", "Duarte Sousa", "Workbook", 120, "paid", "2026-10-01"],
     ]);
     expect(fees.invoices[1]).toMatchObject({ paid: "2026-09-30", way: "cash", recordedBy: "Beatriz" });
-    expect(fees.creditNotes).toEqual([{ no: "CN-0001", invoice: "INV-0002", amount: 20, date: "2026-10-02", why: "A session cancelled" }]);
+    expect(fees.creditNotes).toEqual([{ key: "9", no: "CN-0001", invoice: "INV-0002", amount: 20, date: "2026-10-02", why: "A session cancelled" }]);
   });
   it("is nothing for a person who can't read the Fees tables (the part off, no Invoices)", async () => {
     expect(await loadFees(liveFees(false).port)).toBeNull();

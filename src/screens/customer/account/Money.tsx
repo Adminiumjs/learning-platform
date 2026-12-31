@@ -14,7 +14,7 @@ import { useState } from "react";
 import { Tabs } from "../../../components/Tabs.tsx";
 import { BillingFields } from "../../../components/BillingFields.tsx";
 import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../../components/ui.tsx";
-import type { MyInvoice, MyMembership, PurchaseView, WithdrawalView } from "../../../data/port.ts";
+import type { FeePaper, MyInvoice, MyMembership, PurchaseView, WithdrawalView } from "../../../data/port.ts";
 import { dayOf, money, timeOf, yearsOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { billingRow, type Billing } from "../../../lib/billing.ts";
@@ -61,7 +61,7 @@ export interface MoneyProps {
   others?: readonly MemberCard[];
   /** null: invoices wait on the Invoices add-on. */
   invoices: readonly MyInvoice[] | null;
-  onOpenInvoice: (invoice: MyInvoice) => void;
+  onOpenInvoice: (paper: FeePaper) => void;
   /** Who the person's invoices are made out to; null: read yet, or the school makes none. */
   billing: Billing | null;
   onBilling: (billing: Billing) => void;
@@ -345,7 +345,7 @@ function Membership({ id = "mo-member", zone, currency, member, sending, onCance
 }
 
 /** Under an invoice: its printed paper, D38's pause (paused now, or when it would be) and the credit notes on it. */
-export function InvoiceNotes({ invoice, zone, currency, onOpen }: { invoice: MyInvoice; zone: string; currency: string; onOpen: (invoice: MyInvoice) => void }) {
+export function InvoiceNotes({ invoice, zone, currency, onOpen }: { invoice: MyInvoice; zone: string; currency: string; onOpen: (paper: FeePaper) => void }) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
   const today = zonedDay(new Date().toISOString(), zone);
@@ -366,7 +366,13 @@ export function InvoiceNotes({ invoice, zone, currency, onOpen }: { invoice: MyI
       ) : null}
       {(invoice.credits ?? []).map((c) => (
         <p key={c.no} className="tiny">
-          {t("money.creditNote", { no: c.no, amount: money(locale, currency, c.amount) })}
+          {c.id === undefined ? (
+            t("money.creditNote", { no: c.no, amount: money(locale, currency, c.amount) })
+          ) : (
+            <button type="button" className="link" onClick={() => onOpen({ id: c.id!, no: c.no, credit: true })}>
+              {t("money.creditNote", { no: c.no, amount: money(locale, currency, c.amount) })}
+            </button>
+          )}
           {c.why !== null ? ` · ${c.why}` : ""}
         </p>
       ))}

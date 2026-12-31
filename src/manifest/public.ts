@@ -451,6 +451,7 @@ export const PUBLIC_ACCESS = [
     module: "fees",
     methods: ["GET"],
     select: ["id", "number", "document_id", "issued_on", "amount", "reason"],
+    documents: ["credit-note"],
     claimedBy: { table: "people", column: "buyer_id" },
     level: "verified",
   },

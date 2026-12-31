@@ -669,6 +669,7 @@
   "o5.recorded": "Betaling registreret for {no}",
   "o5.outside": "Betalt uden for Adminium: dette registrerer den, intet bliver opkrævet.",
   "o5.openNo": "Åbn faktura {no}",
+  "o5.openCreditNo": "Åbn kreditnota {no}",
   "o5.notOpened": "Fakturaen kunne ikke åbnes. Prøv igen.",
   "o5.mailsFailed": "Faktura-e-mails, der ikke blev sendt: {n}",
   "o5.mailHint": "Se først på årsagen. En e-mail, der fejler igen, vises her igen.",
