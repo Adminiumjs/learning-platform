@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { ROLES } from "./roles.ts";
+import { ONLY_A_START, ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 type Role = { key: string; permissions: string[]; limits?: Record<string, { rows?: Record<string, unknown> }> };
@@ -68,6 +68,10 @@ describe("what no role may do", () => {
     for (const key of ["teacher", "assistant", "instructor", "office"]) expect(role(key).permissions, key).not.toContain("table:@outbox:update");
   });
 
+  it("finance and the head read whom an invoice was made out to; the office sees it masked", () => {
+    expect((ROLES as unknown as Role[]).filter((r) => r.permissions.includes("table:@fee_invoices:read_pii")).map((r) => r.key)).toEqual(["finance", "head"]);
+  });
+
   it("only the owner changes the settings and the staff", () => {
     for (const r of ROLES as unknown as Role[]) {
       for (const t of ["settings", "staff"]) {
@@ -82,6 +86,7 @@ describe("what Adminium works out, nobody writes", () => {
   // lessons (T19b A6) stays Adminium's only if no role may write it.
   it("every role that updates a table with a copy names what it writes, and never a copy, formula, rollup or stamp", () => {
     const workedOut = (table: string, column: string) =>
+      ONLY_A_START[table]?.includes(column) !== true &&
       Object.keys((TABLES.find((t) => t.ref === table)?.columns.find((c) => c.ref === column)?.rules ?? {}) as Record<string, unknown>).some((r) => ["copy", "formula", "rollup", "stamp"].includes(r));
     const copied = TABLES.filter((t) => t.columns.some((c) => ((c.rules ?? {}) as Record<string, unknown>)["copy"] !== undefined)).map((t) => t.ref);
     for (const r of ROLES as unknown as { key: string; permissions: string[]; limits?: Record<string, { writable?: string[] }> }[]) {

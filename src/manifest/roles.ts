@@ -393,6 +393,8 @@ const WRITTEN_ROLES = [
       pii("staff"),
       // A purchase's payer (the pay page's address): finance records a payment or a refund on it by hand (D4).
       pii("purchases"),
+      // Whom an invoice was made out to: the name, address and VAT number it was sent with.
+      pii("fee_invoices"),
       // An affiliate's tax details (D58), for the payout.
       pii("affiliates"),
       // A refund given outside of a member's period is recorded on the period (Payments' record-refund, LA55): it
@@ -427,6 +429,7 @@ const WRITTEN_ROLES = [
       ...NOTICE_WORK,
       ...CONTACT_PII.map(pii),
       pii("staff"),
+      pii("fee_invoices"),
       "payments:@:refund",
       ...PAGE_REFS.map(view),
       FORMS_PAGE,
@@ -443,10 +446,15 @@ const WRITTEN_ROLES = [
  * the course's, T19b A6). A role that names its own `writable` is held to that list.
  */
 const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp"]);
+/**
+ * On an invoice some of them are only a start, which whoever writes invoices may set otherwise: the name it is made out
+ * to, its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
+ */
+export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on"], fee_invoice_lines: ["rate", "tax_rate"] };
 const WRITABLE = new Map(
   TABLES.map((t) => [
     t.ref,
-    t.columns.filter((c) => c.role !== "pk" && c.role !== "created_at" && !Object.keys((c.rules ?? {}) as Record<string, unknown>).some((r) => WORKED_OUT.has(r))).map((c) => c.ref),
+    t.columns.filter((c) => c.role !== "pk" && c.role !== "created_at" && (ONLY_A_START[t.ref]?.includes(c.ref) === true || !Object.keys((c.rules ?? {}) as Record<string, unknown>).some((r) => WORKED_OUT.has(r)))).map((c) => c.ref),
   ]),
 );
 const COPIED = new Set(TABLES.filter((t) => t.columns.some((c) => ((c.rules ?? {}) as Record<string, unknown>)["copy"] !== undefined)).map((t) => t.ref));
