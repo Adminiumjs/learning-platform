@@ -44,7 +44,7 @@ export function liveFees(canRead = true) {
     ...base,
     source: "live",
     me: () => ({ ...base.me(), can: (table: string, action: string) => (table.startsWith("fee_") ? canRead && (action === "read" || table === "fee_invoice_payments" || table === "fee_invoices") : base.me().can(table as never, action as never)) }),
-    rows: async (table: string, where?: { column: string; is: string }) => (tables[table] ?? []).filter((r) => where === undefined || r[where.column] === where.is),
+    rows: async (table: string, where?: { column: string; is: string }) => (tables[table] ?? []).filter((r) => where === undefined || String(r[where.column]) === where.is),
     update: async (table: string, rowId: unknown, patch: Record<string, unknown>) => {
       made.push([`${table}/${String(rowId)}`, patch]);
       return { id: rowId, ...patch };

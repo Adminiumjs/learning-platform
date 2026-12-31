@@ -247,19 +247,29 @@ export interface Told {
   minor: boolean;
 }
 /** What came of a press of Send: it went, or why it stayed a draft. */
-export type Sending = { sent: true } | { sent: false; lacks: HeldReason[]; hints: HeldReason[]; minor: boolean };
+export type Sending = { sent: true } | { sent: false; lacks: HeldReason[]; hints: HeldReason[]; minor: boolean; changed?: true };
+
+/** Whether the draft is still one, and still bills whom the window shows: its details are that person's and nobody else's. */
+async function stillTheirs(port: StaffPort, draft: Draft): Promise<boolean> {
+  const [now] = await port.rows("fee_invoices", { column: "id", is: draft.key });
+  return now !== undefined && now["status"] === "draft" && str(now["buyer_id"]) === draft.personId;
+}
 
 const same = (a: HeldReason, b: HeldReason) => a.code === b.code && JSON.stringify(a.text) === JSON.stringify(b.text);
 
 /**
  * One press of Send. A minor is billed only on a second press. Then the details are kept and Adminium is asked what the
- * invoice still lacks: something it needs stops it every time, something worth a look only until it was shown.
+ * invoice still lacks: something it needs stops it every time, something worth a look only until it was shown. One that
+ * somebody moved to another buyer since the window opened stays as it is: nothing of the former one is written on it.
  */
 export async function pressSend(port: StaffPort, draft: Draft, billing: Billing, about: About, told: Told): Promise<Sending> {
   if (draft.minor && !told.minor) return { sent: false, lacks: [], hints: [], minor: true };
+  const changed: Sending = { sent: false, lacks: [], hints: [], minor: false, changed: true };
+  if (!(await stillTheirs(port, draft))) return changed;
   await saveBilling(port, draft, billing, about);
   const { reasons, hints } = await port.invoiceCheck(draft.key);
   if (reasons.length > 0 || !hints.every((h) => told.hints.some((shown) => same(shown, h)))) return { sent: false, lacks: reasons, hints, minor: draft.minor };
+  if (!(await stillTheirs(port, draft))) return changed;
   await sendInvoice(port, draft, billing, about);
   return { sent: true };
 }

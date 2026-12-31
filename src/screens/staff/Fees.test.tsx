@@ -181,6 +181,28 @@ describe("O5's press of Send", () => {
     await alone(async () => void (ran += 1));
     expect(ran).toBe(1);
   });
+  it("writes and sends nothing where the draft was moved to another buyer, or sent, since the window opened", async () => {
+    const { port, made, tables, check } = liveFees();
+    const draft = await draftOf(port, "3");
+    const row = tables["fee_invoices"]!.find((r) => r["id"] === 3)!;
+    const changed = { sent: false, lacks: [], hints: [], minor: false, changed: true };
+    row["buyer_id"] = 8;
+    expect(await pressSend(port, draft, draft.billing, draft.about, nothing)).toEqual(changed);
+    expect(made).toEqual([]);
+    Object.assign(row, { buyer_id: 7, status: "sent" });
+    expect(await pressSend(port, draft, draft.billing, draft.about, nothing)).toEqual(changed);
+    expect(made).toEqual([]);
+    // Moved while Adminium is asked what the invoice lacks.
+    row["status"] = "draft";
+    const asked = port.invoiceCheck;
+    port.invoiceCheck = async (id) => {
+      row["buyer_id"] = 8;
+      return await asked(id);
+    };
+    expect(await pressSend(port, draft, draft.billing, draft.about, nothing)).toEqual(changed);
+    expect(made.some(([, values]) => values["status"] === "sent")).toBe(false);
+    expect(check.reasons).toEqual([]);
+  });
   it("bills somebody under age only on a second press, and offers their parent first", async () => {
     const { port, made } = liveFees();
     const { drafts, adults } = (await loadFees(port))!;

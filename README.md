@@ -97,7 +97,7 @@ this app.
   type it in **Fees**. It stays on that invoice and is not kept as the address of the person who ordered.
 - A draft whose buyer you change can't be sent with the address and VAT ID of the buyer before. Send it from **Fees**:
   it then takes the details of the buyer it has now. If you send it from its record instead, Adminium refuses until
-  you have written the details there anew.
+  you have written the details there anew. Write all of them: company, address, VAT ID and reference.
 - Sending an invoice keeps the details on it, with the buyer's order number and the days the teaching runs from
   and to. A later change of address does not change an invoice that was sent.
 - **Invoices you already sent stay as they are.** No address is added to them.

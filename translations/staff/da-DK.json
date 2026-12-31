@@ -705,6 +705,8 @@
   "o5.mailMinor": "Personen er mindreårig, så der sendes ingen e-mail om penge. Åbn fakturaen, og giv den til en forælder.",
   "o5.sendNobody": "Denne faktura har endnu ingen modtager. Vælg personen først.",
   "o5.sentOut": "Sendt. E-mailen med fakturaen følger af sig selv.",
+  "o5.sentByHand": "Sendt. Der går ingen e-mail til mindreårige: Giv selv fakturaen videre.",
+  "o5.changed": "Ikke sendt: Fakturaen er blevet ændret i mellemtiden. Se den igennem igen.",
   "e15.course": "Kursus",
   "e15.noCourses": "Ingen kurser med en karakterbog endnu.",
   "e15.noItems": "Ingen elementer endnu. Opgaver og quizzer tilføjer deres egne, når de bedømmes; brug Tilføj et element til karakterer på papir.",

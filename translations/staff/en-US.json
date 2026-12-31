@@ -705,6 +705,8 @@
   "o5.mailMinor": "This person is under age, so no e-mail about money goes to them. Open the invoice and hand it to a parent.",
   "o5.sendNobody": "This invoice bills nobody yet. Choose the person first.",
   "o5.sentOut": "Sent. The e-mail with the invoice follows by itself.",
+  "o5.sentByHand": "Sent. No e-mail goes to somebody under age: hand the invoice over yourself.",
+  "o5.changed": "Not sent: somebody changed this invoice in the meantime. Check it once more.",
   "e15.course": "Course",
   "e15.noCourses": "No courses with a gradebook yet.",
   "e15.noItems": "No items yet. Work and quizzes add theirs when they are marked; Add an item for marks on paper.",

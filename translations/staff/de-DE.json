@@ -705,6 +705,8 @@
   "o5.mailMinor": "Diese Person ist minderjährig, darum geht keine E-Mail über Geld an sie. Öffnen Sie die Rechnung und geben Sie sie den Eltern.",
   "o5.sendNobody": "Diese Rechnung hat noch keinen Empfänger. Wählen Sie zuerst die Person.",
   "o5.sentOut": "Gesendet. Die E-Mail mit der Rechnung folgt von selbst.",
+  "o5.sentByHand": "Gesendet. An Minderjährige geht keine E-Mail: Übergeben Sie die Rechnung selbst.",
+  "o5.changed": "Nicht gesendet: Diese Rechnung wurde inzwischen geändert. Prüfen Sie sie noch einmal.",
   "e15.course": "Kurs",
   "e15.noCourses": "Noch keine Kurse mit Notenbuch.",
   "e15.noItems": "Noch keine Einträge. Aufgaben und Quizze fügen ihre hinzu, wenn sie bewertet sind; mit „Eintrag hinzufügen“ erfassen Sie Noten auf Papier.",

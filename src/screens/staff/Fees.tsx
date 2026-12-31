@@ -286,13 +286,19 @@ export function SendDialog({ port, draft, adults, onClose, onDone }: { port: Sta
   const send = () =>
     press(async () => {
       const outcome = await pressSend(port, draft, billing, about, { hints, minor: minorSeen });
+      if (!outcome.sent && outcome.changed === true) {
+        // The page reads it again: the window opens anew for whom it bills now, or closes where it is no draft any more.
+        say(t("o5.changed"));
+        onDone();
+        return;
+      }
       if (!outcome.sent) {
         setMinorSeen(outcome.minor);
         setLacks(outcome.lacks);
         setHints(outcome.hints);
         return;
       }
-      say(t("o5.sentOut"));
+      say(t(draft.minor ? "o5.sentByHand" : "o5.sentOut"));
       onDone();
       onClose();
     });

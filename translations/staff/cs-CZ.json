@@ -705,6 +705,8 @@
   "o5.mailMinor": "Tato osoba je nezletilá, proto jí žádný e-mail o penězích nepřijde. Otevřete fakturu a předejte ji rodiči.",
   "o5.sendNobody": "Tato faktura zatím nemá příjemce. Nejprve vyberte osobu.",
   "o5.sentOut": "Odesláno. E-mail s fakturou odejde sám.",
+  "o5.sentByHand": "Odesláno. Nezletilým žádný e-mail nechodí: předejte fakturu sami.",
+  "o5.changed": "Neodesláno: tuto fakturu mezitím někdo změnil. Zkontrolujte ji ještě jednou.",
   "e15.course": "Kurz",
   "e15.noCourses": "Zatím žádné kurzy s klasifikací.",
   "e15.noItems": "Zatím žádné položky. Práce a kvízy přidají své, jakmile jsou ohodnoceny; pro známky na papíře použijte Přidat položku.",
