@@ -202,6 +202,10 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
         .filter((r) => (own === null || own(ref, r)) && (where === undefined || r[where.column] === where.is))
         .map((r) => ({ ...r }));
     },
+    any: async (ref, column, values) => {
+      refuse(ref, "read");
+      return rowsOf(ref).some((r) => values.includes(String(r[column])));
+    },
     create: async (ref, values) => {
       refuse(ref, "create");
       const rows = rowsOf(ref);

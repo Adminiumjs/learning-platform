@@ -73,6 +73,9 @@ describe("O9 board", () => {
     expect(out).toContain("FernUSG.");
     expect(out).toContain("Show the distance-learning notice");
   });
+  it("names the currency, and where it is changed", async () => {
+    expect((await draw()).replace(/<!-- -->/g, "")).toMatch(/Currency: EUR · <a href="#set-up">Change it in Set up your school<\/a>/);
+  });
   it("Save waits for a change", async () => {
     expect(await draw()).toMatch(/<button[^>]*disabled=""[^>]*><span>Save changes/);
   });

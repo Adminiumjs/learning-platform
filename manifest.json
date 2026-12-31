@@ -27995,9 +27995,6 @@
                   "column": "zone"
                 },
                 {
-                  "column": "currency"
-                },
-                {
                   "column": "minimum_age",
                   "control": "number"
                 },

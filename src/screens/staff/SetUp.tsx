@@ -99,6 +99,17 @@ export interface StepInput {
   made: string | null;
 }
 
+/** States in which the payment service may still take money: a sign-up whose pay page is open, and a payment made late, too. */
+const PAYING = ["pending", "trial", "active", "past_due", "lapsed", "paused", "ending"];
+/** A currency as Adminium reads what somebody typed: " gbp" is GBP. What is no code can always be replaced. */
+const codeOf = (v: unknown): string | null => /^[A-Z]{3}$/.exec(String(v ?? "").trim().toUpperCase())?.[0] ?? null;
+/**
+ * Whether the school's currency has to stay. A membership, and a course paid in parts, is paid in the currency it was sold
+ * in, and Adminium writes that down only while the settings name the same one.
+ */
+export const currencyStays = async (port: StaffPort, settings: Row | null): Promise<boolean> => codeOf(settings?.["currency"]) !== null && port.any("memberships", "status", PAYING);
+export class CurrencyStays extends Error {}
+
 /** Saves the step being left; throws the school's words when it can't be left yet. */
 export async function saveStep(port: StaffPort, step: number, input: StepInput, t: T): Promise<{ made?: string }> {
   const { parts, form, course, settings, made } = input;
@@ -116,6 +127,9 @@ export async function saveStep(port: StaffPort, step: number, input: StepInput, 
       minimum_age: Number(form.minimumAge),
       age_of_majority: Number(form.ageOfMajority),
     };
+    // Asked right before it is written, of the row as it is now: somebody may have signed up since the page was opened.
+    const [now] = await port.rows("settings");
+    if (now !== undefined && codeOf(form.currency) !== codeOf(now["currency"]) && (await currencyStays(port, now))) throw new CurrencyStays(t("setup.currencyStays", { currency: codeOf(now["currency"])! }));
     // The hour has no default of its own, and a school's first settings are refused without one.
     if (settings === null || settings["id"] === undefined) await port.create("settings", { release_time: "07:00", ...patch });
     else await port.update("settings", settings["id"], patch);
@@ -134,6 +148,7 @@ export async function saveStep(port: StaffPort, step: number, input: StepInput, 
 export interface SetUpData {
   settings: Row;
   courses: Row[];
+  stays?: boolean;
 }
 
 const formOf = (row: Row, school: string, port: StaffPort): SchoolForm => ({
@@ -160,11 +175,13 @@ export default function SetUp({ port, start = 1, preload }: ScreenProps & { star
   const [pay, setPay] = useState<"studio" | "none">("studio");
   const [made, setMade] = useState<string | null>(preload !== undefined && preload.courses.length > 0 ? str(preload.courses[0]!["title"]) : null);
 
+  const [stays, setStays] = useState(preload?.stays ?? false);
+
   const load = () => {
     setError(null);
-    Promise.all([port.rows("settings"), port.rows("courses")])
-      .then(([s, c]) => {
-        const row = s[0] ?? {};
+    Promise.all([port.rows("settings").then(async ([row = {}]) => ({ row, bound: await currencyStays(port, row) })), port.rows("courses")])
+      .then(([{ row, bound }, c]) => {
+        setStays(bound);
         setSettings(row);
         setCourses(c);
         setForm(formOf(row, school, port));
@@ -185,6 +202,8 @@ export default function SetUp({ port, start = 1, preload }: ScreenProps & { star
       if (out.made !== undefined) setMade(out.made);
       return true;
     } catch (e) {
+      // Somebody signed up meanwhile: the field shows the currency that stays.
+      if (e instanceof CurrencyStays) load();
       setError(e instanceof Error ? e.message : String(e));
       return false;
     } finally {
@@ -270,8 +289,8 @@ export default function SetUp({ port, start = 1, preload }: ScreenProps & { star
                   </datalist>
                 </>
               </Field>
-              <Field id={`${id}-cu`} label={t("setup.currency")}>
-                <select id={`${id}-cu`} className="in" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
+              <Field id={`${id}-cu`} label={t("setup.currency")} {...(stays ? { hint: t("setup.currencyStays", { currency: form.currency }) } : {})}>
+                <select id={`${id}-cu`} className="in" value={form.currency} disabled={stays} aria-describedby={stays ? `${id}-cu-h` : undefined} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
                   {[...new Set([form.currency, ...CURRENCIES])].map((c) => (
                     <option key={c}>{c}</option>
                   ))}

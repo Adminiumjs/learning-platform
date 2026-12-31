@@ -117,6 +117,8 @@ export interface StaffPort {
   addOns(): readonly string[];
   /** Every row of a table this person reads; `where` keeps the rows whose column holds a value. */
   rows(ref: string, where?: { column: string; is: string }): Promise<Row[]>;
+  /** Whether any row's column holds one of these values. */
+  any(ref: string, column: string, values: readonly string[]): Promise<boolean>;
   /** What a draft invoice still lacks to go out, and what is worth a look first, in the Invoices add-on's words. */
   invoiceCheck(id: string): Promise<InvoiceCheck>;
   /** Where the printed invoice, or a credit note, opens in a tab of its own, drawn by Adminium; null on the sample, which draws none. */

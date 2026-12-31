@@ -129,6 +129,13 @@ invoice it takes back.
 **A link to somebody's own page asks them to sign in there.** Until now a link from an e-mail said "This page isn't
 here" to anybody who was signed out.
 
+**The school's currency stays while it is paid in.** It is changed in **Set up your school** only, no longer on Adminium's
+own page **School settings**. While a membership or a course in parts runs, is being signed up for, or has lapsed and can
+come back, it can't be changed: each is paid in the currency it was sold in, and payments in another one than the school's
+were taken but not written down. The sample's memberships count too: remove the sample first. Did you change it earlier
+while memberships ran? Open Payments › Activity in Adminium: "The payment service took EUR; the record is in GBP" names such a payment.
+Set the currency back in the settings table of the app, and the payments that follow are written down again.
+
 **The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
 on the account page can no longer be saved empty.
 

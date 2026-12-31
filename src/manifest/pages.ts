@@ -115,7 +115,7 @@ const SPECS: PageSpec[] = [
   page("outbox", "E-mails", "reports", "mail", 1, "outbox", [sel("kind"), ref("person_id"), f("to_address"), sel("status"), when("due_at"), when("sent_at"), f("error")]),
   // ── settings ───────────────────────────────────────────────────────────────
   page("staff", "Staff", "setup", "id-card", 1, "staff", [title("name"), f("email", { control: "email" }), sel("kind"), toggle("active"), wide("bio")]),
-  page("settings", "School settings", "setup", "settings", 2, "settings", [title("school_name"), f("address"), f("country"), f("email"), f("zone"), f("currency"), num("minimum_age"), num("age_of_majority"), num("keep_years")]),
+  page("settings", "School settings", "setup", "settings", 2, "settings", [title("school_name"), f("address"), f("country"), f("email"), f("zone"), num("minimum_age"), num("age_of_majority"), num("keep_years")]),
 ];
 
 export function pages(): unknown[] {

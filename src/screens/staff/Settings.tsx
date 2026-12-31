@@ -174,6 +174,18 @@ export default function Settings({ port, preload }: ScreenProps & { preload?: Ro
           </Field>
         </>,
       )}
+      <p className="tiny">
+        {t("setup.currency")}: {port.currency()} ·{" "}
+        <a
+          href="#set-up"
+          onClick={(e) => {
+            e.preventDefault();
+            goStaff("setup");
+          }}
+        >
+          {t("o9.changeCurrency")}
+        </a>
+      </p>
       <H3>{t("o9.age")}</H3>
       {grid(
         <>

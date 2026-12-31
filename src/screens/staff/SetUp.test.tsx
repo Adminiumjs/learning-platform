@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import SetUp, { ageDefault, saveStep, type StepInput } from "./SetUp.tsx";
+import SetUp, { ageDefault, currencyStays, saveStep, type StepInput } from "./SetUp.tsx";
 
 const t = translator("en-US");
 const input = (over: Partial<StepInput> = {}): StepInput => ({
@@ -43,6 +43,28 @@ describe("O11 saving", () => {
     await saveStep(port, 2, input({ settings: {} }), t);
     expect(await port.rows("settings")).toMatchObject([{ school_name: "Tessera Languages", currency: "EUR", release_time: "07:00" }]);
   });
+  it("step 2 keeps the currency while memberships are paid in it, are being signed up for or have lapsed", async () => {
+    for (const status of ["pending", "trial", "active", "past_due", "lapsed", "paused", "ending", "ended"]) {
+      const port = sampleStaff("ines");
+      const [row] = await port.rows("settings");
+      for (const m of await port.rows("memberships")) await port.remove("memberships", m["id"]);
+      await port.create("memberships", { status });
+      // What the page read when it was opened doesn't count: the settings are read anew.
+      const saved = saveStep(port, 2, input({ settings: { ...row!, currency: "GBP" }, form: { ...input().form, name: "Tessera London", currency: "GBP" } }), t);
+      if (status === "ended") await saved;
+      else await expect(saved, status).rejects.toThrow("Memberships or courses in parts are paid in EUR now, or somebody is signing up for one. So it stays EUR.");
+      expect((await port.rows("settings"))[0], status).toMatchObject(status === "ended" ? { currency: "GBP", school_name: "Tessera London" } : { currency: "EUR", school_name: row!["school_name"] });
+    }
+  });
+  it("what is no currency's code can be replaced at any time", async () => {
+    const port = sampleStaff("ines");
+    const [row] = await port.rows("settings");
+    await port.update("settings", row!["id"], { currency: "€" });
+    expect(await currencyStays(port, (await port.rows("settings"))[0]!)).toBe(false);
+    await saveStep(port, 2, input({ settings: row! }), t);
+    expect((await port.rows("settings"))[0]!["currency"]).toBe("EUR");
+    expect(await currencyStays(port, (await port.rows("settings"))[0]!)).toBe(true);
+  });
   it("step 3 makes the first course: paid gets a draft offer, free signs up free, given neither", async () => {
     for (const way of ["paid", "free", "given"] as const) {
       const port = sampleStaff("ines");
@@ -72,12 +94,12 @@ describe("O11 saving", () => {
   });
 });
 
-const draw = (start: number, persona: "ines" = "ines") => {
+const draw = (start: number, persona: "ines" = "ines", stays = false) => {
   const port = sampleStaff(persona);
   staff.set({ port, school: "Tessera Languages" });
   return renderToStaticMarkup(
     <I18nProvider>
-      <SetUp port={port} start={start} preload={{ settings: { id: 1, school_name: "Tessera Languages", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimum_age: 16, age_of_majority: 18 }, courses: [] }} />
+      <SetUp port={port} start={start} preload={{ settings: { id: 1, school_name: "Tessera Languages", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimum_age: 16, age_of_majority: 18 }, courses: [], stays }} />
     </I18nProvider>,
   );
 };
@@ -95,6 +117,12 @@ describe("O11 boards", () => {
     expect(out).toContain('value="Tessera Languages"');
     expect(out).toContain("Portugal’s default for signing up alone: 16.");
     expect(out).toContain(">Back<");
+  });
+  it("step 2: a currency that is paid in is shown and can't be changed", () => {
+    expect(draw(2)).toMatch(/<select id="[^"]*-cu" class="in"><option selected="">EUR/);
+    const held = draw(2, "ines", true);
+    expect(held).toMatch(/<select id="[^"]*-cu" class="in" disabled="" aria-describedby="[^"]*-cu-h"/);
+    expect(held).toContain("So it stays EUR.");
   });
   it("step 3 and 4: the course's ways in, and Studio or none", () => {
     expect(draw(3)).toContain("Given by the school");

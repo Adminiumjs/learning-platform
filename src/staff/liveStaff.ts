@@ -99,6 +99,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
         if (data.length < PAGE) return out;
       }
     },
+    any: async (ref, column, values) => (await transport.port.list<Row>(ref, { limit: 1, offset: 0, where: { column, op: "in", value: [...values] } })).data.length > 0,
     create: async (ref, values) => heard(ref, normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {})),
     remove: async (ref, id) => {
       const path = await dataPath(ref, id);
