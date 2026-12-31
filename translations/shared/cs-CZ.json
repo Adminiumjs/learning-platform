@@ -35,5 +35,6 @@
   "bill.noCountry": "Vyberte zemi",
   "bill.taxId": "DIČ",
   "bill.reference": "Vaše reference (nepovinné)",
+  "bill.referenceTheirs": "Reference kupujícího (nepovinné)",
   "bill.referenceHint": "Některé úřady ji vyžadují na každé faktuře, například číslo objednávky."
 }

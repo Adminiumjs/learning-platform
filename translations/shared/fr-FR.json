@@ -35,5 +35,6 @@
   "bill.noCountry": "Choisir un pays",
   "bill.taxId": "Numéro de TVA",
   "bill.reference": "Votre référence (facultatif)",
+  "bill.referenceTheirs": "Référence de l’acheteur (facultatif)",
   "bill.referenceHint": "Certains services en demandent une sur chaque facture, par exemple un numéro d'engagement."
 }

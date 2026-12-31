@@ -194,7 +194,7 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     // The sample draws Earnings' block (O6) and its share rules (O4).
     addOns: () => ["earnings"],
     invoicePaper: async () => null,
-    invoiceLacks: async () => [],
+    invoiceCheck: async () => ({ reasons: [], hints: [] }),
     rows: async (ref, where) => {
       refuse(ref, "read");
       const own = ownReads.get(role)?.has(ref) === true ? reachOf(rowsOf, id) : null;

@@ -35,5 +35,6 @@
   "bill.noCountry": "选择国家或地区",
   "bill.taxId": "增值税号",
   "bill.reference": "您的参考编号（选填）",
+  "bill.referenceTheirs": "买方参考编号（选填）",
   "bill.referenceHint": "有些机构要求每张发票都写明，例如路由编号。"
 }

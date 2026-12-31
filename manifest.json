@@ -34905,6 +34905,126 @@
           "column": "email"
         }
       }
+    },
+    {
+      "kind": "credit-note",
+      "addOn": "invoices",
+      "table": "fee_invoices",
+      "name": {
+        "en-US": "Cancellation",
+        "de-DE": "Stornorechnung",
+        "fr-FR": "Facture d’annulation",
+        "da-DK": "Annullering af faktura",
+        "cs-CZ": "Storno faktury",
+        "ar-EG": "إلغاء فاتورة",
+        "zh-CN": "发票作废单",
+        "zh-TW": "發票作廢單"
+      },
+      "module": "fees",
+      "feature": "fees",
+      "where": {
+        "column": "status",
+        "in": [
+          "void"
+        ]
+      },
+      "issuedTo": {
+        "column": "buyer_id"
+      },
+      "mapping": {
+        "references": {
+          "column": "number"
+        },
+        "referenceDate": {
+          "column": "issued_on"
+        },
+        "issuedAt": {
+          "column": "voided_at"
+        },
+        "customerName": {
+          "column": "billed_to"
+        },
+        "customerEmail": {
+          "via": "buyer_id",
+          "column": "email"
+        },
+        "customerLines": {
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "column": "buyer_city"
+        },
+        "customerCountry": {
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "column": "buyer_private"
+        },
+        "customerTaxNumber": {
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "column": "service_to"
+        },
+        "currency": {
+          "column": "currency"
+        },
+        "taxName": {
+          "column": "tax_name"
+        },
+        "taxRate": {
+          "column": "tax_rate"
+        },
+        "taxNote": {
+          "column": "tax_note"
+        },
+        "taxNoteText": {
+          "column": "tax_note_text"
+        },
+        "taxBy": {
+          "column": "tax_by"
+        },
+        "subtotal": {
+          "column": "subtotal"
+        },
+        "tax": {
+          "column": "tax"
+        },
+        "total": {
+          "column": "total"
+        },
+        "items": {
+          "collection": {
+            "table": "fee_invoice_lines",
+            "via": "document_id",
+            "orderBy": "position",
+            "columns": {
+              "desc": "description",
+              "qty": "qty",
+              "unit": "unit",
+              "date": "service_on",
+              "rate": "rate",
+              "price": "rate",
+              "discount": "discount",
+              "discountKind": "discount_kind",
+              "share": "share_pct",
+              "amount": "amount",
+              "taxRate": "tax_rate",
+              "tax": "tax",
+              "exemptReason": "exempt_reason"
+            }
+          }
+        }
+      }
     }
   ],
   "legal": {

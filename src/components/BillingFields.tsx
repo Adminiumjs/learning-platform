@@ -45,7 +45,7 @@ export function BillingFields({ value, onChange, own }: { value: Billing; onChan
           <Field id={`${id}-v`} label={t("bill.taxId")}>
             <input id={`${id}-v`} className="in m" value={value.taxId} onChange={set("taxId")} maxLength={32} autoComplete="off" dir="ltr" />
           </Field>
-          <Field id={`${id}-r`} label={t("bill.reference")} hint={t("bill.referenceHint")}>
+          <Field id={`${id}-r`} label={t(own ? "bill.reference" : "bill.referenceTheirs")} hint={t("bill.referenceHint")}>
             <input id={`${id}-r`} className="in" value={value.reference} onChange={set("reference")} maxLength={100} autoComplete="off" aria-describedby={`${id}-r-h`} />
           </Field>
         </>

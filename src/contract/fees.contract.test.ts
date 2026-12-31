@@ -19,7 +19,7 @@ import { recordPayment } from "../screens/staff/Fees.tsx";
 import { filePayment, loadFees, outstanding, pauseFees, saveBilling, sendInvoice as sendDraft } from "../staff/fees.ts";
 import type { Row } from "../staff/port.ts";
 import { INVOICES_ADD_ON, invoicesMissing, packAddOn } from "../testing/addOns.ts";
-import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
+import { ENGINES, missing, serverVersion, until } from "../testing/contract-harness.ts";
 import { opensOnlyFor, sendInvoice } from "../testing/invoiceMail.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -211,7 +211,7 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         const { id } = await finance.create("fee_invoices", { title: "Term 1 fee", buyer_id: buyer["id"], tax_rate: 19 });
         await finance.create("fee_invoice_lines", { document_id: id, position: 1, description: "Teen B1 · Term 1 fee", qty: 1, unit: "piece", rate: 300 });
         const draft = (await loadFees(finance))!.drafts.find((d) => d.key === str(id))!;
-        const lacks = await finance.invoiceLacks(draft.key);
+        const { reasons: lacks } = await finance.invoiceCheck(draft.key);
         expect(lacks.length).toBeGreaterThan(0);
         for (const r of lacks) expect(r.text["de-DE"], r.code).toBeTruthy();
         const row = async () => (await finance.rows("fee_invoices")).find((i) => str(i["id"]) === str(id))!;
@@ -220,10 +220,23 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
         expect([(await row())["status"], (await row())["number"]]).toEqual(["draft", numbered]);
         const billing = { ...draft.billing, business: true, company: "Costa Lda", street: "Rua Um 1", postcode: "1000-001", city: "Lisboa", country: "PT", taxId: "", reference: "" };
         const about = { order: "", from: "2026-09-14", to: "2026-12-18" };
+        // A name the PDF has no letters for holds nothing back: it is said, with what the PDF would read.
+        await saveBilling(finance, draft, { ...billing, company: "上海语言学校" }, about);
+        const seen = await finance.invoiceCheck(draft.key);
+        expect([seen.reasons, seen.hints.map((r) => r.code)]).toEqual([[], ["customer-name-letters"]]);
+        expect(seen.hints[0]!.text["de-DE"]).toContain("???");
         await saveBilling(finance, draft, billing, about);
-        expect((await finance.invoiceLacks(draft.key)).map((r) => r.code)).toEqual([]);
+        expect((await finance.invoiceCheck(draft.key)).reasons.map((r) => r.code)).toEqual([]);
         await sendDraft(finance, draft, billing, about);
         expect((await row())["status"]).toBe("sent");
+        // Taken back whole, it has a paper of its own that names it and its buyer.
+        await finance.update("fee_invoices", draft.key, { status: "void", void_reason: "Written twice" });
+        const drawn = await until(async () => {
+          const reply = await at.callers.finance.post<{ printUrl: string }>("/api/v1/apps/learning-platform/documents/render", { kind: "credit-note", ref: "fee_invoices", pk: { id: Number(id) }, locale: "en-US" });
+          return reply.status === 200 ? reply.body : undefined;
+        }, "the cancellation to be drawn", 60_000);
+        const paper = await (await at.callers.finance.fetcher()(`${at.server.base}${drawn.printUrl}`)).text();
+        for (const said of [str((await row())["number"]), "Costa Lda", "Rua Um 1", "357.00"]) expect(paper, said).toContain(said);
       }, 240_000);
     });
   });

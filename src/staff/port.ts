@@ -62,6 +62,12 @@ export interface MemberPanel {
 }
 
 /** One thing an invoice lacks: whose detail it is, and the add-on's sentence in each language. */
+/** What Adminium says of a draft before it goes: what holds it back, and what is only worth a look (a name the PDF cannot write). */
+export interface InvoiceCheck {
+  reasons: HeldReason[];
+  hints: HeldReason[];
+}
+
 export interface HeldReason {
   code: string;
   about: "customer" | "invoice" | "settings";
@@ -111,8 +117,8 @@ export interface StaffPort {
   addOns(): readonly string[];
   /** Every row of a table this person reads; `where` keeps the rows whose column holds a value. */
   rows(ref: string, where?: { column: string; is: string }): Promise<Row[]>;
-  /** What a draft invoice still lacks to go out, in the Invoices add-on's words; nothing where nothing does. */
-  invoiceLacks(id: string): Promise<HeldReason[]>;
+  /** What a draft invoice still lacks to go out, and what is worth a look first, in the Invoices add-on's words. */
+  invoiceCheck(id: string): Promise<InvoiceCheck>;
   /** Where the printed invoice, or a credit note, opens in a tab of its own, drawn by Adminium; null on the sample, which draws none. */
   invoicePaper(id: string, locale: string, credit?: boolean): Promise<string | null>;
   create(ref: string, values: Row): Promise<Row>;

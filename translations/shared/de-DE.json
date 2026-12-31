@@ -35,5 +35,6 @@
   "bill.noCountry": "Land wählen",
   "bill.taxId": "USt-IdNr.",
   "bill.reference": "Ihre Referenz (freiwillig)",
+  "bill.referenceTheirs": "Referenz des Käufers (freiwillig)",
   "bill.referenceHint": "Manche Stellen verlangen sie auf jeder Rechnung, zum Beispiel eine Leitweg-ID."
 }

@@ -81,6 +81,8 @@ const ACTIVE: Record<CustomerView, string | null> = {
   cancel: null,
 };
 
+/** The pages of somebody's own, which nobody opens signed out. */
+const OWN_PAGES: ReadonlySet<CustomerView> = new Set(["students", "student", "week", "day", "learning", "schedule", "class", "rooms", "messages", "account", "money", "team", "referrals", "grades", "report", "work", "assignment", "peer", "quiz", "saved"]);
 
 export function CustomerApp() {
   const { t, locale, dir } = useI18n();
@@ -210,6 +212,8 @@ export function CustomerApp() {
           />
         );
     }
+    // A link from an e-mail, or a page opened again once the sign-in has run out: they sign in there, and it opens.
+    if (me === null && OWN_PAGES.has(view)) return <SignIn key="own" port={port} school={school} link={null} onLinkTaken={() => undefined} onSignedIn={() => void refresh()} onBack={() => go("home")} />;
     if (catalogue === null) return <Loading />;
     const held = new Set((mine?.holdings ?? []).filter((h) => h.state !== "ended").map((h) => h.courseId));
     const open = (id: string) => go("course", id);

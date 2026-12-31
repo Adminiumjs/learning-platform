@@ -35,5 +35,6 @@
   "bill.noCountry": "選擇國家或地區",
   "bill.taxId": "增值稅號",
   "bill.reference": "您的參考編號（選填）",
+  "bill.referenceTheirs": "買方參考編號（選填）",
   "bill.referenceHint": "有些機關要求每張發票都註明，例如路由編號。"
 }

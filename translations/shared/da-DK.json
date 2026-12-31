@@ -35,5 +35,6 @@
   "bill.noCountry": "Vælg et land",
   "bill.taxId": "Momsnummer",
   "bill.reference": "Din reference (valgfrit)",
+  "bill.referenceTheirs": "Købers reference (valgfrit)",
   "bill.referenceHint": "Nogle kontorer kræver den på hver faktura, for eksempel et EAN-nummer."
 }

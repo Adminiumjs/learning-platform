@@ -35,5 +35,6 @@
   "bill.noCountry": "اختر البلد",
   "bill.taxId": "الرقم الضريبي",
   "bill.reference": "مرجعك (اختياري)",
+  "bill.referenceTheirs": "مرجع المشتري (اختياري)",
   "bill.referenceHint": "تطلبه بعض الجهات في كل فاتورة، مثل رقم توجيه."
 }

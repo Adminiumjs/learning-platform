@@ -161,7 +161,7 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         draft.billing = { ...draft.billing, company: "Costa e Filhos Lda" };
         const about = { order: "PO-7", from: "2026-09-14", to: "2026-12-18" };
         await saveBilling(finance, draft, draft.billing, about);
-        expect(await finance.invoiceLacks(draft.key)).toEqual([]);
+        expect(await finance.invoiceCheck(draft.key)).toEqual({ reasons: [], hints: [] });
         await sendDraft(finance, draft, draft.billing, about);
         const says = async () => {
           const url = (await finance.invoicePaper(String(id), "en-US"))!;

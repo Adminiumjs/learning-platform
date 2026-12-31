@@ -35,5 +35,6 @@
   "bill.noCountry": "Choose a country",
   "bill.taxId": "VAT ID",
   "bill.reference": "Your reference (optional)",
+  "bill.referenceTheirs": "The buyer's reference (optional)",
   "bill.referenceHint": "Some offices ask for one on every invoice, for example a routing number."
 }

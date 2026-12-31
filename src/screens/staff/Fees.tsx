@@ -252,6 +252,8 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [lacks, setLacks] = useState<HeldReason[]>([]);
+  // Worth a look, and no more: pressing Send once more sends it as it is.
+  const [hints, setHints] = useState<HeldReason[]>([]);
   // Adminium refuses these two as well; said here first, in plain words.
   const empty = draft.lines === 0 || draft.amount <= 0 ? t("o5.sendEmpty") : draft.personId === null ? t("o5.sendNobody") : null;
   const backwards = about.from !== "" && about.to !== "" && about.to < about.from;
@@ -261,11 +263,14 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
     setLacks([]);
     try {
       await saveBilling(port, draft, billing, about);
-      const found = await port.invoiceLacks(draft.key);
-      if (found.length > 0) {
-        setLacks(found);
+      const found = await port.invoiceCheck(draft.key);
+      const seen = found.hints.every((h) => hints.some((shown) => reasonText(shown, locale) === reasonText(h, locale)));
+      setHints(found.hints);
+      if (found.reasons.length > 0) {
+        setLacks(found.reasons);
         return;
       }
+      if (!seen) return;
       await sendInvoice(port, draft, billing, about);
       say(t("o5.sentOut"));
       onDone();
@@ -314,6 +319,16 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
           <p>{t("o5.sendLacks")}</p>
           <ul>
             {lacks.map((r) => (
+              <li key={r.code}>{reasonText(r, locale)}</li>
+            ))}
+          </ul>
+        </Note>
+      ) : null}
+      {hints.length > 0 ? (
+        <Note tone="t-warn" icon="info">
+          {lacks.length === 0 ? <p>{t("o5.sendHints")}</p> : null}
+          <ul>
+            {hints.map((r) => (
               <li key={r.code}>{reasonText(r, locale)}</li>
             ))}
           </ul>

@@ -49,3 +49,23 @@ describe("somebody who comes back signed in", () => {
     expect(page("signin")).not.toContain(ASKED);
   });
 });
+
+describe("a page of somebody's own, opened signed out", () => {
+  it("asks them to sign in there, and shows it once they have", async () => {
+    app.set({ port: sampleSource(), link: null, me: null, mine: null });
+    await refresh();
+    app.set({ me: null, mine: null });
+    for (const view of ["account", "money", "messages", "grades", "day", "learning", "students"] as const) {
+      const out = page(view);
+      expect(out, view).toContain('type="email"');
+      expect(out, view).not.toContain("This page isn");
+    }
+    expect(page("home")).not.toContain('type="email"');
+    const port = sampleSource();
+    await port.requestLink("aylin.demir@example.com", "en-US");
+    await port.verifyCode("aylin.demir@example.com", SAMPLE_CODE);
+    app.set({ port });
+    await refresh();
+    expect(page("money")).not.toContain('type="email"');
+  });
+});
