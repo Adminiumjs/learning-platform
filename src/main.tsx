@@ -128,6 +128,8 @@ async function bootStaff(): Promise<void> {
   ]);
   const { SURFACE_PARAMS } = await import("./surface-nav.ts");
   const port = liveStaff(staffConfig, async () => (await loadStaffConfig())?.csrfToken ?? null);
+  // The school's own currency, before the first screen names an amount; a role that may not read it goes by the connection's.
+  await port.rows("settings").catch(() => []);
   const theme = staffConfig.theme === "dark" || staffConfig.theme === "light" ? staffConfig.theme : systemTheme();
   staff.set({ port, theme, school: staffConfig.appName ?? "" });
   // The language the person chose in Adminium, else this browser's choice, else the browser's.

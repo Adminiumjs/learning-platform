@@ -64,3 +64,29 @@ describe("where a film stands", () => {
     await expect(at(500, { error: { code: "INTERNAL", message: "no" } })).rejects.toThrow("no");
   });
 });
+
+describe("the school's currency", () => {
+  const port = (currency: string | undefined, settings: Record<string, unknown>[]) => {
+    const fetchImpl = (async (input: string, init: RequestInit = {}) => {
+      if (init.method === "PATCH") return json(200, { data: { id: 1, currency: "CHF" } });
+      return json(200, String(input).endsWith("/schema") ? { model: { tables: [] } } : { data: settings, page: { total: settings.length } });
+    }) as unknown as typeof fetch;
+    const config = parseStaffConfig({ connectionId: "conn_1", csrfToken: "csrf", timezone: "Europe/London", tables: { settings: "learning_platform_settings" }, user: { id: "u1", name: "Olga", email: "o@example.com" }, ...(currency === undefined ? {} : { currency }) })!;
+    return liveStaff(config, async () => null, fetchImpl);
+  };
+  it("is what its settings say, before what the connection says, and at once after a change", async () => {
+    for (const connection of [undefined, "USD"]) {
+      const school = port(connection, [{ id: 1, currency: "GBP" }]);
+      expect(school.currency()).toBe(connection ?? "EUR");
+      await school.rows("settings");
+      expect(school.currency()).toBe("GBP");
+      await school.update("settings", 1, { currency: "CHF" });
+      expect(school.currency()).toBe("CHF");
+    }
+  });
+  it("is the connection's where the school has none", async () => {
+    const school = port("USD", [{ id: 1, currency: null }]);
+    await school.rows("settings");
+    expect(school.currency()).toBe("USD");
+  });
+});

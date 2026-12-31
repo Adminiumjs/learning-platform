@@ -43,9 +43,9 @@ export interface SampleExtra {
   earnings: import("./earnings.ts").Earnings;
   /** An application's answers (kept by the Forms add-on), by application id: O3. */
   answers: Record<string, [string, string][]>;
-  invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null; recordedBy: string | null; place: string | null; vatNo: string | null }[];
+  invoices: { no: string; to: string; student: string | null; what: string; amount: number; state: "paid" | "due"; due: string | null; paid: string | null; way: string | null; reverseCharge: boolean; seats: number | null; perSeat: number | null; recordedBy: string | null; place: string | null; vatNo: string | null; /** Its own; the school's where it names none. */ currency?: string | null }[];
   /** Credit notes on refunds (CR-INV-1): O5. Amounts in units. */
-  creditNotes: { key?: string; no: string; invoice: string; amount: number; date: string; why: string }[];
+  creditNotes: { key?: string; no: string; invoice: string; amount: number; date: string; why: string; currency?: string | null }[];
   /** Pause a student's access while their fee is overdue (D38; LA1). Off by default. */
   pauseOverdue: boolean;
 }

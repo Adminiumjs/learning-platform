@@ -57,6 +57,12 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     secondFactorNeeded: config.secondFactorNeeded === true,
   };
   const zone = config.timezone ?? "UTC";
+  // What the school set as its currency is what an online payment is charged in, so it comes before the connection's.
+  let schoolCurrency: string | null = null;
+  const heard = (ref: string, row: Row): Row => {
+    if (ref === "settings" && typeof row["currency"] === "string" && row["currency"] !== "") schoolCurrency = row["currency"];
+    return row;
+  };
   const modules: Record<ModuleId, boolean> = { creator: true, academy: false, school: false, ...(config.modules ?? {}) } as Record<ModuleId, boolean>;
   const dataPath = async (ref: string, id?: unknown) => {
     const name = tableOfRef[ref];
@@ -72,7 +78,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     source: "live",
     me: () => me,
     zone: () => zone,
-    currency: () => config.currency ?? "EUR",
+    currency: () => schoolCurrency ?? config.currency ?? "EUR",
     today,
     modules: () => ({ ...modules }),
     addOns: () => Object.keys(config.addOns ?? {}),
@@ -89,11 +95,11 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const out: Row[] = [];
       for (let offset = 0; ; offset += PAGE) {
         const { data } = await transport.port.list<Row>(ref, { limit: PAGE, offset, order: "id.asc", ...(where === undefined ? {} : { where: { column: where.column, op: "eq", value: where.is } }) });
-        out.push(...data.map((r) => normalise(ref, r)));
+        out.push(...data.map((r) => heard(ref, normalise(ref, r))));
         if (data.length < PAGE) return out;
       }
     },
-    create: async (ref, values) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {}),
+    create: async (ref, values) => heard(ref, normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {})),
     remove: async (ref, id) => {
       const path = await dataPath(ref, id);
       try {
@@ -169,7 +175,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     memberAction: async (id, input) => {
       await send("/api/v1/payments/memberships/action", "POST", { id, ...input });
     },
-    update: async (ref, id, patch) => normalise(ref, (await send<{ data?: Row }>(await dataPath(ref, id), "PATCH", { values: patch })).data ?? {}),
+    update: async (ref, id, patch) => heard(ref, normalise(ref, (await send<{ data?: Row }>(await dataPath(ref, id), "PATCH", { values: patch })).data ?? {})),
     reports: async (scope) => {
       const connectionId = await transport.connection();
       const full: ReportScope = { ...scope, connectionId, table: (ref) => config.tables[ref] ?? ref };

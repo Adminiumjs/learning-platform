@@ -31,6 +31,8 @@ export interface Draft {
   to: string;
   what: string;
   amount: number;
+  /** Null while nothing names one: it is sent in the school's own. */
+  currency: string | null;
   lines: number;
   billing: Billing;
   about: About;
@@ -107,6 +109,7 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
         vatNo: str(i["buyer_tax_id"]),
         pause: i["pause_overdue"] === true || i["pause_overdue"] === 1,
         balance: num(i["balance"]),
+        currency: str(i["currency"]),
         term: str(i["term_id"]),
       };
     }),
@@ -115,6 +118,7 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       no: str(c["number"]) ?? `#${String(c["id"])}`,
       invoice: str(invoices.find((i) => String(i["id"]) === String(c["document_id"]))?.["number"]) ?? "",
       amount: num(c["amount"]),
+      currency: str(c["currency"]),
       date: day(c["issued_on"]) ?? "",
       why: str(c["reason"]) ?? "",
     })),
@@ -135,6 +139,7 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
           to: str(person?.["name"]) ?? "",
           what: str(i["title"]) ?? str(mine[0]?.["description"]) ?? "",
           amount: num(i["total"]),
+          currency: str(i["currency"]),
           lines: mine.length,
           minor: isMinor(person),
           forCompany,
@@ -215,17 +220,20 @@ export const onInvoice = (billing: Billing, name: string, about: About): Row => 
   };
 };
 
+/** An invoice nothing names a currency on takes the school's own, the one its payments are charged in. */
+const inCurrency = (port: StaffPort, draft: Draft): Row => (draft.currency === null ? { currency: port.currency() } : {});
+
 /** The details typed for a draft: written on it, and kept on the person for their next one (a company they only ordered for is not). */
 export async function saveBilling(port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about): Promise<void> {
   if (draft.personId !== null && !draft.forCompany) await port.update("people", draft.personId, billingRow(billing));
-  await port.update("fee_invoices", draft.key, onInvoice(billing, draft.to, about));
+  await port.update("fee_invoices", draft.key, { ...onInvoice(billing, draft.to, about), ...inCurrency(port, draft) });
 }
 
 /** Bill somebody else than the draft does: Adminium writes that person's name and details on it. */
 export const billInstead = (port: StaffPort, draft: Draft, personId: string) => port.update("fee_invoices", draft.key, { buyer_id: Number(personId) });
 
 /** Send a draft: the details go in the same save that locks it. Its e-mail follows by itself. */
-export const sendInvoice = (port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about) => port.update("fee_invoices", draft.key, { ...onInvoice(billing, draft.to, about), status: "sent" });
+export const sendInvoice = (port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about) => port.update("fee_invoices", draft.key, { ...onInvoice(billing, draft.to, about), ...inCurrency(port, draft), status: "sent" });
 
 /** What the window has already told its reader: a second press sends the invoice in spite of it. */
 export interface Told {

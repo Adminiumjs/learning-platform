@@ -46,7 +46,7 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
       ["INV-0002", "Duarte Sousa", "Duarte Sousa", "Workbook", 120, "paid", "2026-10-01"],
     ]);
     expect(fees.invoices[1]).toMatchObject({ paid: "2026-09-30", way: "cash", recordedBy: "Beatriz" });
-    expect(fees.creditNotes).toEqual([{ key: "9", no: "CN-0001", invoice: "INV-0002", amount: 20, date: "2026-10-02", why: "A session cancelled" }]);
+    expect(fees.creditNotes).toEqual([{ key: "9", no: "CN-0001", invoice: "INV-0002", amount: 20, date: "2026-10-02", why: "A session cancelled", currency: null }]);
   });
   it("is nothing for a person who can't read the Fees tables (the part off, no Invoices)", async () => {
     expect(await loadFees(liveFees(false).port)).toBeNull();
@@ -113,10 +113,21 @@ describe("O5 sends a draft with whom it is made out to", () => {
     const about = { order: " PO-7 ", from: "2026-09-14", to: "" };
     await saveBilling(port, draft, billing, about);
     await sendInvoice(port, draft, billing, about);
-    const said = { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", buyer_street: "Kai 1", buyer_postcode: "20457", buyer_city: "Hamburg", buyer_country: "DE", buyer_private: false, buyer_reference: null, order_number: "PO-7", service_from: "2026-09-14", service_to: null };
+    const said = { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", buyer_street: "Kai 1", buyer_postcode: "20457", buyer_city: "Hamburg", buyer_country: "DE", buyer_private: false, buyer_reference: null, order_number: "PO-7", service_from: "2026-09-14", service_to: null, currency: "EUR" };
     expect(made[0]).toEqual(["people/7", { bill_private: false, bill_company: "Harbour GmbH", bill_street: "Kai 1", bill_postcode: "20457", bill_city: "Hamburg", bill_country: "DE", bill_tax_id: "DE000000000", bill_reference: null }]);
     expect(made[1]).toEqual(["fee_invoices/3", said]);
     expect(made[2]).toEqual(["fee_invoices/3", { ...said, status: "sent" }]);
+  });
+  it("leaves an invoice in the currency it names, and gives one that names none the school's", async () => {
+    const { port, made, tables } = liveFees();
+    const school = { ...port, currency: () => "GBP" };
+    const first = (await loadFees(school))!.drafts[0]!;
+    await sendInvoice(school, first, first.billing);
+    expect(made.at(-1)![1]).toMatchObject({ currency: "GBP", status: "sent" });
+    tables["fee_invoices"]!.find((i) => i["id"] === 3)!["currency"] = "CHF";
+    const named = (await loadFees(school))!.drafts[0]!;
+    await sendInvoice(school, named, named.billing);
+    expect([named.currency, "currency" in made.at(-1)![1]]).toEqual(["CHF", false]);
   });
   it("names the person, and nothing of a business, where they buy privately", async () => {
     const { port, made } = liveFees();

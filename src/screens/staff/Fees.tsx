@@ -90,7 +90,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
     );
 
   const zone = port.zone();
-  const money = (n: number) => <span className="m">{fmtMoney(n, port.currency())}</span>;
+  const money = (n: number, currency?: string | null) => <span className="m">{fmtMoney(n, currency ?? port.currency())}</span>;
   const me = port.me();
   // On live a payment is a row of the invoice's payments (the Invoices shape); on the sample a `payments` row.
   const canRecord = port.source === "sample" ? me.can("payments", "create") : me.can("fee_invoice_payments", "create");
@@ -110,7 +110,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
           rows={shown.map((i) => [
             <PaperNo port={port} paper={i} locale={locale} />,
             i.student ?? i.to,
-            money(i.amount),
+            money(i.amount, i.currency),
             i.state === "paid" ? <Chip tone="t-pos">{t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.dueOn", { day: i.due === null ? "—" : fmtDay(i.due, zone) })}</Chip>,
             i.state === "due" && canRecord ? (
               <Btn small onClick={() => setRecording(i.no)}>
@@ -164,7 +164,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
       {cn !== undefined ? (
         <Card title={t("o5.creditNote")} right={<PaperNo port={port} paper={cn} credit locale={locale} />}>
           <p>
-            {t("o5.for")} <span className="m">{cn.invoice}</span> · {cnInvoice?.student ?? cnInvoice?.to ?? ""} · <b className="m">{fmtMoney(cn.amount, port.currency())}</b>
+            {t("o5.for")} <span className="m">{cn.invoice}</span> · {cnInvoice?.student ?? cnInvoice?.to ?? ""} · <b className="m">{fmtMoney(cn.amount, cn.currency ?? port.currency())}</b>
           </p>
           <p className="tiny">{cn.why}</p>
           <Note icon="file-text">{t("o5.stayPaid")}</Note>
@@ -185,10 +185,10 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
           <p>
             {b2b.seats !== null ? (
               <>
-                <span className="m">{b2b.seats}</span> {t("o5.seatsTimes")} <span className="m">{fmtMoney(b2b.perSeat ?? 0, port.currency())}</span> {t("o5.netEquals")}{" "}
+                <span className="m">{b2b.seats}</span> {t("o5.seatsTimes")} <span className="m">{fmtMoney(b2b.perSeat ?? 0, b2b.currency ?? port.currency())}</span> {t("o5.netEquals")}{" "}
               </>
             ) : null}
-            <b className="m">{fmtMoney(b2b.amount, port.currency())}</b>
+            <b className="m">{fmtMoney(b2b.amount, b2b.currency ?? port.currency())}</b>
           </p>
           <p className="tiny">{t("o5.reverseCharge")}</p>
           {b2b.state === "paid" ? <Chip tone="t-pos">{b2b.recordedBy !== null ? t("o5.paidBy", { name: staffName(b2b.recordedBy) }) : t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.due")}</Chip>}
@@ -213,7 +213,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
             rows={drafts.map((d) => [
               d.what === "" ? "—" : d.what,
               d.billing.company === "" ? d.to : `${d.billing.company} · ${d.to}`,
-              money(d.amount),
+              money(d.amount, d.currency),
               me.can("fee_invoices", "update") ? (
                 <Btn small onClick={() => setSending(d.key)}>
                   {t("o5.checkAndSend")}
@@ -313,7 +313,7 @@ export function SendDialog({ port, draft, adults, onClose, onDone }: { port: Sta
     >
       <p className="sub">
         {draft.to}
-        {draft.what === "" ? "" : ` · ${draft.what}`} · <b className="m">{fmtMoney(draft.amount, port.currency())}</b>
+        {draft.what === "" ? "" : ` · ${draft.what}`} · <b className="m">{fmtMoney(draft.amount, draft.currency ?? port.currency())}</b>
       </p>
       {empty !== null ? <Note tone="t-warn">{empty}</Note> : null}
       {draft.minor ? (
@@ -515,7 +515,7 @@ function RecordDialog({ port, inv, onClose, onDone }: { port: StaffPort; inv: In
       }
     >
       <p className="sub">
-        {inv.student ?? inv.to} · <b className="m">{fmtMoney(inv.amount, port.currency())}</b>
+        {inv.student ?? inv.to} · <b className="m">{fmtMoney(inv.amount, inv.currency ?? port.currency())}</b>
       </p>
       <Field id={`${id}-w`} label={t("o6.paidWith")}>
         <select id={`${id}-w`} className="in" value={way} onChange={(e) => setWay(e.target.value as Way)}>
