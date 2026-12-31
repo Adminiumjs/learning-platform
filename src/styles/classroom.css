@@ -362,6 +362,7 @@ input, button, select, textarea { font-family: inherit; }
 .lp .money-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .lp .money-one { max-width: 760px; }
 .lp .bill-town { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+.lp .bill-town.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lp .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 0; font-size: 13px; }
 .lp .kv dd { margin: 0; }
 .lp .steps { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }

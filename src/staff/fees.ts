@@ -74,10 +74,11 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       const last = mine.at(-1);
       const paidUp = num(i["total"]) > 0 && num(i["balance"]) <= 0;
       const first = lines.filter((l) => String(l["document_id"]) === String(i["id"])).sort((a, b) => num(a["position"]) - num(b["position"]))[0];
+      const bought = seats.find((s) => String(s["invoice_id"]) === String(i["id"]));
       return {
         key: String(i["id"]),
         no: str(i["number"]) ?? `#${String(i["id"])}`,
-        to: nameOf(i["buyer_id"]) ?? nameOf(i["student_id"]) ?? "",
+        to: str(i["billed_to"]) ?? nameOf(i["buyer_id"]) ?? nameOf(i["student_id"]) ?? "",
         student: nameOf(i["student_id"]),
         what: str(first?.["description"]) ?? "",
         amount: num(i["total"]),
@@ -86,10 +87,10 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
         paid: paidUp ? day(last?.["paid_on"]) : null,
         way: paidUp ? str(last?.["method"]) : null,
         reverseCharge: i["tax_note"] === "reverse-charge",
-        seats: null,
-        perSeat: null,
+        seats: bought === undefined ? null : num(bought["count"]),
+        perSeat: bought === undefined ? null : num(first?.["rate"]),
         recordedBy: paidUp ? str(last?.["recorded_by"]) : null,
-        place: null,
+        place: [str(i["buyer_city"]), str(i["buyer_country"])].filter((x) => x !== null).join(", ") || null,
         vatNo: str(i["buyer_tax_id"]),
         pause: i["pause_overdue"] === true || i["pause_overdue"] === 1,
         balance: num(i["balance"]),

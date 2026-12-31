@@ -183,7 +183,12 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
             ) : null}
           </p>
           <p>
-            <span className="m">{b2b.seats}</span> {t("o5.seatsTimes")} <span className="m">{fmtMoney(b2b.perSeat ?? 0, port.currency())}</span> {t("o5.netEquals")} <b className="m">{fmtMoney(b2b.amount, port.currency())}</b>
+            {b2b.seats !== null ? (
+              <>
+                <span className="m">{b2b.seats}</span> {t("o5.seatsTimes")} <span className="m">{fmtMoney(b2b.perSeat ?? 0, port.currency())}</span> {t("o5.netEquals")}{" "}
+              </>
+            ) : null}
+            <b className="m">{fmtMoney(b2b.amount, port.currency())}</b>
           </p>
           <p className="tiny">{t("o5.reverseCharge")}</p>
           {b2b.state === "paid" ? <Chip tone="t-pos">{b2b.recordedBy !== null ? t("o5.paidBy", { name: staffName(b2b.recordedBy) }) : t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.due")}</Chip>}
@@ -295,7 +300,7 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
       <Field id={`${id}-o`} label={t("o5.orderNumber")}>
         <input id={`${id}-o`} className="in" value={about.order} onChange={(e) => setAbout({ ...about, order: e.target.value })} maxLength={100} autoComplete="off" />
       </Field>
-      <div className="bill-town">
+      <div className="bill-town even">
         <Field id={`${id}-f`} label={t("o5.serviceFrom")}>
           <input id={`${id}-f`} className="in m" type="date" value={about.from} onChange={(e) => setAbout({ ...about, from: e.target.value })} />
         </Field>
