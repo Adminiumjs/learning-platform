@@ -88,9 +88,9 @@ and leaves anything else in the database as it was.
 
 **Adults who sign in for the first time get in again.** Up to 0.2.6 the page asks "Are you at least 16?"
 (or your school's own minimum age), and the answer was refused with "Something went wrong. Try again."
-Everybody without a tick at **Said they are at least the minimum age** was stopped there: every adult your
-office had enrolled or invited, unless you had set the tick yourself. Students marked as minors are not
-asked and were not stopped. In the same way, a changed name or language on the account page answered "Not
+Everybody without a tick at **Said they are at least the minimum age** was stopped at that question: every
+adult your office had enrolled or invited, unless you had set the tick yourself. Students marked as minors
+are not asked and were not stopped. In the same way, a changed name or language on the account page answered "Not
 sent. Try again." and was not kept.
 
 No wrong answer was stored and nothing was lost. After the update:
