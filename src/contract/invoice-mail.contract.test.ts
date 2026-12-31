@@ -189,8 +189,9 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const rowOf = async (key: string) => (await finance.rows("fee_invoices")).find((i) => String(i["id"]) === key)!;
         const press = (key: string) => finance.update("fee_invoices", key, { status: "sent" });
         const moving = await drafted("For somebody else");
-        // MySQL keeps its moments to the second: nobody moves a draft in the one they wrote it in.
-        await new Promise((resolve) => setTimeout(resolve, 1_100));
+        // MySQL keeps its moments to the nearest second: nobody writes, moves and sends a draft within one.
+        const aSecond = () => new Promise((resolve) => setTimeout(resolve, 1_100));
+        await aSecond();
         await finance.update("fee_invoices", moving, { buyer_id: aylin["id"] });
         const refused = (await press(moving).then(() => undefined, (e: unknown) => e)) as { status?: number; details?: { fields?: Record<string, { code: string; words?: Record<string, string> }> } } | undefined;
         expect(refused?.status).toBe(422);
@@ -198,6 +199,7 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         expect([said?.code, said?.words?.["de-DE"]], JSON.stringify(refused?.details)).toEqual(["refused-range", expect.stringContaining("Gebühren")]);
         expect(await rowOf(moving)).toMatchObject({ status: "draft", billed_to: "Aylin Demir" });
         // Fees writes its buyer's own details on it, or none, and it goes.
+        await aSecond();
         const window = (await loadFees(finance))!.drafts.find((d) => d.key === moving)!;
         await sendDraft(finance, window, window.billing);
         expect(await rowOf(moving)).toMatchObject({ status: "sent", billed_to: "Aylin Demir", buyer_street: null, buyer_tax_id: null });
