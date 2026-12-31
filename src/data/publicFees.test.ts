@@ -25,6 +25,17 @@ describe("the printed invoice", () => {
     expect((await myInvoices(client(async () => ({}))))[0]).toMatchObject({ id: "7", no: "INV-0007", state: "due" });
   });
 
+  it("one the school declared void owes nothing, whatever its balance says", async () => {
+    const rows: Record<string, unknown[]> = {
+      fee_invoices: [
+        { id: 7, number: "INV-0007", title: "Term 1", total: "90.00", balance: "90.00", status: "void", issued_on: "2026-10-02" },
+        { id: 6, number: "INV-0006", title: "Term 1", total: "90.00", balance: "0.00", status: "void", issued_on: "2026-10-01" },
+      ],
+    };
+    const one = { list: async (ref: string) => ({ data: rows[ref] ?? [] }) } as unknown as PublicClient;
+    expect((await myInvoices(one)).map((i) => [i.no, i.state])).toEqual([["INV-0007", "void"], ["INV-0006", "void"]]);
+  });
+
   it("is drawn for the row and fetched with the key and the person's session", async () => {
     const asked: unknown[] = [];
     const c = client(async (input) => {

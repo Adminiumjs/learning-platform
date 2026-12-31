@@ -28,11 +28,13 @@ export interface SignInProps {
   /** Signed in (and past the age question): read who it is and go on. */
   onSignedIn: () => void;
   onBack: () => void;
+  /** A session was opened: from here on the page is not whoever's it was before. */
+  onOpened?: () => void;
   /** The gallery's boards: start at a step with these values. */
   start?: { step: Step; email?: string; code?: string };
 }
 
-export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, onBack, start }: SignInProps) {
+export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, onBack, onOpened, start }: SignInProps) {
   const { t, locale } = useI18n();
   const [step, setStep] = useState<Step>(start?.step ?? (link !== null ? "opening" : "email"));
   const [email, setEmail] = useState(start?.email ?? "");
@@ -54,6 +56,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
   };
 
   const signedIn = async () => {
+    onOpened?.();
     const next = afterSignIn(await port.me());
     if (next === "age") setStep("age");
     else onSignedIn();

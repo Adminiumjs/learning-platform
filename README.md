@@ -107,7 +107,9 @@ goes now. Finance and the head can do this themselves; the owner no longer has t
 
 **E-invoices.** If you turn on e-invoices in the settings of the Invoices add-on, Fees says what is still missing
 on an invoice before it is sent, and sends it once that is filled in. It also says when the PDF can't show a
-buyer's name as it is written, for example in Chinese. They are off until you turn them on.
+buyer's name as it is written, for example in Chinese. This follows the setting of the
+Invoices add-on: if e-invoices are already on there, because another app uses them, they are on in Fees too from
+this update. Look at that setting before you update.
 
 **An invoice declared void has a paper of its own.** In Adminium its record prints a cancellation that names the
 invoice it takes back.

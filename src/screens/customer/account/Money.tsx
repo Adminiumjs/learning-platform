@@ -359,7 +359,7 @@ export function InvoiceNotes({ invoice, zone, currency, onOpen }: { invoice: MyI
           </button>
         </p>
       ) : null}
-      {invoice.pauses === true && invoice.due !== null ? (
+      {invoice.pauses === true && invoice.due !== null && invoice.state !== "void" ? (
         <Note tone={paused ? "t-warn" : "t-n"} icon={paused ? "lock" : "info"}>
           {paused ? t("money.pausedNow") : t("money.pausesOn", { day: day(invoice.due) })}
         </Note>
@@ -420,7 +420,7 @@ function Invoices({ zone, currency, invoices, onOpenInvoice }: Pick<MoneyProps, 
                   <td>
                     <Mono>{money(locale, currency, i.amount)}</Mono>
                   </td>
-                  <td>{i.state === "paid" ? <Chip tone="t-pos">{i.paid !== null ? t("money.paidOn", { day: day(i.paid) }) : t("money.paidChip")}</Chip> : <Chip tone="t-warn">{i.due !== null ? t("money.dueOn", { day: day(i.due) }) : t("money.dueChip")}</Chip>}</td>
+                  <td>{i.state === "void" ? <Chip>{t("money.voidChip")}</Chip> : i.state === "paid" ? <Chip tone="t-pos">{i.paid !== null ? t("money.paidOn", { day: day(i.paid) }) : t("money.paidChip")}</Chip> : <Chip tone="t-warn">{i.due !== null ? t("money.dueOn", { day: day(i.due) }) : t("money.dueChip")}</Chip>}</td>
                 </tr>
               ))}
             </tbody>

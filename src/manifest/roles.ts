@@ -191,14 +191,14 @@ const NOTICE_LIMITS = { [NOTICES]: { writable: [...WITHDRAWAL_STAFF_WRITABLE] } 
  */
 export const HOLDS_ENROL = "holds:@:enrol";
 /**
- * An invoice's e-mails, for finance: one that failed is sent again, to the person's address as it is now, and a reminder
- * that waits is approved or skipped. No other message, and nothing else of these: what a message says, whom it is about
+ * An invoice's e-mails, for finance: one that failed is sent again to the address it was written to (to another, only
+ * through the invoice's `mail_again_at`: Adminium then takes the buyer's own), and a reminder that waits is approved or skipped. No other message, and nothing else of these: what a message says, whom it is about
  * and whether it went are Adminium's.
  */
 const INVOICE_MAILS = ["invoice-sent", "invoice-rung-1", "invoice-rung-2", "invoice-rung-3", "payment-receipt"];
 const MAIL_LIMITS = {
   outbox: {
-    writable: ["status", "to_address"],
+    writable: ["status"],
     writableValues: { status: ["queued", "skipped"] },
     writableFrom: { status: ["failed", "held"], kind: INVOICE_MAILS },
   },
@@ -447,10 +447,10 @@ const WRITTEN_ROLES = [
  */
 const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp"]);
 /**
- * On an invoice some of them are only a start, which whoever writes invoices may set otherwise: the name it is made out
- * to, its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
+ * On an invoice some of them are only a start, which whoever writes invoices may set otherwise: whom it is made out to
+ * (name, address, VAT ID, reference), its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
  */
-export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on"], fee_invoice_lines: ["rate", "tax_rate"] };
+export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on", "buyer_tax_id", "buyer_street", "buyer_postcode", "buyer_city", "buyer_country", "buyer_private", "buyer_reference"], fee_invoice_lines: ["rate", "tax_rate"] };
 const WRITABLE = new Map(
   TABLES.map((t) => [
     t.ref,

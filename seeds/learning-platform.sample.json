@@ -264,7 +264,7 @@
           "minor": false,
           "state": "active",
           "certificate_name": "initials",
-          "bill_business": true,
+          "bill_private": false,
           "bill_company": "Harbourline Logística S.L.",
           "bill_street": "Rúa do Exemplo 12",
           "bill_postcode": "36201",

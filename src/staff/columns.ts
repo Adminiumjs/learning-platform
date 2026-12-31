@@ -7,7 +7,7 @@ export type ColumnKind = "n" | "b" | "j" | "d" | "t";
 
 export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, ColumnKind>>>> = {
   settings: {id:"n",minimum_age:"n",age_of_majority:"n",keep_years:"n",keep_signed_in_days:"n",idle_days:"n",recordings_keep_days:"n",academy_pass:"n",school_pass:"n",grace_days:"n",vat_rate:"n",prices_include_vat:"b",complete_share:"n",fernusg_notice:"b",affiliates_on:"b",affiliate_rate:"n",affiliate_hold_days:"n",instructor_share:"n",peer_review_on:"b",reminder_hours:"n",study_rooms_on:"b",reviews_on:"b",sells_eu:"b",eu_on:"n"},
-  people: {id:"n",created_at:"t",age_confirmed:"b",birth_date:"d",minor:"b",invited_at:"t",bounced_at:"t",bill_business:"b"},
+  people: {id:"n",created_at:"t",age_confirmed:"b",birth_date:"d",minor:"b",invited_at:"t",bounced_at:"t",bill_private:"b"},
   guardian_links: {id:"n",created_at:"t",guardian_id:"n",student_id:"n",guardian_proved_at:"t",student_accepted_at:"t",office_confirmed_at:"t",ended_at:"t",invite_ends_at:"t"},
   affiliates: {id:"n",created_at:"t",person_id:"n",rate:"n",tax_business:"b",tax_data_at:"t",payee_id:"n"},
   consents: {id:"n",created_at:"t",person_id:"n",given_at:"t",withdrawn_at:"t"},
@@ -85,7 +85,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   lesson_months: {id:"n",progress_id:"n",person_id:"n",course_id:"n",month:"d",course_month_id:"n"},
   fee_quotes: {id:"n",number_seq:"n",valid_until:"d",tax_rate:"n",subtotal:"n",tax:"n",total:"n",sent_at:"t",decided_at:"t"},
   fee_quote_lines: {id:"n",document_id:"n",position:"n",qty:"n",rate:"n",discount:"n",amount:"n"},
-  fee_invoices: {id:"n",number_seq:"n",issued_on:"d",due_on:"d",tax_rate:"n",lines_tax:"n",subtotal:"n",tax:"n",total:"n",paid:"n",balance:"n",refunded:"n",credited:"n",creditable:"n",sent_at:"t",voided_at:"t",from_quote_id:"n",share_pct:"n",buyer_id:"n",student_id:"n",class_id:"n",course_id:"n",term_id:"n",buyer_private:"b",service_from:"d",service_to:"d",rates_tax:"n",place_id:"n",pause_overdue:"b",pause_counts:"n"},
+  fee_invoices: {id:"n",number_seq:"n",issued_on:"d",due_on:"d",tax_rate:"n",lines_tax:"n",subtotal:"n",tax:"n",total:"n",paid:"n",balance:"n",refunded:"n",credited:"n",creditable:"n",sent_at:"t",voided_at:"t",from_quote_id:"n",share_pct:"n",buyer_id:"n",mail_again_at:"t",student_id:"n",class_id:"n",course_id:"n",term_id:"n",buyer_private:"b",service_from:"d",service_to:"d",rates_tax:"n",place_id:"n",pause_overdue:"b",pause_counts:"n"},
   fee_invoice_lines: {id:"n",document_id:"n",position:"n",qty:"n",rate:"n",discount:"n",quote_id:"n",share_pct:"n",tax_rate:"n",amount:"n",service_on:"d",tax:"n"},
   fee_invoice_payments: {id:"n",document_id:"n",number_seq:"n",amount:"n",refunded_amount:"n",net_amount:"n",paid_on:"d",recorded_at:"t",voided:"b",voided_at:"t"},
   fee_credit_notes: {id:"n",document_id:"n",number_seq:"n",issued_on:"d",amount:"n",tax_rate:"n",payment_id:"n",recorded_at:"t",buyer_id:"n"},

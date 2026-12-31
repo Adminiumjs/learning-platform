@@ -33,7 +33,8 @@ export async function myInvoices(client: Pick<PublicClient, "list">): Promise<My
         no: str(i["number"]) ?? "",
         what: str(i["title"]) ?? "",
         amount: num(i["total"]),
-        state: paidUp ? ("paid" as const) : ("due" as const),
+        // Taken back by the school: nothing is owed on it, whatever its balance says.
+        state: i["status"] === "void" ? ("void" as const) : paidUp ? ("paid" as const) : ("due" as const),
         due,
         paid: null,
         balance,

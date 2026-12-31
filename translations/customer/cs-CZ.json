@@ -745,6 +745,7 @@
   "money.paidChip": "Zaplaceno",
   "money.dueOn": "Splatné {day}",
   "money.dueChip": "Splatné",
+  "money.voidChip": "Stornovaná",
   "money.cancelTitle": "Zrušit členství",
   "money.cancelEnds": "Vaše členství končí",
   "money.cancelPaid": ", na konci zaplaceného období.",

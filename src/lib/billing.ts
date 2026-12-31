@@ -19,7 +19,7 @@ type Row = Record<string, unknown>;
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 export const billingOf = (person: Row): Billing => ({
-  business: person["bill_business"] === true || person["bill_business"] === 1,
+  business: person["bill_private"] === false || person["bill_private"] === 0,
   company: str(person["bill_company"]),
   street: str(person["bill_street"]),
   postcode: str(person["bill_postcode"]),
@@ -34,7 +34,7 @@ export function billingRow(b: Billing): Row {
   const or = (v: string) => (v.trim() === "" ? null : v.trim());
   const ofBusiness = (v: string) => (b.business ? or(v) : null);
   return {
-    bill_business: b.business,
+    bill_private: !b.business,
     bill_company: ofBusiness(b.company),
     bill_street: or(b.street),
     bill_postcode: or(b.postcode),

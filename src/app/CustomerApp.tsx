@@ -27,7 +27,7 @@ import { AcademyToday, MyLearning, SchoolToday } from "../screens/customer/learn
 import { termWeek } from "../data/catalogue.ts";
 import { addDays, mondayOf, zonedDay } from "../i18n/format.ts";
 import type { EnrolDone, EnrolRequest, OutlineModule } from "../data/port.ts";
-import { app, go, refresh, refreshMine, setSaved, signInThen, signOut, useApp } from "../state/app.ts";
+import { app, forgetWho, go, refresh, refreshMine, setSaved, signInThen, signOut, stillThem, useApp } from "../state/app.ts";
 import { useAsync } from "../state/useAsync.ts";
 import type { CustomerView } from "../surface-nav.ts";
 import { offered, partOffered } from "./screens.ts";
@@ -136,6 +136,13 @@ export function CustomerApp() {
     const id = setTimeout(() => app.set({ toast: null }), 4000);
     return () => clearTimeout(id);
   }, [toast]);
+  useEffect(() => {
+    const looked = () => {
+      if (document.visibilityState === "visible") void stillThem();
+    };
+    document.addEventListener("visibilitychange", looked);
+    return () => document.removeEventListener("visibilitychange", looked);
+  }, []);
   if (port === null) return null;
   // Team and Referrals are offered to a learner who bought seats or refers people.
   const isOffered = (v: CustomerView) => offered(v, port.source) && (v !== "team" || mine?.roles.team === true) && (v !== "referrals" || mine?.roles.affiliate === true);
@@ -202,6 +209,7 @@ export function CustomerApp() {
             school={school}
             link={link}
             onLinkTaken={() => app.set({ link: null })}
+            onOpened={forgetWho}
             onSignedIn={() => {
               void refresh().then(() => {
                 app.set({ after: null });

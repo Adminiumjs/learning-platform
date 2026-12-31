@@ -7,11 +7,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
-import { loadFees, moved, saveBilling, sendAgain, sendInvoice } from "../../staff/fees.ts";
+import { billInstead, loadFees, moved, oneAtATime, pressSend, saveBilling, sendAgain, sendInvoice, stuck } from "../../staff/fees.ts";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
 import { liveFees } from "../../dev/liveFees.ts";
-import Fees, { feeGroups, recordPayment, totals } from "./Fees.tsx";
+import Fees, { feeGroups, recordPayment, SendDialog, totals } from "./Fees.tsx";
 
 const t = translator("en-US");
 
@@ -59,7 +59,7 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
     expect(inv.state).toBe("paid");
     await expect(recordPayment(port, inv, "bank", "2026-10-13", t)).rejects.toThrow("already paid");
   });
-  it("lists the invoices' e-mails that failed, no reminder of a paid one, and sends one again to the address as it is now", async () => {
+  it("lists the invoices' e-mails that failed, no reminder of a paid one, and sends one again: to a moved address only Adminium writes it", async () => {
     const { port, made } = liveFees();
     const { failed } = (await loadFees(port))!;
     expect(failed.map((m) => [m.id, m.invoice, m.reminder, m.paid, moved(m)])).toEqual([
@@ -69,28 +69,52 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
     ]);
     await sendAgain(port, failed[0]!);
     await sendAgain(port, failed[1]!);
+    // The first person's address moved: the invoice asks for its e-mail anew, and no address is ever sent along.
     expect(made).toEqual([
-      ["outbox/21", { status: "queued", to_address: "ana@example.com" }],
+      ["fee_invoices/1", { mail_again_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) }],
+      ["outbox/21", { status: "skipped" }],
       ["outbox/23", { status: "queued" }],
     ]);
+    expect(failed.map(stuck)).toEqual([false, false, true]);
+  });
+  it("offers no e-mail again that went to somebody under age", async () => {
+    const { port, tables } = liveFees();
+    tables["people"]!.find((p) => p["id"] === 7)!["minor"] = true;
+    const { failed } = (await loadFees(port))!;
+    expect(failed.map((m) => [m.id, m.minor, stuck(m)])).toEqual([["21", false, false], ["23", true, true], ["25", false, true]]);
   });
 });
 
 describe("O5 sends a draft with whom it is made out to", () => {
   it("lists a draft with the company typed at the seat purchase, where the person's record names none", async () => {
-    const [draft, ...none] = (await loadFees(liveFees().port))!.drafts;
-    expect(none).toEqual([]);
+    const [draft, ...others] = (await loadFees(liveFees().port))!.drafts;
+    expect(others.map((d) => d.key)).toEqual(["4"]);
     expect(draft).toMatchObject({ key: "3", to: "Duarte Sousa", what: "Term 2 fee", amount: 50, lines: 1, billing: { business: true, company: "Harbour GmbH", taxId: "DE000000000", country: "DE" } });
   });
-  it("keeps the details on the person and on the invoice, and sends them in the save that locks it", async () => {
-    const { port, made } = liveFees();
+  it("never gives the company the private address of who ordered, nor the person the company", async () => {
+    const { port, made, tables } = liveFees();
+    Object.assign(tables["people"]!.find((p) => p["id"] === 7)!, { bill_private: true, bill_street: "Home 3", bill_postcode: "1000", bill_city: "Lisbon", bill_country: "PT" });
     const draft = (await loadFees(port))!.drafts[0]!;
-    const billing = { ...draft.billing, street: " Kai 1 ", postcode: "20457", city: "Hamburg" };
+    expect(draft.billing).toEqual({ business: true, company: "Harbour GmbH", street: "", postcode: "", city: "", country: "DE", taxId: "DE000000000", reference: "" });
+    await saveBilling(port, draft, { ...draft.billing, street: "Kai 1", city: "Hamburg" });
+    expect(made.map(([where]) => where)).toEqual(["fee_invoices/3"]);
+    // Opened again, the window shows what was typed for the company: it is on the invoice.
+    Object.assign(tables["fee_invoices"]!.find((i) => i["id"] === 3)!, made[0]![1]);
+    expect((await loadFees(port))!.drafts[0]!.billing).toMatchObject({ business: true, company: "Harbour GmbH", street: "Kai 1", city: "Hamburg", country: "DE" });
+    // A child's next fee bills the person, not the company.
+    delete tables["seats"]![0]!["invoice_id"];
+    expect((await loadFees(port))!.drafts[0]!.billing).toMatchObject({ business: false, company: "", street: "Home 3", country: "PT" });
+  });
+  it("keeps the details on the person and on the invoice, and sends them in the save that locks it", async () => {
+    const { port, made, tables } = liveFees();
+    tables["seats"] = [];
+    const draft = (await loadFees(port))!.drafts[0]!;
+    const billing = { business: true, company: "Harbour GmbH", taxId: "DE000000000", country: "DE", reference: "", street: " Kai 1 ", postcode: "20457", city: "Hamburg" };
     const about = { order: " PO-7 ", from: "2026-09-14", to: "" };
     await saveBilling(port, draft, billing, about);
     await sendInvoice(port, draft, billing, about);
     const said = { billed_to: "Harbour GmbH", buyer_tax_id: "DE000000000", buyer_street: "Kai 1", buyer_postcode: "20457", buyer_city: "Hamburg", buyer_country: "DE", buyer_private: false, buyer_reference: null, order_number: "PO-7", service_from: "2026-09-14", service_to: null };
-    expect(made[0]).toEqual(["people/7", { bill_business: true, bill_company: "Harbour GmbH", bill_street: "Kai 1", bill_postcode: "20457", bill_city: "Hamburg", bill_country: "DE", bill_tax_id: "DE000000000", bill_reference: null }]);
+    expect(made[0]).toEqual(["people/7", { bill_private: false, bill_company: "Harbour GmbH", bill_street: "Kai 1", bill_postcode: "20457", bill_city: "Hamburg", bill_country: "DE", bill_tax_id: "DE000000000", bill_reference: null }]);
     expect(made[1]).toEqual(["fee_invoices/3", said]);
     expect(made[2]).toEqual(["fee_invoices/3", { ...said, status: "sent" }]);
   });
@@ -100,6 +124,69 @@ describe("O5 sends a draft with whom it is made out to", () => {
     await sendInvoice(port, draft, { ...draft.billing, business: false });
     expect(made).toHaveLength(1);
     expect(made[0]![1]).toMatchObject({ billed_to: "Duarte Sousa", buyer_tax_id: null, buyer_private: true, buyer_country: "DE", status: "sent" });
+  });
+});
+
+describe("O5's press of Send", () => {
+  const nothing = { hints: [], minor: false };
+  const word = (code: string) => ({ code, about: "invoice" as const, text: { "en-US": code } });
+  const draftOf = async (port: ReturnType<typeof liveFees>["port"], key: string) => (await loadFees(port))!.drafts.find((d) => d.key === key)!;
+
+  it("stops on what is missing, every time, and the invoice stays a draft", async () => {
+    const { port, made, check } = liveFees();
+    const draft = await draftOf(port, "3");
+    check.reasons.push(word("buyer-address"));
+    for (const told of [nothing, { hints: [], minor: true }]) {
+      expect(await pressSend(port, draft, draft.billing, draft.about, told)).toEqual({ sent: false, lacks: [word("buyer-address")], hints: [], minor: false });
+    }
+    expect(made.some(([, row]) => row["status"] === "sent")).toBe(false);
+    check.reasons.length = 0;
+    expect(await pressSend(port, draft, draft.billing, draft.about, nothing)).toEqual({ sent: true });
+    expect(made.at(-1)).toMatchObject(["fee_invoices/3", { status: "sent" }]);
+  });
+  it("shows a hint first, and sends on the next press; a new hint is shown first again", async () => {
+    const { port, made, check } = liveFees();
+    const draft = await draftOf(port, "3");
+    check.hints.push(word("reference"));
+    const first = await pressSend(port, draft, draft.billing, draft.about, nothing);
+    expect(first).toEqual({ sent: false, lacks: [], hints: [word("reference")], minor: false });
+    check.hints.push(word("glyphs"));
+    expect(await pressSend(port, draft, draft.billing, draft.about, { hints: [word("reference")], minor: false })).toMatchObject({ sent: false });
+    expect(made.some(([, row]) => row["status"] === "sent")).toBe(false);
+    expect(await pressSend(port, draft, draft.billing, draft.about, { hints: [word("reference"), word("glyphs")], minor: false })).toEqual({ sent: true });
+  });
+  it("pressed twice at once, it sends once", async () => {
+    const { port, made } = liveFees();
+    const draft = await draftOf(port, "3");
+    const alone = oneAtATime();
+    const press = () => alone(async () => void (await pressSend(port, draft, draft.billing, draft.about, nothing)));
+    await Promise.all([press(), press()]);
+    expect(made.filter(([, row]) => row["status"] === "sent")).toHaveLength(1);
+    // A press that failed does not block the next one.
+    await expect(alone(() => Promise.reject(new Error("no")))).rejects.toThrow("no");
+    let ran = 0;
+    await alone(async () => void (ran += 1));
+    expect(ran).toBe(1);
+  });
+  it("bills somebody under age only on a second press, and offers their parent first", async () => {
+    const { port, made } = liveFees();
+    const { drafts, adults } = (await loadFees(port))!;
+    const draft = drafts.find((d) => d.key === "4")!;
+    expect(draft).toMatchObject({ minor: true, to: "Leo Santos" });
+    expect(await pressSend(port, draft, draft.billing, draft.about, nothing)).toEqual({ sent: false, lacks: [], hints: [], minor: true });
+    expect(made).toEqual([]);
+    expect(adults.map((a) => [a.name, a.guardianOf])).toEqual([["Ana Sousa", []], ["Duarte Sousa", []], ["Marta Santos", ["9"]]]);
+    await billInstead(port, draft, "10");
+    expect(made).toEqual([["fee_invoices/4", { buyer_id: 10 }]]);
+    expect(await pressSend(port, draft, draft.billing, draft.about, { hints: [], minor: true })).toEqual({ sent: true });
+    const out = renderToStaticMarkup(
+      <I18nProvider>
+        <SendDialog port={port} draft={draft} adults={adults} onClose={() => undefined} onDone={() => undefined} />
+      </I18nProvider>,
+    );
+    expect(out).toContain("Leo Santos is under age.");
+    expect(out).toMatch(/Parents and guardians.*Marta Santos.*Other adults.*Ana Sousa/);
+    expect(out).toContain('<option value="10" selected="">Marta Santos</option>');
   });
 });
 

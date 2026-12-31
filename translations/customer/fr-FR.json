@@ -745,6 +745,7 @@
   "money.paidChip": "Payée",
   "money.dueOn": "À payer le {day}",
   "money.dueChip": "À payer",
+  "money.voidChip": "Annulée",
   "money.cancelTitle": "Résilier votre abonnement",
   "money.cancelEnds": "Votre abonnement prend fin le",
   "money.cancelPaid": ", terme de la période payée.",

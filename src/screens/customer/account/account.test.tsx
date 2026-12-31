@@ -1,3 +1,5 @@
+import { detailsOf } from "../../../app/AccountRoutes.tsx";
+import { billingOf } from "../../../lib/billing.ts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -100,6 +102,19 @@ describe("S20m: account · money", () => {
     const out = html(<Money billing={null} onBilling={() => undefined} onOpenInvoice={() => undefined} zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={mine} others={[second]} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />);
     expect(text(out)).toContain("Membership · Library");
     expect(out.match(/>Cancel</g)).toHaveLength(2);
+  });
+  it("an invoice the school declared void says so: nothing due, nothing paused, its paper still there", () => {
+    const one = { id: "7", no: "INV-0007", what: "Term 1 fee", amount: 90, due: "2026-09-01", paid: null, balance: 90, pauses: true };
+    const drawn = (state: "void" | "due") => text(html(<Money billing={null} onBilling={() => undefined} onOpenInvoice={() => undefined} zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="invoices" purchases={[]} withdrawals={[]} member={null} invoices={[{ ...one, state }]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
+    expect(drawn("due")).toMatch(/Due .*2026|Due \w/);
+    expect(drawn("void")).toContain("Void");
+    expect(drawn("void")).toContain("Open invoice");
+    expect(drawn("void")).not.toMatch(/Due|paused|Paused|pauses/);
+  });
+  it("nobody under age is asked for a company or an address", async () => {
+    const asked = { billing: async () => billingOf({}) };
+    expect(await detailsOf(asked, { minor: true })).toBeNull();
+    expect(await detailsOf(asked, { minor: false })).toMatchObject({ business: false });
   });
   it("cancel, undo and change plan on the sample", async () => {
     const aylin = as("aylin.demir@example.com");

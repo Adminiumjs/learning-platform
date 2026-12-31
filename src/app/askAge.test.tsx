@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { SAMPLE_CODE, sampleSource } from "../data/sampleSource.ts";
 import { I18nProvider } from "../i18n/index.tsx";
-import { app, refresh } from "../state/app.ts";
+import { app, refresh, stillThem } from "../state/app.ts";
 import type { CustomerView } from "../surface-nav.ts";
 import { CustomerApp } from "./CustomerApp.tsx";
 
@@ -47,6 +47,35 @@ describe("somebody who comes back signed in", () => {
     never();
     app.set({ link: "token" });
     expect(page("signin")).not.toContain(ASKED);
+  });
+});
+
+describe("a device several people use", () => {
+  it("shows nothing of one person under another's name: the page asks again whose it is", async () => {
+    const port = sampleSource();
+    const enter = async (email: string) => {
+      await port.requestLink(email, "en-US");
+      await port.verifyCode(email, SAMPLE_CODE);
+    };
+    await enter("aylin.demir@example.com");
+    app.set({ port, link: null });
+    await refresh();
+    const aylin = app.get().me!;
+    await stillThem();
+    expect(app.get().me).toBe(aylin);
+    // Somebody else signs in on another tab; the first page is looked at again.
+    await enter("leo.santos@example.com");
+    const seen: (string | null)[] = [];
+    const stop = app.subscribe(() => seen.push(app.get().me?.name ?? null));
+    await stillThem();
+    stop();
+    expect(app.get().me!.name).not.toBe(aylin.name);
+    expect(app.get().me!.id).not.toBe(aylin.id);
+    expect(seen).not.toContain(aylin.name);
+    // Signed out elsewhere: nobody's.
+    await port.signOut();
+    await stillThem();
+    expect([app.get().me, app.get().mine]).toEqual([null, null]);
   });
 });
 

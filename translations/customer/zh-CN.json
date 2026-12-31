@@ -745,6 +745,7 @@
   "money.paidChip": "已付",
   "money.dueOn": "{day} 到期",
   "money.dueChip": "待付",
+  "money.voidChip": "已作废",
   "money.cancelTitle": "取消您的会员",
   "money.cancelEnds": "您的会员结束于",
   "money.cancelPaid": "，即您已付费期限的末尾。",

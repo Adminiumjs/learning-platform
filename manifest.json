@@ -1754,18 +1754,18 @@
             }
           },
           {
-            "ref": "bill_business",
+            "ref": "bill_private",
             "type": "bool",
-            "default": false,
+            "default": true,
             "label": {
-              "en-US": "Buys as a business",
-              "de-DE": "Kauft als Unternehmen",
-              "fr-FR": "Achète en tant qu'entreprise",
-              "da-DK": "Køber som virksomhed",
-              "cs-CZ": "Nakupuje jako firma",
-              "ar-EG": "يشتري بصفته شركة",
-              "zh-CN": "以企业身份购买",
-              "zh-TW": "以企業身分購買"
+              "en-US": "Buys privately",
+              "de-DE": "Kauft privat",
+              "fr-FR": "Achète à titre privé",
+              "da-DK": "Køber privat",
+              "cs-CZ": "Nakupuje soukromě",
+              "ar-EG": "يشتري بصفة شخصية",
+              "zh-CN": "以个人身份购买",
+              "zh-TW": "以個人身分購買"
             }
           },
           {
@@ -24327,6 +24327,11 @@
                 "in": [
                   "reverse-charge"
                 ]
+              },
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_tax_id"
               }
             }
           },
@@ -24334,19 +24339,40 @@
             "ref": "buyer_street",
             "type": "text",
             "maxLength": 500,
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_street"
+              }
+            }
           },
           {
             "ref": "buyer_postcode",
             "type": "text",
             "maxLength": 20,
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_postcode"
+              }
+            }
           },
           {
             "ref": "buyer_city",
             "type": "text",
             "maxLength": 120,
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_city"
+              }
+            }
           },
           {
             "ref": "buyer_country",
@@ -24354,19 +24380,37 @@
             "maxLength": 2,
             "nullable": true,
             "rules": {
-              "normalize": "code"
+              "normalize": "code",
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_country"
+              }
             }
           },
           {
             "ref": "buyer_private",
             "type": "bool",
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_private"
+              }
+            }
           },
           {
             "ref": "buyer_reference",
             "type": "text",
             "maxLength": 100,
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "copy": {
+                "via": "buyer_id",
+                "from": "bill_reference"
+              }
+            }
           },
           {
             "ref": "order_number",
@@ -24729,6 +24773,21 @@
             }
           },
           {
+            "ref": "mail_again_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "E-mail sent again at",
+              "de-DE": "E-Mail erneut gesendet am",
+              "fr-FR": "E-mail renvoyé le",
+              "da-DK": "E-mail sendt igen",
+              "cs-CZ": "E-mail znovu odeslán",
+              "ar-EG": "وقت إعادة إرسال البريد",
+              "zh-CN": "邮件重新发送时间",
+              "zh-TW": "郵件重新寄送時間"
+            },
+            "nullable": true
+          },
+          {
             "ref": "student_id",
             "type": "fk",
             "references": "people",
@@ -24913,7 +24972,8 @@
               "due_on",
               "ladder",
               "void_reason",
-              "pause_overdue"
+              "pause_overdue",
+              "mail_again_at"
             ]
           },
           "children": {
@@ -29942,8 +30002,7 @@
         },
         "outbox": {
           "writable": [
-            "status",
-            "to_address"
+            "status"
           ],
           "writableValues": {
             "status": [
@@ -29967,7 +30026,7 @@
         },
         "people": {
           "writable": [
-            "bill_business",
+            "bill_private",
             "bill_company",
             "bill_street",
             "bill_postcode",
@@ -30136,6 +30195,7 @@
             "title",
             "buyer_id",
             "billed_to",
+            "mail_again_at",
             "student_id",
             "class_id",
             "course_id",
@@ -30997,6 +31057,7 @@
             "title",
             "buyer_id",
             "billed_to",
+            "mail_again_at",
             "student_id",
             "class_id",
             "course_id",
@@ -32386,7 +32447,7 @@
         "age_confirmed",
         "minor",
         "certificate_name",
-        "bill_business",
+        "bill_private",
         "bill_company",
         "bill_street",
         "bill_postcode",
@@ -32485,7 +32546,7 @@
         "id",
         "certificate_name",
         "age_confirmed",
-        "bill_business",
+        "bill_private",
         "bill_company",
         "bill_street",
         "bill_postcode",
@@ -32497,7 +32558,7 @@
       "writable": [
         "certificate_name",
         "age_confirmed",
-        "bill_business",
+        "bill_private",
         "bill_company",
         "bill_street",
         "bill_postcode",
@@ -36484,6 +36545,59 @@
               "table": "fee_invoices",
               "from": "id",
               "to": "buyer_id"
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "minor",
+                  "in": [
+                    false
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "module": "fees",
+        "kind": "invoice-sent",
+        "link": "invoice_id",
+        "onChange": {
+          "table": "fee_invoices",
+          "columns": [
+            "mail_again_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "status",
+            "eq": "sent"
+          }
+        },
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "fee_invoices",
+              "from": "id",
+              "to": "buyer_id"
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "minor",
+                  "in": [
+                    false
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -36530,6 +36644,19 @@
               "table": "fee_invoices",
               "from": "id",
               "to": "buyer_id"
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "minor",
+                  "in": [
+                    false
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -36576,6 +36703,19 @@
               "table": "fee_invoices",
               "from": "id",
               "to": "buyer_id"
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "minor",
+                  "in": [
+                    false
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -36622,6 +36762,19 @@
               "table": "fee_invoices",
               "from": "id",
               "to": "buyer_id"
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "minor",
+                  "in": [
+                    false
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -36640,6 +36793,19 @@
               "table": "fee_invoices",
               "from": "id",
               "to": "buyer_id"
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "minor",
+                  "in": [
+                    false
+                  ]
+                }
+              ]
             }
           ]
         }

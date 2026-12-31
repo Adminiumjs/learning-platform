@@ -183,7 +183,7 @@ export const PUBLIC_ACCESS = [
       ends: "ends_at",
     },
     // "Erase my account" (S20): Adminium blanks these and the copies `people.ts` names; money stays for the tax years.
-    forget: { columns: ["name", "email", "birth_date", "note", ...BILLING_WRITTEN.filter((c) => c !== "bill_business")], copies: true },
+    forget: { columns: ["name", "email", "birth_date", "note", ...BILLING_WRITTEN.filter((c) => c !== "bill_private")], copies: true },
   },
   {
     table: "people",

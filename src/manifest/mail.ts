@@ -178,9 +178,9 @@ const MEMBER_PRODUCERS = [
  * the invoice when it is sent, three reminders held for finance to approve or skip (a later one overtakes an earlier,
  * paying or voiding drops them), and a receipt for each payment. In the Fees part, as the tables are. The invoice-sent
  * mail carries the printed invoice through the outbox's link to it, a link of the part (Adminium 0.4.3,
- * `emailTemplates.attachInPart`, LA62).
+ * `emailTemplates.attachInPart`, LA62). None goes to a minor: the school bills a parent, or hands the invoice over.
  */
-const BILLED = { table: "fee_invoices", from: "id", to: "buyer_id" };
+const BILLED: Hop[] = [{ table: "fee_invoices", from: "id", to: "buyer_id" }, { table: "people", from: "id", to: "id", where: [{ column: "minor", in: [false] }] }];
 const SENT = onMove("fee_invoices", "status", "sent");
 const rung = (index: number) => ({
   module: "fees",
@@ -196,14 +196,23 @@ const rung = (index: number) => ({
     { column: "balance", lte: 0, reason: "paid" },
     { column: "status", eq: "void", reason: "void" },
   ],
-  ...each("id", BILLED),
+  ...each("id", ...BILLED),
 });
 const FEE_PRODUCERS = [
-  { module: "fees", kind: "invoice-sent", link: col("invoice"), ...SENT, ...each("id", BILLED) },
+  { module: "fees", kind: "invoice-sent", link: col("invoice"), ...SENT, ...each("id", ...BILLED) },
+  // Once more, to the address the buyer has now: finance asks for it on Fees when the first one failed.
+  {
+    module: "fees",
+    kind: "invoice-sent",
+    link: col("invoice"),
+    onChange: { table: "fee_invoices", columns: ["mail_again_at"], changed: true, where: { column: "status", eq: "sent" } },
+    repeat: true,
+    ...each("id", ...BILLED),
+  },
   rung(0),
   rung(1),
   rung(2),
-  { module: "fees", kind: "payment-receipt", link: col("payment"), ...onCreate("fee_invoice_payments"), ...each("document_id", BILLED) },
+  { module: "fees", kind: "payment-receipt", link: col("payment"), ...onCreate("fee_invoice_payments"), ...each("document_id", ...BILLED) },
 ] as const;
 
 /** Every producer the school's mails need (LA44 switches the ones on deletable tables on; `PRODUCERS` is what ships). */

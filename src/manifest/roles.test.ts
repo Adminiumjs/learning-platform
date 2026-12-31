@@ -61,7 +61,7 @@ describe("what no role may do", () => {
     expect(finance.permissions).toContain("table:@outbox:update");
     expect(finance.permissions).not.toContain("table:@outbox:create");
     expect(finance.limits["outbox"]).toEqual({
-      writable: ["status", "to_address"],
+      writable: ["status"],
       writableValues: { status: ["queued", "skipped"] },
       writableFrom: { status: ["failed", "held"], kind: ["invoice-sent", "invoice-rung-1", "invoice-rung-2", "invoice-rung-3", "payment-receipt"] },
     });

@@ -4,7 +4,7 @@
  * records a payment made outside (a bank transfer, cash) as a row of the invoice's payments, which lowers the balance.
  */
 import { billingOf, billingRow, type Billing } from "../lib/billing.ts";
-import type { Row, SampleExtra, StaffPort } from "./port.ts";
+import type { HeldReason, Row, SampleExtra, StaffPort } from "./port.ts";
 
 type Invoice = SampleExtra["invoices"][number] & { key?: string; pause?: boolean; balance?: number; term?: string | null };
 type CreditNote = SampleExtra["creditNotes"][number];
@@ -16,9 +16,15 @@ export interface FeesBlock {
   drafts: Draft[];
   /** The invoices' e-mails that did not go out. */
   failed: FailedMail[];
+  /** Whom a minor's invoice may bill instead: their parents and guardians first, where this person may read them. */
+  adults: { id: string; name: string; guardianOf: string[] }[];
 }
 /** An invoice not sent yet: whom it bills, what for, and whom it is made out to as the person's record says now. */
 export interface Draft {
+  /** The person is under age: no e-mail about an invoice goes to them, and somebody grown up is billed instead. */
+  minor: boolean;
+  /** Seats bought for a company the person's own record doesn't name: its details are this invoice's, never the person's. */
+  forCompany: boolean;
   key: string;
   personId: string | null;
   /** The person billed, and what they are to be named by when the invoice is not a business's. */
@@ -38,8 +44,14 @@ export interface About {
 /** An invoice's e-mail Adminium could not send: why, the address it was written to, and the person's own as it is now. */
 export interface FailedMail {
   id: string;
+  /** The invoice's row and number. */
+  invoiceId: string;
   invoice: string;
+  /** The e-mail that carries the invoice itself; Adminium writes that one again where the person's address moved. */
+  carries: boolean;
   reminder: boolean;
+  /** Written to somebody under age: it goes nowhere. */
+  minor: boolean;
   to: string | null;
   now: string | null;
   why: string | null;
@@ -56,7 +68,7 @@ export const SHAPE_WAY = { bank: "bank-transfer", cash: "cash", other: "other" }
 /** O5's block from the Fees tables as this person reads them; null while the Fees part is off (no Invoices here). */
 export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
   if (!port.me().can("fee_invoices", "read")) return null;
-  const [invoices, lines, payments, credits, people, mails, seats, terms] = await Promise.all([
+  const [invoices, lines, payments, credits, people, mails, seats, terms, links] = await Promise.all([
     port.rows("fee_invoices"),
     port.rows("fee_invoice_lines"),
     port.rows("fee_invoice_payments"),
@@ -65,6 +77,7 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
     port.rows("outbox", { column: "status", is: "failed" }).catch(() => [] as Row[]),
     port.rows("seats").catch(() => [] as Row[]),
     port.rows("terms").catch(() => [] as Row[]),
+    port.rows("guardian_links").catch(() => [] as Row[]),
   ]);
   const nameOf = (id: unknown) => str(people.find((p) => String(p["id"]) === String(id))?.["name"]);
   const sent = invoices.filter((i) => i["status"] !== "void" && i["status"] !== "draft");
@@ -111,6 +124,9 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       .map((i) => {
         const mine = lines.filter((l) => String(l["document_id"]) === String(i["id"])).sort((a, b) => num(a["position"]) - num(b["position"]));
         const person = people.find((p) => String(p["id"]) === String(i["buyer_id"]));
+        const seat = seats.find((s) => String(s["invoice_id"]) === String(i["id"]));
+        const theirs = billingOf(person ?? {});
+        const forCompany = seat !== undefined && theirs.company === "" && str(seat["company"]) !== null;
         // A fee of a term is for that term's days, unless the invoice says others.
         const term = str(i["service_from"]) === null && str(i["service_to"]) === null ? terms.find((x) => str(i["term_id"]) !== null && String(x["id"]) === String(i["term_id"])) : undefined;
         return {
@@ -120,7 +136,9 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
           what: str(i["title"]) ?? str(mine[0]?.["description"]) ?? "",
           amount: num(i["total"]),
           lines: mine.length,
-          billing: forSeats(billingOf(person ?? {}), seats.find((s) => String(s["invoice_id"]) === String(i["id"]))),
+          minor: isMinor(person),
+          forCompany,
+          billing: forCompany ? ofCompany(i, seat) : theirs,
           about: { order: str(i["order_number"]) ?? "", from: day(term?.["starts_on"] ?? i["service_from"]) ?? "", to: day(term?.["ends_on"] ?? i["service_to"]) ?? "" },
         };
       }),
@@ -134,6 +152,9 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
       return [
         {
           id: String(m["id"]),
+          invoiceId: String(invoice["id"]),
+          carries: m["kind"] === "invoice-sent",
+          minor: isMinor(people.find((p) => String(p["id"]) === String(m["person_id"]))),
           invoice: str(invoice["number"]) ?? `#${String(invoice["id"])}`,
           reminder,
           to: str(m["to_address"]),
@@ -143,13 +164,37 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
         },
       ];
     }),
+    adults: people
+      .filter((p) => !isMinor(p) && str(p["name"]) !== null && p["state"] !== "blocked")
+      .map((p) => ({
+        id: String(p["id"]),
+        name: String(p["name"]),
+        guardianOf: links.filter((k) => k["state"] === "active" && String(k["guardian_id"]) === String(p["id"])).map((k) => String(k["student_id"])),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 
-/** The company typed with a seat purchase, where the person's record names none: typed once is enough. */
-function forSeats(billing: Billing, seat: Row | undefined): Billing {
-  if (seat === undefined || billing.company !== "") return billing;
-  return { ...billing, business: true, company: str(seat["company"]) ?? "", taxId: billing.taxId || (str(seat["vat_number"]) ?? ""), country: billing.country || (str(seat["company_country"]) ?? "") };
+const isMinor = (person: Row | undefined): boolean => person?.["minor"] === true || person?.["minor"] === 1;
+
+/**
+ * A company that bought seats, as this invoice already says it, else as it was typed with the purchase. Its address was
+ * not asked then: it is empty, never the private one of the person who ordered.
+ */
+function ofCompany(invoice: Row, seat: Row): Billing {
+  if (invoice["buyer_private"] === false || invoice["buyer_private"] === 0) {
+    return {
+      business: true,
+      company: str(invoice["billed_to"]) ?? "",
+      street: str(invoice["buyer_street"]) ?? "",
+      postcode: str(invoice["buyer_postcode"]) ?? "",
+      city: str(invoice["buyer_city"]) ?? "",
+      country: str(invoice["buyer_country"]) ?? "",
+      taxId: str(invoice["buyer_tax_id"]) ?? "",
+      reference: str(invoice["buyer_reference"]) ?? "",
+    };
+  }
+  return { business: true, company: str(seat["company"]) ?? "", street: "", postcode: "", city: "", country: str(seat["company_country"]) ?? "", taxId: str(seat["vat_number"]) ?? "", reference: "" };
 }
 
 /** What an invoice keeps of whom it is made out to (a private buyer by the name given), and of the service. */
@@ -170,23 +215,74 @@ export const onInvoice = (billing: Billing, name: string, about: About): Row => 
   };
 };
 
-/** The details typed for a draft: kept on the person for the next invoice, and written on this one. */
+/** The details typed for a draft: written on it, and kept on the person for their next one (a company they only ordered for is not). */
 export async function saveBilling(port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about): Promise<void> {
-  if (draft.personId !== null) await port.update("people", draft.personId, billingRow(billing));
+  if (draft.personId !== null && !draft.forCompany) await port.update("people", draft.personId, billingRow(billing));
   await port.update("fee_invoices", draft.key, onInvoice(billing, draft.to, about));
 }
+
+/** Bill somebody else than the draft does: Adminium writes that person's name and details on it. */
+export const billInstead = (port: StaffPort, draft: Draft, personId: string) => port.update("fee_invoices", draft.key, { buyer_id: Number(personId) });
 
 /** Send a draft: the details go in the same save that locks it. Its e-mail follows by itself. */
 export const sendInvoice = (port: StaffPort, draft: Draft, billing: Billing, about: About = draft.about) => port.update("fee_invoices", draft.key, { ...onInvoice(billing, draft.to, about), status: "sent" });
 
+/** What the window has already told its reader: a second press sends the invoice in spite of it. */
+export interface Told {
+  hints: readonly HeldReason[];
+  minor: boolean;
+}
+/** What came of a press of Send: it went, or why it stayed a draft. */
+export type Sending = { sent: true } | { sent: false; lacks: HeldReason[]; hints: HeldReason[]; minor: boolean };
+
+const same = (a: HeldReason, b: HeldReason) => a.code === b.code && JSON.stringify(a.text) === JSON.stringify(b.text);
+
+/**
+ * One press of Send. A minor is billed only on a second press. Then the details are kept and Adminium is asked what the
+ * invoice still lacks: something it needs stops it every time, something worth a look only until it was shown.
+ */
+export async function pressSend(port: StaffPort, draft: Draft, billing: Billing, about: About, told: Told): Promise<Sending> {
+  if (draft.minor && !told.minor) return { sent: false, lacks: [], hints: [], minor: true };
+  await saveBilling(port, draft, billing, about);
+  const { reasons, hints } = await port.invoiceCheck(draft.key);
+  if (reasons.length > 0 || !hints.every((h) => told.hints.some((shown) => same(shown, h)))) return { sent: false, lacks: reasons, hints, minor: draft.minor };
+  await sendInvoice(port, draft, billing, about);
+  return { sent: true };
+}
+
+/** `run`, but never twice at once: a press while the one before still works does nothing. */
+export function oneAtATime(): (run: () => Promise<void>) => Promise<void> {
+  let running = false;
+  return async (run) => {
+    if (running) return;
+    running = true;
+    try {
+      await run();
+    } finally {
+      running = false;
+    }
+  };
+}
+
 /** Whether the person has another address now than the one the e-mail was written to. */
 export const moved = (mail: FailedMail): boolean => mail.now !== null && mail.to !== null && mail.now.trim().toLowerCase() !== mail.to.trim().toLowerCase();
 
+/** One that can't be sent again: to somebody under age, or a reminder or receipt whose person has another address now. */
+export const stuck = (mail: FailedMail): boolean => mail.minor || (moved(mail) && !mail.carries);
+
 /**
- * Put a failed e-mail back in the queue, to the person's address as it is now. Adminium keeps a reminder's address as it
- * was written, so one whose person moved is not sent again (`Fees.tsx` says so instead).
+ * Send a failed e-mail again. To the address it was written to, it goes back in the queue. Nobody types another one:
+ * where the person's address moved, Adminium writes the invoice's e-mail anew, to the one they have now, and this one
+ * is left unsent.
  */
-export const sendAgain = (port: StaffPort, mail: FailedMail) => port.update("outbox", mail.id, { status: "queued", ...(moved(mail) ? { to_address: mail.now } : {}) });
+export async function sendAgain(port: StaffPort, mail: FailedMail): Promise<void> {
+  if (!moved(mail)) {
+    await port.update("outbox", mail.id, { status: "queued" });
+    return;
+  }
+  await port.update("fee_invoices", mail.invoiceId, { mail_again_at: new Date().toISOString() });
+  await port.update("outbox", mail.id, { status: "skipped" });
+}
 
 /** D38 on live: the fee's invoices pause access while overdue, or stop pausing (the switch stays writable once sent). */
 export const pauseFees = (port: StaffPort, invoiceKeys: string[], on: boolean) => Promise.all(invoiceKeys.map((key) => port.update("fee_invoices", key, { pause_overdue: on })));

@@ -689,7 +689,8 @@ export interface MyInvoice {
   no: string;
   what: string;
   amount: number;
-  state: "paid" | "due";
+  /** `void`: the school took it back; nothing is owed on it. */
+  state: "paid" | "due" | "void";
   due: string | null;
   paid: string | null;
   /** Live: what is still to pay, the student it is for (a person key), and the credit notes on it. */

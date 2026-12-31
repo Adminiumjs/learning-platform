@@ -17,7 +17,7 @@ import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
 import type { HeldReason, SampleExtra, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
-import { filePayment, loadFees, moved, pauseFees, saveBilling, sendAgain, sendInvoice, type Draft, type FailedMail, type FeesBlock } from "../../staff/fees.ts";
+import { billInstead, filePayment, loadFees, moved, oneAtATime, pauseFees, pressSend, sendAgain, stuck, type Draft, type FailedMail, type FeesBlock } from "../../staff/fees.ts";
 
 type Invoice = SampleExtra["invoices"][number];
 export type Way = "bank" | "cash" | "other";
@@ -57,7 +57,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   const [, setTick] = useState(0);
   const [recording, setRecording] = useState<string | null>(startRecord);
   const [more, setMore] = useState(false);
-  const [sending, setSending] = useState<Draft | null>(null);
+  const [sendingKey, setSending] = useState<string | null>(null);
   // The sample's block at once; the Fees tables on live (null while the Fees part is off), read again after a write.
   const [live, setLive] = useState<FeesBlock | null | undefined>(port.source === "sample" ? null : undefined);
   const [reads, setReads] = useState(0);
@@ -200,6 +200,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   const inv = recording === null ? undefined : extra.invoices.find((i) => i.no === recording);
   const drafts = port.source === "sample" ? [] : (live?.drafts ?? []);
   const failed = port.source === "sample" ? [] : (live?.failed ?? []);
+  const sending = drafts.find((d) => d.key === sendingKey);
   return (
     <Page title={title} picker={picker}>
       {failed.length > 0 ? <FailedMails port={port} mails={failed} onDone={() => setReads((n) => n + 1)} /> : null}
@@ -214,7 +215,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
               d.billing.company === "" ? d.to : `${d.billing.company} · ${d.to}`,
               money(d.amount),
               me.can("fee_invoices", "update") ? (
-                <Btn small onClick={() => setSending(d)}>
+                <Btn small onClick={() => setSending(d.key)}>
                   {t("o5.checkAndSend")}
                 </Btn>
               ) : (
@@ -230,7 +231,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
         </div>
         {side}
       </div>
-      {sending !== null ? <SendDialog port={port} draft={sending} onClose={() => setSending(null)} onDone={() => setReads((n) => n + 1)} /> : null}
+      {sending !== undefined ? <SendDialog key={`${sending.key}-${sending.personId ?? ""}`} port={port} draft={sending} adults={live?.adults ?? []} onClose={() => setSending(null)} onDone={() => setReads((n) => n + 1)} /> : null}
       {inv !== undefined ? <RecordDialog port={port} inv={inv} onClose={() => setRecording(null)} onDone={() => (port.source === "sample" ? setTick((n) => n + 1) : setReads((n) => n + 1))} /> : null}
     </Page>
   );
@@ -242,9 +243,10 @@ const reasonText = (reason: HeldReason, locale: string): string =>
 
 /**
  * A draft on its way out: whom it is made out to, then what it still lacks, asked of Adminium before it goes, because a
- * sent invoice is locked. Nothing lacking, it goes in the same press.
+ * sent invoice is locked. Nothing lacking, it goes in the same press. One to a minor bills a parent instead, or takes a
+ * second press.
  */
-function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: Draft; onClose: () => void; onDone: () => void }) {
+export function SendDialog({ port, draft, adults, onClose, onDone }: { port: StaffPort; draft: Draft; adults: FeesBlock["adults"]; onClose: () => void; onDone: () => void }) {
   const { t, locale } = useI18n();
   const id = useId();
   const [billing, setBilling] = useState(draft.billing);
@@ -254,33 +256,46 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
   const [lacks, setLacks] = useState<HeldReason[]>([]);
   // Worth a look, and no more: pressing Send once more sends it as it is.
   const [hints, setHints] = useState<HeldReason[]>([]);
+  const [minorSeen, setMinorSeen] = useState(false);
+  const guardians = adults.filter((a) => draft.personId !== null && a.guardianOf.includes(draft.personId));
+  const others = adults.filter((a) => !guardians.includes(a));
+  const [instead, setInstead] = useState(guardians.length === 1 ? guardians[0]!.id : "");
   // Adminium refuses these two as well; said here first, in plain words.
   const empty = draft.lines === 0 || draft.amount <= 0 ? t("o5.sendEmpty") : draft.personId === null ? t("o5.sendNobody") : null;
   const backwards = about.from !== "" && about.to !== "" && about.to < about.from;
-  const send = async () => {
-    setBusy(true);
-    setProblem(null);
-    setLacks([]);
-    try {
-      await saveBilling(port, draft, billing, about);
-      const found = await port.invoiceCheck(draft.key);
-      const seen = found.hints.every((h) => hints.some((shown) => reasonText(shown, locale) === reasonText(h, locale)));
-      setHints(found.hints);
-      if (found.reasons.length > 0) {
-        setLacks(found.reasons);
+  const [alone] = useState(oneAtATime);
+  const press = (run: () => Promise<void>) =>
+    alone(async () => {
+      setBusy(true);
+      setProblem(null);
+      setLacks([]);
+      try {
+        await run();
+      } catch (e: unknown) {
+        setProblem(e instanceof Error ? e.message : String(e));
+      } finally {
+        setBusy(false);
+      }
+    });
+  const bill = () =>
+    press(async () => {
+      await billInstead(port, draft, instead);
+      // The window opens anew with the other person's details, once the page has read them.
+      onDone();
+    });
+  const send = () =>
+    press(async () => {
+      const outcome = await pressSend(port, draft, billing, about, { hints, minor: minorSeen });
+      if (!outcome.sent) {
+        setMinorSeen(outcome.minor);
+        setLacks(outcome.lacks);
+        setHints(outcome.hints);
         return;
       }
-      if (!seen) return;
-      await sendInvoice(port, draft, billing, about);
       say(t("o5.sentOut"));
       onDone();
       onClose();
-    } catch (e: unknown) {
-      setProblem(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
   return (
     <Dialog
       title={t("o5.sendTitle")}
@@ -301,6 +316,38 @@ function SendDialog({ port, draft, onClose, onDone }: { port: StaffPort; draft: 
         {draft.what === "" ? "" : ` · ${draft.what}`} · <b className="m">{fmtMoney(draft.amount, port.currency())}</b>
       </p>
       {empty !== null ? <Note tone="t-warn">{empty}</Note> : null}
+      {draft.minor ? (
+        <Note tone="t-warn" icon="circle-alert">
+          <p>{t("o5.minor", { name: draft.to })}</p>
+          <Field id={`${id}-m`} label={t("o5.billInstead")}>
+            <select id={`${id}-m`} className="in" value={instead} onChange={(e) => setInstead(e.target.value)}>
+              <option value="">{t("o5.choosePerson")}</option>
+              {guardians.length > 0 ? (
+                <optgroup label={t("o5.guardians")}>
+                  {guardians.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              <optgroup label={t("o5.otherPeople")}>
+                {others.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </Field>
+          <div className="row">
+            <Btn small disabled={busy || instead === ""} onClick={() => void bill()}>
+              {t("o5.billThem")}
+            </Btn>
+          </div>
+          {minorSeen ? <p role="status">{t("o5.minorAgain", { name: draft.to })}</p> : null}
+        </Note>
+      ) : null}
       <BillingFields value={billing} onChange={setBilling} own={false} />
       <Field id={`${id}-o`} label={t("o5.orderNumber")}>
         <input id={`${id}-o`} className="in" value={about.order} onChange={(e) => setAbout({ ...about, order: e.target.value })} maxLength={100} autoComplete="off" />
@@ -385,7 +432,7 @@ function FailedMails({ port, mails, onDone }: { port: StaffPort; mails: FailedMa
       <p className="tiny">{t("o5.mailHint")}</p>
       <ul className="col" style={{ gap: 12, listStyle: "none", margin: 0, padding: 0 }}>
         {mails.map((m) => {
-          const stuck = m.reminder && moved(m);
+          const stays = stuck(m);
           return (
             <li key={m.id} className="row wrap" style={{ gap: 10 }}>
               <div className="grow">
@@ -398,9 +445,9 @@ function FailedMails({ port, mails, onDone }: { port: StaffPort; mails: FailedMa
                     {t("o5.mailWhy", { why: m.why })}
                   </p>
                 ) : null}
-                {moved(m) ? <p className="tiny">{t(stuck ? "o5.mailStuck" : "o5.mailNow", { to: m.now ?? "" })}</p> : null}
+                {m.minor ? <p className="tiny">{t("o5.mailMinor")}</p> : moved(m) ? <p className="tiny">{t(stays ? "o5.mailStuck" : "o5.mailNow", { to: m.now ?? "" })}</p> : null}
               </div>
-              {may && !stuck ? (
+              {may && !stays ? (
                 <Btn
                   small
                   aria-label={t("o5.sendAgainNo", { no: m.invoice })}

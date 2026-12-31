@@ -102,6 +102,22 @@ export async function refresh(): Promise<void> {
   }
 }
 
+/** Nobody's page until it is read whose it is: a session that changed hands never shows one person's rows under another's name. */
+export const forgetWho = (): void => app.set({ me: null, mine: null });
+
+/**
+ * On a device several people use, somebody else may have signed in on another tab. A page looked at again asks who is
+ * signed in now, and starts over where it is another person, or nobody.
+ */
+export async function stillThem(): Promise<void> {
+  const { port, me } = app.get();
+  if (port === null || me === null) return;
+  const now = await port.me().catch(() => me);
+  if (app.get().me?.id !== me.id || now?.id === me.id) return;
+  forgetWho();
+  await refresh();
+}
+
 /** Send a visitor to S6, and back to this screen once signed in. */
 export function signInThen(view: CustomerView, rest: string | null = null): void {
   app.set({ after: { view, rest } });

@@ -9,7 +9,7 @@
  */
 import shape from "../shapes/invoices-invoice-4.json" with { type: "json" };
 import quoteShape from "../shapes/invoices-quote-1.json" with { type: "json" };
-import { bool, fk, int, KEPT_FOR_TAX, opt, text, type Column, type Table } from "../columns.ts";
+import { at, bool, fk, int, KEPT_FOR_TAX, opt, text, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
 
 /** The shape's parts, and the app's table for each. */
@@ -43,6 +43,20 @@ function statesOf(part: Part, writable: string[]): Record<string, unknown> | und
   if (states === undefined || writable.length === 0 || states.lock === undefined) return states;
   return { ...states, lock: { ...states.lock, except: [...(states.lock.except ?? []), ...writable] } };
 }
+/**
+ * Whom an invoice is made out to comes from its buyer's record as it is written, and again as its buyer is changed: a
+ * draft moved to somebody else never keeps the first one's address or VAT ID. What is typed on the invoice itself stays.
+ */
+const FROM_BUYER: Readonly<Record<string, string>> = {
+  buyer_tax_id: "bill_tax_id",
+  buyer_street: "bill_street",
+  buyer_postcode: "bill_postcode",
+  buyer_city: "bill_city",
+  buyer_country: "bill_country",
+  buyer_private: "bill_private",
+  buyer_reference: "bill_reference",
+};
+const fromBuyer = (column: Column, from: string): Column => ({ ...column, rules: { ...column.rules, ...(from === "bill_private" ? {} : { personal: true }), copy: { via: "buyer_id", from } } });
 const partOf = (part: Part, ref: string, label: string, plural: string, own: Column[] = [], more: Partial<Table> = {}, writable: string[] = []): Table => {
   const states = statesOf(part, writable);
   return {
@@ -52,7 +66,7 @@ const partOf = (part: Part, ref: string, label: string, plural: string, own: Col
     module: "fees",
     builtOn: "invoices/invoice@4",
     part,
-    columns: [...(named(parts[part].columns) as Column[]), ...own],
+    columns: [...(named(parts[part].columns) as Column[]).map((c) => (part === "document" && FROM_BUYER[c.ref] !== undefined ? fromBuyer(c, FROM_BUYER[c.ref]!) : c)), ...own],
     ...(states === undefined ? {} : { states }),
     ...more,
   };
@@ -66,6 +80,8 @@ export const FEE_INVOICES: Table = partOf("document", FEE_TABLES.document, "Invo
   // The name on it, taken from the buyer as the invoice is written (`people.billed_name`) and written again as it is
   // sent: a sent invoice keeps the name it went out with, whatever the person's record says later.
   text("billed_to", 200, "Name on the invoice", { ...opt, rules: { personal: true, copy: { via: "buyer_id", from: "billed_name" } } }),
+  // Stamped to have the invoice's e-mail written again, to the buyer's address as it is then (`mail.ts`).
+  at("mail_again_at", "E-mail sent again at", opt),
   fk("student_id", "people", "Student", true),
   fk("class_id", "classes", "Class", true),
   fk("course_id", "courses", "Course", true),
@@ -80,7 +96,7 @@ export const FEE_INVOICES: Table = partOf("document", FEE_TABLES.document, "Invo
     default: 0,
     rules: { formula: { if: [{ and: [{ eq: ["pause_overdue", true] }, { eq: ["status", "sent"] }, { neq: ["balance", 0] }] }, 1, 0] } },
   }),
-], { keyField: "number", keep: KEPT_FOR_TAX }, ["pause_overdue"]);
+], { keyField: "number", keep: KEPT_FOR_TAX }, ["pause_overdue", "mail_again_at"]);
 export const FEE_INVOICE_LINES: Table = partOf("lines", FEE_TABLES.lines, "Invoice line", "Invoice lines", [], { keep: KEPT_FOR_TAX });
 export const FEE_INVOICE_PAYMENTS: Table = partOf("payments", FEE_TABLES.payments, "Invoice payment", "Invoice payments", [], { keep: KEPT_FOR_TAX });
 // Whom the credit note's invoice bills, kept on it so the payer reads their own credit notes by their own row.

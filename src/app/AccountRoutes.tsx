@@ -173,12 +173,15 @@ export function AccountRoute({ port, school, me, onSignOutEverywhere }: { port: 
 /** What the member is told once they withdrew, by what comes back. */
 const MEMBER_WITHDRAWN = { due: "money.memberWithdrawn", nothing: "money.memberWithdrawnNothing", pending: "money.memberWithdrawnPending" } as const;
 
+/** Whom one's invoices are made out to. Nobody under age is asked: they buy nothing as a business, and a parent is billed. */
+export const detailsOf = (port: Pick<LearnerPort, "billing">, me: Pick<Me, "minor">) => (me.minor ? Promise.resolve(null) : port.billing());
+
 export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; school: School; me: Me; tab: MoneyTab }) {
   const { t, locale } = useI18n();
   const purchases = useAsync(() => port.purchases(), [port]);
   const withdrawals = useAsync(() => port.withdrawals(), [port]);
   const invoices = useAsync(() => port.invoices(), [port]);
-  const billing = useAsync(() => port.billing(), [port]);
+  const billing = useAsync(() => detailsOf(port, me), [port, me]);
   const { mine, catalogue } = app.get();
   const [sending, setSending] = useState(false);
   const [sheet, setSheet] = useState<{ kind: "cancel" | "change"; card: MemberCard } | { kind: "withdraw"; card: null } | null>(null);

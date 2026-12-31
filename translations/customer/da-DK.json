@@ -745,6 +745,7 @@
   "money.paidChip": "Betalt",
   "money.dueOn": "Forfalder {day}",
   "money.dueChip": "Forfalden",
+  "money.voidChip": "Annulleret",
   "money.cancelTitle": "Opsig dit medlemskab",
   "money.cancelEnds": "Dit medlemskab slutter",
   "money.cancelPaid": ", ved udgangen af det, du har betalt for.",

@@ -104,13 +104,13 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         const office = await at.port("office");
         await expect(office.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
         await expect(finance.update("outbox", failed.id, { kind: "enrolled" })).rejects.toMatchObject({ status: 403 });
+        // Nobody types where an invoice goes: only Adminium writes the address, and it is the buyer's own.
+        await expect(finance.update("outbox", failed.id, { status: "queued", to_address: "elsewhere@example.com" })).rejects.toMatchObject({ status: 403 });
         await sendAgain(finance, failed);
-        const read = async () => (await owner.rows("outbox")).find((m) => String(m["id"]) === failed.id)!;
-        const gone = await until(async () => {
-          const row = await read();
-          return row["status"] === "queued" ? undefined : row;
-        }, "the failed mail to go again", 180_000);
+        const mails = async () => (await owner.rows("outbox")).filter((m) => m["kind"] === "invoice-sent" && String(m["invoice_id"]) === String(before.id));
+        const gone = await until(async () => (await mails()).find((m) => String(m["id"]) !== failed.id && !["queued", "held"].includes(String(m["status"]))), "the invoice's mail to go again", 180_000);
         expect([gone["status"], gone["to_address"]], JSON.stringify(gone)).toEqual(["sent", now]);
+        expect((await mails()).map((m) => m["status"]).sort()).toEqual(["sent", "skipped"]);
         await until(async () => ((await mailed(at, now, before.no)) ? true : undefined), "the invoice in the new mailbox", 60_000);
         // It went: nobody queues it once more, and it is no longer listed.
         await expect(finance.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
@@ -180,12 +180,47 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         // Sent, it is locked: nobody writes another buyer on it.
         await finance.update("fee_invoices", String(id), { buyer_city: "Porto" }).catch(() => undefined);
         expect(await sent()).toMatchObject(kept);
+        // A draft is written with its buyer's details; moved to somebody else it takes theirs, and keeps nothing of the first.
+        const { id: moving } = await finance.create("fee_invoices", { title: "For somebody else", buyer_id: (await person())["id"] });
+        const draftOf = async () => (await finance.rows("fee_invoices")).find((i) => String(i["id"]) === String(moving))!;
+        expect(await draftOf()).toMatchObject({ billed_to: "Another Lda", buyer_tax_id: "PT000000000", buyer_street: "Rua Um 1", buyer_private: false });
+        const aylin = (await owner.rows("people")).find((p) => p["name"] === "Aylin Demir")!;
+        await finance.update("fee_invoices", String(moving), { buyer_id: aylin["id"] });
+        expect(await draftOf()).toMatchObject({ billed_to: "Aylin Demir", buyer_tax_id: null, buyer_street: null, buyer_postcode: null, buyer_city: null, buyer_country: null, buyer_private: true, buyer_reference: null });
+        // Taken back, a sent one is owed no more: its payer reads that it is void.
+        const { id: wrong } = await finance.create("fee_invoices", { title: "By mistake", buyer_id: (await person())["id"] });
+        await finance.create("fee_invoice_lines", { document_id: wrong, position: 1, description: "Printed line", qty: 1, rate: 75 });
+        await finance.update("fee_invoices", String(wrong), { status: "sent" });
+        await finance.update("fee_invoices", String(wrong), { status: "void", void_reason: "Billed twice" });
+        const no = String((await finance.rows("fee_invoices")).find((i) => String(i["id"]) === String(wrong))!["number"]);
+        expect((await myInvoices(rita.client)).find((i) => i.no === no)).toMatchObject({ state: "void" });
         // A credit note names the buyer its invoice names.
         const payment = await finance.create("fee_invoice_payments", { document_id: id, amount: 75, method: "bank-transfer", paid_on: "2026-10-20" });
         const { id: note } = await finance.create("fee_credit_notes", { document_id: id, amount: 25, reason: "A session cancelled", payment_id: payment["id"] });
         const credit = await (await at.callers.finance.fetcher()(`${at.server.base}${(await finance.invoicePaper(String(note), "en-US", true))!}`)).text();
         expect(credit).toContain("Costa e Filhos Lda");
         expect(credit).not.toContain("Another Lda");
+      }, 300_000);
+
+      it("no mail about money goes to somebody under age: not the invoice, no reminder, no receipt", async () => {
+        const finance = await at.port("finance");
+        const owner = await at.port("owner");
+        const child = (await owner.rows("people")).find((p) => p["minor"] === true && p["email"] !== null)!;
+        const bill = async (buyer: unknown) => {
+          const { id } = await finance.create("fee_invoices", { title: "Exam fee", buyer_id: buyer, student_id: child["id"] });
+          await finance.create("fee_invoice_lines", { document_id: id, position: 1, description: "Exam", qty: 1, rate: 40 });
+          await finance.update("fee_invoices", String(id), { status: "sent" });
+          await finance.create("fee_invoice_payments", { document_id: id, amount: 10, method: "cash", paid_on: "2026-10-20" });
+          return String(id);
+        };
+        const theirs = await bill(child["id"]);
+        // The same invoice to a grown-up has all five: once theirs are written, the child's would be too.
+        const grown = await bill((await owner.rows("people")).find((p) => p["name"] === "Aylin Demir")!["id"]);
+        const about = async (id: string) => (await owner.rows("outbox")).filter((m) => String(m["invoice_id"]) === id).map((m) => String(m["kind"])).sort();
+        await until(async () => ((await about(grown)).length >= 4 ? true : undefined), "the grown-up's mails", 60_000);
+        expect(await about(theirs)).toEqual([]);
+        const receipts = (await owner.rows("outbox")).filter((m) => m["kind"] === "payment-receipt" && String(m["person_id"]) === String(child["id"]));
+        expect(receipts).toEqual([]);
       }, 300_000);
     });
   });

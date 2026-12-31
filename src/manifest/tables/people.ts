@@ -88,11 +88,11 @@ const personal = { ...opt, rules: { personal: true } } as const;
 
 /**
  * Who a person's invoices are made out to (the Fees part): typed once, by the person in their account or by finance and
- * the office, and copied onto each invoice as it is sent, which then keeps what it said. A company is named on the
+ * the office, and copied onto each invoice as it is written and as its buyer is changed; a sent one keeps what it said. A company is named on the
  * invoice in the person's place (`billed_name`): without the company's name and address a business can't use it.
  */
 const BILLING = [
-  bool("bill_business", "Buys as a business", false),
+  bool("bill_private", "Buys privately", true),
   text("bill_company", 200, "Company", personal),
   text("bill_street", 500, "Street and number", personal),
   text("bill_postcode", 20, "Postcode", personal),
