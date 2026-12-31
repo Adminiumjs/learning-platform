@@ -22,7 +22,7 @@ programmes, a teen class with guardians, company seats and a membership.
 
 ## What it needs
 
-- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.33** or later, on SQLite, Postgres or MySQL.
 - A working mail setup in Adminium, for sign-in links, invitations and receipts.
 - Nothing else. Four add-ons are offered at install, and the courses, classes and the school's
   own screens work with none of them:
@@ -30,7 +30,7 @@ programmes, a teen class with guardians, company seats and a membership.
 | Add-on | Offered | What it adds | Without it |
 |---|---|---|---|
 | **Forms & surveys** | ticked | Quizzes (made by the teacher, scored by Adminium), application forms and course reviews. | No quizzes, applications are a short form of the app's own, no reviews. |
-| **Invoices** | unticked | Fee invoices for a term, company-seat invoices and credit notes; a fee left unpaid can pause the class. | No fees part; purchases and memberships are paid as before. |
+| **Invoices** (1.0.70 or later) | unticked | Fee invoices for a term, company-seat invoices and credit notes; a fee left unpaid can pause the class. | No fees part; purchases and memberships are paid as before. |
 | **Offers & gift cards** | unticked | Discount codes and gift cards at checkout. | No code box. |
 | **Earnings** | unticked | Instructors' and affiliates' shares of each sale and of membership money, statements and payouts. | No earnings screens; affiliate links still count clicks. |
 
@@ -83,6 +83,33 @@ served at `/apps/learning-platform/customer/`.
 **Coming from the old example.** The earlier version of this repo was a standalone example with
 demo data only. This version is a new app: it installs under its own `learning_platform_` names
 and leaves anything else in the database as it was.
+
+## Updating to 0.2.8
+
+Update Adminium to 0.4.33 or later first, then the Invoices add-on to 1.0.70 or later if you use it, then
+this app.
+
+**An invoice names whom it is made out to.** Until now it carried only the person's name. From 0.2.8 on:
+
+- The payer types a company, address, VAT ID and reference once, under **Money › Invoices** in their account.
+  Finance and the head can type them in **Fees** when they send the invoice.
+- For seats bought by a company, what it gave when buying is already filled in.
+- Sending an invoice keeps the details on it, with the buyer's order number and the days the teaching runs from
+  and to. A later change of address does not change an invoice that was sent.
+- **Invoices you already sent stay as they are.** No address is added to them.
+- The office sees that an invoice is there and what it comes to, not the buyer's address.
+
+**The printed invoice opens from the page.** The payer opens an invoice, and a credit note, from their account;
+finance and the head open them in **Fees**.
+
+**An invoice e-mail that failed can be sent again in Fees.** The page says why it failed and to which address it
+goes now. Finance and the head can do this themselves; the owner no longer has to change the message by hand.
+
+**E-invoices.** If you turn on e-invoices in the settings of the Invoices add-on, Fees says what is still missing
+on an invoice before it is sent, and sends it once that is filled in. They are off until you turn them on.
+
+**The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
+on the account page can no longer be saved empty.
 
 ## Updating to 0.2.7
 

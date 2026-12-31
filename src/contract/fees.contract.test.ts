@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { translator } from "../i18n/index.tsx";
 import { refFor } from "../data/doors.ts";
 import { recordPayment } from "../screens/staff/Fees.tsx";
-import { filePayment, loadFees, outstanding, pauseFees } from "../staff/fees.ts";
+import { filePayment, loadFees, outstanding, pauseFees, saveBilling, sendInvoice as sendDraft } from "../staff/fees.ts";
 import type { Row } from "../staff/port.ts";
 import { INVOICES_ADD_ON, invoicesMissing, packAddOn } from "../testing/addOns.ts";
 import { ENGINES, missing, serverVersion } from "../testing/contract-harness.ts";
@@ -198,6 +198,32 @@ describe.skipIf(why !== null)(`O5 fees on the Invoices shape on a built Adminium
           if (ref !== null) expect((await other.client.list<Row>(ref, { limit: 100 })).data.some((c) => str(c["document_id"]) === str(invoice["id"]))).toBe(false);
         }
         void draft;
+      }, 240_000);
+
+      it("with e-invoices on, an invoice that lacks something the law asks for is said so and not sent; filled in, it goes", async () => {
+        const finance = await at.port("finance");
+        const from = finance.today();
+        const saved = await at.callers.owner.put("/api/v1/add-ons/invoices/settings", {
+          values: { business_name: "Tessera Languages", business_lines: ["Hafenstraße 12", "20457 Hamburg"], vat_id: "DE123456788", iban: "DE89 3704 0044 0532 0130 00", seller_street: "Hafenstraße 12", seller_postcode: "20457", seller_city: "Hamburg", seller_country: "DE", einvoices_from: from },
+        });
+        expect(saved.status, JSON.stringify(saved.body).slice(0, 800)).toBe(200);
+        const buyer = (await finance.rows("people")).find((p) => p["name"] === "Rita Costa")!;
+        const { id } = await finance.create("fee_invoices", { title: "Term 1 fee", buyer_id: buyer["id"], tax_rate: 19 });
+        await finance.create("fee_invoice_lines", { document_id: id, position: 1, description: "Teen B1 · Term 1 fee", qty: 1, unit: "piece", rate: 300 });
+        const draft = (await loadFees(finance))!.drafts.find((d) => d.key === str(id))!;
+        const lacks = await finance.invoiceLacks(draft.key);
+        expect(lacks.length).toBeGreaterThan(0);
+        for (const r of lacks) expect(r.text["de-DE"], r.code).toBeTruthy();
+        const row = async () => (await finance.rows("fee_invoices")).find((i) => str(i["id"]) === str(id))!;
+        const numbered = (await row())["number"];
+        await expect(finance.update("fee_invoices", draft.key, { status: "sent" })).rejects.toThrow(/missing/);
+        expect([(await row())["status"], (await row())["number"]]).toEqual(["draft", numbered]);
+        const billing = { ...draft.billing, business: true, company: "Costa Lda", street: "Rua Um 1", postcode: "1000-001", city: "Lisboa", country: "PT", taxId: "", reference: "" };
+        const about = { order: "", from: "2026-09-14", to: "2026-12-18" };
+        await saveBilling(finance, draft, billing, about);
+        expect((await finance.invoiceLacks(draft.key)).map((r) => r.code)).toEqual([]);
+        await sendDraft(finance, draft, billing, about);
+        expect((await row())["status"]).toBe("sent");
       }, 240_000);
     });
   });
