@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 
 import { CantReach, Loading, NothingYet } from "../components/States.tsx";
 import { WithdrawRefused, type GuardianLinkView, type LearnerPort, type Me, type MyMembership, type PurchaseView, type School, type WithdrawalView } from "../data/port.ts";
+import { openPaper } from "../lib/paper.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { dayOf, zonedDay } from "../i18n/format.ts";
 import { MembershipsUnread, StillPays, type StillPaying } from "../data/stillPaying.ts";
@@ -238,6 +239,7 @@ export function MoneyRoute({ port, school, me, tab }: { port: LearnerPort; schoo
         openMemberships={openMemberships}
         others={others}
         invoices={invoices.status === "waiting" ? null : (ready(invoices) ?? [])}
+        onOpenInvoice={(i) => void openPaper(() => port.invoicePaper(i, locale), t("common.loading")).catch(() => app.set({ toast: "money.notOpened" }))}
         canWithdraw={partOffered("money", "withdraw", port.source)}
         sending={sending}
         onTab={(next) => go("money", next)}

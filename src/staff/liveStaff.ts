@@ -7,6 +7,7 @@
  */
 import { createSessionTransport, type SessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
+import { whenMade } from "../lib/paper.ts";
 import type { TableAction } from "../manifest/doors.ts";
 import { foldAnswers, reportQueries, type ReportScope } from "../reports/o8.ts";
 import { APP_KEY } from "../surface-nav.ts";
@@ -75,10 +76,15 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     today,
     modules: () => ({ ...modules }),
     addOns: () => Object.keys(config.addOns ?? {}),
-    rows: async (ref) => {
+    invoicePaper: async (id, locale) => {
+      const drawn = await whenMade(() => send<{ printUrl?: string }>(`/api/v1/apps/${APP_KEY}/documents/render`, "POST", { kind: "invoice", ref: "fee_invoices", pk: { id: Number(id) }, locale }));
+      if (typeof drawn.printUrl !== "string") throw new Error("Adminium answered no address for the invoice");
+      return drawn.printUrl;
+    },
+    rows: async (ref, where) => {
       const out: Row[] = [];
       for (let offset = 0; ; offset += PAGE) {
-        const { data } = await transport.port.list<Row>(ref, { limit: PAGE, offset, order: "id.asc" });
+        const { data } = await transport.port.list<Row>(ref, { limit: PAGE, offset, order: "id.asc", ...(where === undefined ? {} : { where: { column: where.column, op: "eq", value: where.is } }) });
         out.push(...data.map((r) => normalise(ref, r)));
         if (data.length < PAGE) return out;
       }

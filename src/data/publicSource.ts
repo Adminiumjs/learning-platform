@@ -11,7 +11,7 @@ import { named, refFor, type RawDoors } from "./doors.ts";
 import { liveDoors } from "./publicLive.ts";
 import { liveTalk } from "./publicTalk.ts";
 import { liveQuiz } from "./publicQuiz.ts";
-import { myInvoices } from "./publicFees.ts";
+import { invoicePaper, myInvoices } from "./publicFees.ts";
 import { referralCookie, setReferralCookie } from "./referralCookie.ts";
 import { schoolOf } from "./schoolRow.ts";
 import { written } from "@adminiumjs/legal-kit";
@@ -422,6 +422,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       return { ...form, receivedAt: receipt.receivedAt, sentTo: receipt.sentTo };
     },
     invoices: () => myInvoices(client),
+    invoicePaper: (invoice, locale) => invoicePaper(client, raw, invoice, locale),
     // D49: the link's name, read by its code alone (the code opens only its own row); the click kept only on Allow.
     referrer: async (code) => (await linkOf(code))?.name ?? null,
     allowReferral: async (code) => {

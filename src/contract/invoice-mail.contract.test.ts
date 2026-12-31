@@ -9,8 +9,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { INVOICES_ADD_ON, invoicesMissing, packAddOn } from "../testing/addOns.ts";
-import { appBundle, ENGINES, missing, ok, serverVersion } from "../testing/contract-harness.ts";
-import { opensOnlyFor, sendInvoice, type SentInvoice } from "../testing/invoiceMail.ts";
+import { invoicePaper, myInvoices } from "../data/publicFees.ts";
+import { loadFees, sendAgain } from "../staff/fees.ts";
+import { appBundle, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
+import { mailed, opensOnlyFor, sendInvoice, type SentInvoice } from "../testing/invoiceMail.ts";
 import { openSchool, reachable, signIn } from "../testing/learners.ts";
 import { releasedApp } from "../testing/released.ts";
 import { ADMIN, installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -55,6 +57,38 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         expect(after.mail["status"], JSON.stringify(after.mail).slice(0, 800)).toBe("sent");
         await opensOnlyFor(at, after, billed, other);
         await opensOnlyFor(at, before, billed, other);
+        // The account's own way: the invoice as the page lists it, its file fetched with the person's session.
+        const listed = (await myInvoices(billed.client)).find((i) => i.no === before.no)!;
+        const paper = await invoicePaper(billed.client, billed.raw, listed, "en-US");
+        expect([paper.drawn, paper.name.endsWith(".pdf")], paper.name).toEqual([true, true]);
+        await expect(invoicePaper(other.client, other.raw, listed, "en-US")).rejects.toThrow();
+      }, 300_000);
+
+      it("finance sends the failed one again, to the address as it is now, and no other role or message is changed", async () => {
+        const finance = await at.port("finance");
+        const owner = await at.port("owner");
+        const now = "aylin.new@example.net";
+        await owner.update("people", before.buyer["id"], { email: now });
+        const failed = (await loadFees(finance))!.failed.find((m) => m.invoice === before.no)!;
+        expect([failed.now, failed.reminder, failed.paid, (failed.why ?? "").length > 0]).toEqual([now, false, false, true]);
+        const office = await at.port("office");
+        await expect(office.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
+        await expect(finance.update("outbox", failed.id, { kind: "enrolled" })).rejects.toMatchObject({ status: 403 });
+        await sendAgain(finance, failed);
+        await until(async () => ((await mailed(at, now, before.no)) ? true : undefined), "the invoice's mail to go again", 180_000);
+        const gone = (await owner.rows("outbox")).find((m) => String(m["id"]) === failed.id)!;
+        expect([gone["status"], gone["to_address"]]).toEqual(["sent", now]);
+        // It went: nobody queues it once more, and it is no longer listed.
+        await expect(finance.update("outbox", failed.id, { status: "queued" })).rejects.toMatchObject({ status: 403 });
+        expect((await loadFees(finance))!.failed.filter((m) => m.invoice === before.no)).toEqual([]);
+        // A message that is no invoice's stays the owner's.
+        const others = (await owner.rows("outbox")).filter((m) => !/^(invoice-|payment-receipt)/.test(String(m["kind"])));
+        expect(others.length).toBeGreaterThan(0);
+        await expect(finance.update("outbox", others[0]!["id"], { status: "skipped" })).rejects.toMatchObject({ status: 403 });
+        // A reminder that waits is finance's to skip.
+        const waiting = (await finance.rows("outbox", { column: "status", is: "held" })).find((m) => m["kind"] === "invoice-rung-1" && String(m["invoice_id"]) === String(before.id))!;
+        await finance.update("outbox", waiting["id"], { status: "skipped" });
+        expect((await owner.rows("outbox")).find((m) => m["id"] === waiting["id"])!["status"]).toBe("skipped");
       }, 300_000);
     });
   });

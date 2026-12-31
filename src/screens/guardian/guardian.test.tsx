@@ -29,7 +29,7 @@ describe("G1, G2: a guardian's students", () => {
     const c = carla();
     const [leo] = await c.wards();
     const v = await c.ward(leo!.id);
-    const out = text(html(<Students school={school} ward={v} canNote sending={false} onApprove={nop} onAbsence={nop} onStudent={nop} onWeek={nop} />));
+    const out = text(html(<Students onOpenInvoice={() => undefined} school={school} ward={v} canNote sending={false} onApprove={nop} onAbsence={nop} onStudent={nop} onWeek={nop} />));
     expect(out).toContain("No class today. Next: Wed 14 Oct, 16:30 · Room 4 (changed)");
     expect(out).toContain("Vocabulary 3");
     expect(out).toContain("Test 1 (paper)16 / 20");
@@ -41,7 +41,7 @@ describe("G1, G2: a guardian's students", () => {
     const c = carla();
     const [, clara] = await c.wards();
     const v = await c.ward(clara!.id);
-    const out = text(html(<Students school={school} ward={v} canNote sending={false} onApprove={nop} onAbsence={nop} onStudent={nop} onWeek={nop} />));
+    const out = text(html(<Students onOpenInvoice={() => undefined} school={school} ward={v} canNote sending={false} onApprove={nop} onAbsence={nop} onStudent={nop} onWeek={nop} />));
     expect(out).toContain("Teen B2 · Tue 13 Oct, 16:30–18:00 · Room 3");
     expect(out).toContain("Nothing to approve.");
   });

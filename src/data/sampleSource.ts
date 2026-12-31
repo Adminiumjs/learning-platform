@@ -22,7 +22,7 @@ import type { AttemptStart, AttemptSummary, PeerView, QuizAnswer, QuizQuestion, 
 import { StillPays } from "./stillPaying.ts";
 import type { Agenda, AgendaItem, Application, ClassChange, CodeResult, Conversation, EnrolDone, Holding, LearnerPort, LessonNote, LessonStep, LessonView, LiveSession, Me, ModuleId, MyMembership, OutlineModule, Places, Post, Room } from "./port.ts";
 import { schoolOf } from "./schoolRow.ts";
-import { WithdrawRefused, SignInError } from "./port.ts";
+import { WaitingDoor, WithdrawRefused, SignInError } from "./port.ts";
 import { strippedName } from "../lib/peer.ts";
 import { videoLink } from "../lib/lesson.ts";
 import { lastWeek, nextWeekOf, weekOf as weekCounts } from "../lib/week.ts";
@@ -562,6 +562,8 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       const all = D.INVOICES as readonly { no: string; what: string; amount: number; state: string; student?: string; due?: string; paid?: string | null }[];
       return all.filter((i) => names.has(i.student ?? null)).map((i) => ({ no: i.no, what: i.what, amount: i.amount / 100, state: i.state === "paid" ? "paid" : "due", due: i.due ?? null, paid: i.paid ?? null }));
     },
+    // The sample school draws no papers: its invoices have no key to open one by.
+    invoicePaper: () => Promise.reject(new WaitingDoor(["the printed invoice"])),
     referrer: async (code) => {
       const aff = (rows["affiliates"] ?? []).find((a) => a["state"] === "active" && (str(a["code"]) ?? SAMPLE_REFERRAL_CODE) === code);
       const name = str((rows["people"] ?? []).find((x) => x["id"] === aff?.["person_id"])?.["name"]);

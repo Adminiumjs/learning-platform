@@ -18,7 +18,7 @@ export interface SentInvoice {
 }
 
 /** Whether an address was sent a mail that names an invoice. */
-async function mailed(at: Tessera, email: string, no: string): Promise<boolean> {
+export async function mailed(at: Tessera, email: string, no: string): Promise<boolean> {
   const messages = (await (await fetch(`${at.server.sink}/messages`)).json()) as { to: string[]; subject: string; text: string }[];
   return messages.some((m) => m.to.some((to) => to.includes(email)) && `${m.subject} ${m.text}`.includes(no));
 }

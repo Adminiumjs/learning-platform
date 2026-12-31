@@ -29523,6 +29523,7 @@
         "table:@course_months:update",
         "table:@withdrawal_notices:update",
         "table:@withdrawal_notices:read_pii",
+        "table:@outbox:update",
         "page:@lp-purchases:view",
         "page:@lp-payments:view",
         "page:@lp-withdrawals:view",
@@ -29590,6 +29591,31 @@
             "checked",
             "staff_note"
           ]
+        },
+        "outbox": {
+          "writable": [
+            "status",
+            "to_address"
+          ],
+          "writableValues": {
+            "status": [
+              "queued",
+              "skipped"
+            ]
+          },
+          "writableFrom": {
+            "status": [
+              "failed",
+              "held"
+            ],
+            "kind": [
+              "invoice-sent",
+              "invoice-rung-1",
+              "invoice-rung-2",
+              "invoice-rung-3",
+              "payment-receipt"
+            ]
+          }
         },
         "member_months": {
           "writable": [

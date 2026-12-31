@@ -5,7 +5,9 @@
  */
 import type { PublicClient } from "@adminiumjs/public-client";
 
-import type { MyInvoice } from "./port.ts";
+import { paperOf, whenMade, type Paper } from "../lib/paper.ts";
+import { refFor, type RawDoors } from "./doors.ts";
+import { WaitingDoor, type MyInvoice } from "./port.ts";
 import { listAll } from "./publicSource.ts";
 
 type Row = Record<string, unknown>;
@@ -27,6 +29,7 @@ export async function myInvoices(client: Pick<PublicClient, "list">): Promise<My
       const paidUp = i["status"] === "sent" && balance <= 0;
       const due = day(i["due_on"]);
       return {
+        id: String(i["id"]),
         no: str(i["number"]) ?? "",
         what: str(i["title"]) ?? "",
         amount: num(i["total"]),
@@ -41,4 +44,14 @@ export async function myInvoices(client: Pick<PublicClient, "list">): Promise<My
         pauses: num(i["pause_counts"]) === 1,
       };
     });
+}
+
+/** The printed invoice: Adminium draws it (or finds the one drawn), the page fetches it with the person's session. */
+export async function invoicePaper(client: PublicClient, raw: RawDoors | null, invoice: MyInvoice, locale: string): Promise<Paper> {
+  const { id } = invoice;
+  if (raw === null || id === undefined) throw new WaitingDoor(["the printed invoice"]);
+  const ref = refFor((await client.config()).refs, "fee_invoices", "read") ?? "fee_invoices";
+  const drawn = await whenMade(() => client.documents.render({ kind: "invoice", ref, id, locale }));
+  const file = await raw.file(client.documents.contentUrl(drawn.id));
+  return paperOf(file.blob, file.disposition, invoice.no);
 }

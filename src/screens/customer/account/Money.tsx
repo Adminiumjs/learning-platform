@@ -59,6 +59,7 @@ export interface MoneyProps {
   others?: readonly MemberCard[];
   /** null: invoices wait on the Invoices add-on. */
   invoices: readonly MyInvoice[] | null;
+  onOpenInvoice: (invoice: MyInvoice) => void;
   /** Whether withdrawing can be sent here (LA26). */
   canWithdraw: boolean;
   sending: boolean;
@@ -338,14 +339,21 @@ function Membership({ id = "mo-member", zone, currency, member, sending, onCance
   );
 }
 
-/** Under an invoice: D38's pause (paused now, or when it would be) and the credit notes on it. */
-export function InvoiceNotes({ invoice, zone, currency }: { invoice: MyInvoice; zone: string; currency: string }) {
+/** Under an invoice: its printed paper, D38's pause (paused now, or when it would be) and the credit notes on it. */
+export function InvoiceNotes({ invoice, zone, currency, onOpen }: { invoice: MyInvoice; zone: string; currency: string; onOpen: (invoice: MyInvoice) => void }) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
   const today = zonedDay(new Date().toISOString(), zone);
   const paused = invoice.pauses === true && invoice.due !== null && invoice.due < today;
   return (
     <>
+      {invoice.id !== undefined ? (
+        <p>
+          <button type="button" className="link" aria-label={t("money.openInvoiceNo", { no: invoice.no })} onClick={() => onOpen(invoice)}>
+            {t("money.openInvoice")}
+          </button>
+        </p>
+      ) : null}
       {invoice.pauses === true && invoice.due !== null ? (
         <Note tone={paused ? "t-warn" : "t-n"} icon={paused ? "lock" : "info"}>
           {paused ? t("money.pausedNow") : t("money.pausesOn", { day: day(invoice.due) })}
@@ -361,7 +369,7 @@ export function InvoiceNotes({ invoice, zone, currency }: { invoice: MyInvoice; 
   );
 }
 
-function Invoices({ zone, currency, invoices }: Pick<MoneyProps, "zone" | "currency" | "invoices">) {
+function Invoices({ zone, currency, invoices, onOpenInvoice }: Pick<MoneyProps, "zone" | "currency" | "invoices" | "onOpenInvoice">) {
   const { t, locale } = useI18n();
   const day = useDay(zone);
   return (
@@ -395,7 +403,7 @@ function Invoices({ zone, currency, invoices }: Pick<MoneyProps, "zone" | "curre
                 </th>
                 <td>
                   {i.what}
-                  <InvoiceNotes invoice={i} zone={zone} currency={currency} />
+                  <InvoiceNotes invoice={i} zone={zone} currency={currency} onOpen={onOpenInvoice} />
                 </td>
                 <td>
                   <Mono>{money(locale, currency, i.amount)}</Mono>
@@ -447,7 +455,7 @@ export default function Money(props: MoneyProps) {
           <div className="money-one col" style={{ gap: 16 }}>{member}</div>
         ) : tab === "invoices" ? (
           <div className="money-one">
-            <Invoices zone={props.zone} currency={props.currency} invoices={props.invoices} />
+            <Invoices zone={props.zone} currency={props.currency} invoices={props.invoices} onOpenInvoice={props.onOpenInvoice} />
           </div>
         ) : (
           <div className="money-one">{withdraw}</div>

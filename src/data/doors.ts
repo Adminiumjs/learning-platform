@@ -126,6 +126,8 @@ export function named(client: PublicClient): PublicClient {
 /** A door the client has no method for, sent as the client sends its own. */
 export interface RawDoors {
   send<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
+  /** A file's bytes from an address the client gave, with the key and the session; the name the server gave it. */
+  file(url: string): Promise<{ blob: Blob; disposition: string | null }>;
   /** The key's ref for a table's entry (`refFor`), for a door that names one in its path. */
   ref(name: string, action: PublicAction): Promise<string>;
 }
@@ -146,14 +148,20 @@ export class DoorError extends Error {
 export function rawDoors(options: { baseUrl: string; publishableKey: string; client: PublicClient; fetch?: typeof fetch }): RawDoors {
   const go = options.fetch ?? globalThis.fetch.bind(globalThis);
   const base = options.baseUrl.replace(/\/+$/, "");
+  const bearer = (): Record<string, string> => {
+    const session = options.client.session();
+    return { authorization: `Bearer ${options.publishableKey}`, ...(session === null ? {} : { "x-adminium-public-session": session.token }) };
+  };
+  const refusal = (res: Response, parsed: unknown) => {
+    const error = (parsed as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error;
+    return new DoorError(res.status, error?.code ?? "PUBLIC_ERROR", error?.message ?? res.statusText, error?.details ?? {});
+  };
   return {
     async send<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
-      const session = options.client.session();
       const res = await go(`${base}/api/v1${path}`, {
         method,
         headers: {
-          authorization: `Bearer ${options.publishableKey}`,
-          ...(session === null ? {} : { "x-adminium-public-session": session.token }),
+          ...bearer(),
           ...(body === undefined ? {} : { "content-type": "application/json" }),
           ...headers,
         },
@@ -161,11 +169,13 @@ export function rawDoors(options: { baseUrl: string; publishableKey: string; cli
       });
       const text = await res.text();
       const parsed = text === "" ? null : (JSON.parse(text) as unknown);
-      if (!res.ok) {
-        const error = (parsed as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error;
-        throw new DoorError(res.status, error?.code ?? "PUBLIC_ERROR", error?.message ?? res.statusText, error?.details ?? {});
-      }
+      if (!res.ok) throw refusal(res, parsed);
       return parsed as T;
+    },
+    async file(url) {
+      const res = await go(url, { headers: bearer() });
+      if (!res.ok) throw refusal(res, await res.json().catch(() => null));
+      return { blob: await res.blob(), disposition: res.headers.get("content-disposition") };
     },
     async ref(name, action) {
       return refFor((await options.client.config()).refs, name, action) ?? name;

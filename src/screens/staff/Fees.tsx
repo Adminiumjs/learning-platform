@@ -16,7 +16,7 @@ import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Btn, Card, Chip, Dialog, Field, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
 import type { SampleExtra, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
-import { filePayment, loadFees, pauseFees, type FeesBlock } from "../../staff/fees.ts";
+import { filePayment, loadFees, moved, pauseFees, sendAgain, type FailedMail, type FeesBlock } from "../../staff/fees.ts";
 
 type Invoice = SampleExtra["invoices"][number];
 export type Way = "bank" | "cash" | "other";
@@ -51,7 +51,7 @@ export async function recordPayment(port: StaffPort, inv: Invoice, way: Way, on:
 }
 
 export default function Fees({ port, record: startRecord = null }: ScreenProps & { record?: string | null }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const id = useId();
   const [, setTick] = useState(0);
   const [recording, setRecording] = useState<string | null>(startRecord);
@@ -106,7 +106,7 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
           cols={[t("o5.invoice"), t("o7.student"), t("o6.amount"), t("o5.state"), ""]}
           rowKey={(i) => shown[i]!.no}
           rows={shown.map((i) => [
-            <span className="m">{i.no}</span>,
+            <InvoiceNo port={port} invoice={i} locale={locale} />,
             i.student ?? i.to,
             money(i.amount),
             i.state === "paid" ? <Chip tone="t-pos">{t("o5.paid")}</Chip> : <Chip tone="t-warn">{t("o5.dueOn", { day: i.due === null ? "—" : fmtDay(i.due, zone) })}</Chip>,
@@ -191,8 +191,10 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
   );
 
   const inv = recording === null ? undefined : extra.invoices.find((i) => i.no === recording);
+  const failed = port.source === "sample" ? [] : (live?.failed ?? []);
   return (
     <Page title={title} picker={picker}>
+      {failed.length > 0 ? <FailedMails port={port} mails={failed} onDone={() => setReads((n) => n + 1)} /> : null}
       <div className="s-cols r15">
         <div className="col" style={{ gap: 16 }}>
           {lists.length === 0 ? <Note>{t("o5.none")}</Note> : lists}
@@ -201,6 +203,92 @@ export default function Fees({ port, record: startRecord = null }: ScreenProps &
       </div>
       {inv !== undefined ? <RecordDialog port={port} inv={inv} onClose={() => setRecording(null)} onDone={() => (port.source === "sample" ? setTick((n) => n + 1) : setReads((n) => n + 1))} /> : null}
     </Page>
+  );
+}
+
+/** The invoice's number: on live it opens the printed invoice in a tab of its own. */
+function InvoiceNo({ port, invoice, locale }: { port: StaffPort; invoice: Invoice; locale: string }) {
+  const { t } = useI18n();
+  const key = (invoice as Invoice & { key?: string }).key;
+  if (key === undefined) return <span className="m">{invoice.no}</span>;
+  return (
+    <button
+      type="button"
+      className="link m"
+      aria-label={t("o5.openNo", { no: invoice.no })}
+      onClick={() => {
+        // The tab opens on the press, so no pop-up blocker stops it; the address follows once Adminium has drawn it.
+        const tab = window.open("about:blank", "_blank");
+        if (tab !== null) tab.opener = null;
+        port.invoicePaper(key, locale).then(
+          (url) => {
+            if (url === null) tab?.close();
+            else if (tab === null) location.assign(url);
+            else tab.location.replace(url);
+          },
+          () => {
+            tab?.close();
+            say(t("o5.notOpened"));
+          },
+        );
+      }}
+    >
+      {invoice.no}
+    </button>
+  );
+}
+
+/** The invoices' e-mails that did not go out: why, to whom, and "Send again" for whoever may (finance and the head). */
+function FailedMails({ port, mails, onDone }: { port: StaffPort; mails: FailedMail[]; onDone: () => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState<string | null>(null);
+  const may = port.me().can("outbox", "update");
+  return (
+    <Card title={t("o5.mailsFailed", { n: mails.length })}>
+      <p className="tiny">{t("o5.mailHint")}</p>
+      <ul className="col" style={{ gap: 12, listStyle: "none", margin: 0, padding: 0 }}>
+        {mails.map((m) => {
+          const stuck = m.reminder && moved(m);
+          return (
+            <li key={m.id} className="row wrap" style={{ gap: 10 }}>
+              <div className="grow">
+                <p>
+                  <b className="m">{m.invoice}</b> {m.paid ? <Chip tone="t-pos">{t("o5.paid")}</Chip> : null}
+                </p>
+                <p>{t(m.reminder ? "o5.mailReminder" : "o5.mailInvoice", { to: m.to ?? "—" })}</p>
+                {m.why !== null ? (
+                  <p className="tiny" dir="auto">
+                    {t("o5.mailWhy", { why: m.why })}
+                  </p>
+                ) : null}
+                {moved(m) ? <p className="tiny">{t(stuck ? "o5.mailStuck" : "o5.mailNow", { to: m.now ?? "" })}</p> : null}
+              </div>
+              {may && !stuck ? (
+                <Btn
+                  small
+                  aria-label={t("o5.sendAgainNo", { no: m.invoice })}
+                  disabled={busy !== null}
+                  onClick={() => {
+                    setBusy(m.id);
+                    sendAgain(port, m)
+                      .then(
+                        () => {
+                          say(t("o5.goesAgain"));
+                          onDone();
+                        },
+                        (e: unknown) => say(e instanceof Error ? e.message : String(e)),
+                      )
+                      .finally(() => setBusy(null));
+                  }}
+                >
+                  {t("o5.sendAgain")}
+                </Btn>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 

@@ -9,6 +9,7 @@
  * public source refuses with `WaitingDoor`, and the screen is not offered on a
  * connected build (`screens.ts`).
  */
+import type { Paper } from "../lib/paper.ts";
 import type { StillPaying } from "./stillPaying.ts";
 import type { PublicMediaLink } from "@adminiumjs/public-client";
 
@@ -328,6 +329,8 @@ export interface LearnerPort {
   cancelByForm(form: CancelForm, language: string): Promise<CancelReceipt>;
   /** S20m Invoices addressed to the learner, with their credit notes: the Fees part's, read by the person's own row. */
   invoices(): Promise<MyInvoice[]>;
+  /** The printed invoice, as Adminium draws it for whom it bills (an invoice with an `id`). */
+  invoicePaper(invoice: MyInvoice, lang: string): Promise<Paper>;
   /** S20s Cancel: ends at the close of what was paid. Answers a page to send the person to, or null. */
   cancelMembership(id: string, lang: string): Promise<string | null>;
   undoCancel(id: string): Promise<string | null>;
@@ -670,6 +673,8 @@ export interface WithdrawalView {
 }
 
 export interface MyInvoice {
+  /** Live: the invoice's key; an invoice without one has no printed paper to open. */
+  id?: string;
   no: string;
   what: string;
   amount: number;

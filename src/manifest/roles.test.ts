@@ -56,6 +56,18 @@ describe("what no role may do", () => {
     }
   });
 
+  it("finance sends an invoice's e-mail again, approves or skips its reminders, and changes no other message", () => {
+    const finance = ROLES.find((r) => r.key === "finance") as unknown as { permissions: string[]; limits: Record<string, unknown> };
+    expect(finance.permissions).toContain("table:@outbox:update");
+    expect(finance.permissions).not.toContain("table:@outbox:create");
+    expect(finance.limits["outbox"]).toEqual({
+      writable: ["status", "to_address"],
+      writableValues: { status: ["queued", "skipped"] },
+      writableFrom: { status: ["failed", "held"], kind: ["invoice-sent", "invoice-rung-1", "invoice-rung-2", "invoice-rung-3", "payment-receipt"] },
+    });
+    for (const key of ["teacher", "assistant", "instructor", "office"]) expect(role(key).permissions, key).not.toContain("table:@outbox:update");
+  });
+
   it("only the owner changes the settings and the staff", () => {
     for (const r of ROLES as unknown as Role[]) {
       for (const t of ["settings", "staff"]) {

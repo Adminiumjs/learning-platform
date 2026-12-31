@@ -87,7 +87,7 @@ describe("S20m: account · money", () => {
       ["Portuguese for Newcomers (A1)", 1, 1, null, true],
       ["B1 Evenings — Term 1", 2, 3, "2026-11-13", false],
     ]);
-    const out = text(html(<Money zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="purchases" purchases={bought} withdrawals={[]} member={await card()} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
+    const out = text(html(<Money onOpenInvoice={() => undefined} zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="purchases" purchases={bought} withdrawals={[]} member={await card()} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
     expect(out).toContain("part 2 of 3");
     expect(out).toContain("Finished");
     expect(out).toContain("Membership · Pick 3");
@@ -97,7 +97,7 @@ describe("S20m: account · money", () => {
   it("a second membership has its own card and Cancel", async () => {
     const mine = await card();
     const second: MemberCard = { ...mine, planName: "Library", opened: [], membership: { ...mine.membership, id: "m2" } };
-    const out = html(<Money zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={mine} others={[second]} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />);
+    const out = html(<Money onOpenInvoice={() => undefined} zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="membership" purchases={[]} withdrawals={[]} member={mine} others={[second]} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />);
     expect(text(out)).toContain("Membership · Library");
     expect(out.match(/>Cancel</g)).toHaveLength(2);
   });
@@ -117,7 +117,7 @@ describe("S20m: account · money", () => {
     const open: OpenMembership = { id: "m1", planName: "Pick 3", until: "2026-10-15T08:00:00.000Z", back: "days" };
     const card1 = await card();
     const drawn = (openMemberships: OpenMembership[]) =>
-      text(html(<Money zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="withdraw" purchases={[]} withdrawals={[]} member={card1} openMemberships={openMemberships} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
+      text(html(<Money onOpenInvoice={() => undefined} zone={school.zone} currency={school.currency} school={school.name} keepYears={school.keepYears} name="Aylin Demir" tab="withdraw" purchases={[]} withdrawals={[]} member={card1} openMemberships={openMemberships} invoices={[]} canWithdraw sending={false} onTab={nop} onCancel={nop} onUndo={nop} onChange={nop} onCard={nop} onWithdraw={nop} />));
     expect(drawn([open])).toContain("Withdraw from the membership");
     expect(drawn([open])).not.toContain("inside its 14 days now");
     expect(drawn([])).toContain("None of your purchases or memberships is inside its 14 days now.");

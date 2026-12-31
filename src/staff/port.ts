@@ -102,7 +102,10 @@ export interface StaffPort {
   modules(): Record<ModuleId, boolean>;
   /** The add-ons attached to the app and switched on, by key: their tables are read as `<key>/<table>` (`earnings/lines`). */
   addOns(): readonly string[];
-  rows(ref: string): Promise<Row[]>;
+  /** Every row of a table this person reads; `where` keeps the rows whose column holds a value. */
+  rows(ref: string, where?: { column: string; is: string }): Promise<Row[]>;
+  /** Where the printed invoice opens in a tab of its own, drawn by Adminium; null on the sample, which draws none. */
+  invoicePaper(id: string, locale: string): Promise<string | null>;
   create(ref: string, values: Row): Promise<Row>;
   update(ref: string, id: unknown, patch: Row): Promise<Row>;
   /** Delete a row (a collection's course taken off a plan). */

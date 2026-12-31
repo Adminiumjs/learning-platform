@@ -10,7 +10,7 @@ import { useState, type ReactNode } from "react";
 
 import { Tabs } from "../../components/Tabs.tsx";
 import { Btn, Chip, Field, Icon, Mono, Note, Radio } from "../../components/ui.tsx";
-import type { ClassChange, GuardianInvite, School, WardCard, WardView, WardWeek } from "../../data/port.ts";
+import type { ClassChange, GuardianInvite, MyInvoice, School, WardCard, WardView, WardWeek } from "../../data/port.ts";
 import { dayOf, dayTimeOf, money, spanOf, timeOf, zonedDay } from "../../i18n/format.ts";
 import { InvoiceNotes } from "../customer/account/Money.tsx";
 import { useI18n } from "../../i18n/index.tsx";
@@ -74,10 +74,11 @@ export interface StudentsProps {
   onAbsence: () => void;
   onStudent: () => void;
   onWeek: () => void;
+  onOpenInvoice: (invoice: MyInvoice) => void;
 }
 
 /** G1 My students (and G1b, the same page for the other student). */
-export function Students({ school, ward, canNote, sending, onApprove, onAbsence, onStudent, onWeek }: StudentsProps) {
+export function Students({ school, ward, canNote, sending, onApprove, onAbsence, onStudent, onWeek, onOpenInvoice }: StudentsProps) {
   const { t, locale } = useI18n();
   const day = useDay(school.zone);
   const name = first(ward.student.name);
@@ -233,7 +234,7 @@ export function Students({ school, ward, canNote, sending, onApprove, onAbsence,
                   <Mono>{money(locale, school.currency, i.amount)}</Mono>
                   <Chip tone={i.state === "paid" ? "t-pos" : "t-warn"}>{i.state === "paid" ? t("money.paidChip") : t("money.dueChip")}</Chip>
                   <div style={{ flexBasis: "100%" }}>
-                    <InvoiceNotes invoice={i} zone={school.zone} currency={school.currency} />
+                    <InvoiceNotes invoice={i} zone={school.zone} currency={school.currency} onOpen={onOpenInvoice} />
                   </div>
                 </div>
               ))}

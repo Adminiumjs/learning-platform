@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 import { CantReach, Loading, NothingYet } from "../components/States.tsx";
 import type { GuardianInvite, LearnerPort, School } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { openPaper } from "../lib/paper.ts";
 import { AbsenceNote, Invite, Student, Students, WardBand, Week, type InviteStep, type StudentTab } from "../screens/guardian/Guardian.tsx";
 import { app, go, useApp } from "../state/app.ts";
 import { useAsync } from "../state/useAsync.ts";
@@ -91,6 +92,7 @@ export function GuardianRoute({ port, school, view, rest }: { port: LearnerPort;
           onAbsence={() => setAbsence(null)}
           onStudent={() => go("student", id)}
           onWeek={() => go("week", id)}
+          onOpenInvoice={(i) => void openPaper(() => port.invoicePaper(i, locale), t("common.loading")).catch(() => app.set({ toast: "money.notOpened" }))}
         />
       ) : (
         <Student school={school} ward={v} tab={tab} canNote={canNote} onTab={(next: StudentTab) => app.set({ wardTab: next })} onAbsence={() => setAbsence(null)} />

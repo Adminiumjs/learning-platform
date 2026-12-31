@@ -189,6 +189,19 @@ const NOTICE_LIMITS = { [NOTICES]: { writable: [...WITHDRAWAL_STAFF_WRITABLE] } 
  * assistants, instructors and finance never do.
  */
 export const HOLDS_ENROL = "holds:@:enrol";
+/**
+ * An invoice's e-mails, for finance: one that failed is sent again, to the person's address as it is now, and a reminder
+ * that waits is approved or skipped. No other message, and nothing else of these: what a message says, whom it is about
+ * and whether it went are Adminium's.
+ */
+const INVOICE_MAILS = ["invoice-sent", "invoice-rung-1", "invoice-rung-2", "invoice-rung-3", "payment-receipt"];
+const MAIL_LIMITS = {
+  outbox: {
+    writable: ["status", "to_address"],
+    writableValues: { status: ["queued", "skipped"] },
+    writableFrom: { status: ["failed", "held"], kind: INVOICE_MAILS },
+  },
+};
 const MEMBER_WORK = ["memberships:@:manage", ...grant("memberships", "update")];
 /** Nobody deletes the money, the outbox or a certificate: they are voided, ended or revoked. */
 const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans", "fee_invoices", "fee_invoice_payments", "fee_credit_notes"]);
@@ -392,10 +405,11 @@ const WRITTEN_ROLES = [
       ...grant("member_months", "update"),
       ...grant("course_months", "update"),
       ...NOTICE_WORK,
+      ...grant("outbox", "update"),
       ...pages("purchases", "payments", "withdrawals", "withdrawal-notices", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
     tables: earningsRead(EARNINGS_TABLES),
-    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
+    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, ...MAIL_LIMITS, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
   },
   {
     key: "head",

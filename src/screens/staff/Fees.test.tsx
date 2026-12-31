@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
-import { loadFees } from "../../staff/fees.ts";
+import { loadFees, moved, sendAgain } from "../../staff/fees.ts";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
@@ -43,8 +43,8 @@ function liveFees(canRead = true) {
   const base = sampleStaff("beatriz");
   const tables: Record<string, Row[]> = {
     people: [
-      { id: 7, name: "Duarte Sousa" },
-      { id: 8, name: "Ana Sousa" },
+      { id: 7, name: "Duarte Sousa", email: "duarte@example.com" },
+      { id: 8, name: "Ana Sousa", email: "ana@example.com" },
     ],
     fee_invoices: [
       { id: 1, number: "INV-0001", status: "sent", buyer_id: 8, student_id: 7, total: 360, paid: 0, balance: 360, due_on: "2026-10-20" },
@@ -57,13 +57,25 @@ function liveFees(canRead = true) {
     ],
     fee_invoice_payments: [{ id: 5, document_id: 2, amount: 120, method: "cash", paid_on: "2026-09-30", recorded_by: "Beatriz", voided: false }],
     fee_credit_notes: [{ id: 9, number: "CN-0001", document_id: 2, amount: 20, issued_on: "2026-10-02", reason: "A session cancelled" }],
+    outbox: [
+      { id: 21, kind: "invoice-sent", status: "failed", invoice_id: 1, person_id: 8, to_address: "old@example.com", error: "The mail service refused it" },
+      { id: 22, kind: "invoice-sent", status: "sent", invoice_id: 1, person_id: 8, to_address: "ana@example.com" },
+      { id: 23, kind: "invoice-sent", status: "failed", invoice_id: 2, person_id: 7, to_address: "duarte@example.com", error: null },
+      { id: 24, kind: "invoice-rung-1", status: "failed", invoice_id: 2, person_id: 7, to_address: "duarte@example.com" },
+      { id: 25, kind: "invoice-rung-1", status: "failed", invoice_id: 1, person_id: 8, to_address: "old@example.com" },
+      { id: 26, kind: "enrolled", status: "failed", person_id: 8, to_address: "ana@example.com" },
+    ],
   };
   const made: [string, Record<string, unknown>][] = [];
   const port: StaffPort = {
     ...base,
     source: "live",
     me: () => ({ ...base.me(), can: (table: string, action: string) => (table.startsWith("fee_") ? canRead && (action === "read" || table === "fee_invoice_payments") : base.me().can(table as never, action as never)) }),
-    rows: async (table: string) => tables[table] ?? [],
+    rows: async (table: string, where?: { column: string; is: string }) => (tables[table] ?? []).filter((r) => where === undefined || r[where.column] === where.is),
+    update: async (table: string, rowId: unknown, patch: Record<string, unknown>) => {
+      made.push([`${table}/${String(rowId)}`, patch]);
+      return { id: rowId, ...patch };
+    },
     create: async (table: string, values: Record<string, unknown>) => {
       made.push([table, values]);
       return { id: 99, ...values };
@@ -92,6 +104,21 @@ describe("O5 on live, on the Invoices shape (CR-INV-1, CR-INV-2)", () => {
     expect(made).toEqual([["fee_invoice_payments", { document_id: 1, amount: 360, method: "bank-transfer", paid_on: "2026-10-13" }]]);
     expect(inv.state).toBe("paid");
     await expect(recordPayment(port, inv, "bank", "2026-10-13", t)).rejects.toThrow("already paid");
+  });
+  it("lists the invoices' e-mails that failed, no reminder of a paid one, and sends one again to the address as it is now", async () => {
+    const { port, made } = liveFees();
+    const { failed } = (await loadFees(port))!;
+    expect(failed.map((m) => [m.id, m.invoice, m.reminder, m.paid, moved(m)])).toEqual([
+      ["21", "INV-0001", false, false, true],
+      ["23", "INV-0002", false, true, false],
+      ["25", "INV-0001", true, false, true],
+    ]);
+    await sendAgain(port, failed[0]!);
+    await sendAgain(port, failed[1]!);
+    expect(made).toEqual([
+      ["outbox/21", { status: "queued", to_address: "ana@example.com" }],
+      ["outbox/23", { status: "queued" }],
+    ]);
   });
 });
 
