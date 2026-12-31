@@ -116,7 +116,8 @@ export async function saveStep(port: StaffPort, step: number, input: StepInput, 
       minimum_age: Number(form.minimumAge),
       age_of_majority: Number(form.ageOfMajority),
     };
-    if (settings === null || settings["id"] === undefined) await port.create("settings", patch);
+    // The hour has no default of its own, and a school's first settings are refused without one.
+    if (settings === null || settings["id"] === undefined) await port.create("settings", { release_time: "07:00", ...patch });
     else await port.update("settings", settings["id"], patch);
   } else if (step === 3 && made === null) {
     const title = course.title.trim();

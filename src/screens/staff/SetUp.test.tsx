@@ -37,6 +37,12 @@ describe("O11 saving", () => {
     expect((await port.rows("settings"))[0]).toMatchObject({ school_name: "Tessera Lisboa", minimum_age: 14, country: "PT", zone: "Europe/Lisbon" });
     await expect(saveStep(port, 2, input({ settings: row!, form: { ...input().form, name: " " } }), t)).rejects.toThrow("Give your school a name.");
   });
+  it("step 2 writes a school's first settings, with the release hour they need", async () => {
+    const port = sampleStaff("ines");
+    for (const r of await port.rows("settings")) await port.remove("settings", r["id"]);
+    await saveStep(port, 2, input({ settings: {} }), t);
+    expect(await port.rows("settings")).toMatchObject([{ school_name: "Tessera Languages", currency: "EUR", release_time: "07:00" }]);
+  });
   it("step 3 makes the first course: paid gets a draft offer, free signs up free, given neither", async () => {
     for (const way of ["paid", "free", "given"] as const) {
       const port = sampleStaff("ines");
