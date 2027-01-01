@@ -35,6 +35,12 @@ describe("the public source", () => {
   it("nobody signed in is null", async () => {
     expect(await publicSource(fakeClient({ signedInAs: async () => null })).me()).toBeNull();
   });
+  it("a new enrolment, its lessons not counted, is no finished course", async () => {
+    const row = { course_id: 3, way: "paid", state: "active", lessons_done: 0 };
+    const held = (lessons_of: number) => publicSource(fakeClient({ list: (async (ref: string) => ({ data: ref === "enrolments" ? [{ ...row, lessons_of }] : [] })) as unknown as PublicClient["list"] })).holdings();
+    expect(await held(0)).toEqual([{ courseId: "3", way: "paid", state: "active", lessonsDone: 0, lessonsOf: null }]);
+    expect(await held(12)).toMatchObject([{ lessonsOf: 12 }]);
+  });
   it("passes a code without its spaces, and a wrong one's tries", async () => {
     const port = publicSource(fakeClient());
     expect(await port.verifyCode("a@example.com", "482 917")).toEqual({ ok: true });

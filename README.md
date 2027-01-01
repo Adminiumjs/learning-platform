@@ -140,8 +140,15 @@ Set the currency back in the settings table of the app, and the payments that fo
 "Some values were refused." If yours is stuck there, update and press Next again.
 
 **A price set before its course is published goes on sale with the course.** Up to 0.2.7 it stayed a draft: the course was
-live, but its page said "Ask the school" and nobody could buy it. Is one of yours like that? Open the course's **Ways in**
-and press **Save**.
+live, but its page said "Ask the school" and nobody could buy it. Publishing now names the price first and asks. An offer
+you paused or ended stays off sale. Is a live course of yours without its price? Open its **Ways in**: a line beside **Save**
+says which price the save puts on sale.
+
+**A course somebody enrolled in shows under "Continue where you stopped".** Up to 0.2.7 a new learner's course was missing
+there: only the sample's learners saw theirs. It is there now, with **Resume**, but without "3 of 12".
+
+**You can try your own checkout.** In Adminium's test mode, open the school's pages in the same browser and buy as one of
+your learners: no money moves. Up to 0.2.7 the page said "That didn't go through."
 
 **The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
 on the account page can no longer be saved empty.
