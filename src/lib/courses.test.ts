@@ -68,4 +68,15 @@ describe("prices and the ways in", () => {
     const w = waysWrites({ ...course, state: "draft" }, null, [], { ...waysFormOf(course, null, []), price: "39" });
     expect(w).toMatchObject({ offer: { create: { course_id: 2, price: 39, parts: 1, state: "draft", refund_rule: "law" } } });
   });
+  it("a save puts a price that waits on sale once the course is published, and leaves a paused one", () => {
+    const save = (state: string, its: object, price = "59") => {
+      const o = { ...offer, ...its };
+      return waysWrites({ ...course, state }, o, pc, { ...waysFormOf(course, o, pc), price });
+    };
+    expect(save("published", { state: "draft" })).toMatchObject({ offer: { update: { state: "on_sale" } } });
+    expect(save("published", { state: "draft", price: 0 })).toMatchObject({ offer: { update: { price: 59, state: "on_sale" } } });
+    expect(save("published", { state: "draft", price: 0 }, "0")).toMatchObject({ offer: null });
+    expect(save("draft", { state: "draft" })).toMatchObject({ offer: null });
+    expect(save("published", { state: "paused" })).toMatchObject({ offer: null });
+  });
 });

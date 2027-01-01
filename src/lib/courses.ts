@@ -10,6 +10,7 @@
  *     the head sends it back to review before the instructor changes it again (D50, T19b A6).
  */
 import type { StaffRole } from "../staff/nav.ts";
+import type { StaffPort } from "../staff/port.ts";
 
 type Row = Record<string, unknown>;
 
@@ -67,6 +68,15 @@ export function detailsPatch(role: StaffRole | null, course: Row, form: Partial<
 export function offerOf(offers: Row[], course: Row): Row | null {
   const own = offers.filter((o) => same(o["course_id"], course["id"]) && o["bundle"] !== true && o["seats"] !== true);
   return own.find((o) => o["state"] === "on_sale") ?? own[0] ?? null;
+}
+
+/** An offer with a price that isn't on sale yet: it waits for its course to be published. */
+export const waits = (offer: Row): boolean => offer["state"] === "draft" && Number(offer["price"]) > 0;
+
+/** A price typed before the course was published waited as a draft: it goes on sale with the course. */
+export async function sellWith(port: StaffPort, course: Row): Promise<void> {
+  const offer = offerOf(await port.rows("offers"), course);
+  if (offer !== null && waits(offer)) await port.update("offers", offer["id"], { state: "on_sale" });
 }
 
 /** The list's price: the offer's, "Free" for an open or free course, or none. */
@@ -137,6 +147,8 @@ export function waysWrites(course: Row, offer: Row | null, planCourses: Row[], f
     const patch: Row = {};
     if (price !== null && price !== Number(offer["price"])) patch["price"] = price;
     for (const [k, v] of Object.entries(offerValues)) if (str(v) !== str(offer[k])) patch[k] = v;
+    // Published already, and its price never went on sale: this save puts it there.
+    if (course["state"] === "published" && waits({ ...offer, ...patch })) patch["state"] = "on_sale";
     if (Object.keys(patch).length > 0) offerWrite = { update: patch };
   }
   return {

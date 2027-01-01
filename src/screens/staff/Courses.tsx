@@ -19,6 +19,7 @@ import {
   PARTS,
   plansFor,
   priceOf,
+  sellWith,
   stateMoves,
   STATUS_TONE,
   waysFormOf,
@@ -95,7 +96,11 @@ export async function copyCourse(port: StaffPort, courseId: unknown, at: string,
 }
 
 /** Publish (the head, the owner) or send for review (a teacher's or an instructor's draft). */
-export const moveCourse = (port: StaffPort, course: Row, to: "published" | "review") => port.update("courses", course["id"], { state: to });
+export async function moveCourse(port: StaffPort, course: Row, to: "published" | "review"): Promise<Row> {
+  const row = await port.update("courses", course["id"], { state: to });
+  if (to === "published") await sellWith(port, course);
+  return row;
+}
 
 /** Save the Details: only what the role writes; an instructor's edit of an approved course goes back to review (D50). */
 export async function saveDetails(port: StaffPort, course: Row, form: Partial<Record<DetailField, unknown>>): Promise<Row | null> {

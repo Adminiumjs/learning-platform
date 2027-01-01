@@ -35,6 +35,16 @@ describe("E2's writes, on the sample", () => {
     d = await loadCourses(port);
     expect(d.courses.find((c) => c["id"] === made["id"])).toMatchObject({ state: "published" });
   });
+  it("a price set before the course is published goes on sale with it", async () => {
+    const port = sampleStaff("head");
+    const made = await newCourse(port, "Pronunciation", "recorded");
+    const d = await loadCourses(port);
+    await saveWays(port, d, made, { ...waysFormOf(made, null, []), price: "49" }, t);
+    const offer = async () => (await port.rows("offers")).find((o) => o["course_id"] === made["id"]);
+    expect(await offer()).toMatchObject({ price: 49, state: "draft" });
+    await moveCourse(port, made, "published");
+    expect(await offer()).toMatchObject({ price: 49, state: "on_sale" });
+  });
   it("the head saves the ways in: a price in parts, a plan added, the refund rule", async () => {
     const port = sampleStaff("head");
     const d: CoursesData = await loadCourses(port);

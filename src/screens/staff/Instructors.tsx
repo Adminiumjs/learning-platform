@@ -10,6 +10,7 @@ import { useEffect, useId, useState } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/messages.ts";
+import { sellWith } from "../../lib/courses.ts";
 import { earningsTable } from "../../staff/earnings.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { Avatar, Btn, Card, Chip, Dialog, Failed, Field, Icon, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
@@ -69,7 +70,11 @@ export async function setShare(port: StaffPort, rule: Row, percent: string, t: T
 }
 
 /** D50: the head approves an instructor's course (published) or sends it back (draft). */
-export const review = (port: StaffPort, course: Row, approve: boolean) => port.update("courses", course["id"], { state: approve ? "published" : "draft" });
+export async function review(port: StaffPort, course: Row, approve: boolean): Promise<Row> {
+  const row = await port.update("courses", course["id"], { state: approve ? "published" : "draft" });
+  if (approve) await sellWith(port, course);
+  return row;
+}
 
 export interface HandOverPlan {
   courses: Row[];

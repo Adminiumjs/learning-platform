@@ -136,6 +136,13 @@ were taken but not written down. The sample's memberships count too: remove the 
 while memberships ran? Open Payments › Activity in Adminium: "The payment service took EUR; the record is in GBP" names such a payment.
 Set the currency back in the settings table of the app, and the payments that follow are written down again.
 
+**A school that starts without the sample can finish "Set up your school".** Up to 0.2.7 the second step was refused with
+"Some values were refused." If yours is stuck there, update and press Next again.
+
+**A price set before its course is published goes on sale with the course.** Up to 0.2.7 it stayed a draft: the course was
+live, but its page said "Ask the school" and nobody could buy it. Is one of yours like that? Open the course's **Ways in**
+and press **Save**.
+
 **The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
 on the account page can no longer be saved empty.
 
