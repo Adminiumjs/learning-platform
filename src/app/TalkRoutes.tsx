@@ -3,7 +3,7 @@
  * Discussion (`class`), S10 Study rooms (`rooms`), S19 Messages (`messages`),
  * and S9s, the report sheet the three talk screens share.
  */
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { CantReach, Loading, NotFound } from "../components/States.tsx";
 import type { Catalogue, CourseKind } from "../data/catalogue.ts";
@@ -51,7 +51,7 @@ function useReport(port: LearnerPort) {
  * S8. A visitor on an open course (S2c) reads the lesson with no sign-in: nothing of theirs is kept, so their notes,
  * questions and ticks ask them to sign in first ("Sign in only if you want your progress kept").
  */
-export function LessonRoute({ port, school, lessonId, visitor = false }: { port: LearnerPort; school: School; lessonId: string; visitor?: boolean }) {
+export function LessonRoute({ port, school, lessonId, visitor = false, closed }: { port: LearnerPort; school: School; lessonId: string; visitor?: boolean; /** What a visitor is shown where the lesson isn't open to them. */ closed?: ReactNode }) {
   const [tab, setTab] = useState<LessonTab>("notes");
   const [tick, setTick] = useState(0);
   const [sending, setSending] = useState<string | null>(null);
@@ -69,7 +69,7 @@ export function LessonRoute({ port, school, lessonId, visitor = false }: { port:
   const l = read !== null && after !== null && after.id === read.id && !read.done ? { ...read, done: after.done, steps: after.steps, nextLocked: after.nextLocked, nextId: after.nextId } : read;
   const questions = useAsync(async () => (l === null || tab !== "questions" ? null : visitor ? [] : (await port.posts(l.courseId, "lesson")).filter((p) => p.lessonId === lessonId)), [port, l?.courseId, lessonId, tab, tick, visitor]);
   const report = useReport(port);
-  if (lesson.status === "error" || lesson.status === "waiting") return <NotFound onCourses={() => go("learning")} />;
+  if (lesson.status === "error" || lesson.status === "waiting") return closed ?? <NotFound onCourses={() => go("learning")} />;
   if (l === null) return <Loading />;
   const write = (key: string, run: Promise<unknown>, toast?: string) => {
     if (visitor) {

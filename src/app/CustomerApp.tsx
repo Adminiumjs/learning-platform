@@ -230,7 +230,8 @@ export function CustomerApp() {
         );
     }
     // A link from an e-mail, or a page opened again once the sign-in has run out: they sign in there, and it opens.
-    if (me === null && OWN_PAGES.has(view)) return <SignIn key="own" port={port} school={school} link={null} onLinkTaken={() => undefined} onOpened={forgetWho} onMailed={(email, age) => keepWish(email, { view, rest, age })} onSignedIn={() => void refresh()} onBack={() => go("home")} />;
+    const signInHere = <SignIn key="own" port={port} school={school} link={null} onLinkTaken={() => undefined} onOpened={forgetWho} onMailed={(email, age) => keepWish(email, { view, rest, age })} onSignedIn={() => void refresh()} onBack={() => go("home")} />;
+    if (me === null && OWN_PAGES.has(view)) return signInHere;
     if (view === "seat") {
       const seat = parseSeat(rest);
       if (seat === null) return <NotFound onCourses={() => go("home")} />;
@@ -614,8 +615,9 @@ export function CustomerApp() {
       }
       case "lesson":
         if (rest === null) return <NotFound onCourses={() => go("home")} />;
-        // A visitor reads an open course's lessons (S2c); the server answers only those.
-        if (me === null) return partOffered("course", "openStart", port.source) ? <LessonRoute port={port} school={school} lessonId={rest} visitor /> : <NotFound onCourses={() => go("home")} />;
+        // A visitor reads an open course's lessons (S2c); the server answers only those. Any other one asks them to sign in,
+        // whether it exists or not.
+        if (me === null) return partOffered("course", "openStart", port.source) ? <LessonRoute port={port} school={school} lessonId={rest} visitor closed={signInHere} /> : signInHere;
         return <LessonRoute port={port} school={school} lessonId={rest} />;
       case "class":
         if (me === null) return <NotFound onCourses={() => go("home")} />;
