@@ -11,7 +11,7 @@ import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
-import { offerOf, waysFormOf } from "../lib/courses.ts";
+import { offerOf, waitingOffer, waysFormOf } from "../lib/courses.ts";
 import { enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { loadCourses, moveCourse, saveWays } from "../screens/staff/Courses.tsx";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
@@ -43,9 +43,8 @@ describe.skipIf(why !== null)(`a school without the sample on a built Adminium${
         port = liveStaff(await config(), async () => (await config()).csrfToken ?? null, screens.fetcher());
       };
       const step = async (n: 2 | 3, course: StepInput["course"]): Promise<unknown> => {
-        const settings = (await port.rows("settings"))[0] ?? null;
         const form: StepInput["form"] = { name: "Quay School", country: "PT", zone: ZONE, currency: "EUR", minimumAge: "16", ageOfMajority: "18" };
-        return saveStep(port, n, { parts: port.modules(), form, course, settings, made: null }, t);
+        return saveStep(port, n, { parts: port.modules(), form, course, settings: {}, made: null }, t);
       };
 
       beforeAll(async () => {
@@ -79,6 +78,8 @@ describe.skipIf(why !== null)(`a school without the sample on a built Adminium${
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);
         await signIn();
 
+        // Next, Back, Next: the page holds the settings it opened with, none, both times.
+        await step(2, { title: "", kind: "recorded", way: "free" });
         await step(2, { title: "", kind: "recorded", way: "free" });
         expect(await port.rows("settings")).toMatchObject([{ school_name: "Quay School", currency: "EUR", release_time: "07:00" }]);
         await step(3, { title: "English A1", kind: "recorded", way: "paid" });
@@ -88,7 +89,7 @@ describe.skipIf(why !== null)(`a school without the sample on a built Adminium${
         const courses = await loadCourses(port);
         await saveWays(port, courses, course, { ...waysFormOf(course, offerOf(courses.offers!, course), []), price: "49" }, t);
         expect(await port.rows("offers")).toMatchObject([{ state: "draft" }]);
-        await moveCourse(port, course, "published");
+        await moveCourse(port, course, "published", waitingOffer(await port.rows("offers"), course));
         expect((await port.rows("offers")).map((o) => [Number(o["price"]), o["state"]])).toEqual([[49, "on_sale"]]);
         const cls = await port.create("classes", { name: "A1 Mondays", course_id: course["id"], state: "planned" });
         const made = await enrol(port, await loadAdmissions(port), { personId: null, name: "Nora Kay", email: `nora.${engine}@tessera-learners.dev`, classId: String(cls["id"]), paid: "bank", amount: "49" }, t);

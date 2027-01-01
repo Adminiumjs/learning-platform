@@ -112,7 +112,7 @@ export class CurrencyStays extends Error {}
 
 /** Saves the step being left; throws the school's words when it can't be left yet. */
 export async function saveStep(port: StaffPort, step: number, input: StepInput, t: T): Promise<{ made?: string }> {
-  const { parts, form, course, settings, made } = input;
+  const { parts, form, course, made } = input;
   if (step === 1) {
     if (!PARTS.some((p) => parts[p])) throw new Error(t("setup.pickOne"));
     const now = port.modules();
@@ -131,8 +131,8 @@ export async function saveStep(port: StaffPort, step: number, input: StepInput, 
     const [now] = await port.rows("settings");
     if (now !== undefined && codeOf(form.currency) !== codeOf(now["currency"]) && (await currencyStays(port, now))) throw new CurrencyStays(t("setup.currencyStays", { currency: codeOf(now["currency"])! }));
     // The hour has no default of its own, and a school's first settings are refused without one.
-    if (settings === null || settings["id"] === undefined) await port.create("settings", { release_time: "07:00", ...patch });
-    else await port.update("settings", settings["id"], patch);
+    if (now === undefined) await port.create("settings", { release_time: "07:00", ...patch });
+    else await port.update("settings", now["id"], patch);
   } else if (step === 3 && made === null) {
     const title = course.title.trim();
     if (title === "") throw new Error(t("setup.needTitle"));

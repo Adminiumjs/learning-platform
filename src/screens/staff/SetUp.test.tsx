@@ -42,6 +42,9 @@ describe("O11 saving", () => {
     for (const r of await port.rows("settings")) await port.remove("settings", r["id"]);
     await saveStep(port, 2, input({ settings: {} }), t);
     expect(await port.rows("settings")).toMatchObject([{ school_name: "Tessera Languages", currency: "EUR", release_time: "07:00" }]);
+    // Back, and Next again: the page still holds no settings, and the row that is there now is written.
+    await saveStep(port, 2, input({ settings: {} }), t);
+    expect(await port.rows("settings")).toHaveLength(1);
   });
   it("step 2 keeps the currency while memberships are paid in it, are being signed up for or have lapsed", async () => {
     for (const status of ["pending", "trial", "active", "past_due", "lapsed", "paused", "ending", "ended"]) {
