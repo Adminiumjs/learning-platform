@@ -523,7 +523,7 @@
     },
     {
       "key": "minors",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "where": [
         "words:customer:enrol.minor",
@@ -540,14 +540,14 @@
         "zh-TW": "為未成年人購買"
       },
       "does": {
-        "en-US": "A student under age asks, and a guardian approves, pays and is the buyer. Nothing is charged before.",
-        "de-DE": "Minderjährige fragen an, und ein Elternteil oder Vormund stimmt zu, zahlt und ist Käufer. Vorher wird nichts abgebucht.",
-        "fr-FR": "Un élève mineur fait la demande ; un responsable approuve, paie et est l'acheteur. Rien n'est débité avant.",
-        "da-DK": "En mindreårig elev spørger, og en værge godkender, betaler og er køberen. Intet trækkes før det.",
-        "cs-CZ": "Nezletilý student požádá a zákonný zástupce schválí, zaplatí a je kupujícím. Předtím se nic nestrhne.",
-        "ar-EG": "يطلب الطالب القاصر، ثم يوافق ولي الأمر ويدفع ويكون هو المشتري. ولا يُخصم شيء قبل ذلك.",
-        "zh-CN": "未成年学员提出请求，由监护人批准、付款并作为买家。在此之前不会扣款。",
-        "zh-TW": "未成年學員提出請求，由監護人批准、付款並作為買家。在此之前不會扣款。"
+        "en-US": "A student under age can make an account alone and take free courses. To buy, they ask, and a guardian approves, pays and is the buyer. Nothing is charged before.",
+        "de-DE": "Minderjährige können allein ein Konto anlegen und kostenlose Kurse nutzen. Für einen Kauf fragen sie an, und ein Elternteil oder Vormund stimmt zu, zahlt und ist Käufer. Vorher wird nichts abgebucht.",
+        "fr-FR": "Un élève mineur peut créer seul un compte et suivre des cours gratuits. Pour acheter, il fait la demande ; un responsable approuve, paie et est l'acheteur. Rien n'est débité avant.",
+        "da-DK": "En mindreårig elev kan selv oprette en konto og tage gratis kurser. Ved et køb spørger eleven, og en værge godkender, betaler og er køberen. Intet trækkes før det.",
+        "cs-CZ": "Nezletilý student si může účet založit sám a chodit na bezplatné kurzy. O nákup požádá a zákonný zástupce schválí, zaplatí a je kupujícím. Předtím se nic nestrhne.",
+        "ar-EG": "يمكن للطالب القاصر إنشاء حساب بنفسه والالتحاق بالدورات المجانية. وللشراء يقدّم طلباً، ثم يوافق ولي الأمر ويدفع ويكون هو المشتري. ولا يُخصم شيء قبل ذلك.",
+        "zh-CN": "未成年学员可以自行创建账户并学习免费课程。购买时由其提出请求，由监护人批准、付款并作为买家。在此之前不会扣款。",
+        "zh-TW": "未成年學員可以自行建立帳戶並學習免費課程。購買時由其提出請求，由監護人批准、付款並作為買家。在此之前不會扣款。"
       },
       "why": {
         "en-US": "Who may act for a child, whether one guardian is enough, and at what age somebody is of age depend on the family and the country.",
@@ -560,22 +560,23 @@
         "zh-TW": "誰可以代表孩子、一名監護人是否足夠、幾歲成年，取決於家庭和國家。"
       },
       "choice": {
-        "en-US": "One guardian's yes is enough. Every linked guardian gets the question, and the first answer counts.",
-        "de-DE": "Das Ja einer Person genügt. Alle verknüpften Erziehungsberechtigten bekommen die Frage, und die erste Antwort zählt.",
-        "fr-FR": "L'accord d'un seul responsable suffit. Tous les responsables liés reçoivent la question, et la première réponse compte.",
-        "da-DK": "Ét ja er nok. Alle tilknyttede værger får spørgsmålet, og det første svar tæller.",
-        "cs-CZ": "Stačí souhlas jednoho zástupce. Dotaz dostanou všichni propojení zástupci a platí první odpověď.",
-        "ar-EG": "تكفي موافقة ولي أمر واحد. يصل السؤال إلى جميع أولياء الأمور المرتبطين، ويُعتد بأول إجابة.",
-        "zh-CN": "一名监护人同意即可。所有关联的监护人都会收到询问，以第一个答复为准。",
-        "zh-TW": "一名監護人同意即可。所有連結的監護人都會收到詢問，以第一個答覆為準。"
+        "en-US": "One guardian's yes is enough. Every linked guardian gets the question, and the first answer counts. Only your school links a guardian to a student; no guardian is told when a student under age makes an account.",
+        "de-DE": "Das Ja einer Person genügt. Alle verknüpften Erziehungsberechtigten bekommen die Frage, und die erste Antwort zählt. Nur Ihre Schule verknüpft Erziehungsberechtigte; legt eine minderjährige Person ein Konto an, erfahren sie es nicht von der App.",
+        "fr-FR": "L'accord d'un seul responsable suffit. Tous les responsables liés reçoivent la question, et la première réponse compte. Seule votre école relie un responsable à un élève ; aucun n'est averti quand un mineur crée un compte.",
+        "da-DK": "Ét ja er nok. Alle tilknyttede værger får spørgsmålet, og det første svar tæller. Kun skolen tilknytter en værge; ingen værge får besked, når en mindreårig opretter en konto.",
+        "cs-CZ": "Stačí souhlas jednoho zástupce. Dotaz dostanou všichni propojení zástupci a platí první odpověď. Zástupce se studentem propojuje jen vaše škola; když si nezletilý založí účet, žádný zástupce se to od aplikace nedozví.",
+        "ar-EG": "تكفي موافقة ولي أمر واحد. يصل السؤال إلى جميع أولياء الأمور المرتبطين، ويُعتد بأول إجابة. مدرستك وحدها تربط ولي الأمر بالطالب، ولا يُبلَّغ أي ولي أمر عندما ينشئ قاصر حساباً.",
+        "zh-CN": "一名监护人同意即可。所有关联的监护人都会收到询问，以第一个答复为准。只有学校能将监护人与学员关联；未成年人创建账户时，不会通知任何监护人。",
+        "zh-TW": "一名監護人同意即可。所有連結的監護人都會收到詢問，以第一個答覆為準。只有學校能將監護人與學員連結；未成年人建立帳戶時，不會通知任何監護人。"
       }
     },
     {
       "key": "minimum-age",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "where": [
         "setting:settings.minimum_age",
+        "setting:settings.sign_up",
         "words:customer:signin.ageQuestion"
       ],
       "title": {
@@ -589,24 +590,24 @@
         "zh-TW": "幾歲起可自行註冊"
       },
       "does": {
-        "en-US": "New students say that they are at least as old as you set. The app doesn't check it.",
-        "de-DE": "Neue Lernende geben an, dass sie mindestens so alt sind, wie Sie einstellen. Geprüft wird es nicht.",
-        "fr-FR": "Les nouveaux élèves déclarent avoir au moins l'âge que vous fixez. L'application ne le vérifie pas.",
-        "da-DK": "Nye elever angiver, at de er mindst så gamle, som du har bestemt. Appen kontrollerer det ikke.",
-        "cs-CZ": "Noví studenti uvedou, že mají alespoň věk, který nastavíte. Aplikace to neověřuje.",
-        "ar-EG": "يصرّح الطلاب الجدد بأنهم بلغوا على الأقل السن التي تحددها. ولا يتحقق التطبيق من ذلك.",
-        "zh-CN": "新学员声明自己至少达到您设定的年龄。应用不作核实。",
-        "zh-TW": "新學員聲明自己至少達到您設定的年齡。應用程式不作核實。"
+        "en-US": "Before anything is sent, whoever makes an account says whether they are too young, under age or of age. Somebody too young gets no account, and nothing they typed is kept. The app doesn't check the answer.",
+        "de-DE": "Bevor etwas gesendet wird, gibt jede Person, die ein Konto anlegt, an, ob sie zu jung, minderjährig oder volljährig ist. Wer zu jung ist, bekommt kein Konto, und nichts Eingegebenes bleibt gespeichert. Die App prüft die Antwort nicht.",
+        "fr-FR": "Avant tout envoi, la personne qui crée un compte indique si elle est trop jeune, mineure ou majeure. Une personne trop jeune n'obtient pas de compte et rien de ce qu'elle a saisi n'est conservé. L'application ne vérifie pas la réponse.",
+        "da-DK": "Før noget sendes, angiver den, der opretter en konto, om de er for unge, mindreårige eller myndige. Den, der er for ung, får ingen konto, og intet af det indtastede gemmes. Appen kontrollerer ikke svaret.",
+        "cs-CZ": "Než se cokoli odešle, uvede zakladatel účtu, zda je příliš mladý, nezletilý, nebo zletilý. Kdo je příliš mladý, účet nedostane a nic z toho, co napsal, se neuloží. Aplikace odpověď neověřuje.",
+        "ar-EG": "قبل إرسال أي شيء، يحدد من ينشئ حساباً إن كان أصغر من السن المطلوبة أو قاصراً أو بالغاً. لا يحصل الأصغر سناً على حساب ولا يُحفظ شيء مما كتبه. ولا يتحقق التطبيق من الإجابة.",
+        "zh-CN": "在发送任何信息之前，创建账户的人需说明自己是年龄过小、未成年还是成年。年龄过小者不会获得账户，所填内容也不会保存。应用不核实该回答。",
+        "zh-TW": "在送出任何資訊之前，建立帳戶的人需說明自己是年齡過小、未成年還是成年。年齡過小者不會取得帳戶，所填內容也不會保存。應用程式不核實該回答。"
       },
       "why": {
-        "en-US": "In Europe young people may agree to the use of their data from 13 to 16, depending on the country. Some countries ask for more than a yes.",
-        "de-DE": "In Europa dürfen junge Menschen je nach Land ab 13 bis 16 in die Nutzung ihrer Daten einwilligen. Manche Länder verlangen mehr als ein Ja.",
-        "fr-FR": "En Europe, les jeunes peuvent consentir à l'usage de leurs données entre 13 et 16 ans selon le pays. Certains pays demandent plus qu'un oui.",
-        "da-DK": "I Europa kan unge selv samtykke til brug af deres data fra 13 til 16 år, alt efter land. Nogle lande kræver mere end et ja.",
-        "cs-CZ": "V Evropě mohou mladí souhlasit s použitím svých údajů od 13 až 16 let podle země. Některé země chtějí víc než pouhé ano.",
-        "ar-EG": "في أوروبا يمكن للشباب الموافقة على استخدام بياناتهم من سن 13 إلى 16 حسب البلد. وتطلب بعض البلدان أكثر من مجرد نعم.",
-        "zh-CN": "在欧洲，青少年可自行同意使用其数据的年龄为 13 至 16 岁，因国家而异。有些国家要求的不只是一个“是”。",
-        "zh-TW": "在歐洲，青少年可自行同意使用其資料的年齡為 13 至 16 歲，因國家而異。有些國家要求的不只是一個「是」。"
+        "en-US": "In Europe young people may agree to the use of their data from 13 to 16, depending on the country. Some countries ask for more than an answer, such as a parent's proven consent.",
+        "de-DE": "In Europa dürfen junge Menschen je nach Land ab 13 bis 16 in die Nutzung ihrer Daten einwilligen. Manche Länder verlangen mehr als eine Angabe, etwa die nachgewiesene Einwilligung der Eltern.",
+        "fr-FR": "En Europe, les jeunes peuvent consentir à l'usage de leurs données entre 13 et 16 ans selon le pays. Certains pays demandent plus qu'une réponse, par exemple l'accord prouvé d'un parent.",
+        "da-DK": "I Europa kan unge selv samtykke til brug af deres data fra 13 til 16 år, alt efter land. Nogle lande kræver mere end et svar, for eksempel en forælders dokumenterede samtykke.",
+        "cs-CZ": "V Evropě mohou mladí souhlasit s použitím svých údajů od 13 až 16 let podle země. Některé země chtějí víc než odpověď, například doložený souhlas rodiče.",
+        "ar-EG": "في أوروبا يمكن للشباب الموافقة على استخدام بياناتهم من سن 13 إلى 16 حسب البلد. وتطلب بعض البلدان أكثر من مجرد إجابة، مثل موافقة مثبتة من أحد الوالدين.",
+        "zh-CN": "在欧洲，青少年可自行同意使用其数据的年龄为 13 至 16 岁，因国家而异。有些国家要求的不只是一个回答，例如经证实的父母同意。",
+        "zh-TW": "在歐洲，青少年可自行同意使用其資料的年齡為 13 至 16 歲，因國家而異。有些國家要求的不只是一個回答，例如經證實的父母同意。"
       },
       "choice": {
         "en-US": "It starts at 16, the highest age in the EU. Set another only when you know your country's.",
@@ -773,10 +774,11 @@
     },
     {
       "key": "privacy-text",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "where": [
-        "legal:privacy"
+        "legal:privacy",
+        "setting:settings.sign_up"
       ],
       "title": {
         "en-US": "Your privacy page",
@@ -789,14 +791,14 @@
         "zh-TW": "您的隱私頁面"
       },
       "does": {
-        "en-US": "You write it. The app stores accounts, learning progress, work and marks, messages, purchases and, for guardians, their link to a student.",
-        "de-DE": "Sie schreiben sie. Die App speichert Konten, Lernfortschritt, Arbeiten und Noten, Nachrichten, Käufe und bei Erziehungsberechtigten die Verknüpfung.",
-        "fr-FR": "C'est vous qui l'écrivez. L'application conserve les comptes, la progression, les travaux et notes, les messages, les achats et, pour les responsables, leur lien avec un élève.",
-        "da-DK": "Du skriver den. Appen gemmer konti, læringsfremskridt, opgaver og karakterer, beskeder, køb og for værger deres tilknytning til en elev.",
-        "cs-CZ": "Píšete ji vy. Aplikace ukládá účty, postup ve výuce, práce a známky, zprávy, nákupy a u zástupců jejich propojení se studentem.",
-        "ar-EG": "أنت من يكتبها. يخزّن التطبيق الحسابات والتقدم في التعلم والأعمال والدرجات والرسائل والمشتريات، وبالنسبة لأولياء الأمور ارتباطهم بالطالب.",
-        "zh-CN": "由您撰写。应用会存储账户、学习进度、作业和成绩、消息、购买记录，以及监护人与学员的关联。",
-        "zh-TW": "由您撰寫。應用程式會儲存帳戶、學習進度、作業和成績、訊息、購買紀錄，以及監護人與學員的連結。"
+        "en-US": "You write it. The app stores accounts, learning progress, work and marks, messages, purchases and, for guardians, their link to a student. Anybody can make an account on your pages unless you switch that off: it takes a name, an e-mail address and a language.",
+        "de-DE": "Sie schreiben sie. Die App speichert Konten, Lernfortschritt, Arbeiten und Noten, Nachrichten, Käufe und bei Erziehungsberechtigten die Verknüpfung. Auf Ihren Seiten kann jede Person ein Konto anlegen, solange Sie es nicht abschalten: mit Name, E-Mail-Adresse und Sprache.",
+        "fr-FR": "C'est vous qui l'écrivez. L'application conserve les comptes, la progression, les travaux et notes, les messages, les achats et, pour les responsables, leur lien avec un élève. Tout le monde peut créer un compte sur vos pages, sauf si vous le désactivez : il faut un nom, une adresse e-mail et une langue.",
+        "da-DK": "Du skriver den. Appen gemmer konti, læringsfremskridt, opgaver og karakterer, beskeder, køb og for værger deres tilknytning til en elev. Alle kan oprette en konto på dine sider, medmindre du slår det fra: med navn, e-mailadresse og sprog.",
+        "cs-CZ": "Píšete ji vy. Aplikace ukládá účty, postup ve výuce, práce a známky, zprávy, nákupy a u zástupců jejich propojení se studentem. Dokud to nevypnete, může si na vašich stránkách založit účet kdokoli: zadá jméno, e-mailovou adresu a jazyk.",
+        "ar-EG": "أنت من يكتبها. يخزّن التطبيق الحسابات والتقدم في التعلم والأعمال والدرجات والرسائل والمشتريات، وبالنسبة لأولياء الأمور ارتباطهم بالطالب. ويمكن لأي شخص إنشاء حساب على صفحاتك ما لم توقف ذلك، ويُطلب منه اسم وعنوان بريد إلكتروني ولغة.",
+        "zh-CN": "由您撰写。应用会存储账户、学习进度、作业和成绩、消息、购买记录，以及监护人与学员的关联。除非您关闭此功能，任何人都可以在您的页面上创建账户：需填写姓名、电子邮件地址和语言。",
+        "zh-TW": "由您撰寫。應用程式會儲存帳戶、學習進度、作業和成績、訊息、購買紀錄，以及監護人與學員的連結。除非您關閉此功能，任何人都可以在您的頁面上建立帳戶：需填寫姓名、電子郵件地址和語言。"
       },
       "why": {
         "en-US": "Only you know which hosting, e-mail, meeting and payment services you use, where they are, and what else you collect.",
@@ -821,7 +823,7 @@
     },
     {
       "key": "school-records",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "where": [
         "legal:privacy"
@@ -837,14 +839,14 @@
         "zh-TW": "學校紀錄保留多久"
       },
       "does": {
-        "en-US": "Work, quizzes and marks go after three years, messages, posts and notes after two, report cards after ten.",
-        "de-DE": "Arbeiten, Tests und Noten werden nach drei Jahren gelöscht, Nachrichten, Beiträge und Notizen nach zwei, Zeugnisse nach zehn.",
-        "fr-FR": "Travaux, quiz et notes sont supprimés après trois ans, messages, publications et remarques après deux, bulletins après dix.",
-        "da-DK": "Opgaver, quizzer og karakterer slettes efter tre år, beskeder, indlæg og noter efter to, karakterblade efter ti.",
-        "cs-CZ": "Práce, testy a známky se mažou po třech letech, zprávy, příspěvky a poznámky po dvou, vysvědčení po deseti.",
-        "ar-EG": "تُحذف الأعمال والاختبارات والدرجات بعد ثلاث سنوات، والرسائل والمنشورات والملاحظات بعد سنتين، والتقارير المدرسية بعد عشر.",
-        "zh-CN": "作业、测验和成绩在三年后删除，消息、帖子和笔记在两年后，成绩单在十年后。",
-        "zh-TW": "作業、測驗和成績在三年後刪除，訊息、貼文和筆記在兩年後，成績單在十年後。"
+        "en-US": "Work, quizzes and marks go after three years, messages, posts and notes after two, report cards after ten. An account nobody opened goes after a week.",
+        "de-DE": "Arbeiten, Tests und Noten werden nach drei Jahren gelöscht, Nachrichten, Beiträge und Notizen nach zwei, Zeugnisse nach zehn. Ein Konto, das niemand geöffnet hat, wird nach einer Woche gelöscht.",
+        "fr-FR": "Travaux, quiz et notes sont supprimés après trois ans, messages, publications et remarques après deux, bulletins après dix. Un compte que personne n'a ouvert est supprimé après une semaine.",
+        "da-DK": "Opgaver, quizzer og karakterer slettes efter tre år, beskeder, indlæg og noter efter to, karakterblade efter ti. En konto, ingen har åbnet, slettes efter en uge.",
+        "cs-CZ": "Práce, testy a známky se mažou po třech letech, zprávy, příspěvky a poznámky po dvou, vysvědčení po deseti. Účet, který nikdo neotevřel, se smaže po týdnu.",
+        "ar-EG": "تُحذف الأعمال والاختبارات والدرجات بعد ثلاث سنوات، والرسائل والمنشورات والملاحظات بعد سنتين، والتقارير المدرسية بعد عشر. ويُحذف الحساب الذي لم يفتحه أحد بعد أسبوع.",
+        "zh-CN": "作业、测验和成绩在三年后删除，消息、帖子和笔记在两年后，成绩单在十年后。无人开启的账户在一周后删除。",
+        "zh-TW": "作業、測驗和成績在三年後刪除，訊息、貼文和筆記在兩年後，成績單在十年後。無人開啟的帳戶在一週後刪除。"
       },
       "why": {
         "en-US": "The law names no number for most of it, only \"as long as needed\". For some schools, a school or exam law sets the time.",
@@ -918,10 +920,11 @@
     },
     {
       "key": "certificates",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "where": [
-        "setting:settings.certificate_title"
+        "setting:settings.certificate_title",
+        "setting:courses.certificate_on"
       ],
       "title": {
         "en-US": "The words on a certificate",
@@ -934,24 +937,24 @@
         "zh-TW": "證書上的文字"
       },
       "does": {
-        "en-US": "You choose the certificate's title. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that.",
-        "de-DE": "Den Titel des Zertifikats wählen Sie. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen.",
-        "fr-FR": "Vous choisissez le titre du certificat. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi.",
-        "da-DK": "Du vælger titlen. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det.",
-        "cs-CZ": "Název certifikátu volíte vy. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil.",
-        "ar-EG": "أنت تختار عنوان الشهادة. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك.",
-        "zh-CN": "证书标题由您决定。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。",
-        "zh-TW": "證書標題由您決定。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。"
+        "en-US": "You choose the certificate's title. It comes by itself once every lesson is done: a video watched to 70%, a check passed, anything else ticked by the student. You can also issue one by hand. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that.",
+        "de-DE": "Den Titel des Zertifikats wählen Sie. Es kommt von selbst, sobald jede Lektion erledigt ist: ein Video zu 70 % angesehen, eine Prüfung bestanden, alles andere von den Lernenden abgehakt. Sie können es auch von Hand ausstellen. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen.",
+        "fr-FR": "Vous choisissez le titre du certificat. Il arrive automatiquement quand toutes les leçons sont faites : vidéo regardée à 70 %, contrôle réussi, tout le reste coché par l'élève. Vous pouvez aussi en délivrer un à la main. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi.",
+        "da-DK": "Du vælger titlen. Beviset kommer af sig selv, når alle lektioner er gennemført: en video set 70 %, et tjek bestået, alt andet markeret af eleven. Du kan også udstede et manuelt. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det.",
+        "cs-CZ": "Název certifikátu volíte vy. Přijde sám, jakmile jsou hotové všechny lekce: video zhlédnuté ze 70 %, splněná kontrola, vše ostatní označené studentem. Můžete ho vydat i ručně. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil.",
+        "ar-EG": "أنت تختار عنوان الشهادة. تصدر تلقائياً عند إكمال كل الدروس: مشاهدة 70% من الفيديو، أو اجتياز الاختبار، أو علامة يضعها الطالب على ما سوى ذلك. ويمكنك أيضاً إصدارها يدوياً. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك.",
+        "zh-CN": "证书标题由您决定。全部课时完成后证书会自动颁发：视频看完 70%、检测通过、其他内容由学员自行勾选。您也可以手动颁发。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。",
+        "zh-TW": "證書標題由您決定。全部課時完成後證書會自動頒發：影片看完 70%、檢核通過、其他內容由學員自行勾選。您也可以手動頒發。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。"
       },
       "why": {
-        "en-US": "Words such as \"diploma\", \"degree\", \"accredited\" or \"state-approved\" are protected or misleading in many countries when nothing stands behind them.",
-        "de-DE": "Wörter wie „Diplom“, „akademischer Grad“, „akkreditiert“ oder „staatlich anerkannt“ sind in vielen Ländern geschützt oder irreführend, wenn nichts dahintersteht.",
-        "fr-FR": "Des mots comme « diplôme », « grade », « accrédité » ou « reconnu par l'État » sont protégés ou trompeurs dans beaucoup de pays si rien ne les justifie.",
-        "da-DK": "Ord som \"diplom\", \"grad\", \"akkrediteret\" eller \"statsgodkendt\" er i mange lande beskyttede eller vildledende, når der ikke står noget bag.",
-        "cs-CZ": "Slova jako „diplom“, „titul“, „akreditovaný“ nebo „státem uznaný“ jsou v mnoha zemích chráněná nebo klamavá, pokud za nimi nic nestojí.",
-        "ar-EG": "كلمات مثل \"دبلوم\" أو \"درجة علمية\" أو \"معتمد\" أو \"معترف به من الدولة\" محمية أو مضللة في بلدان كثيرة إن لم يكن وراءها سند.",
-        "zh-CN": "“文凭”“学位”“经认证”或“国家认可”等字样在许多国家受保护，若无依据则具有误导性。",
-        "zh-TW": "「文憑」、「學位」、「經認證」或「國家認可」等字樣在許多國家受保護，若無依據則具有誤導性。"
+        "en-US": "Words such as \"diploma\", \"degree\", \"accredited\" or \"state-approved\" are protected or misleading in many countries when nothing stands behind them. And a lesson somebody ticked is no proof of what they learned.",
+        "de-DE": "Wörter wie „Diplom“, „akademischer Grad“, „akkreditiert“ oder „staatlich anerkannt“ sind in vielen Ländern geschützt oder irreführend, wenn nichts dahintersteht. Und eine abgehakte Lektion beweist nicht, was jemand gelernt hat.",
+        "fr-FR": "Des mots comme « diplôme », « grade », « accrédité » ou « reconnu par l'État » sont protégés ou trompeurs dans beaucoup de pays si rien ne les justifie. Et une leçon cochée ne prouve pas ce qui a été appris.",
+        "da-DK": "Ord som \"diplom\", \"grad\", \"akkrediteret\" eller \"statsgodkendt\" er i mange lande beskyttede eller vildledende, når der ikke står noget bag. Og en lektion, der er markeret som gennemført, beviser ikke, hvad nogen har lært.",
+        "cs-CZ": "Slova jako „diplom“, „titul“, „akreditovaný“ nebo „státem uznaný“ jsou v mnoha zemích chráněná nebo klamavá, pokud za nimi nic nestojí. A označená lekce nedokazuje, co se kdo naučil.",
+        "ar-EG": "كلمات مثل \"دبلوم\" أو \"درجة علمية\" أو \"معتمد\" أو \"معترف به من الدولة\" محمية أو مضللة في بلدان كثيرة إن لم يكن وراءها سند. كما أن وضع علامة على درس لا يثبت ما تعلمه المرء.",
+        "zh-CN": "“文凭”“学位”“经认证”或“国家认可”等字样在许多国家受保护，若无依据则具有误导性。此外，勾选完成的课时并不能证明学到了什么。",
+        "zh-TW": "「文憑」、「學位」、「經認證」或「國家認可」等字樣在許多國家受保護，若無依據則具有誤導性。此外，勾選完成的課時並不能證明學到了什麼。"
       },
       "choice": {
         "en-US": "It starts as \"Certificate of completion\", which only says that a course was finished.",
