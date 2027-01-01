@@ -288,6 +288,8 @@
   "learning.finishedOn": "Finished {when}",
   "learning.finishedCode": "Finished {when} · certificate {code}",
   "learning.certificate": "Certificate",
+  "learning.open": "Open",
+  "learning.openCourse": "Open {course}",
   "learning.credits": "{n} credits left until {when}",
   "learning.credit1": "{n} credit left until {when}",
   "learning.useOne": "Use one",

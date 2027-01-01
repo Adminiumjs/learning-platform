@@ -331,11 +331,12 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
         lessonsDone: typeof e["lessons_done"] === "number" ? e["lessons_done"] : null,
         // 0 is "not counted", as a new enrolment has it: never "all of none done", which would hide the course as finished.
         lessonsOf: typeof e["lessons_of"] === "number" && e["lessons_of"] > 0 ? e["lessons_of"] : null,
+        finishedAt: strOf(e["completed_at"]),
       }));
       // A course a membership opens by an unlock (a credit, or a course being paid in parts) and no enrolment of its own.
       for (const u of unlocks) {
         if (u["recalled_at"] != null || held.some((h) => h.courseId === String(u["course_id"]))) continue;
-        held.push({ courseId: String(u["course_id"]), way: (u["kind"] === "parts" ? "parts" : "credit") as Holding["way"], state: "active" as Holding["state"], lessonsDone: null, lessonsOf: null });
+        held.push({ courseId: String(u["course_id"]), way: (u["kind"] === "parts" ? "parts" : "credit") as Holding["way"], state: "active" as Holding["state"], lessonsDone: null, lessonsOf: null, finishedAt: null });
       }
       return held;
     },

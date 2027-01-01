@@ -288,6 +288,8 @@
   "learning.finishedOn": "于 {when} 完成",
   "learning.finishedCode": "于 {when} 完成 · 证书 {code}",
   "learning.certificate": "证书",
+  "learning.open": "打开",
+  "learning.openCourse": "打开 {course}",
   "learning.credits": "剩余 {n} 个点数，有效期至 {when}",
   "learning.credit1": "剩余 {n} 个点数，有效期至 {when}",
   "learning.useOne": "使用一个",

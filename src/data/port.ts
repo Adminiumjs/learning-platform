@@ -924,7 +924,12 @@ export interface Holding {
   state: "active" | "paused" | "ended";
   lessonsDone: number | null;
   lessonsOf: number | null;
+  /** When the last lesson was finished. It stays so, also once the school adds a lesson. */
+  finishedAt: string | null;
 }
+
+/** Finished once is finished; a course all of whose lessons are done counts as it, also where no day was kept. */
+export const isFinished = (h: Holding): boolean => h.finishedAt !== null || (h.lessonsOf !== null && h.lessonsOf > 0 && h.lessonsDone !== null && h.lessonsDone >= h.lessonsOf);
 
 export interface Application {
   programmeId: string;

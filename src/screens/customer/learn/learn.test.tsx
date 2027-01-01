@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { catalogueOf, termWeek } from "../../../data/catalogue.ts";
-import type { OutlineModule } from "../../../data/port.ts";
+import type { Holding, OutlineModule } from "../../../data/port.ts";
 import { SAMPLE_MOMENT } from "../../../data/sample.ts";
 import { SAMPLE_SESSION_CODE, sampleCatalogueRows, sampleExtras, sampleRows, sampleSource } from "../../../data/sampleSource.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
@@ -111,6 +111,17 @@ describe("My learning (S7)", () => {
     for (const s of ["My learning", "Lesson 4 · Saying no politely", "Through a Pick 3 credit", "Portuguese for Newcomers (A1)", "CRT-0000000001", "2</bdi> credits left until", "Sat 31 Oct", "Use one"]) expect(out).toContain(s);
     // The finished course is not one to continue; no certificate page yet, so no button.
     expect(out).not.toContain(">Certificate<");
+  });
+  it("a finished course without a certificate stays to be opened, also once the school adds a lesson to it", async () => {
+    const port = sampleSource({ as: "aylin.demir@example.com" });
+    const emails = course("Business English Emails").id;
+    const draw = (more: Partial<Holding>) => html(<MyLearning cat={cat} school={school} holdings={[{ courseId: emails, way: "paid", state: "active", lessonsDone: 12, lessonsOf: 12, finishedAt: null, ...more }]} certificates={[]} member={undefined} next={{}} onResume={nop} onUseCredit={nop} onCourses={nop} />);
+    expect(await port.holdings()).not.toEqual([]);
+    for (const out of [draw({}), draw({ lessonsOf: 13, finishedAt: "2026-10-01T18:00:00Z" })]) {
+      expect(out).toContain("Open Business English Emails");
+      expect(out).not.toContain("Resume");
+    }
+    expect(draw({ lessonsOf: 13 })).toContain("Resume");
   });
   it("a learner with nothing held is sent to the courses", () => {
     expect(html(<MyLearning cat={cat} school={school} holdings={[]} certificates={[]} member={undefined} next={{}} onResume={nop} onUseCredit={nop} onCourses={nop} />)).toContain("Find a course");

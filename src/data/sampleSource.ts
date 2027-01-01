@@ -384,7 +384,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
           way: e["way"] as Holding["way"],
           state: e["state"] as Holding["state"],
           lessonsDone: num(e["lessons_done"]),
-          lessonsOf: num(e["lessons_of"]),
+          // 0 is "not counted", as the live source reads it.
+          lessonsOf: num(e["lessons_of"]) || null,
+          finishedAt: str(e["completed_at"]),
         })),
         ...opened,
       ];
@@ -1313,7 +1315,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     },
     enrol: async (req): Promise<EnrolDone> => {
       if (mine() === undefined) throw new SignInError("other");
-      const open = (courseId: string, way: Holding["way"]) => opened.push({ courseId, way, state: "active", lessonsDone: 0, lessonsOf: null });
+      const open = (courseId: string, way: Holding["way"]) => opened.push({ courseId, way, state: "active", lessonsDone: 0, lessonsOf: null, finishedAt: null });
       switch (req.way) {
         case "free":
           open(req.courseId, "free");

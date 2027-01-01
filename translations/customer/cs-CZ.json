@@ -288,6 +288,8 @@
   "learning.finishedOn": "Dokončeno {when}",
   "learning.finishedCode": "Dokončeno {when} · certifikát {code}",
   "learning.certificate": "Certifikát",
+  "learning.open": "Otevřít",
+  "learning.openCourse": "Otevřít {course}",
   "learning.credits": "Zbývající kredity: {n}, do {when}",
   "learning.credit1": "Zbývající kredity: {n}, do {when}",
   "learning.useOne": "Použít jeden",

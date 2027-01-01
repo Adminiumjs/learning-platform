@@ -90,7 +90,7 @@ export function heldWords(d: PeopleData, e: Row, t: T): string {
   if (way === "parts" && purchase !== undefined) return t("e12.partsPaid", { base, n: num(purchase["parts_paid"]) ?? 0, of: num(purchase["parts"]) ?? 1 });
   if (way === "credit") return t("e12.whileCurrent", { base });
   if (e["state"] === "ended") return t("e12.ended", { base });
-  if (num(e["complete"]) === 1) return t("e12.finished", { base });
+  if (num(e["complete"]) === 1 || str(e["completed_at"]) !== "") return t("e12.finished", { base });
   return base;
 }
 

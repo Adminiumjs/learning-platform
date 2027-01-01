@@ -16,7 +16,7 @@ import { NothingYet } from "../../../components/States.tsx";
 import { courseIcon, type IconName } from "../../../components/icons.ts";
 import { Avatar, Btn, Chip, Icon, Mono, Note } from "../../../components/ui.tsx";
 import type { Catalogue } from "../../../data/catalogue.ts";
-import type { Agenda, ClassChange, Holding, MyCertificate, MyMembership, School } from "../../../data/port.ts";
+import { isFinished, type Agenda, type ClassChange, type Holding, type MyCertificate, type MyMembership, type School } from "../../../data/port.ts";
 import { dateOf, dayOf, dayTimeOf, timeOf, weekdayOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n, type T } from "../../../i18n/index.tsx";
 import type { MessageKey } from "../../../i18n/messages.ts";
@@ -65,8 +65,10 @@ export function MyLearning({ cat, school, holdings, certificates, member, next, 
   const { t, locale } = useI18n();
   const plan = member === undefined ? undefined : cat.plans.find((p) => p.id === member.planId);
   const courseOf = (id: string) => cat.courses.find((c) => c.id === id);
-  const going = holdings.filter((h) => h.state !== "ended" && courseOf(h.courseId) !== undefined && !(h.lessonsOf !== null && h.lessonsDone !== null && h.lessonsDone >= h.lessonsOf));
+  const going = holdings.filter((h) => h.state !== "ended" && courseOf(h.courseId) !== undefined && !isFinished(h));
   const finished = certificates.filter((c) => !c.revoked);
+  // Finished without a certificate to show: the course gives none, or the school issues it after its own check.
+  const plainly = holdings.filter((h) => h.state !== "ended" && isFinished(h) && courseOf(h.courseId) !== undefined && !finished.some((c) => c.courseId === h.courseId));
   const nextWords = (n: NextLesson | null | undefined): ReactNode => {
     if (n === undefined || n === null) return null;
     // A lesson the school left unnamed ("Lesson 4") is not named twice.
@@ -112,7 +114,7 @@ export function MyLearning({ cat, school, holdings, certificates, member, next, 
     </section>
   );
   const done =
-    finished.length === 0 ? null : (
+    finished.length + plainly.length === 0 ? null : (
       <section className="card pad col" aria-labelledby="ml-done">
         <h2 className="h3" id="ml-done">
           {t("learning.finished")}
@@ -134,6 +136,28 @@ export function MyLearning({ cat, school, holdings, certificates, member, next, 
             ) : null}
           </div>
         ))}
+        {plainly.map((h) => {
+          const c = courseOf(h.courseId)!;
+          return (
+            <div key={h.courseId} className="row">
+              <Icon name="circle-check" size={20} style={{ color: "var(--pos)" }} />
+              <span className="grow">
+                <b>{c.title}</b>
+                {h.finishedAt === null ? null : (
+                  <>
+                    <br />
+                    <span className="tiny">
+                      <Fill text={t("learning.finishedOn")} parts={{ when: <Mono>{dateOf(locale, zonedDay(h.finishedAt, school.zone))}</Mono> }} />
+                    </span>
+                  </>
+                )}
+              </span>
+              <Btn small aria-label={t("learning.openCourse", { course: c.title })} onClick={() => onResume(h.courseId)}>
+                {t("learning.open")}
+              </Btn>
+            </div>
+          );
+        })}
       </section>
     );
   const credits =

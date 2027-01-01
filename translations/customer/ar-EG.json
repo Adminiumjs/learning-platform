@@ -288,6 +288,8 @@
   "learning.finishedOn": "اكتملت {when}",
   "learning.finishedCode": "اكتملت {when} · الشهادة {code}",
   "learning.certificate": "الشهادة",
+  "learning.open": "فتح",
+  "learning.openCourse": "فتح {course}",
   "learning.credits": "تبقّى {n} رصيد حتى {when}",
   "learning.credit1": "تبقّى {n} رصيد حتى {when}",
   "learning.useOne": "استخدم واحدًا",

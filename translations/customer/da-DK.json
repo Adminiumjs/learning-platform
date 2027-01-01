@@ -288,6 +288,8 @@
   "learning.finishedOn": "Gennemført {when}",
   "learning.finishedCode": "Gennemført {when} · kursusbevis {code}",
   "learning.certificate": "Kursusbevis",
+  "learning.open": "Åbn",
+  "learning.openCourse": "Åbn {course}",
   "learning.credits": "{n} kreditter tilbage indtil {when}",
   "learning.credit1": "{n} kredit tilbage indtil {when}",
   "learning.useOne": "Brug en",
