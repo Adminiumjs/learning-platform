@@ -13,6 +13,7 @@ import { createPublicClient, PublicApiError } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { publicSource } from "../data/publicSource.ts";
+import { BILLING_WRITTEN } from "../manifest/tables/people.ts";
 import { appBundle, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
 import { keepAs } from "../testing/keptMembership.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
@@ -154,11 +155,12 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         const update = (more: Record<string, unknown> = {}) =>
           at.owner.post<{ from: string; to: string; error?: { details?: { reason?: string; publicWider?: { columns: string[]; methods: string[]; rows: boolean }[] } } }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { planChecksum: plan.checksum, ...more });
         // The pages now say how long a course is kept, the school's own number, which visitors may read and
-        // could not before, so the update asks its owner first. The form that takes a withdrawal with no sign-in
+        // could not before, so the update asks its owner first. So are the details a person's invoices are made out to
+        // (0.2.8): they read their own, and erasing an account deletes them. The form that takes a withdrawal with no sign-in
         // (0.2.5) is a new endpoint: the check names it, and it is made when the owner allows the app's public access.
         const asked = await update();
         expect([asked.status, asked.body.error?.details?.reason]).toEqual([422, "PUBLIC_WIDER"]);
-        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([[["keep_years"], [], false]]);
+        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([[["keep_years"], [], false], [[...BILLING_WRITTEN], [], true]]);
         expect(plan.publicAccess!.endpoints.find((e) => e.ref.includes("withdrawal_notices")), JSON.stringify(plan.publicAccess).slice(0, 1_500)).toMatchObject({ onUpdate: "granted" });
         const updated = await update({ publicWider: true, publicAccess: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);

@@ -148,8 +148,9 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         });
         const drawn = (e: NonNullable<Awaited<ReturnType<typeof loadEarnings>>>) => (e.checked.includes(month) ? "checked" : e.differs?.[month] === undefined ? "none" : { lines: cents(e.differs[month].lines), paid: cents(e.differs[month].paid) });
         const before = await sums();
-        // The four course sales above are each €72.57 of it.
-        expect(before.lines).toBeGreaterThanOrEqual(4 * 7257);
+        // This file's own sales are each €72.57 of it. The sample's may all lie in the month before, early in a month.
+        expect(fileMade.size).toBe(3);
+        expect(before.lines).toBeGreaterThanOrEqual(fileMade.size * 7257);
         expect(drawn((await loadEarnings(finance))!)).toEqual(before.lines === before.paid ? "checked" : before);
         // A payment Earnings never hears of moves the paid side alone: a voided one is left out of both, so a row the
         // school wrote straight into the table stands for it here (made by the owner, posted by nothing).
