@@ -128,7 +128,7 @@ describe("E14 by hand", () => {
 });
 
 describe("E14 waits", () => {
-  it("a certificate is issued by Adminium when an enrolment completes, with its code, issued_on and expires_on from the course's months; where the course needs a check, only when the school gives it (D54, LA32; the contract proves it)", async () => {
+  it("a certificate is issued by Adminium when an enrolment completes, with its code, issued_on and expires_on from the course's months; where the course needs a check, only when the school gives it (LA32; the contract proves it)", async () => {
     const { ISSUES } = await import("../../manifest/issues.ts");
     expect(ISSUES.filter((i) => i.make === "certificates")).toEqual([
       expect.objectContaining({

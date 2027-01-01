@@ -84,7 +84,7 @@ export const ENROLMENTS: Table = table(
       retired: "The course was retired",
     }, opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
-    // How far the learner is (D46, LA38/LA49): Adminium counts the lessons they finished, on the progress rows it
+    // How far the learner is: Adminium counts the lessons they finished, on the progress rows it
     // links to this enrolment by person and course; nobody writes it.
     int("lessons_done", "Lessons completed", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "done", eq: 1 } } } }),
     // How many the course has now: a lesson added, moved or taken away moves it on every enrolment in the same save.
@@ -241,7 +241,7 @@ export const PROGRESS: Table = table(
     fk("enrolment_id", "enrolments", "Enrolment", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "person_id" }, { column: "course_id", equals: "course_id" }] } } }),
     int("seconds", "Time on it (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
     int("position", "Resume at (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
-    // The student's own tick: it finishes a lesson with no film and no check, and never counts for money (D46).
+    // The student's own tick: it finishes a lesson with no film and no check, and never counts for money.
     at("marked_done_at", "Marked done", opt),
     // The lesson's length and how it is finished (`lessons.finish`), taken from it when the row is made; and taken again
     // when its page finds the lesson changed since (`progress.ts`): its film's length set at last, a check added.
@@ -250,7 +250,7 @@ export const PROGRESS: Table = table(
     at("facts_asked_at", "Lesson read again", opt),
     int("minutes_now", "Lesson length, read again (minutes)", opt),
     int("finish_now", "How it is finished, read again", opt),
-    // Watched enough: seven tenths of the lesson's length (D46, the school's default share). What a member month's money
+    // Watched enough: seven tenths of the lesson's length (the school's default share). What a member month's money
     // counts, by the day it happened: never a tick.
     int("reached", "Watched enough", {
       rules: { formula: { if: [{ and: [{ gt: [LENGTH, 0] }, { gte: [{ coalesce: ["seconds", 0] }, { mul: [LENGTH, 42] }] }] }, 1, 0] } },
@@ -271,7 +271,7 @@ export const PROGRESS: Table = table(
         },
       },
     }),
-    // Stamped by the server the first time the lesson was finished (LA9): never written by a browser (D43, D46).
+    // Stamped by the server the first time the lesson was finished: never written by a browser.
     at("completed_at", "Completed", { ...opt, rules: stampNow("done", [1]) }),
     choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),
     at("seen_at", "Last seen", opt),

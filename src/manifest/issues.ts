@@ -1,7 +1,7 @@
 /**
  * Rows Adminium makes when another moves (`issues`, plan 92 LA32; Adminium 0.4.0-rc.17).
  *
- * A certificate (D20, D54): made once per enrolment on a course that gives certificates, when `certify` says so
+ * A certificate: made once per enrolment on a course that gives certificates, when `certify` says so
  * (`tables/access.ts`): the course is complete and needs no passed check, or its teacher or the head gave it by hand
  * (E14). Whoever gives it says only yes: the title, the day, the code (`CRT-` + 10) and how long it is valid are
  * Adminium's, from the course.

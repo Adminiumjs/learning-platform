@@ -406,7 +406,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
       return isDone(await keep(lessonId, await progressOf(lessonId), (row) => ({ position: at, seconds: Math.max(num(row?.["seconds"]) ?? 0, at), seen_at: new Date(now()).toISOString() })));
     },
     // A film on another site tells its place to nobody: the time it was open on the page counts, and the server keeps
-    // no more of it than what passed (LA48).
+    // no more of it than what passed.
     addTime: async (lessonId, seconds) => {
       const more = Math.max(0, Math.round(seconds));
       return isDone(await keep(lessonId, await progressOf(lessonId), (row) => ({ seconds: Math.min(86_400, (num(row?.["seconds"]) ?? 0) + more), seen_at: new Date(now()).toISOString() })));

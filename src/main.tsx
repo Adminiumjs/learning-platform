@@ -64,7 +64,7 @@ async function bootCustomer(): Promise<void> {
       return;
     }
     const [{ publicSource }, { rawDoors }] = await Promise.all([import("./data/publicSource.ts"), import("./data/doors.ts")]);
-    // Somebody back from the payment page is still signed in; a device kept signed in (LA13) takes a new session before the first screen asks who is here.
+    // Somebody back from the payment page is still signed in; a device kept signed in takes a new session before the first screen asks who is here.
     await client.resume().catch(() => false);
     port = publicSource(client, rawDoors({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client, ...(trying === undefined ? {} : { csrfToken: trying }) }));
   }

@@ -34,7 +34,7 @@ export interface School {
   language: string;
   minimumAge: number;
   ageOfMajority: number;
-  /** Whether a stranger may make an account here, or only the school adds people (O9). */
+  /** Whether a stranger may make an account here, or only the school adds people. */
   signUp: boolean;
   /** How long a bought course stays at least, in years (O9): the pages promise it before anybody pays. */
   keepYears: number;
@@ -234,7 +234,7 @@ export interface LearnerPort {
   verifyCode(email: string, code: string): Promise<CodeResult>;
   /** Use the link from the e-mail (`/c#<token>`), once. False for a link used, expired or taken back. */
   openLink(token: string): Promise<boolean>;
-  /** How old they are, as they say it: of age, or a minor from the minimum age on (D15). Somebody younger writes nothing. */
+  /** How old they are, as they say it: of age, or a minor from the minimum age on. Somebody younger writes nothing. */
   confirmAge(answer: AgeAnswer): Promise<void>;
   /** Ask for an account (`sign_ups`). The same answer whether the address is known or new; the code is asked for next. */
   makeAccount(asked: NewAccount): Promise<void>;
@@ -411,11 +411,11 @@ export interface LearnerPort {
   // ── lesson and talk (slice 4: S8, S9, S10, S19) ──
   /** A lesson the learner holds (S8): its place in the course, media, resume point and locks. LA1 + LA3. */
   lesson(lessonId: string): Promise<LessonView>;
-  /** Where the video stopped; answers whether the lesson is finished with it. LA1. */
+  /** Where the video stopped; answers whether the lesson is finished with it. */
   savePosition(lessonId: string, seconds: number): Promise<boolean>;
   /** So many seconds more with a film another site plays, which tells no place; answers as `savePosition`. */
   addTime(lessonId: string, seconds: number): Promise<boolean>;
-  /** The learner's own tick (D46: progress, never money): it finishes a lesson with no film and no check. */
+  /** The learner's own tick (progress, never money): it finishes a lesson with no film and no check. */
   markDone(lessonId: string, done: boolean): Promise<void>;
   /** The learner's own notes on a lesson. LA1. */
   notes(lessonId: string): Promise<LessonNote[]>;

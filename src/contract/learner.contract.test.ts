@@ -203,7 +203,7 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await aylin.port.notes(lesson)).toEqual([]);
         }, 120_000);
 
-        it("an enrolment counts its finished lessons (LA38, LA49); a certificate is made once when it completes (LA32)", async () => {
+        it("an enrolment counts its finished lessons; a certificate is made once when it completes", async () => {
           const owner = await at.port("owner");
           const spanish = course("Spanish Starter");
           const people = await owner.rows("people");
@@ -946,7 +946,7 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           // While payments are in test mode the page takes no yes: the purchase it makes would be a real one.
           await expect(carla.port.answerApproval(str(approval["id"]), true, "en-US")).rejects.toBeInstanceOf(NotInTestMode);
           expect((await owner.rows("approvals")).find((a) => a["id"] === approval["id"])!["state"]).toBe("waiting");
-          // Her yes makes her purchase for Leo; the school may take the money another way (D4).
+          // Her yes makes her purchase for Leo; the school may take the money another way.
           ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
           expect(await carla.port.answerApproval(str(approval["id"]), true, "en-US")).toBeNull();
           const carlaId = await personOf("Carla Santos");

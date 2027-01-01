@@ -71,7 +71,7 @@ export function readMinutes(typed: string, t: T): number | null {
   return n;
 }
 
-/** Save the title, the text and the length, the text sanitised first (D47); answers what was taken out. */
+/** Save the title, the text and the length, the text sanitised first; answers what was taken out. */
 export async function saveLesson(port: StaffPort, d: LessonData, title: string, body: string, minutes: number | null = num(d.lesson["minutes"])): Promise<{ row: Row; removed: number }> {
   const name = title.trim();
   if (name === "") throw new Error("A lesson needs a title.");
