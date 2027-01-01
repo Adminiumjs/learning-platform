@@ -75,11 +75,13 @@ three engines.
 - **Nobody can sign up alone.** The school makes the account: enrol the person in **Admissions**, import a list
   there, or add them under **People** in Adminium. They then sign in with that e-mail address. Somebody you have not
   added can read the catalogue, but **Buy** leads to the sign-in, and no code is sent to an address the school doesn't know.
+  The page says that a code was sent all the same, so that it doesn't give away who is a learner. This also holds for a
+  company's seats: add each person the company invites, or they get the invitation but can't sign in.
 - **No certificate comes by itself.** The app doesn't count yet how many lessons a course has, so a course is never
   finished, also when every lesson is done, and **Give a certificate on completion** has no effect. Staff can't
   issue one by hand either: there is no screen for it, also not for a course that **requires a passed check**.
-  The certificates you see after an install with the sample belong to the sample. For the same reason a learner
-  sees which lesson comes next, but not "3 of 12".
+  For the same reason **Reports** counts nobody as having finished this term, and a learner sees which lesson
+  comes next, but not "3 of 12". The certificates you see after an install with the sample belong to the sample.
 
 ## Installing it
 
