@@ -13,7 +13,7 @@ import { enrol, importStudents, loadAdmissions } from "../screens/staff/Admissio
 import { translator } from "../i18n/index.tsx";
 import type { Row, StaffPort } from "../staff/port.ts";
 import { ENGINES, missing, serverVersion, until } from "../testing/contract-harness.ts";
-import { codeFor, emptySchool, joins, mails, visitor, type EmptySchool, type Visitor } from "../testing/emptySchool.ts";
+import { codeFor, emptySchool, joins, mails, publishedCourse, visitor, type EmptySchool, type Visitor } from "../testing/emptySchool.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
@@ -51,7 +51,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
 
       it("answers a known address as it answers a new one, and changes nothing of who has it", async () => {
         const office = await at.staff("office");
-        const course = await owner.create("courses", { title: "English A1", kind: "recorded", state: "published", free_signup: true });
+        const { course } = await publishedCourse(owner, "English A1", ["Hello"], { price: "90" });
         const cls = await owner.create("classes", { name: "A1 Mondays", course_id: course["id"], state: "planned" });
         const port = await office.port();
         await enrol(port, await loadAdmissions(port), { personId: null, name: "Nora Kay", email: "nora.kay@tessera-learners.dev", classId: str(cls["id"]), paid: "none", amount: "" }, t);
@@ -103,7 +103,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
       }, 120_000);
 
       it("a minor does not buy or join by themselves, whatever a page sends", async () => {
-        const offer = await owner.create("offers", { title: "English A1", course_id: (await owner.rows("courses"))[0]!["id"], kind: "recorded", price: 90, state: "on_sale" });
+        const offer = (await owner.rows("offers"))[0]!;
         const minor = await joins(at, { name: "Ben Young", email: "ben.young@tessera-learners.dev" }, "minor", at.owner);
         expect(await answer(minor.client.create("purchases", { offer_id: offer["id"], sold_on: "page" }))).not.toMatch(/^ok/);
         expect(await owner.rows("purchases")).toEqual([]);

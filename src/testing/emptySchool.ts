@@ -13,9 +13,12 @@ import { keepingFirstVisit } from "../data/keptSession.ts";
 import type { LearnerPort } from "../data/port.ts";
 import { publicSource } from "../data/publicSource.ts";
 import { translator } from "../i18n/index.tsx";
+import { offerOf, waitingOffer, waysFormOf } from "../lib/courses.ts";
+import { loadCourses, moveCourse, newCourse, saveWays } from "../screens/staff/Courses.tsx";
+import { addLesson, addModule, loadOutline } from "../screens/staff/Outline.tsx";
 import { saveStep, type StepInput } from "../screens/staff/SetUp.tsx";
 import { liveStaff } from "../staff/liveStaff.ts";
-import type { StaffPort } from "../staff/port.ts";
+import type { Row, StaffPort } from "../staff/port.ts";
 import { appBundle, boot, Caller, ok, until, type Bundle, type Engine, type Server } from "./contract-harness.ts";
 import { ADMIN, KEY, STAFF_ROLE_NAMES, ZONE, type StaffKey } from "./staffInstall.ts";
 
@@ -124,6 +127,22 @@ export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller)
   if (client === null) throw new Error("no public client");
   const raw = rawDoors({ baseUrl: at.server.base, publishableKey: at.key, client, fetch: page });
   return { client: named(client), raw, port: publicSource(client, raw), sent };
+}
+
+/** A course made and published on the staff's own screens: its lessons in one module, each a text unless `of` says more. */
+export async function publishedCourse(port: StaffPort, title: string, lessons: string[], of: { course?: Row; price?: string } = {}): Promise<{ course: Row; lessons: Row[] }> {
+  const course = await newCourse(port, title, "recorded");
+  const module = await addModule(port, await loadOutline(port, course["id"]), "Part one");
+  const made: Row[] = [];
+  for (const name of lessons) made.push(await addLesson(port, await loadOutline(port, course["id"]), module["id"], name));
+  if (of.course !== undefined) await port.update("courses", course["id"], of.course);
+  if (of.price !== undefined) {
+    const d = await loadCourses(port);
+    await saveWays(port, d, d.courses.find((c) => c["id"] === course["id"])!, { ...waysFormOf(course, offerOf(d.offers!, course), []), price: of.price }, t);
+  }
+  const [row] = (await port.rows("courses")).filter((c) => c["id"] === course["id"]) as [Row];
+  await moveCourse(port, row, "published", waitingOffer(await port.rows("offers"), row));
+  return { course: (await port.rows("courses")).find((c) => c["id"] === course["id"])!, lessons: made };
 }
 
 export interface Mail {

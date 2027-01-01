@@ -46,7 +46,7 @@ describe("O8 board", () => {
       </I18nProvider>,
     );
     for (const s of ["Sales, 1 Sep – 13 Oct", "€1,609.00", "VAT included", "Refunds", "−€485.70", "3 refunds", "Fees outstanding", "€360.00", "1 invoice · Teen B1", "Completion · recorded", "fewer than 5", "finished this term"]) expect(out).toContain(s);
-    for (const s of ["Enrolments by way in · Term 1", "Enrolled by the office", "Paid once or in parts", "Company seats", "Membership", "Free with an account", "Groups under 5 are shown as “fewer than 5”."]) expect(out).toContain(s);
+    for (const s of ["Enrolments by way in · Term 1", "Enrolled by the office", "Paid once or in parts", "Company seats", "Membership", "Free with sign-up", "Groups under 5 are shown as “fewer than 5”."]) expect(out).toContain(s);
     expect(out).toContain("Attendance · B1 Evenings, sessions 1–8");
     expect(out).toContain("B1 Evenings — Term 1");
     expect(out).toContain("Teen B1 — 2026/27");
