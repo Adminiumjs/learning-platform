@@ -55,16 +55,16 @@ async function bootCustomer(): Promise<void> {
       fail(surfaceClosed() ? "startup.closed" : "startup.noKey", surfaceClosed() ? "SURFACE_CLOSED" : "NO_BACKEND");
       return;
     }
-    const { createPublicClient } = await import("@adminiumjs/public-client");
+    const [{ createPublicClient }, { keptSession }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/keptSession.ts")]);
     // Somebody of the school who tries the checkout in Adminium's test mode: their writes say so, as Adminium asks.
     const trying = config.rehearsal?.csrfToken;
-    const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, ...(trying === undefined ? {} : { csrfToken: trying }) });
+    const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, ...(trying === undefined ? {} : { csrfToken: trying }), ...keptSession(config.publishableKey) });
     if (client === null) {
       fail("startup.noServer", "NO_BACKEND");
       return;
     }
     const [{ publicSource }, { rawDoors }] = await Promise.all([import("./data/publicSource.ts"), import("./data/doors.ts")]);
-    // A device kept signed in (LA13) takes a new session before the first screen asks who is here.
+    // Somebody back from the payment page is still signed in; a device kept signed in (LA13) takes a new session before the first screen asks who is here.
     await client.resume().catch(() => false);
     port = publicSource(client, rawDoors({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client }));
   }
