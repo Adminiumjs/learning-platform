@@ -6,7 +6,8 @@
 .lp .tbl th { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-subtle); padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: start; white-space: nowrap; background: var(--surface-2); }
 .lp .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; height: 36px; }
 .lp .tbl td .m, .lp .tbl td.m { white-space: nowrap; }
-.lp .tbl-box { overflow-x: auto; }
+/* Its own positioning root: a heading only a screen reader hears scrolls with its column, and widens no page. */
+.lp .tbl-box { overflow-x: auto; position: relative; }
 .lp .tbl-box.boxed { border: 1px solid var(--border); border-radius: var(--radius-card); }
 /* T15a E7: the live panel, 440 px beside the call (CD197); the whole window when it is narrower. */
 .lp.staff-live { min-height: 100vh; background: var(--bg); display: flex; flex-direction: row; justify-content: center; align-items: flex-start; }
