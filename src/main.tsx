@@ -56,7 +56,9 @@ async function bootCustomer(): Promise<void> {
       return;
     }
     const { createPublicClient } = await import("@adminiumjs/public-client");
-    const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true } });
+    // Somebody of the school who tries the checkout in Adminium's test mode: their writes say so, as Adminium asks.
+    const trying = config.rehearsal?.csrfToken;
+    const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, ...(trying === undefined ? {} : { csrfToken: trying }) });
     if (client === null) {
       fail("startup.noServer", "NO_BACKEND");
       return;
