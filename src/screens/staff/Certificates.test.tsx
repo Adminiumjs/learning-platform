@@ -10,7 +10,7 @@ import { PRODUCERS } from "../../manifest/mail.ts";
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import Certificates, { ALL_COURSES, certCoursesFor, expiryWords, issuedFor, loadCertificates, revoke, saveCourseCertificate, stateChip } from "./Certificates.tsx";
+import Certificates, { ALL_COURSES, certCoursesFor, dueFor, expiryWords, issueByHand, issuedFor, loadCertificates, mayIssue, revoke, saveCourseCertificate, stateChip } from "./Certificates.tsx";
 
 const t = translator("en-US");
 const TODAY = "2026-10-13";
@@ -102,16 +102,41 @@ describe("E14 boards", () => {
   });
 });
 
+describe("E14 by hand", () => {
+  it("who finished without one comes first; everybody enrolled in a course that gives one may be given it, once", async () => {
+    const port = sampleStaff("head");
+    let d = await loadCertificates(port);
+    const without = dueFor(d, port.me(), ALL_COURSES);
+    expect(without.length).toBeGreaterThan(0);
+    expect(without.some((x) => d.certificates.some((c) => c["enrolment_id"] === x.enrolment["id"]))).toBe(false);
+    const one = without[0]!;
+    await issueByHand(port, one);
+    d = await loadCertificates(port);
+    expect(dueFor(d, port.me(), ALL_COURSES).some((x) => x.enrolment["id"] === one.enrolment["id"])).toBe(false);
+    expect(d.certificates.find((c) => c["enrolment_id"] === one.enrolment["id"])).toMatchObject({ title: one.course, issued_by: port.me().name });
+    // A course that gives no certificate lists nobody.
+    const course = d.courses.find((c) => c["id"] === one.enrolment["course_id"])!;
+    course["certificate_on"] = false;
+    expect(dueFor(d, port.me(), String(course["id"]))).toEqual([]);
+  });
+  it("the head and a teacher on their own course give one; the office, an assistant and finance don't", async () => {
+    for (const [who, may] of [["head", true], ["ines", true], ["daniel", true], ["rui", false], ["beatriz", false], ["leonor", false], ["kofi", false]] as const) expect(mayIssue(sampleStaff(who as "head").me()), who).toBe(may);
+    const port = sampleStaff("daniel");
+    const own = new Set(certCoursesFor(await loadCertificates(port), port.me()).map((c) => c["id"]));
+    for (const x of dueFor(await loadCertificates(port), port.me(), ALL_COURSES)) expect(own.has(x.enrolment["course_id"])).toBe(true);
+  });
+});
+
 describe("E14 waits", () => {
-  it("a certificate is issued by Adminium when an enrolment completes, with its code, issued_on and expires_on from the course's months, never where the course needs a check (D54, LA32; the contract proves it)", async () => {
+  it("a certificate is issued by Adminium when an enrolment completes, with its code, issued_on and expires_on from the course's months; where the course needs a check, only when the school gives it (D54, LA32; the contract proves it)", async () => {
     const { ISSUES } = await import("../../manifest/issues.ts");
     expect(ISSUES.filter((i) => i.make === "certificates")).toEqual([
       expect.objectContaining({
-        when: { table: "enrolments", column: "complete", to: [1] },
-        where: [{ column: "course_id.certificate_on", in: [true] }, { column: "course_id.certificate_needs_check", in: [false] }],
+        when: { table: "enrolments", column: "certify", to: [1, 2] },
+        where: [{ column: "course_id.certificate_on", in: [true] }],
         make: "certificates",
         link: "enrolment_id",
-        values: expect.objectContaining({ issued_on: { today: true }, expires_on: { today: true, months: "course_id.certificate_months" }, title: { from: "course_id.title" } }),
+        values: expect.objectContaining({ issued_on: { today: true }, expires_on: { today: true, months: "course_id.certificate_months" }, title: { from: "course_id.title" }, issued_by: { from: "certified_by" } }),
       }),
     ]);
   });

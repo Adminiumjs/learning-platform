@@ -13,6 +13,7 @@ import { MdBlocks, mdSections } from "../../components/Md.tsx";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { sanitiseMarkdown } from "../../lib/course-io/sanitise.ts";
 import { awaitsReopen } from "../../lib/courses.ts";
+import { finishOf, minutesOf } from "../../lib/finish.ts";
 import { ACCEPT, assignmentOf, isVtt, kindLocked, kindOf, lessonKindColumn, newAssignment, onVideoService, placeOf, videoLink, type LessonKind } from "../../lib/lesson.ts";
 import { instantOfWall, wallIn } from "../../staff/format.ts";
 import { Page } from "../../staff/Frame.tsx";
@@ -22,6 +23,7 @@ import { FilmRefused, type FilmState, type Row, type StaffPort } from "../../sta
 import { goStaff, say, useStaff } from "../../staff/state.ts";
 import { loadPeer, PeerSettings, type PeerData } from "./Peer.tsx";
 
+const num = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 const same = (a: unknown, b: unknown) => str(a) === str(b) && str(a) !== "";
 
@@ -60,13 +62,50 @@ export async function loadLesson(port: StaffPort, lessonId: unknown): Promise<Le
   };
 }
 
-/** Save the title and the text, the text sanitised first (D47); answers what was taken out. */
-export async function saveLesson(port: StaffPort, d: LessonData, title: string, body: string): Promise<{ row: Row; removed: number }> {
+/** A length as typed, in whole minutes: null for none, and a refusal for anything else. */
+export function readMinutes(typed: string, t: T): number | null {
+  const text = typed.trim();
+  if (text === "") return null;
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < 0 || n > 1440) throw new Error(t("e4.minutesWrong"));
+  return n;
+}
+
+/** Save the title, the text and the length, the text sanitised first (D47); answers what was taken out. */
+export async function saveLesson(port: StaffPort, d: LessonData, title: string, body: string, minutes: number | null = num(d.lesson["minutes"])): Promise<{ row: Row; removed: number }> {
   const name = title.trim();
   if (name === "") throw new Error("A lesson needs a title.");
   const clean = sanitiseMarkdown(body);
-  const row = await port.update("lessons", d.lesson["id"], { title: name.slice(0, 140), body: clean.text === "" ? null : clean.text });
+  const row = await port.update("lessons", d.lesson["id"], { title: name.slice(0, 140), body: clean.text === "" ? null : clean.text, minutes });
   return { row, removed: clean.removed.html + clean.removed.links + clean.removed.images };
+}
+
+/** A film's length, known from the file or from the video service, kept as its lesson's: what "watched" is counted by. */
+async function keepLength(port: StaffPort, lesson: Row, seconds: number | null, another = false): Promise<void> {
+  const known = seconds !== null && Number.isFinite(seconds) && seconds > 0;
+  // Another film whose length nobody knows yet: the one before it says nothing about this one.
+  if (!known && !another) return;
+  const minutes = known ? minutesOf(seconds) : null;
+  if (num(lesson["minutes"]) !== minutes && port.me().can("lessons", "update")) await port.update("lessons", lesson["id"], { minutes }).catch(() => undefined);
+}
+
+/** How long a film is, in seconds, as this browser reads it from the file; null for one it can't play. */
+export function filmSeconds(file: Blob): Promise<number | null> {
+  if (typeof document === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const done = (seconds: number | null) => {
+      clearTimeout(late);
+      URL.revokeObjectURL(url);
+      resolve(seconds !== null && Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : null);
+    };
+    const late = setTimeout(() => done(null), 10_000);
+    video.preload = "metadata";
+    video.onloadedmetadata = () => done(video.duration);
+    video.onerror = () => done(null);
+    video.src = url;
+  });
 }
 
 const nextPosition = (d: LessonData) => d.media.reduce((m, x) => Math.max(m, Number(x["position"] ?? 0)), 0) + 1;
@@ -83,6 +122,7 @@ export async function addVideoLink(port: StaffPort, d: LessonData, input: string
   await dropVideo(port, d);
   const row = await port.create("lesson_media", { lesson_id: d.lesson["id"], course_id: d.lesson["course_id"], kind: "video_link", link: link.embed, position: nextPosition(d) });
   await syncKind(port, d, [...d.media.filter((m) => m["kind"] !== "video" && m["kind"] !== "video_link"), row]);
+  await keepLength(port, d.lesson, null, true);
   return row;
 }
 
@@ -107,12 +147,13 @@ export async function uploadMedia(port: StaffPort, d: LessonData, file: Blob, fi
  * first, since the service takes a film for one row; the film it replaces goes only once the new one is in.
  */
 async function uploadVideo(port: StaffPort, d: LessonData, file: Blob, filename: string, t: T): Promise<Row> {
+  const seconds = await filmSeconds(file);
   const made = await port.create("lesson_media", { lesson_id: d.lesson["id"], course_id: d.lesson["course_id"], kind: "video", position: nextPosition(d) });
   let row: Row;
   try {
     const target = { table: "lesson_media", column: "file", recordId: made["id"] };
     const ref = (await port.film(file, { ...target, title: str(d.lesson["title"]) || filename })) ?? (await port.upload(file, { ...target, filename }));
-    row = await port.update("lesson_media", made["id"], { file: ref });
+    row = await port.update("lesson_media", made["id"], { file: ref, ...(seconds === null ? {} : { seconds }) });
   } catch (error) {
     // A row with no film is no video: it goes, and the lesson keeps the one it had.
     await port.remove("lesson_media", made["id"]).catch(() => undefined);
@@ -121,24 +162,30 @@ async function uploadVideo(port: StaffPort, d: LessonData, file: Blob, filename:
   }
   await dropVideo(port, d);
   await syncKind(port, d, [...d.media.filter((m) => m["kind"] !== "video" && m["kind"] !== "video_link"), row]);
+  await keepLength(port, d.lesson, seconds, true);
   return row;
 }
 
 /** Where the lesson's film stands on the video service; its length is kept on its row once the service has told it. */
-export async function readFilm(port: StaffPort, video: Row): Promise<FilmState | null> {
+export async function readFilm(port: StaffPort, video: Row, lesson?: Row): Promise<FilmState | null> {
   if (!onVideoService(video["file"])) return null;
   const film = await port.filmState(str(video["file"]));
   if (film?.state === "ready" && film.seconds !== null && Number(video["seconds"]) !== film.seconds && port.me().can("lesson_media", "update")) {
     // A length not kept is asked again when the lesson is next opened: never an error on the page.
     await port.update("lesson_media", video["id"], { seconds: film.seconds }).catch(() => undefined);
   }
+  if (film?.state === "ready" && lesson !== undefined) await keepLength(port, lesson, film.seconds);
   return film;
 }
 
 /** How often a film being prepared is asked about while its lesson is open. */
 const FILM_ASK_MS = 10_000;
 
-export const removeMedia = (port: StaffPort, m: Row) => port.remove("lesson_media", m["id"]);
+/** A film taken away leaves a lesson of text, which is finished as one. */
+export async function removeMedia(port: StaffPort, d: LessonData, m: Row): Promise<void> {
+  await port.remove("lesson_media", m["id"]);
+  await syncKind(port, d, d.media.filter((x) => x !== m));
+}
 
 /** A plain lesson's kind column follows its media. */
 async function syncKind(port: StaffPort, d: LessonData, media: Row[]): Promise<void> {
@@ -157,7 +204,8 @@ export async function setKind(port: StaffPort, d: LessonData, kind: LessonKind, 
     assignment = null;
   } else if (assignment === null) assignment = await port.create("assignments", newAssignment(d.lesson, kind));
   else assignment = await port.update("assignments", assignment["id"], { kind, ...(kind === "peer" ? { peer_count: assignment["peer_count"] ?? 2 } : {}) });
-  await port.update("lessons", d.lesson["id"], { kind: lessonKindColumn(kind, d.media) });
+  // Only a quiz has a check to pass.
+  await port.update("lessons", d.lesson["id"], { kind: lessonKindColumn(kind, d.media), ...(kind === "quiz" ? {} : { needs_check: false }) });
   return assignment;
 }
 
@@ -187,6 +235,7 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState(str(preload?.lesson["title"]));
   const [body, setBody] = useState(str(preload?.lesson["body"]));
+  const [minutes, setMinutes] = useState(str(preload?.lesson["minutes"]));
   const [busy, setBusy] = useState(false);
   const [linkOpen, setLinkOpen] = useState(startLink);
   const [peer, setPeer] = useState<PeerData | null>(null);
@@ -198,6 +247,7 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
     loadLesson(port, which)
       .then((x) => {
         setD(x);
+        if (fresh || str(x.lesson["minutes"]) !== str(d?.lesson["minutes"])) setMinutes(str(x.lesson["minutes"]));
         if (fresh) {
           setTitle(str(x.lesson["title"]));
           setBody(str(x.lesson["body"]));
@@ -221,10 +271,11 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
     let gone = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ask = () => {
-      readFilm(port, video).then(
+      readFilm(port, video, d?.lesson).then(
         (at) => {
           if (gone) return;
           setFilm({ ref: filmRef, at });
+          if (at?.state === "ready" && at.seconds !== null && at.seconds > 0) setMinutes(String(minutesOf(at.seconds)));
           if (at !== null && (at.state === "waiting" || at.state === "processing")) timer = setTimeout(ask, FILM_ASK_MS);
         },
         () => {
@@ -289,10 +340,20 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
               {mediaName(video)}
               {seconds !== null ? <> · <Mono>{`${Math.floor(Number(seconds) / 60)}:${String(Number(seconds) % 60).padStart(2, "0")}`}</Mono></> : null}
             </span>
-            {canMedia ? <IconBtn icon="x" kind="quiet" className="btn btn-q btn-sm" label={t("e4.remove", { name: mediaName(video) })} onClick={() => act(() => removeMedia(port, video), t("e4.removed"))} /> : null}
+            {canMedia ? <IconBtn icon="x" kind="quiet" className="btn btn-q btn-sm" label={t("e4.remove", { name: mediaName(video) })} onClick={() => act(() => removeMedia(port, d, video), t("e4.removed"))} /> : null}
           </div>
         ) : null}
         <p className="tiny" role="status">{filmWord}</p>
+        {video !== null && kind !== "quiz" ? (
+          <Field id={`${id}-min`} label={t("e4.minutes")} hint={t("e4.minutesHint")}>
+            <input id={`${id}-min`} className="in" style={{ maxWidth: 140 }} inputMode="numeric" value={minutes} disabled={!can} onChange={(e) => setMinutes(e.target.value)} aria-describedby={`${id}-min-h`} />
+          </Field>
+        ) : null}
+        {video !== null && finishOf(d.lesson) === "watch" && num(d.lesson["minutes"]) === null ? (
+          <Note tone="t-warn" icon="triangle-alert">
+            {t("e4.minutesMissing")}
+          </Note>
+        ) : null}
         {canMedia ? (
           <div className="row wrap">
             <Btn small icon="upload" disabled={busy} onClick={() => files.video.current?.click()}>
@@ -345,7 +406,7 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
           <span key={str(m["id"])} className="tiny row" style={{ gap: 4 }}>
             {mediaName(m)}
             {m["kind"] === "captions" ? ` · ${t("e4.checked")}` : ""}
-            {canMedia ? <IconBtn icon="x" kind="quiet" className="btn btn-q btn-sm" label={t("e4.remove", { name: mediaName(m) })} onClick={() => act(() => removeMedia(port, m), t("e4.removed"))} /> : null}
+            {canMedia ? <IconBtn icon="x" kind="quiet" className="btn btn-q btn-sm" label={t("e4.remove", { name: mediaName(m) })} onClick={() => act(() => removeMedia(port, d, m), t("e4.removed"))} /> : null}
           </span>
         ))}
       </div>
@@ -370,6 +431,7 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
             <Btn small icon="timer" onClick={() => goStaff("quizedit", str(d.assignment!["id"]))}>
               {t("e4.quizSettings")}
             </Btn>
+            <Check checked={d.lesson["needs_check"] === true} disabled={!can || busy} onChange={(on) => act(() => port.update("lessons", d.lesson["id"], { needs_check: on }), t("e4.saved"))} label={t("e4.needsCheck")} sub={t("e4.needsCheckSub")} />
           </div>
         ) : null}
       </Card>
@@ -396,7 +458,7 @@ export default function LessonEditor({ port, preload, lessonId, link: startLink 
               disabled={busy}
               onClick={() =>
                 act(
-                  () => saveLesson(port, d, title, body),
+                  () => saveLesson(port, d, title, body, readMinutes(minutes, t)),
                   (r) => ((r as { removed: number }).removed > 0 ? t("e4.savedCleaned", { n: (r as { removed: number }).removed }) : t("e4.saved")),
                 )
               }

@@ -62,7 +62,7 @@ const draw = async (over: Record<string, unknown> = {}) => {
 describe("O9 board", () => {
   it("draws both cards, as the comp", async () => {
     const out = await draw();
-    for (const s of ["Details", "Age", "Grading scales", "Release day", "Grace after a due date", "Keeping records", "Sign-in", "Video players", "Keep purchases for at least", "Shape", "Change the shape", "A student who answers that they are younger can’t use their account."]) expect(out).toContain(s);
+    for (const s of ["Details", "Age", "Grading scales", "Release day", "Grace after a due date", "Keeping records", "Sign-in", "Video players", "Keep purchases for at least", "Shape", "Change the shape", "Somebody who answers that they are younger can’t make or use an account, and what they typed isn’t kept."]) expect(out).toContain(s);
     expect(out).toContain('value="60"');
     expect(out).toContain("Creator · Academy · School");
     for (const c of RECORD_CLASSES) expect(out).toContain(c.label["en-US"]!.replace(/'/g, "&#x27;"));

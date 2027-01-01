@@ -218,7 +218,14 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
       refuse(ref, "update");
       const row = rowsOf(ref).find((r) => r["id"] === rowId);
       if (row === undefined) throw Object.assign(new Error(`no ${ref} ${String(rowId)}`), { status: 404, code: "NOT_FOUND" });
+      const was = row["certify_asked"];
       Object.assign(row, patch);
+      // A certificate by hand (`issues.ts`): Adminium makes it from the course; the sample does the same.
+      if (ref === "enrolments" && patch["certify_asked"] === true && was !== true && !rowsOf("certificates").some((c) => c["enrolment_id"] === rowId)) {
+        const course = rowsOf("courses").find((c) => c["id"] === row["course_id"]);
+        const certificates = rowsOf("certificates");
+        certificates.push({ id: 90_000 + certificates.length, code: `CRT-SAMPLE${String(certificates.length).padStart(4, "0")}`, person_id: row["person_id"], course_id: row["course_id"], enrolment_id: rowId, title: course?.["title"], issued_on: dayIn(new Date().toISOString(), ZONE), expires_on: null, issued_by: me.name });
+      }
       return { ...row };
     },
     // The sample keeps no files: an upload is named, never stored.

@@ -28,6 +28,7 @@ import {
 import { nowOf } from "../../staff/clock.ts";
 import { fmtDay, fmtTime, instantOfWall, wallIn } from "../../staff/format.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
+import { lacksLength } from "../../lib/finish.ts";
 import { Btn, Card, Chip, Confirm, Dialog, Failed, Field, Icon, IconBtn, Loading, Mono, Note } from "../../staff/parts.tsx";
 import { RowMenu } from "../../staff/menu.tsx";
 import { Radio } from "../../staff/picks.tsx";
@@ -255,6 +256,7 @@ export default function Outline({ port, preload, courseId, classId: startClass, 
                     {str(l["title"])}
                     {tag === "" ? "" : ` · ${tag}`}
                   </button>
+                  {lacksLength(l) ? <Chip tone="t-warn" icon="triangle-alert">{t("e3.noLength")}</Chip> : null}
                   <RowMenu
                     label={t("e3.lessonOptions", { lesson: str(l["title"]) })}
                     items={[
