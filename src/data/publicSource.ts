@@ -325,6 +325,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     },
 
     now: () => Date.now(),
+    paysOnline: async () => (await bare.payments.available()).online,
     joinOnline: async () => (await client.memberships.available()).ways.provider,
     // A plan's key is its row's (`membership_plans.id`). The credits a period has left are the app's unlocks, not readable yet (LA1).
     memberships: async (): Promise<MyMembership[]> => {

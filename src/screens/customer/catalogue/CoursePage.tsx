@@ -9,16 +9,16 @@
  * on this build (`can`) draws no button. An open course's start leads to S8
  * (slice 4): until that screen exists it is not drawn.
  */
-import { Avatar, Btn, Chip, Icon, IconBtn, Mono, Note } from "../../../components/ui.tsx";
+import { Avatar, Btn, Chip, Icon, IconBtn, LinkBtn, Mono, Note } from "../../../components/ui.tsx";
 import { MdBlocks, mdSections } from "../../../components/Md.tsx";
 import { planOpens, waysInto, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
 import type { Holding, MyMembership, OutlineModule, Places, School } from "../../../data/port.ts";
-import { dayOf } from "../../../i18n/format.ts";
+import { dayOf, zonedDay } from "../../../i18n/format.ts";
 import type { EnrolWay } from "../enrol/route.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { struckThrough } from "../../../lib/bundles.ts";
 import type { Async } from "../../../state/useAsync.ts";
-import { Cover, Fill, heldWords, KindChip, soldBy, useMoney, wayPrice, wayWords } from "./parts.tsx";
+import { askHref, askLine, Cover, Fill, heldWords, KindChip, soldBy, useMoney, wayPrice, wayWords } from "./parts.tsx";
 
 export interface CoursePageProps {
   cat: Catalogue;
@@ -36,7 +36,7 @@ export interface CoursePageProps {
   /** Whether the course's class is full, where the source can say (LA24): the waiting list replaces the ways. */
   places?: Places | null;
   /** Which of S5's ways this build serves (`SCREEN_PARTS.enrol`): a way it doesn't draws no button. */
-  can?: { checkout: boolean; free: boolean; credit: boolean; membership?: boolean; waiting: boolean };
+  can?: { checkout: boolean; /** No payments taken here: "Ask the school" in Buy's place. */ ask?: boolean; free: boolean; credit: boolean; membership?: boolean; waiting: boolean };
   /** A way's button: S5 with that way. */
   onEnrol?: ((way: EnrolWay) => void) | undefined;
   /** A plan's button: S4. */
@@ -75,6 +75,9 @@ function Outline({ modules, holding, now }: { modules: OutlineModule[]; holding:
     </ol>
   );
 }
+
+/** What a way's button does: a screen of the school's, or a letter to it. */
+type Act = { label: string } & ({ go: () => void } | { href: string });
 
 const NONE = { checkout: false, free: false, credit: false, waiting: false };
 
@@ -156,8 +159,11 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
   // D59: a cut price shows the lowest of the 30 days before, struck through, for those 30 days.
   const wasOf = (o: Offer) => struckThrough({ price: o.price, lowest30: o.lowest30, since: o.priceSince }, now);
   // A way's button: what it leads to on this build, or nothing.
-  const action = (w: (typeof ways)[number]): { label: string; go: () => void } | null => {
+  const ask = can.ask === true ? askHref(t, school, course.title) : null;
+  const action = (w: (typeof ways)[number]): Act | null => {
     if (w.kind === "buy" || w.kind === "bundle") {
+      if (w.offer.from !== null) return null;
+      if (can.ask === true) return ask === null ? null : { label: t("way.ask"), href: ask };
       return can.checkout && onEnrol !== undefined ? { label: t(w.kind === "buy" ? "way.buy" : "way.choose"), go: () => onEnrol({ kind: "offer", offerId: w.offer.id }) } : null;
     }
     if (w.kind === "credit" && member?.planId === w.plan.id) {
@@ -171,7 +177,7 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
     return onPlan !== undefined ? { label: t("way.choose"), go: () => onPlan(w.plan.id) } : null;
   };
   const full = places?.full === true && course.waitingList;
-  const box = (key: string | number, on: boolean, icon: Parameters<typeof Icon>[0]["name"], title: React.ReactNode, cond: React.ReactNode, price: React.ReactNode, act: { label: string; go: () => void } | null, extra: React.ReactNode = null) => (
+  const box = (key: string | number, on: boolean, icon: Parameters<typeof Icon>[0]["name"], title: React.ReactNode, cond: React.ReactNode, price: React.ReactNode, act: Act | null, extra: React.ReactNode = null) => (
     <div key={key} className={`way${on ? " on" : ""}`}>
       <Icon name={icon} size={18} style={{ color: "var(--accent)", marginTop: 2 }} />
       <div className="grow">
@@ -181,7 +187,11 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
       <div className="end">
         <b>{price}</b>
         {extra}
-        {act !== null ? (
+        {act !== null && "href" in act ? (
+          <LinkBtn small kind={on ? "primary" : "plain"} href={act.href}>
+            {act.label}
+          </LinkBtn>
+        ) : act !== null ? (
           <Btn small kind={on ? "primary" : "plain"} onClick={act.go}>
             {act.label}
           </Btn>
@@ -249,6 +259,11 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
               {t("price.lowest30")} <s><Mono>{m(wasOf(w.offer)!)}</Mono></s>
             </span>
           ) : null}
+          {(w.kind === "buy" || w.kind === "bundle") && w.offer.from !== null ? (
+            <span className="tiny">
+              <Fill text={t("way.onSaleFrom")} parts={{ day: <Mono>{dayOf(locale, zonedDay(w.offer.from, school.zone))}</Mono> }} />
+            </span>
+          ) : null}
           {w.kind === "buy" && w.offer.parts !== null ? (
             <span className="tiny">
               <Fill text={t("price.parts")} parts={{ n: <Mono>{w.offer.parts.n}</Mono>, each: <Mono>{m(w.offer.parts.each)}</Mono> }} />
@@ -278,6 +293,11 @@ export default function CoursePage({ cat, school, course, signedIn, holding, sav
             <Icon name="list" size={14} />
             {t("way.compare")}
           </a>
+        ) : null}
+        {can.ask === true && !full && ways.some((w) => (w.kind === "buy" || w.kind === "bundle") && w.offer.from === null) ? (
+          <Note tone="t-n" icon="info">
+            {askLine(t, school)}
+          </Note>
         ) : null}
         <p className="tiny">{soldBy(t, school)}</p>
       </section>

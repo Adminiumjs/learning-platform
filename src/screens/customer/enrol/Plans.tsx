@@ -26,6 +26,8 @@ export interface PlansProps {
   memberships: MyMembership[];
   /** Joining online is open (a live payment service); null while it is being read. */
   online: boolean | null;
+  /** The reader is under age: a membership is not theirs to take out. */
+  minor?: boolean;
   /** The plan whose Join is being sent. */
   sending: string | null;
   onJoin: (planId: string, consent: JoinConsent) => void;
@@ -57,7 +59,7 @@ function Join({ plan, school, startsNow, primary, sending, onJoin }: { plan: Pla
 
 const PERIOD: Record<Plan["period"], MessageKey> = { day: "plans.aDay", week: "plans.aWeek", month: "plans.aMonth", year: "plans.aYear" };
 
-export default function Plans({ cat: all, school, memberships, online, sending, onJoin, picked = null }: PlansProps) {
+export default function Plans({ cat: all, school, memberships, online, minor = false, sending, onJoin, picked = null }: PlansProps) {
   const { t, locale } = useI18n();
   // A course in parts is its own page's offer (D36), never a plan to pick here.
   const cat = { ...all, plans: all.plans.filter((p) => !partsPlan(p)) };
@@ -72,6 +74,11 @@ export default function Plans({ cat: all, school, memberships, online, sending, 
       {online === false ? (
         <Note tone="t-n" icon="info">
           {t("plans.notOnline", { school: school.name })}
+        </Note>
+      ) : null}
+      {minor ? (
+        <Note tone="t-n" icon="users-round">
+          {t("plans.minor", { age: school.ageOfMajority, school: school.name })}
         </Note>
       ) : null}
       {cat.plans.length === 0 ? (
@@ -121,7 +128,7 @@ export default function Plans({ cat: all, school, memberships, online, sending, 
                       </>
                     ) : null}
                   </p>
-                ) : online === true ? (
+                ) : online === true && !minor ? (
                   <Join plan={p} school={school} startsNow={opensRecorded(cat, p)} primary={on || picked === null} sending={sending} onJoin={onJoin} />
                 ) : null}
                 <p className="tiny">{t(p.periodCount === 1 && p.period === "month" ? "plans.renewsMonthly" : "plans.renews")}</p>

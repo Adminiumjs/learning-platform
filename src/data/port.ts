@@ -246,6 +246,8 @@ export interface LearnerPort {
   // ── enrol (slice 2: S4, S5) ──
   /** Whether a plan can be joined online now (`memberships.available`): false while no live payment service is on. */
   joinOnline(): Promise<boolean>;
+  /** Whether the school takes a payment for a course on its pages now (a payment service is on, or a rehearsal runs). */
+  paysOnline(): Promise<boolean>;
   /** The learner's memberships (`memberships.mine`), with the credits left where the source can say (LA1). */
   memberships(): Promise<MyMembership[]>;
   /**

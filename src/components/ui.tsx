@@ -33,6 +33,14 @@ export function Btn({ kind = "plain", small = false, icon, children, className =
   );
 }
 
+/** A link drawn as a button: an e-mail to the school. */
+export const LinkBtn = ({ kind = "plain", small = false, icon, href, children }: { kind?: BtnKind; small?: boolean; icon?: IconName; href: string; children: ReactNode }) => (
+  <a className={`btn ${KIND[kind]} ${small ? "btn-sm" : ""}`.trim()} href={href}>
+    {icon !== undefined ? <Icon name={icon} size={16} /> : null}
+    <span>{children}</span>
+  </a>
+);
+
 export function IconBtn({ icon, label, kind = "plain", ...rest }: { icon: IconName; label: string; kind?: BtnKind } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" className={`btn btn-icon ${KIND[kind]}`.trim()} aria-label={label} {...rest}>

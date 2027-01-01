@@ -264,7 +264,15 @@ export const APPROVALS: Table = table(
       default: "waiting",
       tones: { waiting: "warn", approved: "pos", refused: "neutral", expired: "neutral" },
     }),
-    at("decided_at", "Decided", { ...opt, rules: stampNow("state", ["approved", "refused"]) }),
+    // A guardian's yes buys, so it is held to the offer's days as a purchase is; a no is never held.
+    at("decided_at", "Decided", {
+      ...opt,
+      rules: {
+        ...stampNow("state", ["approved", "refused"]),
+        notBefore: { column: "on_sale_from", via: "offer_id", when: [{ column: "state", eq: "approved" }] },
+        notAfter: { column: "on_sale_until", via: "offer_id", when: [{ column: "state", eq: "approved" }] },
+      },
+    }),
     // The start-now tick (D13), given by the guardian before any charge.
     at("start_now_at", "Start-now agreed", opt),
   ],

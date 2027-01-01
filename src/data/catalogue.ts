@@ -10,6 +10,8 @@
  * (who teaches a course and its lesson count: rows under a published course,
  * LA24) is optional here and drawn only when present.
  */
+import { zonedDay } from "../i18n/format.ts";
+
 export type Row = Record<string, unknown>;
 
 /** What a course or an offer is (D12). `mixed` is recorded and live: sold as a service, never as digital content. */
@@ -60,6 +62,9 @@ export interface Offer {
   /** D59: the lowest price of the 30 days before a cut, and when the price began (`lib/bundles.ts` `struckThrough`). */
   lowest30: number | null;
   priceSince: string | null;
+  /** When its sale begins and ends, or null for no limit: counted in the school's days (`onSaleAt`). */
+  from: string | null;
+  until: string | null;
 }
 
 export interface Plan {
@@ -206,6 +211,8 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
         seats: r["seats"] === true,
         lowest30: r["lowest_30d"] === null || r["lowest_30d"] === undefined ? null : amount(r["lowest_30d"]),
         priceSince: str(r["price_since"]),
+        from: str(r["on_sale_from"]),
+        until: str(r["on_sale_until"]),
       };
     })
     .filter((o) => o.courseIds.length > 0);
@@ -261,6 +268,17 @@ export function catalogueOf(rows: CatalogueRows, extras: CourseExtras = new Map(
     .sort((a, b) => a.from.localeCompare(b.from));
 
   return { courses, offers, plans, programmes, terms, breaks };
+}
+
+/**
+ * The catalogue as it is sold now: an offer past its last day is gone, and one whose first day has not come stays, with
+ * when it starts (`from`), after the ones on sale. Adminium holds a purchase to the same days.
+ */
+export function onSaleAt(cat: Catalogue, now: string, zone: string): Catalogue {
+  const day = (iso: string) => zonedDay(iso, zone);
+  const today = day(now);
+  const left = cat.offers.filter((o) => o.until === null || today <= day(o.until)).map((o) => (o.from !== null && day(o.from) <= today ? { ...o, from: null } : o));
+  return { ...cat, offers: [...left.filter((o) => o.from === null), ...left.filter((o) => o.from !== null).sort((a, b) => a.from!.localeCompare(b.from!))] };
 }
 
 /** The offer a learner buys a course by on its own: not a bundle, not seats. */

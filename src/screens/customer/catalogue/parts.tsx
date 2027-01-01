@@ -227,6 +227,14 @@ export function heldWords(t: T, course: Course, h: Holding): ReactNode {
 }
 
 /** The small print under a price (S2, S18). */
+/** A letter to the school about a course it cannot sell on the page, or null where the school gives no address. */
+export const askHref = (t: T, school: School, course: string): string | null => (school.email === null ? null : `mailto:${encodeURIComponent(school.email).replace(/%40/g, "@")}?subject=${encodeURIComponent(t("way.askSubject", { course }))}`);
+
+/** Why there is no Buy, and whom to write to. */
+export function askLine(t: T, school: School): ReactNode {
+  return school.email === null ? t("way.askPlain", { school: school.name }) : <Fill text={t("way.askMail", { school: school.name })} parts={{ email: <Mono>{school.email}</Mono> }} />;
+}
+
 export function soldBy(t: T, school: School): string {
   const sold = t("price.soldBy", { school: school.name });
   return school.vatRate !== null && school.pricesIncludeVat ? `${sold} ${t("price.vat", { rate: school.vatRate })}` : sold;

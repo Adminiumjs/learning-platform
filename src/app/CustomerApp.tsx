@@ -24,7 +24,7 @@ import { firstLock, liveNow, nextLesson } from "../screens/customer/learn/agenda
 import Live, { liveStep } from "../screens/customer/learn/Live.tsx";
 import Schedule, { Feed } from "../screens/customer/learn/Schedule.tsx";
 import { AcademyToday, MyLearning, SchoolToday } from "../screens/customer/learn/Today.tsx";
-import { termWeek } from "../data/catalogue.ts";
+import { onSaleAt, termWeek } from "../data/catalogue.ts";
 import { addDays, mondayOf, zonedDay } from "../i18n/format.ts";
 import type { EnrolDone, EnrolRequest, OutlineModule } from "../data/port.ts";
 import { app, forgetWho, go, refresh, refreshMine, setSaved, signInThen, signOut, stillThem, useApp } from "../state/app.ts";
@@ -86,7 +86,7 @@ const OWN_PAGES: ReadonlySet<CustomerView> = new Set(["students", "student", "we
 
 export function CustomerApp() {
   const { t, locale, dir } = useI18n();
-  const { port, view, rest, after, query, catalogue, mine, theme, school, me: person, modules, link, offline, toast } = useApp((s) => s);
+  const { port, view, rest, after, query, catalogue: read, mine, theme, school, me: person, modules, link, offline, toast } = useApp((s) => s);
   // Somebody who came back signed in without having said their age (D15) is a visitor until they have: a device kept
   // signed in passes S6 by, and the question with it.
   // Somebody else's link, opened on that device, is opened first.
@@ -102,6 +102,7 @@ export function CustomerApp() {
   const courseId = view === "course" ? rest : (enrolling?.courseId ?? null);
   const places = useAsync(async () => (port === null || courseId === null ? null : port.places(courseId)), [port, courseId, me, placesTick]);
   const online = useAsync(async () => (port === null || view !== "membership" ? null : port.joinOnline()), [port, view]);
+  const pays = useAsync(async () => (port === null || (view !== "course" && view !== "enrol") ? null : port.paysOnline()), [port, view]);
   const guardian = useAsync(async () => (port === null || view !== "enrol" || me?.minor !== true ? null : port.guardian()), [port, view, me]);
   // Slice 3: the week (S7b, S7c, S15), the certificates and where each course picks up (S7), the live session (S16).
   const [feed, setFeed] = useState<{ link: string | null } | null>(null);
@@ -110,6 +111,7 @@ export function CustomerApp() {
   const [liveTick, setLiveTick] = useState(0);
   const nowIso = port === null ? "" : new Date(port.now()).toISOString();
   const zone = school?.zone ?? "UTC";
+  const catalogue = read === null ? null : onSaleAt(read, nowIso, zone);
   const dayNow = port === null ? "" : zonedDay(nowIso, zone);
   const learnerShape = me === null ? "visitor" : shapeFor(modules, me);
   const weekOn = port !== null && partOffered("day", "week", port.source) && (learnerShape === "academy" || learnerShape === "school");
@@ -229,7 +231,9 @@ export function CustomerApp() {
     const today = zonedDay(new Date(port.now()).toISOString(), school.zone);
     const course = courseId === null ? undefined : catalogue.courses.find((c) => c.id === courseId);
     const src = port.source;
-    const can = { checkout: partOffered("enrol", "checkout", src), free: partOffered("enrol", "free", src), credit: partOffered("enrol", "credit", src), membership: partOffered("enrol", "membership", src), waiting: partOffered("enrol", "waiting", src) };
+    // Not answered: the page offers it, and Adminium decides when it is pressed.
+    const takesPay = pays.status === "ready" ? pays.value : pays.status === "error" ? true : null;
+    const can = { checkout: partOffered("enrol", "checkout", src) && takesPay === true, ask: takesPay === false, free: partOffered("enrol", "free", src), credit: partOffered("enrol", "credit", src), membership: partOffered("enrol", "membership", src), waiting: partOffered("enrol", "waiting", src) };
     const member = (mine?.memberships ?? []).find((x) => x.current);
     const value = <T,>(a: { status: string; value?: T }): T | null => (a.status === "ready" ? (a.value ?? null) : null);
     const toEnrol = (c: string, way: EnrolWay) => (me === null ? signInThen("enrol", enrolRest(c, way)) : go("enrol", enrolRest(c, way)));
@@ -334,6 +338,7 @@ export function CustomerApp() {
             school={school}
             memberships={mine?.memberships ?? []}
             online={value(online)}
+            minor={me?.minor === true}
             sending={sending}
             picked={pickedPlan}
             onJoin={(planId, consent) => {
@@ -391,6 +396,7 @@ export function CustomerApp() {
         };
         return (
           <Enrol
+            pays={takesPay}
             parts={partOffered("enrol", "parts", src)}
             cat={catalogue}
             school={school}

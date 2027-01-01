@@ -668,6 +668,8 @@ CREATE TABLE learning_platform_purchases (
   "for_other" INTEGER NOT NULL,
   "opens_for" INTEGER REFERENCES learning_platform_people (id),
   "offer_id" INTEGER NOT NULL REFERENCES learning_platform_offers (id),
+  "sold_on" TEXT CHECK ("sold_on" IN ('page', 'office')),
+  "sold_at" TIMESTAMPTZ,
   "kind" TEXT NOT NULL CHECK ("kind" IN ('recorded', 'live_online', 'in_person', 'mixed')),
   "refund_rule" TEXT,
   "refund_terms" TEXT CHECK ("refund_terms" IN ('law', 'd30')),

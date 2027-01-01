@@ -11,18 +11,20 @@
  */
 import { useState } from "react";
 
-import { Btn, Check, Icon, Mono, Note, Radio } from "../../../components/ui.tsx";
+import { Btn, Check, Icon, LinkBtn, Mono, Note, Radio } from "../../../components/ui.tsx";
 import { courseIcon } from "../../../components/icons.ts";
 import { alsoIn, planOpens, type Catalogue, type Course, type Offer } from "../../../data/catalogue.ts";
 import type { EnrolDone, EnrolRequest, Me, MyMembership, Places, School } from "../../../data/port.ts";
 import { dayOf, timeOf, yearsOf, zonedDay } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
-import { byline, Fill, kindLabel, soldBy, useMoney } from "../catalogue/parts.tsx";
+import { askHref, askLine, byline, Fill, kindLabel, soldBy, useMoney } from "../catalogue/parts.tsx";
 import type { EnrolWay } from "./route.ts";
 import { PrivacyLine } from "../shared/Legal.tsx";
 import { digitalStartLine, serviceStartLine } from "../../../lib/startNow.ts";
 
 export interface EnrolProps {
+  /** Whether the school takes payments on its pages; null while it is being asked. */
+  pays?: boolean | null;
   /** Whether paying in parts is offered on this build (the app's own parts: waiting on a connected one). */
   parts?: boolean;
   cat: Catalogue;
@@ -99,7 +101,7 @@ function Confirmed({ school, title, done, onCourse }: { school: School; title: s
   );
 }
 
-function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol, onCourse, parts: partsOffered = true }: EnrolProps & { offer: Offer }) {
+function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol, onCourse, pays = true, parts: partsOffered = true }: EnrolProps & { offer: Offer }) {
   const { t, locale } = useI18n();
   const m = useMoney(school);
   const inParts = partsOffered ? offer.parts : null;
@@ -129,7 +131,28 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
     </section>
   );
   const minor = me.minor;
-  const pay = (
+  const ask = askHref(t, school, title);
+  // Nothing is sold here now: its first day has not come, or the school takes no payments on its pages.
+  const closed =
+    offer.from !== null ? (
+      <section className="card pad col" style={{ gap: 12 }}>
+        <Note tone="t-n" icon="calendar-days">
+          <Fill text={t("way.onSaleFrom")} parts={{ day: <Mono>{dayOf(locale, zonedDay(offer.from, school.zone))}</Mono> }} />
+        </Note>
+      </section>
+    ) : pays === false ? (
+      <section className="card pad col" style={{ gap: 12 }}>
+        <Note tone="t-n" icon="info">
+          {askLine(t, school)}
+        </Note>
+        {ask !== null ? (
+          <LinkBtn kind="primary" icon="mail" href={ask}>
+            {t("way.ask")}
+          </LinkBtn>
+        ) : null}
+      </section>
+    ) : null;
+  const pay = closed ?? (
     <section className="card pad col" aria-labelledby="pay-h" style={{ gap: 12 }}>
       <h2 className="h3" id="pay-h">
         {minor ? t("enrol.guardianTitle") : t("enrol.startNowQ")}
@@ -173,7 +196,7 @@ function Buy({ cat, school, course, offer, me, guardian, done, sending, onEnrol,
               <bdi>{m(offer.price)}</bdi>
             </b>
           </div>
-          <Btn kind="primary" icon="external-link" disabled={sending} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && inParts !== null, startNow, lang: locale })}>
+          <Btn kind="primary" icon="external-link" disabled={sending || pays === null} aria-busy={sending} onClick={() => onEnrol({ way: "buy", offerId: offer.id, parts: parts && inParts !== null, startNow, lang: locale })}>
             {t("enrol.pay")}
           </Btn>
           <PrivacyLine>{t("legal.buyLine", { school: school.name })}</PrivacyLine>

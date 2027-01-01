@@ -407,6 +407,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     },
 
     joinOnline: async () => true,
+    paysOnline: async () => true,
     memberships: async (): Promise<MyMembership[]> => {
       const who = mine();
       const planName = SAMPLE_MEMBERS[ownEmail() ?? ""];

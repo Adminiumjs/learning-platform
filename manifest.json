@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.33",
+    "minAdminiumVersion": "0.4.34",
     "engines": [
       "sqlite",
       "postgres",
@@ -14664,6 +14664,26 @@
                     "refused"
                   ]
                 }
+              },
+              "notBefore": {
+                "column": "on_sale_from",
+                "via": "offer_id",
+                "when": [
+                  {
+                    "column": "state",
+                    "eq": "approved"
+                  }
+                ]
+              },
+              "notAfter": {
+                "column": "on_sale_until",
+                "via": "offer_id",
+                "when": [
+                  {
+                    "column": "state",
+                    "eq": "approved"
+                  }
+                ]
               }
             }
           },
@@ -16636,6 +16656,16 @@
               "ar-EG": "اشتراها",
               "zh-CN": "购买人",
               "zh-TW": "購買者"
+            },
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "minor",
+                    "eq": false
+                  }
+                ]
+              }
             }
           },
           {
@@ -16721,6 +16751,103 @@
                   {
                     "column": "state",
                     "eq": "on_sale"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "sold_on",
+            "type": "enum",
+            "enum": [
+              "page",
+              "office"
+            ],
+            "label": {
+              "en-US": "Sold on",
+              "de-DE": "Verkauft über",
+              "fr-FR": "Vendu via",
+              "da-DK": "Solgt via",
+              "cs-CZ": "Prodáno přes",
+              "ar-EG": "بيع عبر",
+              "zh-CN": "销售渠道",
+              "zh-TW": "銷售管道"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "byOrigin": {
+                    "public": "page",
+                    "staff": "office"
+                  }
+                },
+                "on": "create",
+                "strict": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "page": {
+                    "en-US": "The school's pages",
+                    "de-DE": "Die Seiten der Schule",
+                    "fr-FR": "Les pages de l’école",
+                    "da-DK": "Skolens sider",
+                    "cs-CZ": "Stránky školy",
+                    "ar-EG": "صفحات المدرسة",
+                    "zh-CN": "学校页面",
+                    "zh-TW": "學校頁面"
+                  },
+                  "office": {
+                    "en-US": "The office",
+                    "de-DE": "Das Sekretariat",
+                    "fr-FR": "Le secrétariat",
+                    "da-DK": "Kontoret",
+                    "cs-CZ": "Kancelář",
+                    "ar-EG": "مكتب المدرسة",
+                    "zh-CN": "教务处",
+                    "zh-TW": "辦公室"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "sold_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Moment of sale",
+              "de-DE": "Zeitpunkt des Verkaufs",
+              "fr-FR": "Moment de la vente",
+              "da-DK": "Salgstidspunkt",
+              "cs-CZ": "Okamžik prodeje",
+              "ar-EG": "وقت البيع",
+              "zh-CN": "售出时间",
+              "zh-TW": "售出時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create",
+                "strict": true
+              },
+              "notBefore": {
+                "column": "on_sale_from",
+                "via": "offer_id",
+                "when": [
+                  {
+                    "column": "sold_on",
+                    "eq": "page"
+                  }
+                ]
+              },
+              "notAfter": {
+                "column": "on_sale_until",
+                "via": "offer_id",
+                "when": [
+                  {
+                    "column": "sold_on",
+                    "eq": "page"
                   }
                 ]
               }

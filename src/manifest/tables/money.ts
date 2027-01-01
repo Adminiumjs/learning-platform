@@ -44,7 +44,8 @@ export const PURCHASES: Table = table(
     text("ref", 12, "Reference", { rules: { code: { prefix: "PU-", length: 6 } } }),
     // Buyer and learner apart (D39): a guardian or a company buys for someone else. Bought on the school's own pages,
     // the buyer is the learner and the learner is left empty; a guardian's yes makes a purchase for the student.
-    fk("buyer_id", "people", "Bought by"),
+    // Nobody under age buys for themselves, on any door: a guardian's yes makes the guardian's purchase.
+    fk("buyer_id", "people", "Bought by", false, { rules: { linkable: { where: [{ column: "minor", eq: false }] } } }),
     fk("learner_id", "people", "For", true),
     int("for_other", "For someone else", { rules: { formula: { if: [{ isNull: "learner_id" }, 0, 1] } } }),
     // Whom a paid course opens for: the buyer, unless the purchase is for someone else (a guardian's for their student,
@@ -52,6 +53,17 @@ export const PURCHASES: Table = table(
     { ...fk("opens_for", "people", "Opens for", true), rules: { copy: { via: "buyer_id", from: "id" } } },
     // An offer on sale (a page names no other).
     fk("offer_id", "offers", "Offer", false, { rules: { linkable: { where: [{ column: "state", eq: "on_sale" }] } } }),
+    // Bought on the school's pages, an offer is sold only on its own days, whatever the page showed. What the office
+    // writes down of a sale made elsewhere is held to none.
+    choice("sold_on", "Sold on", { page: "The school's pages", office: "The office" }, { ...opt, rules: { stamp: { set: { byOrigin: { public: "page", staff: "office" } }, on: "create", strict: true } } }),
+    at("sold_at", "Moment of sale", {
+      ...opt,
+      rules: {
+        stamp: { set: "now", on: "create", strict: true },
+        notBefore: { column: "on_sale_from", via: "offer_id", when: [{ column: "sold_on", eq: "page" }] },
+        notAfter: { column: "on_sale_until", via: "offer_id", when: [{ column: "sold_on", eq: "page" }] },
+      },
+    }),
     // Frozen at sale (D12, D57), copied from the offer when the purchase is made, whatever the offer says later: its
     // kind, its refund rule and its price; the VAT in it at the school's rate then.
     choice("kind", "Kind", { recorded: "Recorded", live_online: "Live online", in_person: "In person", mixed: "Mixed" }, { rules: { copy: { via: "offer_id", from: "kind" } } }),

@@ -25,6 +25,30 @@ const enrol = (title: string, way: EnrolProps["way"], over: Partial<EnrolProps> 
     <Enrol cat={cat} school={school} course={course(title)} way={way} me={{ minor: false }} member={undefined} places={null} guardian={null} done={null} sending={false} onEnrol={nop} onWait={nop} onCourse={nop} onPlans={nop} {...over} />,
   );
 
+describe("nothing is sold here now", () => {
+  const way = { kind: "offer", offerId: offerOf("Business English Emails") } as const;
+  it("a school that takes no payments: no pay button, and whom to write to", () => {
+    expect(enrol("Business English Emails", way)).toContain("Pay on the payment page");
+    const out = enrol("Business English Emails", way, { pays: false });
+    expect(out).not.toContain("Pay on the payment page");
+    expect(out).toContain("mailto:");
+    // A guardian's yes would lead to the same closed till.
+    expect(enrol("Business English Emails", way, { pays: false, me: { minor: true }, guardian: { name: "Carla Santos" } })).not.toContain("Ask Carla");
+  });
+  it("an offer whose first day has not come says the day", () => {
+    const soon = { ...cat, offers: cat.offers.map((o) => (o.id === way.offerId ? { ...o, from: "2027-03-03T09:00:00.000Z" } : o)) };
+    const out = enrol("Business English Emails", way, { cat: soon });
+    expect(out).toMatch(/On sale from .*3 Mar/);
+    expect(out).not.toContain("Pay on the payment page");
+  });
+  it("a membership is no minor's to take out", () => {
+    const plans = (minor: boolean) => html(<Plans cat={cat} school={school} memberships={[]} online minor={minor} sending={null} onJoin={nop} />);
+    expect(plans(false)).toContain(">Join<");
+    expect(plans(true)).not.toContain(">Join<");
+    expect(plans(true)).toContain("for people aged 18 and over");
+  });
+});
+
 describe("S5's address", () => {
   it("is one segment: the course, then the way", () => {
     for (const way of [{ kind: "offer", offerId: "7" }, { kind: "free" }, { kind: "credit" }, { kind: "membership" }, { kind: "wait" }] as const) {

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { mdSections } from "../../../components/Md.tsx";
-import { catalogueOf } from "../../../data/catalogue.ts";
+import { catalogueOf, onSaleAt } from "../../../data/catalogue.ts";
 import { sampleCatalogueRows, sampleExtras, sampleRows } from "../../../data/sampleSource.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { dayOf, money } from "../../../i18n/format.ts";
@@ -67,6 +67,32 @@ describe("S2 course page", () => {
     const draw = (now: string) => html(<CoursePage cat={cut} school={school} course={course("Business English Emails")} signedIn={false} holding={undefined} saved={false} outline={{ status: "ready", value: [] }} onSave={nop} onCompare={nop} now={now} />);
     expect(draw("2026-10-13T09:20:00.000Z")).toMatch(/Lowest in the 30 days before: <s>.*99/);
     expect(draw("2026-11-02T09:20:00.000Z")).not.toContain("Lowest in the 30 days before");
+  });
+  const emails = () => course("Business English Emails");
+  const can = { checkout: true, free: true, credit: true, waiting: true };
+  const sold = (c: typeof cat, over: Partial<Parameters<typeof CoursePage>[0]> = {}) =>
+    html(<CoursePage cat={c} school={school} course={emails()} signedIn={false} holding={undefined} saved={false} outline={{ status: "ready", value: [] }} onSave={nop} onCompare={nop} can={can} onEnrol={nop} {...over} />);
+  it("a school that takes no payments here: the price stays, no Buy, and a letter to the school in its place", () => {
+    expect(sold(cat)).toContain(">Buy<");
+    const out = sold(cat, { can: { ...can, checkout: false, ask: true } });
+    expect(out).not.toContain(">Buy<");
+    expect(out).toContain("59.00");
+    expect(out).toContain(`mailto:${school.email!}?subject=Question%20about%20Business%20English%20Emails`);
+    expect(out).toContain("takes no payments on this page yet");
+    const silent = sold(cat, { school: { ...school, email: null }, can: { ...can, checkout: false, ask: true } });
+    expect(silent).not.toContain("mailto:");
+    expect(silent).toContain("To buy, ask the school.");
+  });
+  it("an offer is sold on its own days: before, the day it starts; after, it is gone", () => {
+    const dated = (from: string | null, until: string | null) => ({ ...cat, offers: cat.offers.map((o) => (!o.bundle && !o.seats && o.courseIds.includes(emails().id) ? { ...o, from, until } : { ...o })) });
+    const at = (c: typeof cat, now: string) => sold(onSaleAt(c, now, "Europe/Lisbon"));
+    const march = dated("2027-03-03T00:00:00.000Z", "2027-03-10T00:00:00.000Z");
+    const before = at(march, "2027-03-02T12:00:00.000Z");
+    expect(before).toMatch(/On sale from .*3 Mar/);
+    expect(before.split("Buy it")[1]!.split("bundle")[0]).not.toContain(">Buy<");
+    expect(at(march, "2027-03-03T08:00:00.000Z")).toContain(">Buy<");
+    expect(at(march, "2027-03-10T22:00:00.000Z")).toContain(">Buy<");
+    expect(at(march, "2027-03-11T08:00:00.000Z")).not.toContain("Buy it");
   });
   it("an open course starts with no sign-in only once its lesson screen exists", () => {
     const out = page("Café Portuguese", { status: "ready", value: [] });
