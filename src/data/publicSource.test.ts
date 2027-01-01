@@ -219,7 +219,7 @@ describe("somebody too young, signed in", () => {
     }
   });
   it("the school made it, or something hangs on it: it stays, and the school is told", async () => {
-    for (const [person, held] of [[{ came_by: null }, {}], [{ came_by: "office" }, {}], [{ came_by: "self" }, { enrolments: [{ id: 1 }] }], [{ came_by: "self" }, { purchases: [{ id: 1 }] }]] as const) {
+    for (const [person, held] of [[{ came_by: null }, {}], [{ came_by: "office" }, {}], [{ came_by: "self" }, { enrolments: [{ id: 1 }] }], [{ came_by: "self" }, { purchases: [{ id: 1 }] }], [{ came_by: "self" }, { class_members: [{ id: 1 }] }], [{ came_by: "self" }, { seats: [{ id: 1 }] }]] as const) {
       const { port, calls } = at(person, held as Record<string, unknown[]>);
       expect(await port.tooYoung()).toBe("told");
       expect(calls).toEqual(told);

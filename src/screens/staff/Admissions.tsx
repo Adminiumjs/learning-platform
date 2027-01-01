@@ -14,7 +14,7 @@ import type { MessageKey } from "../../i18n/messages.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Avatar, Btn, Card, Chip, Failed, Field, Loading, Note, NotYet, Sheet, Table, Tabs } from "../../staff/parts.tsx";
-import { saysTooYoung } from "./People.tsx";
+import { gaveTwoAnswers, saysTooYoung } from "./People.tsx";
 import { parseCsv, toCsv } from "../../staff/csv.ts";
 import type { ImportResult, Row, StaffPort } from "../../staff/port.ts";
 import { currentTerm } from "../../staff/terms.ts";
@@ -411,7 +411,8 @@ export default function Admissions({ port, preload, tab: start = "applications",
     </Card>
   );
 
-  const tooYoung = d.people.filter(saysTooYoung);
+  const tooYoung = d.people.filter((p) => saysTooYoung(p) && !gaveTwoAnswers(p));
+  const twoAnswers = d.people.filter(gaveTwoAnswers);
 
   const body: Record<Tab, ReactNode> = {
     applications: (
@@ -440,6 +441,11 @@ export default function Admissions({ port, preload, tab: start = "applications",
       {tooYoung.length > 0 ? (
         <Note tone="t-danger" icon="circle-alert">
           {t("o3.tooYoung", { names: tooYoung.map((p) => str(p["name"])).join(", ") })}
+        </Note>
+      ) : null}
+      {twoAnswers.length > 0 ? (
+        <Note tone="t-danger" icon="circle-alert">
+          {t("o3.twoAnswers", { names: twoAnswers.map((p) => str(p["name"])).join(", ") })}
         </Note>
       ) : null}
       {body[tab]}

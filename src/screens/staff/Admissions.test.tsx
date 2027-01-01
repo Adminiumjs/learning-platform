@@ -107,8 +107,14 @@ describe("O3 board", () => {
     const kid = d.people.find((p) => p["name"] === "Leo Santos")!;
     Object.assign(kid, { too_young: true, age_confirmed: false });
     expect(draw()).toMatch(/said they are younger[^<]*Leo Santos/);
-    kid["state"] = "blocked";
+    // Old enough after all, they say later: the school still hears of both answers, until it has settled which is right.
+    kid["age_confirmed"] = true;
     expect(draw()).not.toContain("said they are younger");
+    expect(draw()).toMatch(/gave two answers[^<]*Leo Santos/);
+    kid["too_young"] = false;
+    expect(draw()).not.toContain("gave two answers");
+    Object.assign(kid, { too_young: true, state: "blocked" });
+    expect(draw()).not.toMatch(/gave two answers|said they are younger/);
   });
   it("the import tab takes a file of students and a file of what each owns (LA11)", async () => {
     const out = await draw("import");

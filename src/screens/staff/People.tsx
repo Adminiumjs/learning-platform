@@ -120,8 +120,11 @@ export function recordCourses(d: PeopleData, me: StaffMe): Set<string> | null {
   return teaches(me) ? new Set(myCourses(d, me).map((c) => str(c["id"]))) : null;
 }
 
-/** An account the school made, whose holder signed in and said they are under the school's minimum age. */
-export const saysTooYoung = (person: Row): boolean => person["too_young"] === true && person["age_confirmed"] !== true && person["state"] !== "blocked";
+/** Somebody whose account stayed when they said they are under the school's minimum age, until the school has decided. */
+export const saysTooYoung = (person: Row): boolean => person["too_young"] === true && person["state"] !== "blocked";
+/** And who later said that they are old enough: two answers, of which the school believes one. */
+export const gaveTwoAnswers = (person: Row): boolean => saysTooYoung(person) && person["age_confirmed"] === true;
+const ageWords = (person: Row): "e11.twoAnswers" | "e11.tooYoung" => (gaveTwoAnswers(person) ? "e11.twoAnswers" : "e11.tooYoung");
 
 export function People({ port, d, classId, record: startRecord = null }: { port: StaffPort; d: PeopleData; classId: unknown; record?: string | null }) {
   const { t } = useI18n();
@@ -162,7 +165,7 @@ export function People({ port, d, classId, record: startRecord = null }: { port:
               <Mono>{String(l.late)}</Mono>,
               saysTooYoung(l.person) ? (
                 <Chip tone="t-danger" icon="circle-alert">
-                  {t("e11.tooYoung")}
+                  {t(ageWords(l.person))}
                 </Chip>
               ) : l.behind ? (
                 <Chip tone="t-warn" icon="circle-alert">
@@ -312,7 +315,7 @@ export function Record({ port, d, person, onBack }: { port: StaffPort; d: People
         {minor ? <Chip>{t("e12.minor")}</Chip> : null}
         {saysTooYoung(person) ? (
           <Chip tone="t-danger" icon="circle-alert">
-            {t("e11.tooYoung")}
+            {t(ageWords(person))}
           </Chip>
         ) : null}
       </div>
