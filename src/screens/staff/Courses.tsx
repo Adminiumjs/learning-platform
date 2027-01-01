@@ -19,9 +19,11 @@ import {
   PARTS,
   plansFor,
   priceOf,
+  priceValue,
   sellWith,
   stateMoves,
   STATUS_TONE,
+  waitingOffer,
   waysFormOf,
   waysWrites,
   WRITES,
@@ -96,9 +98,9 @@ export async function copyCourse(port: StaffPort, courseId: unknown, at: string,
 }
 
 /** Publish (the head, the owner) or send for review (a teacher's or an instructor's draft). */
-export async function moveCourse(port: StaffPort, course: Row, to: "published" | "review"): Promise<Row> {
+export async function moveCourse(port: StaffPort, course: Row, to: "published" | "review", named: Row | null = null): Promise<Row> {
   const row = await port.update("courses", course["id"], { state: to });
-  if (to === "published") await sellWith(port, course);
+  if (to === "published") await sellWith(port, course, named);
   return row;
 }
 
@@ -109,10 +111,13 @@ export async function saveDetails(port: StaffPort, course: Row, form: Partial<Re
   return port.update("courses", course["id"], patch);
 }
 
+/** Whether the course's offer is still the draft it began as, priced or not: a live course's next save puts it on sale. */
+const waitsToSell = (offers: Row[] | null, course: Row): boolean => offers !== null && waitingOffer(offers.map((o) => ({ ...o, price: 1 })), course) !== null;
+
 /** Save the ways in (the head, the owner): the course's kind and credit, its offer, and the collection plans it sits in. */
 export async function saveWays(port: StaffPort, d: CoursesData, course: Row, form: WaysForm, t: T): Promise<void> {
   const offer = d.offers === null ? null : offerOf(d.offers, course);
-  const w = waysWrites(course, offer, d.planCourses, form);
+  const w = waysWrites(course, offer, d.planCourses, form, course["state"] === "published" && waitsToSell(d.offers, course));
   if (w === "price") throw new Error(t("e2.priceProblem"));
   if (Object.keys(w.course).length > 0) await port.update("courses", course["id"], w.course);
   if (w.offer !== null) {
@@ -159,6 +164,8 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
   const [tab, setTab] = useState<Tab>(startTab);
   const [dialog, setDialog] = useState<"new" | null>(startDialog);
   const [busy, setBusy] = useState(false);
+  /** The course whose publishing waits for a yes, its price named. */
+  const [asking, setAsking] = useState<Row | null>(null);
   const me = port.me();
   const load = () => {
     setError(null);
@@ -177,6 +184,7 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
   if (d === null) return <Page title={t("e2.title")}><Loading /></Page>;
 
   const list = coursesFor(d, me);
+  const waiting = asking === null ? null : waitingOffer(d.offers ?? [], asking);
   const course = list.find((c) => same(c["id"], picked)) ?? list[0] ?? null;
   const mayMake = me.can("courses", "create");
   const act = (work: () => Promise<unknown>, done: string) => {
@@ -189,6 +197,7 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
       .catch((e: unknown) => say(e instanceof Error ? e.message : String(e)))
       .finally(() => setBusy(false));
   };
+  const publish = (c: Row, named: Row | null) => act(() => moveCourse(port, c, "published", named), t("e2.published", { course: str(c["title"]) }));
   const pick = (c: Row) => {
     setPicked(str(c["id"]));
     goStaff("courses", str(c["id"]));
@@ -207,7 +216,7 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
       <Chip tone={STATUS_TONE[status]}>{t(`e2.s.${status}`)}</Chip>,
       <Mono>{price === null ? "—" : price === "free" ? t("e2.free") : fmtMoney(price.amount, port.currency(), locale)}</Mono>,
       moves.includes("publish") && status === "draft" ? (
-        <Btn kind="primary" small disabled={busy} onClick={() => act(() => moveCourse(port, c, "published"), t("e2.published", { course: str(c["title"]) }))}>
+        <Btn kind="primary" small disabled={busy} onClick={() => (waitingOffer(d.offers ?? [], c) === null ? publish(c, null) : setAsking(c))}>
           {t("e2.publish")}
         </Btn>
       ) : moves.includes("review") ? (
@@ -290,6 +299,30 @@ export default function Courses({ port, preload, tab: startTab = "ways", dialog:
             load();
           }}
         />
+      ) : null}
+      {asking !== null && waiting !== null ? (
+        <Dialog
+          title={str(asking["title"])}
+          onClose={() => setAsking(null)}
+          foot={
+            <>
+              <Btn kind="quiet" onClick={() => setAsking(null)}>
+                {t("staff.cancel")}
+              </Btn>
+              <Btn
+                kind="primary"
+                onClick={() => {
+                  setAsking(null);
+                  publish(asking, waiting);
+                }}
+              >
+                {t("e2.publish")}
+              </Btn>
+            </>
+          }
+        >
+          <p className="sub">{t("e2.goesOnSale", { price: fmtMoney(Number(waiting["price"]), port.currency(), locale) })}</p>
+        </Dialog>
       ) : null}
     </Page>
   );
@@ -461,6 +494,8 @@ function Ways({ port, d, course, onSaved }: { port: StaffPort; d: CoursesData; c
       {...(v.plans.includes(str(p["id"])) ? { sub: perPlan(p) } : {})}
     />
   );
+  const typed = priceValue(v.price) ?? 0;
+  const selling = typed > 0 && course["state"] === "published" && (offer === null || waitsToSell(d.offers, course));
   const save = () => {
     setBusy(true);
     saveWays(port, d, course, v, t)
@@ -512,6 +547,7 @@ function Ways({ port, d, course, onSaved }: { port: StaffPort; d: CoursesData; c
           <Btn kind="primary" small disabled={busy} onClick={save}>
             {t("e2.save")}
           </Btn>
+          {selling ? <span className="tiny">{t("e2.saveSells", { price: fmtMoney(typed, port.currency(), locale) })}</span> : null}
         </div>
       ) : null}
     </>

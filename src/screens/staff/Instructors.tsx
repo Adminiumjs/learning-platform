@@ -10,8 +10,9 @@ import { useEffect, useId, useState } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/messages.ts";
-import { sellWith } from "../../lib/courses.ts";
+import { sellWith, waitingOffer } from "../../lib/courses.ts";
 import { earningsTable } from "../../staff/earnings.ts";
+import { fmtMoney } from "../../staff/format.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { Avatar, Btn, Card, Chip, Dialog, Failed, Field, Icon, Loading, Note, NotYet, Table } from "../../staff/parts.tsx";
 import type { Row, StaffPort } from "../../staff/port.ts";
@@ -70,9 +71,9 @@ export async function setShare(port: StaffPort, rule: Row, percent: string, t: T
 }
 
 /** D50: the head approves an instructor's course (published) or sends it back (draft). */
-export async function review(port: StaffPort, course: Row, approve: boolean): Promise<Row> {
+export async function review(port: StaffPort, course: Row, approve: boolean, named: Row | null = null): Promise<Row> {
   const row = await port.update("courses", course["id"], { state: approve ? "published" : "draft" });
-  if (approve) await sellWith(port, course);
+  if (approve) await sellWith(port, course, named);
   return row;
 }
 
@@ -364,11 +365,19 @@ function Invite({ port, onClose, onDone }: { port: StaffPort; onClose: () => voi
 }
 
 function ReviewDialog({ port, course, who, onClose, onDone }: { port: StaffPort; course: Row; who: string; onClose: () => void; onDone: (r: Row) => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { busy, run, shown } = useRun();
+  // The price that goes on sale with the approval, named before it; not known yet while it is read.
+  const [named, setNamed] = useState<Row | null | undefined>(undefined);
+  useEffect(() => {
+    port.rows("offers").then(
+      (offers) => setNamed(waitingOffer(offers, course)),
+      () => setNamed(null),
+    );
+  }, [port, course]);
   const go = (approve: boolean) =>
     void run(async () => {
-      const row = await review(port, course, approve);
+      const row = await review(port, course, approve, named ?? null);
       onDone(row);
       say(t(approve ? "o4.approved" : "o4.sentBack", { course: str(course["title"]) }), () => void port.update("courses", course["id"], { state: "review" }).then(onDone));
       onClose();
@@ -382,13 +391,14 @@ function ReviewDialog({ port, course, who, onClose, onDone }: { port: StaffPort;
           <Btn kind="quiet" disabled={busy} onClick={() => go(false)}>
             {t("o4.sendBack")}
           </Btn>
-          <Btn kind="primary" disabled={busy} onClick={() => go(true)}>
+          <Btn kind="primary" disabled={busy || named === undefined} onClick={() => go(true)}>
             {t("o4.approve")}
           </Btn>
         </>
       }
     >
       <p className="sub">{t("o4.reviewSub", { who })}</p>
+      {named ? <p className="sub">{t("e2.goesOnSale", { price: fmtMoney(Number(named["price"]), port.currency(), locale) })}</p> : null}
       <a className="btn btn-sm" href={`/courses/${str(course["id"])}`} target="_blank" rel="noreferrer">
         {t("o4.openCourse")}
       </a>

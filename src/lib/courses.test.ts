@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROLES } from "../manifest/roles.ts";
-import { awaitsReopen, detailsPatch, DETAIL_FIELDS, priceOf, priceValue, stateMoves, waysFormOf, waysWrites, WRITES } from "./courses.ts";
+import { awaitsReopen, detailsPatch, DETAIL_FIELDS, priceOf, priceValue, stateMoves, waitingOffer, waysFormOf, waysWrites, WRITES } from "./courses.ts";
 
 const limits = (role: string) => (ROLES.find((r) => r.key === role)!.limits as Record<string, { writable?: string[] }>)["courses"]?.writable ?? null;
 
@@ -68,15 +68,23 @@ describe("prices and the ways in", () => {
     const w = waysWrites({ ...course, state: "draft" }, null, [], { ...waysFormOf(course, null, []), price: "39" });
     expect(w).toMatchObject({ offer: { create: { course_id: 2, price: 39, parts: 1, state: "draft", refund_rule: "law" } } });
   });
-  it("a save puts a price that waits on sale once the course is published, and leaves a paused one", () => {
-    const save = (state: string, its: object, price = "59") => {
-      const o = { ...offer, ...its };
-      return waysWrites({ ...course, state }, o, pc, { ...waysFormOf(course, o, pc), price });
-    };
-    expect(save("published", { state: "draft" })).toMatchObject({ offer: { update: { state: "on_sale" } } });
-    expect(save("published", { state: "draft", price: 0 })).toMatchObject({ offer: { update: { price: 59, state: "on_sale" } } });
-    expect(save("published", { state: "draft", price: 0 }, "0")).toMatchObject({ offer: null });
-    expect(save("draft", { state: "draft" })).toMatchObject({ offer: null });
-    expect(save("published", { state: "paused" })).toMatchObject({ offer: null });
+  it("only the draft a course began with waits for it: never one beside an ended or paused offer, with a day of its own, of a free course, or with no price", () => {
+    const draft = { ...offer, state: "draft" };
+    expect(waitingOffer([draft], course)).toBe(draft);
+    expect(waitingOffer([draft, { ...offer, id: 3, bundle: true }, { ...offer, id: 4, course_id: 9 }], course)).toBe(draft);
+    for (const state of ["ended", "paused", "on_sale"]) {
+      expect(waitingOffer([{ ...offer, state }], course)).toBeNull();
+      expect(waitingOffer([draft, { ...offer, id: 3, state }], course)).toBeNull();
+    }
+    expect(waitingOffer([{ ...draft, price: 0 }], course)).toBeNull();
+    for (const day of ["on_sale_from", "on_sale_until"]) expect(waitingOffer([{ ...draft, [day]: "2027-06-01T00:00:00.000Z" }], course)).toBeNull();
+    for (const free of ["open", "free_signup"]) expect(waitingOffer([draft], { ...course, [free]: true })).toBeNull();
+  });
+  it("a save puts the price on sale only where the screen said so", () => {
+    const o = { ...offer, state: "draft" };
+    const form = waysFormOf(course, o, pc);
+    expect(waysWrites(course, o, pc, form, true)).toMatchObject({ offer: { update: { state: "on_sale" } } });
+    expect(waysWrites(course, o, pc, form)).toMatchObject({ offer: null });
+    expect(waysWrites(course, o, pc, { ...form, price: "0" }, true)).toEqual(waysWrites(course, o, pc, { ...form, price: "0" }));
   });
 });

@@ -70,13 +70,23 @@ export function offerOf(offers: Row[], course: Row): Row | null {
   return own.find((o) => o["state"] === "on_sale") ?? own[0] ?? null;
 }
 
-/** An offer with a price that isn't on sale yet: it waits for its course to be published. */
-export const waits = (offer: Row): boolean => offer["state"] === "draft" && Number(offer["price"]) > 0;
+/**
+ * The price that waits for its course to be published: the course's only offer of its own, a draft with a price. One that
+ * was ended or paused was taken off sale on purpose, and one with a day to go on or off sale is held by it: then nothing
+ * goes on sale by itself. Nor does a price of a course that is free.
+ */
+export function waitingOffer(offers: Row[], course: Row): Row | null {
+  if (course["open"] === true || course["free_signup"] === true) return null;
+  const own = offers.filter((o) => same(o["course_id"], course["id"]) && o["bundle"] !== true && o["seats"] !== true);
+  const [only] = own;
+  return only !== undefined && own.length === 1 && only["state"] === "draft" && Number(only["price"]) > 0 && str(only["on_sale_from"]) === "" && str(only["on_sale_until"]) === "" ? only : null;
+}
 
-/** A price typed before the course was published waited as a draft: it goes on sale with the course. */
-export async function sellWith(port: StaffPort, course: Row): Promise<void> {
-  const offer = offerOf(await port.rows("offers"), course);
-  if (offer !== null && waits(offer)) await port.update("offers", offer["id"], { state: "on_sale" });
+/** Put the price that waited on sale with its course: the one the screen named before, and no other. */
+export async function sellWith(port: StaffPort, course: Row, named: Row | null): Promise<void> {
+  if (named === null) return;
+  const now = waitingOffer(await port.rows("offers"), course);
+  if (now !== null && same(now["id"], named["id"]) && Number(now["price"]) === Number(named["price"])) await port.update("offers", now["id"], { state: "on_sale" });
 }
 
 /** The list's price: the offer's, "Free" for an open or free course, or none. */
@@ -130,7 +140,7 @@ export interface WaysWrites {
 }
 
 /** What a Ways-in save writes, or why it can't. A course with no offer gets one at the price typed (a draft until it is published). */
-export function waysWrites(course: Row, offer: Row | null, planCourses: Row[], form: WaysForm): WaysWrites | WaysProblem {
+export function waysWrites(course: Row, offer: Row | null, planCourses: Row[], form: WaysForm, sell = false): WaysWrites | WaysProblem {
   const price = form.price.trim() === "" && offer === null ? null : priceValue(form.price);
   if (price === null && !(form.price.trim() === "" && offer === null)) return "price";
   const now = waysFormOf(course, offer, planCourses);
@@ -147,8 +157,8 @@ export function waysWrites(course: Row, offer: Row | null, planCourses: Row[], f
     const patch: Row = {};
     if (price !== null && price !== Number(offer["price"])) patch["price"] = price;
     for (const [k, v] of Object.entries(offerValues)) if (str(v) !== str(offer[k])) patch[k] = v;
-    // Published already, and its price never went on sale: this save puts it there.
-    if (course["state"] === "published" && waits({ ...offer, ...patch })) patch["state"] = "on_sale";
+    // Published already, and its price never went on sale: this save puts it there, as the screen says beside the button.
+    if (sell && price !== null && price > 0) patch["state"] = "on_sale";
     if (Object.keys(patch).length > 0) offerWrite = { update: patch };
   }
   return {

@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { I18nProvider, translator } from "../../i18n/index.tsx";
-import { waysFormOf } from "../../lib/courses.ts";
+import { sellWith, waysFormOf } from "../../lib/courses.ts";
 import { sampleStaff, type Persona } from "../../staff/sampleStaff.ts";
 import Courses, { copyCourse, coursesFor, loadCourses, moveCourse, newCourse, saveDetails, saveWays, type CoursesData } from "./Courses.tsx";
 
@@ -42,8 +42,22 @@ describe("E2's writes, on the sample", () => {
     await saveWays(port, d, made, { ...waysFormOf(made, null, []), price: "49" }, t);
     const offer = async () => (await port.rows("offers")).find((o) => o["course_id"] === made["id"]);
     expect(await offer()).toMatchObject({ price: 49, state: "draft" });
-    await moveCourse(port, made, "published");
+    const named = (await offer())!;
+    // Another price than the one named before, or none named: it stays a draft.
+    await moveCourse(port, made, "published", { ...named, price: 39 });
+    expect(await offer()).toMatchObject({ state: "draft" });
+    await sellWith(port, made, named);
     expect(await offer()).toMatchObject({ price: 49, state: "on_sale" });
+  });
+  it("a live course's save puts its waiting price on sale, and leaves a paused and an ended one", async () => {
+    const port = sampleStaff("head");
+    for (const [was, then] of [["draft", "on_sale"], ["paused", "paused"], ["ended", "ended"]] as const) {
+      const made = await newCourse(port, `Course ${was}`, "recorded");
+      const live = await moveCourse(port, made, "published");
+      const offer = await port.create("offers", { title: was, course_id: made["id"], price: 49, parts: 1, kind: "recorded", refund_rule: "law", state: was });
+      await saveWays(port, await loadCourses(port), live, { ...waysFormOf(made, offer, []), refund: "d30" }, t);
+      expect((await port.rows("offers")).find((o) => o["id"] === offer["id"])).toMatchObject({ refund_rule: "d30", state: then });
+    }
   });
   it("the head saves the ways in: a price in parts, a plan added, the refund rule", async () => {
     const port = sampleStaff("head");
