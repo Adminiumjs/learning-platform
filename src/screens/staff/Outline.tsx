@@ -377,7 +377,7 @@ export default function Outline({ port, preload, courseId, classId: startClass, 
         </Confirm>
       ) : null}
       {open?.kind === "delete" ? (
-        <Confirm title={t("e3.deleteTitle", { lesson: str(open.lesson["title"]) })} confirm={t("e3.delete")} danger busy={busy} onCancel={() => setOpen(null)} onConfirm={() => act(() => port.remove("lessons", open.lesson["id"]), t("e3.deleted"))}>
+        <Confirm title={t("e3.deleteTitle", { lesson: str(open.lesson["title"]) })} confirm={t("e3.delete")} danger busy={busy} onCancel={() => setOpen(null)} onConfirm={() => act(() => port.remove("lessons", open.lesson["id"]).catch((e: unknown) => Promise.reject((e as { status?: number }).status === 409 ? new Error(t("e3.deleteKept")) : e)), t("e3.deleted"))}>
           <p className="sub">{t("e3.deleteSub")}</p>
         </Confirm>
       ) : null}

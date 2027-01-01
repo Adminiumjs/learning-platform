@@ -954,6 +954,7 @@
   "e3.deleteTitle": "Smazat „{lesson}“?",
   "e3.deleteSub": "Zmizí z osnovy pro všechny třídy a všechny studenty.",
   "e3.deleted": "Lekce je smazána.",
+  "e3.deleteKept": "Tuto lekci nelze smazat: studenti na ní už pracovali nebo na ni něco v kurzu odkazuje. Nic se nezměnilo.",
   "e14.issued": "Vydané",
   "e14.revokeOpen": "Zrušit…",
   "e14.none": "Zatím nebyly vydány žádné certifikáty.",

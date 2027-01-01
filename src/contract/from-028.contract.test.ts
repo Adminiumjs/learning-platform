@@ -56,9 +56,13 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
         for (const [who, done] of [["Nora Kay", 3], ["Paul Reed", 2]] as const) {
           const made = await enrol(owner, await loadAdmissions(owner), { personId: null, name: who, email: `${who.toLowerCase().replace(" ", ".")}@tessera-learners.dev`, classId: str(klass["id"]), paid: "none", amount: "" }, t);
           own[who] = made.person;
+          // Nora's comes with a membership: the lessons she watches are her month's.
+          if (who === "Nora Kay") await owner.update("enrolments", (await enrolmentOf(who))["id"], { way: "membership" });
           for (const l of lessons.slice(0, done)) await owner.create("progress", { person_id: made.person["id"], lesson_id: l["id"], seconds: 60 });
         }
-        await until(async () => ((await mails(at.server)).length >= 2 ? true : undefined), "their invitations");
+        const invited = async () => (await mails(at.server)).filter((m) => m.to.some((to) => /nora\.kay|paul\.reed/.test(to))).length;
+        await until(async () => ((await invited()) >= 2 ? true : undefined), "their invitations", 180_000, 2_000);
+        await until(async () => ((await owner.rows("course_months")).length > 0 ? true : undefined), "the member's month", 60_000, 1_000);
         await wait(5_000);
         for (const table of [...MONEY, "outbox", "certificates", "settings", "progress", "people"]) before[table] = await owner.rows(table);
         mailed = (await mails(at.server)).length;
@@ -78,13 +82,13 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
       });
 
       it("writes to nobody, and gives no certificate by itself", async () => {
-        expect((await mails(at.server)).slice(mailed).map((m) => m.subject)).toEqual([]);
+        expect((await mails(at.server)).slice(mailed).map((m) => [m.subject, m.to.join()])).toEqual([]);
         expect((await owner.rows("outbox")).map((m) => str(m["id"])).sort()).toEqual(before["outbox"]!.map((m) => str(m["id"])).sort());
         expect((await owner.rows("certificates")).map((c) => str(c["id"])).sort()).toEqual(before["certificates"]!.map((c) => str(c["id"])).sort());
       }, 60_000);
 
       it("changes no share of a month, and no sale", async () => {
-        expect(before["course_months"]!.length, "the sample's months").toBeGreaterThan(0);
+        expect(before["course_months"]!.length, "a member's month").toBeGreaterThan(0);
         for (const table of MONEY) {
           const columns = Object.keys(before[table]![0] ?? {});
           expect(comparable(await owner.rows(table), columns), table).toEqual(comparable(before[table]!, columns));
@@ -93,7 +97,7 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
 
       it("opens no door by itself, and nobody who was there waits to be removed", async () => {
         const [settings] = (await owner.rows("settings")) as [Row];
-        expect(settings["sign_up"] ?? null).toBeNull();
+        expect(settings["sign_up"]).toBe("school");
         ok(await at.owner.put("/api/v1/public-api", { enabled: true }));
         const key = ok(await at.owner.get<{ publishableKey: string }>(`/apps/${KEY}/customer/surface-config.json`)).publishableKey;
         await expect(visitor({ server: at.server, key }).port.makeAccount({ name: "Ada Stone", email: "ada@tessera-learners.dev", language: "en-US" })).rejects.toThrow();

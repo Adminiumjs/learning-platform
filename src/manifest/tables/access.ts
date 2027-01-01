@@ -101,17 +101,27 @@ export const ENROLMENTS: Table = table(
     // A certificate by hand: a yes written by the head, or by a teacher on their own course, with who said it.
     bool("certify_asked", "Certificate given by the school", false),
     text("certified_by", 120, "Given by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "certify_asked", values: [true] } } } }),
+    // Written by Adminium only, right after that yes (`certificates.ts`).
+    bool("certify_given", "Certificate by hand, being made", false),
     bool("needs_check", "Needs a passed check", false, { rules: { copy: { via: "course_id", from: "certificate_needs_check", mode: "always", follow: true } } }),
     // What makes the certificate (`issues.ts`): 1 once the course is complete and needs no check of a teacher's, 2 when
-    // the school gives it. Announced, as `complete` is.
+    // the school gives it. Announced, as `complete` is. Somebody who finished before is at 1 already (the course gave no
+    // certificates then, or the finish was counted by an update), and 1 to 2 is no move for what makes it: the school's
+    // yes takes them to 0 first, and Adminium's own next write to 2.
     int("certify", "Certificate due", {
       rules: {
         announce: true,
         formula: {
           if: [
-            { eq: ["certify_asked", true] },
+            { eq: ["certify_given", true] },
             2,
-            { if: [{ and: [{ neq: ["needs_check", true] }, { gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] },
+            {
+              if: [
+                { and: [{ neq: ["needs_check", true] }, { gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] },
+                { if: [{ eq: ["certify_asked", true] }, 0, 1] },
+                { if: [{ eq: ["certify_asked", true] }, 2, 0] },
+              ],
+            },
           ],
         },
       },

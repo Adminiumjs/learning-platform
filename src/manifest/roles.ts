@@ -465,11 +465,13 @@ export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_i
  * (E14), not of whoever else keeps enrolments.
  */
 const STAYS: Readonly<Record<string, readonly string[]>> = { lessons: ["course_id"] };
+/** Adminium's own: no role writes them. */
+const ADMINIUMS: Readonly<Record<string, readonly string[]>> = { enrolments: ["certify_given"] };
 const GIVES_CERTIFICATES = new Set(["head", "teacher"]);
 const WRITABLE = new Map(
   TABLES.map((t) => [
     t.ref,
-    t.columns.filter((c) => c.role !== "pk" && c.role !== "created_at" && (ONLY_A_START[t.ref]?.includes(c.ref) === true || !Object.keys((c.rules ?? {}) as Record<string, unknown>).some((r) => WORKED_OUT.has(r)))).map((c) => c.ref),
+    t.columns.filter((c) => c.role !== "pk" && c.role !== "created_at" && ADMINIUMS[t.ref]?.includes(c.ref) !== true && (ONLY_A_START[t.ref]?.includes(c.ref) === true || !Object.keys((c.rules ?? {}) as Record<string, unknown>).some((r) => WORKED_OUT.has(r)))).map((c) => c.ref),
   ]),
 );
 const COPIED = new Set(TABLES.filter((t) => t.columns.some((c) => ((c.rules ?? {}) as Record<string, unknown>)["copy"] !== undefined)).map((t) => t.ref));

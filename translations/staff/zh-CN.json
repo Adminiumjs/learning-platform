@@ -954,6 +954,7 @@
   "e3.deleteTitle": "删除“{lesson}”？",
   "e3.deleteSub": "它将从所有班级和所有学生的大纲中移除。",
   "e3.deleted": "课时已删除。",
+  "e3.deleteKept": "无法删除此课时：已有学员学习过，或课程中有内容引用了它。未做任何更改。",
   "e14.issued": "已颁发",
   "e14.revokeOpen": "撤销…",
   "e14.none": "还没有颁发证书。",

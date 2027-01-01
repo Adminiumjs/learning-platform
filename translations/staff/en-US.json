@@ -954,6 +954,7 @@
   "e3.deleteTitle": "Delete “{lesson}”?",
   "e3.deleteSub": "It leaves the outline for every class and every student.",
   "e3.deleted": "The lesson is deleted.",
+  "e3.deleteKept": "This lesson can’t be deleted: students have worked on it, or something in the course points to it. Nothing changed.",
   "e14.issued": "Issued",
   "e14.revokeOpen": "Revoke…",
   "e14.none": "No certificates issued yet.",

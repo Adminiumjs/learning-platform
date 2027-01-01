@@ -954,6 +954,7 @@
   "e3.deleteTitle": "要刪除「{lesson}」嗎？",
   "e3.deleteSub": "它會從所有班級和所有學生的大綱中移除。",
   "e3.deleted": "單元已刪除。",
+  "e3.deleteKept": "無法刪除此課時：已有學員學習過，或課程中有內容引用了它。未做任何變更。",
   "e14.issued": "已頒發",
   "e14.revokeOpen": "撤銷…",
   "e14.none": "還沒有頒發任何證書。",

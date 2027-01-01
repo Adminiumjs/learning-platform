@@ -954,6 +954,7 @@
   "e3.deleteTitle": "Slette »{lesson}«?",
   "e3.deleteSub": "Den forsvinder fra indholdet for alle hold og alle elever.",
   "e3.deleted": "Lektionen er slettet.",
+  "e3.deleteKept": "Lektionen kan ikke slettes: elever har arbejdet på den, eller noget i kurset henviser til den. Intet er ændret.",
   "e14.issued": "Udstedt",
   "e14.revokeOpen": "Tilbagekald…",
   "e14.none": "Ingen kursusbeviser udstedt endnu.",

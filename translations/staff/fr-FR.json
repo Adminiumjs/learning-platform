@@ -954,6 +954,7 @@
   "e3.deleteTitle": "Supprimer « {lesson} » ?",
   "e3.deleteSub": "Elle disparaît du programme pour toutes les classes et tous les élèves.",
   "e3.deleted": "La leçon est supprimée.",
+  "e3.deleteKept": "Cette leçon ne peut pas être supprimée : des élèves y ont travaillé, ou un élément du cours y renvoie. Rien n’a changé.",
   "e14.issued": "Délivrés",
   "e14.revokeOpen": "Révoquer…",
   "e14.none": "Aucun certificat délivré pour l'instant.",

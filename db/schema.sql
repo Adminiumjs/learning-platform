@@ -646,6 +646,7 @@ CREATE TABLE learning_platform_enrolments (
   "completed_at" TIMESTAMPTZ,
   "certify_asked" BOOLEAN NOT NULL DEFAULT FALSE,
   "certified_by" VARCHAR(120),
+  "certify_given" BOOLEAN NOT NULL DEFAULT FALSE,
   "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
   "certify" INTEGER NOT NULL,
   UNIQUE ("person_id", "course_id")

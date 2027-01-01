@@ -35,6 +35,7 @@ import { firstUnopenedGoes } from "../testing/emptySchool.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
 import { payOnDemo } from "../testing/pay.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
+import { NotInTestMode } from "../data/port.ts";
 import type { Row } from "../staff/port.ts";
 
 const why = missing();
@@ -931,19 +932,23 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect([opened["way"], opened["written_by"], str(opened["purchase_id"])]).toEqual(["paid", "payments", str(bought["id"])]);
           expect((await lessonsOf(rita, course)).length).toBeGreaterThan(0);
 
-          // Leo is a minor: his own purchase has no pay link; he asks Carla, whose yes makes her purchase for him.
+          // Leo is a minor: his own purchase is refused; he asks Carla, whose yes makes her purchase for him.
           const leo = await signIn(at, rehearsing, await reachable(at, "Leo Santos"));
           const leoId = await personOf("Leo Santos");
           const leoOffer = offerFor(leoId);
-          const own = await leo.client.create<Row>(await buyRef(leo), { offer_id: leoOffer["id"] });
-          expect(await refusal(leo.client.payments.start(refFor((await leo.client.config()).refs, "purchases", "read")!, str(own["id"])))).toBe(409);
+          const bought2 = (await owner.rows("purchases")).length;
+          expect(await refusal(leo.client.create(await buyRef(leo), { offer_id: leoOffer["id"] }))).not.toBe("allowed");
+          expect((await owner.rows("purchases")).length).toBe(bought2);
           expect(await leo.port.enrol({ way: "guardian", offerId: str(leoOffer["id"]) })).toMatchObject({ kind: "asked" });
           const approval = (await owner.rows("approvals")).filter((a) => str(a["student_id"]) === leoId && str(a["offer_id"]) === str(leoOffer["id"])).at(-1)!;
           expect(approval["state"]).toBe("waiting");
           const carla = await signIn(at, rehearsing, await reachable(at, "Carla Santos"));
-          // Her yes makes her purchase for Leo, payable online by her. What a rehearsal leads to is a rehearsal's too
-          // (Adminium 0.4.12), so she gets a test link here; the school may still take the money another way (D4).
-          expect(await carla.port.answerApproval(str(approval["id"]), true, "en-US")).toMatch(/\/pay\//);
+          // While payments are in test mode the page takes no yes: the purchase it makes would be a real one.
+          await expect(carla.port.answerApproval(str(approval["id"]), true, "en-US")).rejects.toBeInstanceOf(NotInTestMode);
+          expect((await owner.rows("approvals")).find((a) => a["id"] === approval["id"])!["state"]).toBe("waiting");
+          // Her yes makes her purchase for Leo; the school may take the money another way (D4).
+          ok(await at.owner.put("/api/v1/payments/rehearsal", { on: false }));
+          expect(await carla.port.answerApproval(str(approval["id"]), true, "en-US")).toBeNull();
           const carlaId = await personOf("Carla Santos");
           const hers = (await owner.rows("purchases")).find((p) => str(p["approval_id"]) === str(approval["id"]))!;
           expect([str(hers["buyer_id"]), str(hers["learner_id"]), Number(hers["price"])]).toEqual([carlaId, leoId, Number(leoOffer["price"])]);

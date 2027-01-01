@@ -129,9 +129,30 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         expect(letters[0]!.text).toContain(made!.code!);
         // Somebody else checks its code, with no account.
         expect(await visitor(at).port.checkCertificate(made!.code!)).toMatchObject({ title: "English A1" });
-        // A deleted lesson takes its progress' share with it.
-        await owner.remove("lessons", more["id"]);
-        expect(await counts()).toEqual([3, 3, 1, true]);
+        // A lesson somebody began stays: their progress hangs on it. One nobody opened goes, and counts no more at once.
+        await expect(owner.remove("lessons", more["id"])).rejects.toMatchObject({ status: 409 });
+        const last = await addLesson(owner, await loadOutline(owner, course["id"]), d.modules[0]!["id"], "Unopened");
+        expect((await counts()).slice(1)).toEqual([5, 0, true]);
+        await owner.remove("lessons", last["id"]);
+        expect(await counts()).toEqual([4, 4, 1, true]);
+      }, 240_000);
+
+      it("who finished before the course gave certificates gets one by hand, and none by itself", async () => {
+        const made = await publishedCourse(owner, "Knitting", ["Cast on"], { course: { free_signup: true, certificate_on: false } });
+        await ada.port.enrol({ way: "free", courseId: str(made.course["id"]) });
+        await ada.port.markDone(str(made.lessons[0]!["id"]), true);
+        expect(await counts("Ada Stone", made.course["id"])).toEqual([1, 1, 1, true]);
+        await wait(5_000);
+        await owner.update("courses", made.course["id"], { certificate_on: true });
+        await wait(4_000);
+        const knitting = async () => (await certificates("Ada Stone")).filter((c) => c["title"] === "Knitting");
+        expect(await knitting()).toEqual([]);
+        const due = dueFor(await loadCertificates(owner), owner.me(), ALL_COURSES).filter((x) => x.finished);
+        expect(due.map((x) => [x.student, x.course])).toEqual([["Ada Stone", "Knitting"]]);
+        await issueByHand(owner, due[0]!);
+        await until(async () => ((await knitting()).length > 0 ? true : undefined), "the certificate given by hand", 60_000, 1_000);
+        await wait(3_000);
+        expect(await knitting()).toHaveLength(1);
       }, 240_000);
 
       it("where the school checks somebody itself the certificate waits for it: finished is listed, and given by hand once", async () => {
@@ -150,18 +171,18 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         await until(async () => ((await counts("Ada Stone", made.course["id"]))[2] === 1 ? true : undefined), "the course finished");
         // No certificate comes by itself: the school gives it.
         await wait(4_000);
-        expect(await certificates("Ada Stone")).toHaveLength(1);
+        expect((await certificates("Ada Stone")).filter((c) => c["title"] === "First aid")).toEqual([]);
         const d = await loadCertificates(owner);
         const due = dueFor(d, owner.me(), ALL_COURSES).filter((x) => x.finished);
         expect(due.map((x) => [x.student, x.course])).toEqual([["Ada Stone", "First aid"]]);
         await issueByHand(owner, due[0]!);
-        await until(async () => ((await certificates("Ada Stone")).length === 2 ? true : undefined), "the certificate given by hand", 60_000, 1_000);
+        await until(async () => ((await certificates("Ada Stone")).some((c) => c["title"] === "First aid") ? true : undefined), "the certificate given by hand", 60_000, 1_000);
         const given = (await certificates("Ada Stone")).find((c) => c["title"] === "First aid")!;
         expect(str(given["issued_by"])).not.toBe("");
         // Once more changes nothing.
         await issueByHand(owner, due[0]!);
         await wait(3_000);
-        expect(await certificates("Ada Stone")).toHaveLength(2);
+        expect((await certificates("Ada Stone")).filter((c) => c["title"] === "First aid")).toHaveLength(1);
       }, 300_000);
 
       it("a teacher gives a certificate in their own course and in no other; the office and the learner give none", async () => {

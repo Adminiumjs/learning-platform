@@ -954,6 +954,7 @@
   "e3.deleteTitle": "„{lesson}“ löschen?",
   "e3.deleteSub": "Sie verschwindet aus der Gliederung für jede Klasse und jede lernende Person.",
   "e3.deleted": "Die Lektion ist gelöscht.",
+  "e3.deleteKept": "Diese Lektion lässt sich nicht löschen: Lernende haben schon daran gearbeitet, oder etwas im Kurs verweist auf sie. Es wurde nichts geändert.",
   "e14.issued": "Ausgestellt",
   "e14.revokeOpen": "Widerrufen …",
   "e14.none": "Noch keine Zertifikate ausgestellt.",

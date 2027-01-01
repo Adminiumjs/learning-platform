@@ -13757,6 +13757,21 @@
             }
           },
           {
+            "ref": "certify_given",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Certificate by hand, being made",
+              "de-DE": "Zertifikat von Hand, wird erstellt",
+              "fr-FR": "Certificat donné à la main, en cours de création",
+              "da-DK": "Kursusbevis givet manuelt, oprettes",
+              "cs-CZ": "Certifikát udělený ručně, vytváří se",
+              "ar-EG": "شهادة مُنحت يدويًا، قيد الإنشاء",
+              "zh-CN": "手动颁发的证书，正在生成",
+              "zh-TW": "手動頒發的證書，正在產生"
+            }
+          },
+          {
             "ref": "needs_check",
             "type": "bool",
             "default": false,
@@ -13798,7 +13813,7 @@
                 "if": [
                   {
                     "eq": [
-                      "certify_asked",
+                      "certify_given",
                       true
                     ]
                   },
@@ -13842,8 +13857,30 @@
                           }
                         ]
                       },
-                      1,
-                      0
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "certify_asked",
+                              true
+                            ]
+                          },
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "certify_asked",
+                              true
+                            ]
+                          },
+                          2,
+                          0
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -53860,6 +53897,56 @@
               "values": {
                 "finish_now": "{{lesson_id.finish}}",
                 "minutes_now": "{{lesson_id.watch_minutes}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-given",
+      "name": {
+        "en-US": "Make the certificate the school gives by hand",
+        "de-DE": "Das Zertifikat erstellen, das die Schule von Hand vergibt",
+        "fr-FR": "Créer le certificat que l’école donne à la main",
+        "da-DK": "Opret kursusbeviset, som skolen giver manuelt",
+        "cs-CZ": "Vytvořit certifikát, který škola udělí ručně",
+        "ar-EG": "إنشاء الشهادة التي تمنحها المدرسة يدويًا",
+        "zh-CN": "生成学校手动颁发的证书",
+        "zh-TW": "產生學校手動頒發的證書"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "enrolments",
+        "changedColumn": "certify_asked",
+        "when": [
+          {
+            "left": {
+              "field": "certify_asked"
+            },
+            "op": "is",
+            "right": "true"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "The school gives a certificate"
+          },
+          {
+            "id": "given",
+            "kind": "action",
+            "title": "Have it made",
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "certify_given": "true"
               }
             }
           }
