@@ -11,7 +11,7 @@ database. One app covers three kinds of school:
 - **A multi-year school** has years, classes, a timetable, report cards, guardians and a
   school office.
 
-The school adds its learners; they sign in with an e-mailed link or code. The staff work from their own screens inside
+Learners make their own account with an e-mail address, or the school adds them; they sign in with an e-mailed link or code. The staff work from their own screens inside
 Adminium, each role seeing only its own classes, courses and money. Adminium applies the rules
 when a row is saved: a course opens only for someone who paid for it, holds a membership, used a
 credit or was enrolled by the school (or for anyone, when it is open), and a page can never open it any
@@ -22,7 +22,7 @@ programmes, a teen class with guardians, company seats and a membership.
 
 ## What it needs
 
-- Adminium **0.4.33** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.34** or later, on SQLite, Postgres or MySQL.
 - A working mail setup in Adminium, for sign-in links, invitations and receipts.
 - Nothing else. Four add-ons are offered at install, and the courses, classes and the school's
   own screens work with none of them:
@@ -72,16 +72,13 @@ three engines.
 
 ## What it doesn't do yet
 
-- **Nobody can sign up alone.** The school makes the account: enrol the person in **Admissions**, import a list
-  there, or add them under **People** in Adminium. They then sign in with that e-mail address. Somebody you have not
-  added can read the catalogue, but **Buy** leads to the sign-in, and no code is sent to an address the school doesn't know.
-  The page says that a code was sent all the same, so that it doesn't give away who is a learner. This also holds for a
-  company's seats: add each person the company invites, or they get the invitation but can't sign in.
-- **No certificate comes by itself.** The app doesn't count yet how many lessons a course has, so a course is never
-  finished, also when every lesson is done, and **Give a certificate on completion** has no effect. Staff can't
-  issue one by hand either: there is no screen for it, also not for a course that **requires a passed check**.
-  For the same reason **Reports** counts nobody as having finished this term, and a learner sees which lesson
-  comes next, but not "3 of 12". The certificates you see after an install with the sample belong to the sample.
+- **Seats and bundles count no lessons.** Somebody on a company's seat, or who bought a bundle, opens the course and
+  ticks its lessons, but the course isn't counted as finished for them and brings no certificate. Enrol them in the
+  course in **Admissions** if they need one.
+- **A certificate you revoked can't be given again** for the same enrolment.
+- **Nobody is told when a minor makes an account.** A parent or guardian is asked when the minor wants to buy
+  something, or when one is invited.
+- **A course in parts isn't held to the dates of its offer** once its membership plan is on sale. Pause the plan too.
 
 ## Installing it
 
@@ -96,6 +93,65 @@ served at `/apps/learning-platform/customer/`.
 **Coming from the old example.** The earlier version of this repo was a standalone example with
 demo data only. This version is a new app: it installs under its own `learning_platform_` names
 and leaves anything else in the database as it was.
+
+## Unreleased
+
+Update Adminium to 0.4.34 or later first, then this app. Adminium asks you to allow more on the learners' pages: a visitor
+can then ask for an account there.
+
+**Learners can make their own account.** They type their name and e-mail address, open the account with the code or
+link that is sent there, say how old they are, and can buy at once. Nobody in the office has to add them.
+
+- **After this update nothing opens by itself.** Your school stays as it was until you choose **Anybody** under
+  **Set up your school**, **Who can make an account**. A new school starts with **Anybody**.
+- An account whose code or link was never used belongs to nobody: it opens nothing, isn't shown among your students,
+  and is removed after a week. Adminium's own list of people shows it, with the day under **Account not opened yet, made**.
+- The page answers the same whether or not an address is known.
+- Somebody you enrol or import who has asked for an account is yours from then on, with the name you typed.
+- Whoever a company invites to one of its seats can make the account for it from the invitation, also where only the
+  school adds learners. Until now you had to add each of them first.
+
+**The age question has three answers:** old enough, old enough but under age, and too young. Nothing is kept of somebody
+who is too young. Somebody under age can look around and take what is free; a parent or guardian
+has to agree before anything is bought, and Adminium itself refuses the purchase otherwise.
+
+**A course is finished when every lesson is, and then its certificate comes.** How a lesson is finished:
+
+- one with a film: most of it was watched. Adminium needs the film's length for that: type it in the lesson if the
+  film is on another site. The course's outline says which ones have none;
+- one with a check: the check was passed;
+- any other: the learner presses **Mark done**.
+
+If the course has **Give a certificate on completion** on, the certificate is made then and sent once by e-mail. A course
+that **requires a passed check** gives none by itself: you give it by hand.
+
+**Who finished earlier is listed, and gets nothing by itself.** The update counts the lessons of every course. Under
+**Certificates** you see who finished one without getting a certificate, and give it with one button. The head can also
+give one to somebody who didn't finish; a teacher can do both in their own courses. The certificate says the day, and the
+page says who gave it.
+
+- What was finished stays finished, also when you add a lesson later.
+- A lesson without a film that was finished because its page stayed open long enough stays finished. From now on it takes
+  **Mark done**.
+- Instructors' shares of a membership month are worked out as before.
+
+**No way to pay, no Buy.** Where no payment service is connected, the course says "Ask the school".
+
+**An offer's dates count.** Before its first and after its last day an offer can't be seen or bought. What the office
+records itself isn't held to them.
+
+**The sign-in stays** when a page is loaded again and on the way back from the payment page. It ends with the tab.
+
+**A student list you import invites each new student once.** If you import people on Adminium's own page instead, they are
+invited only when you press **Send again** in Admissions.
+
+**Smaller things**
+
+- A lesson's link, opened signed out, offers the sign-in and then opens the lesson.
+- In test mode a guardian's yes is refused, because the purchase it makes would be a real one.
+- Finance sees who a minor's parents and guardians are, to bill one of them, and nothing else of the link.
+- An invoice for a company's seats moved to another buyer names the company again, not the new person.
+- A receipt that didn't go out is listed in **Fees** as a receipt.
 
 ## Updating to 0.2.8
 
@@ -167,7 +223,7 @@ no longer say that one comes by itself. See "What it doesn't do yet" above.
 
 **You can try your own checkout.** In Adminium's test mode, open the school's pages in the same browser and buy as one of
 your learners: no money moves. Up to 0.2.7 the page said "That didn't go through." A purchase that a guardian approves
-is a real one, also in test mode: don't pay it.
+was a real one, also in test mode; since the version after it the yes is refused there.
 
 **The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
 on the account page can no longer be saved empty.
