@@ -512,7 +512,9 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
         });
       });
       describe("bundles (T18)", () => {
-        it("the head makes a bundle, cuts its price with D59's lowest, ends it; the office may not", async () => {
+        // The office has read so much in this file that Adminium asks it to wait out the minute, and the screen's port waits
+        // and reads again: the bundle itself takes a second.
+        it("the head makes a bundle, cuts its price with D59's lowest, ends it; the office may not", { timeout: 120_000 }, async () => {
           const head = await at.port("head");
           let d = await loadProgrammes(head);
           const ids = ["Business English Emails", "Portuguese for Newcomers (A1)"].map((x) => String(d.courses.find((c) => c["title"] === x)!["id"]));

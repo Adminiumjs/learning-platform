@@ -192,7 +192,13 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
       it("one visitor asks for so many accounts an hour and no more, each for another address", async () => {
         const tries: string[] = [];
         while (tries.length < 21 && (tries.at(-1) ?? "ok").startsWith("ok")) tries.push((await answer(sign(visitor(at), `many.${String(tries.length)}@tessera-learners.dev`))));
-        expect(tries.at(-1), `after ${String(tries.length)}`).toMatch(/^429/);
+        // Two limits of the visitor's own, whichever is reached first: so many requests a minute (429), twenty accounts an
+        // hour (409). The school's own, three hundred an hour, is far off.
+        expect(tries.at(-1), `after ${String(tries.length)}`).toMatch(/^(429|409 PUBLIC_LIMIT_REACHED)/);
+        // Past the minute, the hour holds; and nobody else is kept out by it.
+        const held = await until(async () => { const said = await answer(sign(visitor(at), `many.more.${String(Date.now())}@tessera-learners.dev`)); return said.startsWith("409") ? said : undefined; }, "the visitor's hour used up", 240_000, 5_000);
+        expect(held).toBe("409 PUBLIC_LIMIT_REACHED");
+        if (process.platform === "linux") expect(await answer(sign(visitor(at, undefined, undefined, "127.0.0.2"), "many.elsewhere@tessera-learners.dev"))).toMatch(/^ok/);
         // Nobody else's account is touched by it, and who waits is still nobody's student.
         expect((await owner.rows("people")).some((p) => str(p["email"]).startsWith("many."))).toBe(false);
       }, 300_000);

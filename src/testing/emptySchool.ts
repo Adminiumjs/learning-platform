@@ -4,6 +4,7 @@
  * pages use, who reads their e-mail from the e2e server's mail sink. Tests only.
  */
 import { randomBytes } from "node:crypto";
+import { request } from "node:http";
 
 import { createPublicClient, type PublicClient } from "@adminiumjs/public-client";
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
@@ -133,7 +134,19 @@ export interface Visitor {
   sent: string[];
 }
 
-export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller, tab?: Tab): Visitor {
+/** A request from another address of this machine (`127.0.0.2`), as another visitor's comes: Linux has all of 127/8. */
+const fetchFrom = (from: string, url: string, init: { method?: string; headers: Headers; body?: unknown }) =>
+  new Promise<Response>((answered, failed) => {
+    const sent = request(url, { method: init.method ?? "GET", headers: Object.fromEntries(init.headers), localAddress: from }, (res) => {
+      const parts: Buffer[] = [];
+      res.on("data", (part: Buffer) => parts.push(part));
+      res.on("end", () => answered(new Response(parts.length === 0 ? null : Buffer.concat(parts), { status: res.statusCode ?? 500, headers: Object.entries(res.headers).map(([k, v]) => [k, String(v)] as [string, string]) })));
+    });
+    sent.on("error", failed);
+    sent.end(typeof init.body === "string" ? init.body : undefined);
+  });
+
+export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller, tab?: Tab, from?: string): Visitor {
   const sent: string[] = [];
   const page = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
@@ -141,7 +154,7 @@ export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller,
     // Somebody of the school trying the checkout in test mode: their own session goes along, as a browser sends it.
     if (staff !== undefined) for (const [k, v] of Object.entries(staff.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
     sent.push(`${init.method ?? "GET"} ${new URL(String(input)).pathname}`);
-    return fetch(input, { ...init, headers });
+    return from === undefined ? fetch(input, { ...init, headers }) : fetchFrom(from, String(input), { ...init, headers });
   }) as typeof fetch;
   let device: string | null = null;
   const client = createPublicClient({ baseUrl: at.server.base, publishableKey: at.key, fetch: keepingFirstVisit(page), humanCheck: { claim: true }, ...(tab === undefined ? {} : keptSession(at.key, tab)), deviceStore: { get: () => device, set: (next) => void (device = next) } });
@@ -184,7 +197,14 @@ export async function joins(at: Pick<EmptySchool, "server" | "key">, who: { name
   const page = visitor(at, staff, tab);
   const after = (await mails(at.server)).length;
   await page.port.makeAccount({ ...who, language: "en-US" });
-  await page.port.requestLink(who.email, "en-US");
+  // One machine plays everybody here, and one visitor is sent only so many codes a minute: asked again once it is over.
+  const deadline = Date.now() + 130_000;
+  for (;;) {
+    const refused = await page.port.requestLink(who.email, "en-US").then(() => null, (e: unknown) => e);
+    if (refused === null) break;
+    if ((refused as Error).message !== "locked" || Date.now() > deadline) throw refused;
+    await new Promise((r) => setTimeout(r, 10_000));
+  }
   const result = await page.port.verifyCode(who.email, await codeFor(at.server, who.email, after));
   if (!result.ok) throw new Error(`the code for ${who.email} was refused`);
   if (age !== null) await page.port.confirmAge(age);
