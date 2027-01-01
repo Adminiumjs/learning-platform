@@ -99,7 +99,7 @@ served at `/apps/learning-platform/customer/`.
 demo data only. This version is a new app: it installs under its own `learning_platform_` names
 and leaves anything else in the database as it was.
 
-## Unreleased
+## Updating to 0.2.9
 
 Update Adminium to 0.4.34 or later first, then this app. Adminium asks you to allow more on the learners' pages: a visitor
 can then ask for an account there.
