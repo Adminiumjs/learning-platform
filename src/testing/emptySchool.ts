@@ -112,8 +112,8 @@ export function newTab(): NonNullable<Tab> {
 
 /** When the first account nobody opened goes; null where none waits. */
 export async function firstUnopenedGoes(owner: Caller): Promise<string | null> {
-  const { classes } = ok(await owner.get<{ classes: { key: string; firstDue: string | null }[] }>("/api/v1/privacy/records/classes"));
-  const found = classes.find((c) => c.key === "never-opened");
+  const { data } = ok(await owner.get<{ data: { apps: { classes: { key: string; firstDue: string | null }[] }[] } }>("/api/v1/privacy/records/classes"));
+  const found = data.apps.flatMap((a) => a.classes).find((c) => c.key === "never-opened");
   if (found === undefined) throw new Error("no such record class: never-opened");
   return found.firstDue;
 }

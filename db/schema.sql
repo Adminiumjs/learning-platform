@@ -667,7 +667,7 @@ CREATE TABLE learning_platform_progress (
   "reached" INTEGER NOT NULL,
   "reached_at" TIMESTAMPTZ,
   "checks_passed" INTEGER NOT NULL DEFAULT 0,
-  "done" INTEGER NOT NULL,
+  "done" INTEGER NOT NULL DEFAULT 0,
   "completed_at" TIMESTAMPTZ,
   "completed_by" TEXT CHECK ("completed_by" IN ('time', 'check')),
   "seen_at" TIMESTAMPTZ,

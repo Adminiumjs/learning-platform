@@ -22,6 +22,7 @@ const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 const PORT_BASE = Number(process.env["FROM_028_PORT_BASE"] ?? 5441);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
+const FROM = "0.2.8";
 const t = translator("en-US");
 const str = (v: unknown) => String(v ?? "");
 const num = (v: unknown) => Number(v ?? 0);
@@ -44,7 +45,7 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
       const comparable = (rows: Row[], columns: string[]) => rows.map((r) => columns.map((c) => str(r[c]))).sort((a, b) => a.join().localeCompare(b.join()));
 
       beforeAll(async () => {
-        at = await installTessera(engine, PORT_BASE + n * 4, `lp_from028_${engine}${SUFFIX}`, { app: await releasedApp("0.2.8") });
+        at = await installTessera(engine, PORT_BASE + n * 4, `lp_from028_${engine}${SUFFIX}`, { app: await releasedApp(FROM) });
         owner = await at.port("owner");
         course = await owner.create("courses", { title: "Sourdough", kind: "recorded", state: "draft", certificate_on: true });
         const module = await owner.create("modules", { course_id: course["id"], title: "One", position: 1 });
@@ -62,7 +63,9 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
         for (const table of [...MONEY, "outbox", "certificates", "settings", "progress", "people"]) before[table] = await owner.rows(table);
         mailed = (await mails(at.server)).length;
 
-        const next = appBundle();
+        // Before its version is raised this build goes in as the next one.
+        const built = appBundle();
+        const next = built.version === FROM ? appBundle({ version: "0.2.9" }) : built;
         expect([200, 201]).toContain((await at.owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(next.integrity)}`, next.buffer)).status);
         const updated = await at.owner.post(`/api/v1/apps/${KEY}/update`, { publicWider: true, publicAccess: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);

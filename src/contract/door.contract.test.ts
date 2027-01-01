@@ -181,11 +181,20 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
           expect(await kim.port.takeSeat(id!)).toBe(true);
           const me = (await owner.rows("people")).find((p) => p["email"] === "kim.h@tessera-learners.dev")!;
           expect((await owner.rows("seat_holders")).find((h) => str(h["id"]) === id)).toMatchObject({ person_id: me["id"] });
-          // Used once: its code makes no second account.
+          // Used once: its code makes no second account. (MySQL rounds the moment it was taken to a whole second.)
+          await new Promise((r) => setTimeout(r, 1_500));
           await expect(visitor(at).port.makeAccount({ name: "Kim", email: "kim.h@tessera-learners.dev", language: "en-US", seat: code! })).rejects.toThrow();
         } finally {
           await owner.update("settings", settings!["id"], { sign_up: "anybody" });
         }
+      }, 300_000);
+
+      it("one visitor asks for so many accounts an hour and no more, each for another address", async () => {
+        const tries: string[] = [];
+        while (tries.length < 21 && (tries.at(-1) ?? "ok").startsWith("ok")) tries.push((await answer(sign(visitor(at), `many.${String(tries.length)}@tessera-learners.dev`))).slice(0, 3));
+        expect(tries.at(-1), `after ${String(tries.length)}`).toBe("429");
+        // Nobody else's account is touched by it, and who waits is still nobody's student.
+        expect((await owner.rows("people")).some((p) => str(p["email"]).startsWith("many."))).toBe(false);
       }, 300_000);
     });
   });

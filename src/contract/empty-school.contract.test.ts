@@ -140,7 +140,16 @@ describe.skipIf(why !== null)(`from an empty school to a certificate on a built 
         await expect(teo.port.enrol({ way: "buy", offerId: str(offer["id"]), parts: false, startNow: true, lang: "en-US" })).rejects.toThrow();
         expect(await owner.rows("purchases")).toHaveLength(before);
         expect(await teo.port.holdings()).toEqual([]);
-      }, 120_000);
+        // Nor a membership, which somebody of age can start.
+        const table = ok(await at.owner.get<{ data: { tables: { settings: { id: string; version: number } }[] } }>("/api/v1/payments/memberships")).data.tables[0]!;
+        ok(await at.owner.patch("/api/v1/payments/memberships/settings", { id: table.settings.id, version: table.settings.version, change: { enabled: true, failedRule: "lock", ways: ["link"] } }));
+        const plan = await owner.create("membership_plans", { name: "Everything", price: 25, period: "month", period_count: 1, covers: "all", content_kind: "recorded", active: true });
+        const start = async (who: Visitor) => who.client.memberships.start({ plan: str(plan["id"]), way: "link", legal: { version: String((await who.client.legal()).version), earlyStart: false } });
+        await expect(start(teo)).rejects.toThrow();
+        expect(await owner.rows("memberships")).toEqual([]);
+        await start(mira);
+        expect(await owner.rows("memberships")).toHaveLength(1);
+      }, 180_000);
     });
   });
 });

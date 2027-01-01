@@ -170,7 +170,7 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const port = await teacher.port();
         const own = await publishedCourse(owner, "Pottery", ["Clay"], { course: { free_signup: true, certificate_on: true } });
         const users = ok(await at.owner.get<{ users: { id: string; email: string }[] }>("/api/v1/users")).users;
-        const person = await owner.create("staff", { name: "Tess Hill", email: teacher.email, user_id: users.find((u) => u.email === teacher.email)!.id });
+        const person = await owner.create("staff", { name: "Tess Hill", kind: "teacher", email: teacher.email, user_id: users.find((u) => u.email === teacher.email)!.id });
         await owner.create("course_staff", { course_id: own.course["id"], staff_id: person["id"], role: "teacher" });
         const ben = await joins(at, { name: "Ben Dale", email: "ben@tessera-learners.dev" });
         for (const c of [own.course, course]) await ben.port.enrol({ way: "free", courseId: str(c["id"]) });
