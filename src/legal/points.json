@@ -164,7 +164,7 @@
     },
     {
       "key": "paid-in-parts",
-      "rev": 1,
+      "rev": 2,
       "ask": "lawyer",
       "countries": [
         "EU",
@@ -185,14 +185,14 @@
         "zh-TW": "分期付款的錄播課程"
       },
       "does": {
-        "en-US": "It is treated like the same course bought at once: whoever asked to start gives up the right to withdraw with the first lesson.",
-        "de-DE": "Er wird behandelt wie derselbe Kurs auf einmal gekauft: Wer den Beginn verlangt hat, gibt das Widerrufsrecht mit der ersten Lektion auf.",
-        "fr-FR": "Il est traité comme le même cours acheté en une fois : qui a demandé à commencer renonce au droit de rétractation dès la première leçon.",
-        "da-DK": "Det behandles som det samme kursus købt på én gang: Den, der har bedt om at starte, opgiver fortrydelsesretten med den første lektion.",
-        "cs-CZ": "Zachází se s ním jako s týmž kurzem koupeným najednou: kdo požádal o zahájení, vzdává se práva odstoupit první lekcí.",
-        "ar-EG": "تُعامل كالدورة نفسها المشتراة دفعة واحدة: من طلب البدء يتنازل عن حق العدول مع أول درس.",
-        "zh-CN": "它与一次性购买的同一课程同样处理：请求开始的人在打开第一课时后即放弃撤回权。",
-        "zh-TW": "它與一次性購買的同一課程同樣處理：請求開始的人在打開第一個單元後即放棄解除權。"
+        "en-US": "It is treated like the same course bought at once: whoever asked to start gives up the right to withdraw with the first lesson. The last day of an offer does not stop this way of paying: pause its membership plan as well.",
+        "de-DE": "Er wird behandelt wie derselbe Kurs auf einmal gekauft: Wer den Beginn verlangt hat, gibt das Widerrufsrecht mit der ersten Lektion auf. Der letzte Tag eines Angebots beendet diese Zahlungsweise nicht: Pausieren Sie auch den zugehörigen Mitgliedschaftsplan.",
+        "fr-FR": "Il est traité comme le même cours acheté en une fois : qui a demandé à commencer renonce au droit de rétractation dès la première leçon. Le dernier jour d'une offre n'arrête pas ce mode de paiement : mettez aussi en pause sa formule d'abonnement.",
+        "da-DK": "Det behandles som det samme kursus købt på én gang: Den, der har bedt om at starte, opgiver fortrydelsesretten med den første lektion. Et tilbuds sidste dag stopper ikke denne betalingsmåde: Sæt også dets medlemskabsplan på pause.",
+        "cs-CZ": "Zachází se s ním jako s týmž kurzem koupeným najednou: kdo požádal o zahájení, vzdává se práva odstoupit první lekcí. Poslední den nabídky tento způsob placení neukončí: pozastavte i její členský plán.",
+        "ar-EG": "تُعامل كالدورة نفسها المشتراة دفعة واحدة: من طلب البدء يتنازل عن حق العدول مع أول درس. لا يوقف اليوم الأخير للعرض طريقة الدفع هذه: أوقف خطة العضوية الخاصة به مؤقتاً أيضاً.",
+        "zh-CN": "它与一次性购买的同一课程同样处理：请求开始的人在打开第一课时后即放弃撤回权。优惠的最后一天不会停止这种付款方式：请同时暂停对应的会员方案。",
+        "zh-TW": "它與一次性購買的同一課程同樣處理：請求開始的人在打開第一個單元後即放棄解除權。優惠的最後一天不會停止這種付款方式：請同時暫停對應的會員方案。"
       },
       "why": {
         "en-US": "It is one course, but it is paid like a membership. We found no ruling on it.",
@@ -590,14 +590,14 @@
         "zh-TW": "幾歲起可自行註冊"
       },
       "does": {
-        "en-US": "Before anything is sent, whoever makes an account says whether they are too young, under age or of age. Somebody too young gets no account, and nothing they typed is kept. The app doesn't check the answer.",
-        "de-DE": "Bevor etwas gesendet wird, gibt jede Person, die ein Konto anlegt, an, ob sie zu jung, minderjährig oder volljährig ist. Wer zu jung ist, bekommt kein Konto, und nichts Eingegebenes bleibt gespeichert. Die App prüft die Antwort nicht.",
-        "fr-FR": "Avant tout envoi, la personne qui crée un compte indique si elle est trop jeune, mineure ou majeure. Une personne trop jeune n'obtient pas de compte et rien de ce qu'elle a saisi n'est conservé. L'application ne vérifie pas la réponse.",
-        "da-DK": "Før noget sendes, angiver den, der opretter en konto, om de er for unge, mindreårige eller myndige. Den, der er for ung, får ingen konto, og intet af det indtastede gemmes. Appen kontrollerer ikke svaret.",
-        "cs-CZ": "Než se cokoli odešle, uvede zakladatel účtu, zda je příliš mladý, nezletilý, nebo zletilý. Kdo je příliš mladý, účet nedostane a nic z toho, co napsal, se neuloží. Aplikace odpověď neověřuje.",
-        "ar-EG": "قبل إرسال أي شيء، يحدد من ينشئ حساباً إن كان أصغر من السن المطلوبة أو قاصراً أو بالغاً. لا يحصل الأصغر سناً على حساب ولا يُحفظ شيء مما كتبه. ولا يتحقق التطبيق من الإجابة.",
-        "zh-CN": "在发送任何信息之前，创建账户的人需说明自己是年龄过小、未成年还是成年。年龄过小者不会获得账户，所填内容也不会保存。应用不核实该回答。",
-        "zh-TW": "在送出任何資訊之前，建立帳戶的人需說明自己是年齡過小、未成年還是成年。年齡過小者不會取得帳戶，所填內容也不會保存。應用程式不核實該回答。"
+        "en-US": "Before anything is sent, whoever makes an account says whether they are too young, under age or of age. Somebody too young gets no account, and nothing they typed is kept. If they say so only after signing in, an account they made themselves and that holds nothing is erased; one your school made, or that already holds something, stays and is marked on your student list. The app doesn't check the answer, and whoever erases their account can make a new one and answer differently.",
+        "de-DE": "Bevor etwas gesendet wird, gibt jede Person, die ein Konto anlegt, an, ob sie zu jung, minderjährig oder volljährig ist. Wer zu jung ist, bekommt kein Konto, und nichts Eingegebenes bleibt gespeichert. Sagt jemand das erst nach der Anmeldung, wird ein selbst angelegtes Konto ohne Inhalt gelöscht; ein von der Schule angelegtes oder schon genutztes bleibt und ist in Ihrer Liste der Lernenden markiert. Die App prüft die Antwort nicht, und wer sein Konto löscht, kann ein neues anlegen und anders antworten.",
+        "fr-FR": "Avant tout envoi, la personne qui crée un compte indique si elle est trop jeune, mineure ou majeure. Une personne trop jeune n'obtient pas de compte et rien de ce qu'elle a saisi n'est conservé. Si elle ne le dit qu'après s'être connectée, un compte qu'elle a créé elle-même et qui ne contient rien est effacé ; un compte créé par l'établissement, ou déjà utilisé, est conservé et signalé dans votre liste d'élèves. L'application ne vérifie pas la réponse, et qui efface son compte peut en créer un autre et répondre autrement.",
+        "da-DK": "Før noget sendes, angiver den, der opretter en konto, om de er for unge, mindreårige eller myndige. Den, der er for ung, får ingen konto, og intet af det indtastede gemmes. Siges det først efter login, slettes en konto, de selv har oprettet, og som er tom; en konto, skolen har oprettet, eller som allerede er i brug, bliver og markeres på jeres elevliste. Appen kontrollerer ikke svaret, og den, der sletter sin konto, kan oprette en ny og svare noget andet.",
+        "cs-CZ": "Než se cokoli odešle, uvede zakladatel účtu, zda je příliš mladý, nezletilý, nebo zletilý. Kdo je příliš mladý, účet nedostane a nic z toho, co napsal, se neuloží. Řekne-li to až po přihlášení, účet, který si založil sám a který nic neobsahuje, se smaže; účet založený školou nebo už používaný zůstane a ve vašem seznamu studentů je označen. Aplikace odpověď neověřuje a kdo svůj účet smaže, může si založit nový a odpovědět jinak.",
+        "ar-EG": "قبل إرسال أي شيء، يحدد من ينشئ حساباً إن كان أصغر من السن المطلوبة أو قاصراً أو بالغاً. لا يحصل الأصغر سناً على حساب ولا يُحفظ شيء مما كتبه. وإن قال ذلك بعد تسجيل الدخول فقط، يُمحى الحساب الذي أنشأه بنفسه ولا يحوي شيئاً، أما الحساب الذي أنشأته المدرسة أو المستخدم من قبل فيبقى ويُميَّز في قائمة طلابك. ولا يتحقق التطبيق من الإجابة، ومن يمحو حسابه يمكنه إنشاء حساب جديد والإجابة على نحو آخر.",
+        "zh-CN": "在发送任何信息之前，创建账户的人需说明自己是年龄过小、未成年还是成年。年龄过小者不会获得账户，所填内容也不会保存。如果登录后才说明，则本人自行创建且没有任何内容的账户会被删除；由学校创建或已在使用的账户会保留，并在您的学生名单中标出。应用不核实该回答；删除账户的人可以重新创建账户并作出不同的回答。",
+        "zh-TW": "在送出任何資訊之前，建立帳戶的人需說明自己是年齡過小、未成年還是成年。年齡過小者不會取得帳戶，所填內容也不會保存。如果登入後才說明，則本人自行建立且沒有任何內容的帳戶會被刪除；由學校建立或已在使用的帳戶會保留，並在您的學生名單中標出。應用程式不核實該回答；刪除帳戶的人可以重新建立帳戶並作出不同的回答。"
       },
       "why": {
         "en-US": "In Europe young people may agree to the use of their data from 13 to 16, depending on the country. Some countries ask for more than an answer, such as a parent's proven consent.",
@@ -937,14 +937,14 @@
         "zh-TW": "證書上的文字"
       },
       "does": {
-        "en-US": "You choose the certificate's title. It comes by itself once every lesson is done: a video watched to 70%, a check passed, anything else ticked by the student. You can also issue one by hand. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that.",
-        "de-DE": "Den Titel des Zertifikats wählen Sie. Es kommt von selbst, sobald jede Lektion erledigt ist: ein Video zu 70 % angesehen, eine Prüfung bestanden, alles andere von den Lernenden abgehakt. Sie können es auch von Hand ausstellen. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen.",
-        "fr-FR": "Vous choisissez le titre du certificat. Il arrive automatiquement quand toutes les leçons sont faites : vidéo regardée à 70 %, contrôle réussi, tout le reste coché par l'élève. Vous pouvez aussi en délivrer un à la main. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi.",
-        "da-DK": "Du vælger titlen. Beviset kommer af sig selv, når alle lektioner er gennemført: en video set 70 %, et tjek bestået, alt andet markeret af eleven. Du kan også udstede et manuelt. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det.",
-        "cs-CZ": "Název certifikátu volíte vy. Přijde sám, jakmile jsou hotové všechny lekce: video zhlédnuté ze 70 %, splněná kontrola, vše ostatní označené studentem. Můžete ho vydat i ručně. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil.",
-        "ar-EG": "أنت تختار عنوان الشهادة. تصدر تلقائياً عند إكمال كل الدروس: مشاهدة 70% من الفيديو، أو اجتياز الاختبار، أو علامة يضعها الطالب على ما سوى ذلك. ويمكنك أيضاً إصدارها يدوياً. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك.",
-        "zh-CN": "证书标题由您决定。全部课时完成后证书会自动颁发：视频看完 70%、检测通过、其他内容由学员自行勾选。您也可以手动颁发。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。",
-        "zh-TW": "證書標題由您決定。全部課時完成後證書會自動頒發：影片看完 70%、檢核通過、其他內容由學員自行勾選。您也可以手動頒發。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。"
+        "en-US": "You choose the certificate's title. It comes by itself once every lesson is done: a video watched to 70%, a check passed, anything else ticked by the student. You can also issue one by hand. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that. It keeps the name the holder had that day; only your school corrects it.",
+        "de-DE": "Den Titel des Zertifikats wählen Sie. Es kommt von selbst, sobald jede Lektion erledigt ist: ein Video zu 70 % angesehen, eine Prüfung bestanden, alles andere von den Lernenden abgehakt. Sie können es auch von Hand ausstellen. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen. Der Name bleibt der vom Tag der Ausstellung; nur Ihre Schule berichtigt ihn.",
+        "fr-FR": "Vous choisissez le titre du certificat. Il arrive automatiquement quand toutes les leçons sont faites : vidéo regardée à 70 %, contrôle réussi, tout le reste coché par l'élève. Vous pouvez aussi en délivrer un à la main. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi. Il garde le nom porté ce jour-là ; seul votre établissement le corrige.",
+        "da-DK": "Du vælger titlen. Beviset kommer af sig selv, når alle lektioner er gennemført: en video set 70 %, et tjek bestået, alt andet markeret af eleven. Du kan også udstede et manuelt. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det. Det beholder navnet fra den dag; kun jeres skole retter det.",
+        "cs-CZ": "Název certifikátu volíte vy. Přijde sám, jakmile jsou hotové všechny lekce: video zhlédnuté ze 70 %, splněná kontrola, vše ostatní označené studentem. Můžete ho vydat i ručně. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil. Zůstává na něm jméno z toho dne; opravit ho může jen vaše škola.",
+        "ar-EG": "أنت تختار عنوان الشهادة. تصدر تلقائياً عند إكمال كل الدروس: مشاهدة 70% من الفيديو، أو اجتياز الاختبار، أو علامة يضعها الطالب على ما سوى ذلك. ويمكنك أيضاً إصدارها يدوياً. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك. ويبقى عليها الاسم الذي كان لصاحبها في ذلك اليوم، ولا تصححه إلا مدرستك.",
+        "zh-CN": "证书标题由您决定。全部课时完成后证书会自动颁发：视频看完 70%、检测通过、其他内容由学员自行勾选。您也可以手动颁发。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。证书保留持有人当天的姓名，只有贵校可以更正。",
+        "zh-TW": "證書標題由您決定。全部課時完成後證書會自動頒發：影片看完 70%、檢核通過、其他內容由學員自行勾選。您也可以手動頒發。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。證書保留持有人當天的姓名，只有貴校可以更正。"
       },
       "why": {
         "en-US": "Words such as \"diploma\", \"degree\", \"accredited\" or \"state-approved\" are protected or misleading in many countries when nothing stands behind them. And a lesson somebody ticked is no proof of what they learned.",

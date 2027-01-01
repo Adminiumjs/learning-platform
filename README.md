@@ -78,6 +78,11 @@ three engines.
 - **A certificate you revoked can't be given again** for the same enrolment.
 - **Nobody is told when a minor makes an account.** A parent or guardian is asked when the minor wants to buy
   something, or when one is invited.
+- **Nobody checks an age.** What somebody says is taken, and whoever erases their account can make a new one and answer
+  differently.
+- **A lesson somebody has begun stays in its course.** It can't be moved to another one, or be deleted.
+- **"Download my data" doesn't list everything.** It holds the person's own record, how they signed up and the e-mails
+  sent to them, not their courses, lessons or purchases. Somebody who asks for all of it needs those from you too.
 - **A course in parts isn't held to the dates of its offer** once its membership plan is on sale. Pause the plan too.
 
 ## Installing it
@@ -111,9 +116,12 @@ link that is sent there, say how old they are, and can buy at once. Nobody in th
 - Whoever a company invites to one of its seats can make the account for it from the invitation, also where only the
   school adds learners. Until now you had to add each of them first.
 
-**The age question has three answers:** old enough, old enough but under age, and too young. Nothing is kept of somebody
-who is too young. Somebody under age can look around and take what is free; a parent or guardian
-has to agree before anything is bought, and Adminium itself refuses the purchase otherwise.
+**The age question has three answers:** old enough, old enough but under age, and too young. Somebody who is
+too young gets no account, and nothing they typed is kept. If they only say so after signing in, an account they made
+themselves and that holds nothing is erased. One your school made, or that is in use, stays: **Admissions** names them,
+their record says **Says they are too young**, and you decide. Somebody under age can look around and take what is free;
+a parent or guardian has to agree before anything is bought. Adminium itself refuses the purchase otherwise, and also
+from somebody who hasn't said their age.
 
 **A course is finished when every lesson is, and then its certificate comes.** How a lesson is finished:
 
@@ -131,9 +139,21 @@ give one to somebody who didn't finish; a teacher can do both in their own cours
 page says who gave it.
 
 - What was finished stays finished, also when you add a lesson later.
+- A certificate comes by itself only when a learner finishes a lesson. Nothing you change on a course sends one. If you
+  delete the only lesson somebody had left, they count as finished, and their certificate waits for your button.
+- Nobody gets one for a course whose money was given back, or whose enrolment you ended. Nor can it be given by hand.
+- A certificate keeps the name its holder had that day, also when they change it later. Correct a wrong one with the
+  pencil under **Certificates**.
 - A lesson without a film that was finished because its page stayed open long enough stays finished. From now on it takes
   **Mark done**.
 - Instructors' shares of a membership month are worked out as before.
+
+**Paid again, open again.** Somebody whose course was refunded, ended by you or past its last day can buy it again and has
+it back, with everything they had done. A last day that had passed moves ten years on. Until now they could pay and the
+course stayed shut.
+
+**Blocked is blocked.** Somebody you set to **Blocked** can't sign in, and is signed out everywhere within a
+minute. Until now they could go on.
 
 **No way to pay, no Buy.** Where no payment service is connected, the course says "Ask the school".
 
