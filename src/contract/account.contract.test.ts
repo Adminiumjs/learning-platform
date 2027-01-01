@@ -140,6 +140,8 @@ describe.skipIf(why !== null)(`an account on a built Adminium${why === null ? ` 
         expect(await person(email)).toMatchObject({ id: Number(me), name: "Eve Moss", state: "blocked" });
         // Let back in, they sign in as before.
         await owner.update("people", me, { state: "active" });
+        // (An address is sent three codes in a quarter of an hour, and no more.)
+        ahead += 3_600_000;
         expect(await signsIn(visitor(at), email)).toBe(true);
       }, 300_000);
 
