@@ -14,7 +14,7 @@ import { enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
 import { ALL_COURSES, dueFor, issueByHand, loadCertificates } from "../screens/staff/Certificates.tsx";
 import type { Row, StaffPort } from "../staff/port.ts";
 import { appBundle, ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
-import { codeFor, firstUnopenedGoes, mails, visitor } from "../testing/emptySchool.ts";
+import { codeFor, firstUnopenedGoes, mails, visitor, type Visitor } from "../testing/emptySchool.ts";
 import { releasedApp } from "../testing/released.ts";
 import { installTessera, KEY, type Tessera } from "../testing/staffInstall.ts";
 
@@ -46,6 +46,17 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
       const own: Record<string, Row> = {};
       const enrolmentOf = async (who: string) => (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === str(own[who]!["id"]) && str(e["course_id"]) === str(course["id"]))!;
       const comparable = (rows: Row[], columns: string[]) => rows.map((r) => columns.map((c) => str(r[c]))).sort((a, b) => a.join().localeCompare(b.join()));
+
+      /** A learner on the school's page, signed in with the mailed code. */
+      const learner = async (email: string): Promise<Visitor> => {
+        ok(await at.owner.put("/api/v1/settings/email", { publicOrigin: at.server.base }));
+        const key = ok(await at.owner.get<{ publishableKey: string }>(`/apps/${KEY}/customer/surface-config.json`)).publishableKey;
+        const page = visitor({ server: at.server, key });
+        const after = (await mails(at.server)).length;
+        await page.port.requestLink(email, "en-US");
+        expect(await page.port.verifyCode(email, await codeFor(at.server, email, after))).toEqual({ ok: true });
+        return page;
+      };
 
       beforeAll(async () => {
         at = await installTessera(engine, PORT_BASE + n * 4, `lp_from028_${engine}${SUFFIX}`, { app: await releasedApp(FROM) });
@@ -155,7 +166,11 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
       }, 240_000);
 
       it("goes on by itself from here: the last lesson finished brings the certificate, and who is added is invited once", async () => {
-        await owner.create("progress", { person_id: own["Paul Reed"]!["id"], lesson_id: lessons[2]!["id"], marked_done_at: new Date().toISOString() });
+        // By himself, not with a class that hasn't begun.
+        await owner.update("enrolments", (await enrolmentOf("Paul Reed"))["id"], { class_id: null, way: "free" });
+        const paul = await learner("paul.reed@tessera-learners.dev");
+        await until(async () => ((await paul.port.lesson(str(lessons[2]!["id"])).catch(() => null)) !== null ? true : undefined), "his last lesson", 60_000, 1_000);
+        await paul.port.markDone(str(lessons[2]!["id"]), true);
         await until(async () => ((await owner.rows("certificates")).some((c) => str(c["person_id"]) === str(own["Paul Reed"]!["id"])) ? true : undefined), "his certificate", 200_000, 1_000);
         const mark = (await mails(at.server)).length;
         const office = await at.port("office");
@@ -177,13 +192,7 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
       }, 200_000);
 
       it("who had ticked a lesson before its day was kept opens the next one, by reading theirs again", async () => {
-        ok(await at.owner.put("/api/v1/settings/email", { publicOrigin: at.server.base }));
-        const key = ok(await at.owner.get<{ publishableKey: string }>(`/apps/${KEY}/customer/surface-config.json`)).publishableKey;
-        const email = "pia.one@tessera-learners.dev";
-        const pia = visitor({ server: at.server, key });
-        const after = (await mails(at.server)).length;
-        await pia.port.requestLink(email, "en-US");
-        expect(await pia.port.verifyCode(email, await codeFor(at.server, email, after))).toEqual({ ok: true });
+        const pia = await learner("pia.one@tessera-learners.dev");
         expect(await pia.port.me()).toMatchObject({ name: "Pia One" });
         const theirs = async () => (await owner.rows("progress")).filter((p) => str(p["person_id"]) === str(own["Pia One"]!["id"]));
         expect((await theirs()).map((p) => [num(p["done"]), p["completed_at"] ?? null])).toEqual([[1, null]]);

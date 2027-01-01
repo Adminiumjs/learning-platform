@@ -157,7 +157,8 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
         // The pages now say how long a course is kept, the school's own number, which visitors may read and
         // could not before, so the update asks its owner first. So are the details a person's invoices are made out to
         // (0.2.8): they read their own, and erasing an account deletes them. And how a lesson is finished, whether their own
-        // is, and whether a stranger may make an account. The form that takes a withdrawal with no sign-in
+        // is, whether a stranger may make an account, whether a course is paid for, and the name on a certificate. And a course
+        // paid for again opens, whichever way its enrolment was made. The form that takes a withdrawal with no sign-in
         // (0.2.5) is a new endpoint: the check names it, and it is made when the owner allows the app's public access.
         const asked = await update();
         expect([asked.status, asked.body.error?.details?.reason]).toEqual([422, "PUBLIC_WIDER"]);
@@ -165,8 +166,12 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
           [["finish"], [], false],
           [["done", "finish", "minutes", "finish_now", "minutes_now"], [], false],
           [["sign_up", "keep_years"], [], false],
-          [[...BILLING_WRITTEN], [], true],
+          [["came_by", ...BILLING_WRITTEN], [], true],
+          [["purchase_open"], [], false],
+          [["holder_name"], [], false],
+          [[], [], false],
         ]);
+        expect(asked.body.error!.details!.publicWider!.at(-1)).toMatchObject({ table: "courses", changes: [{ kind: "who", word: "holds" }] });
         expect(plan.publicAccess!.endpoints.find((e) => e.ref.includes("withdrawal_notices")), JSON.stringify(plan.publicAccess).slice(0, 1_500)).toMatchObject({ onUpdate: "granted" });
         const updated = await update({ publicWider: true, publicAccess: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);
