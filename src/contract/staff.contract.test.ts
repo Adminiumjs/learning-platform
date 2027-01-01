@@ -75,7 +75,7 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
       describe("O11 set-up", () => {
         const input = (settings: Record<string, unknown> | null, over: Partial<StepInput> = {}): StepInput => ({
           parts: { creator: true, academy: true, school: true },
-          form: { name: "Tessera Lisboa", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimumAge: "16", ageOfMajority: "18" },
+          form: { name: "Tessera Lisboa", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimumAge: "16", ageOfMajority: "18", signUp: "anybody" },
           course: { title: `Set-up course ${engine}`, kind: "recorded", way: "paid" },
           settings,
           made: null,

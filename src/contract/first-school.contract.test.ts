@@ -43,7 +43,7 @@ describe.skipIf(why !== null)(`a school without the sample on a built Adminium${
         port = liveStaff(await config(), async () => (await config()).csrfToken ?? null, screens.fetcher());
       };
       const step = async (n: 2 | 3, course: StepInput["course"]): Promise<unknown> => {
-        const form: StepInput["form"] = { name: "Quay School", country: "PT", zone: ZONE, currency: "EUR", minimumAge: "16", ageOfMajority: "18" };
+        const form: StepInput["form"] = { name: "Quay School", country: "PT", zone: ZONE, currency: "EUR", minimumAge: "16", ageOfMajority: "18", signUp: "anybody" };
         return saveStep(port, n, { parts: port.modules(), form, course, settings: {}, made: null }, t);
       };
 

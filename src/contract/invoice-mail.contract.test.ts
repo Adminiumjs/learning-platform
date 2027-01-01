@@ -141,7 +141,7 @@ describe.skipIf(why !== null)(`an invoice's mail after an update on a built Admi
         expect((await owner.rows("people")).filter((p) => p["bill_company"] !== null)).toHaveLength(1);
         // The other two things a person writes on their own row go the same way.
         await mine.saveDetails("Rita Costa", "de-DE");
-        await mine.confirmAge();
+        await mine.confirmAge("adult");
         expect(await person()).toMatchObject({ language: "de-DE", age_confirmed: expect.toSatisfy((x) => x === true || x === 1) });
         // A teacher reads none of it, finance changes nothing else of the person.
         const teacher = await at.port("teacher");

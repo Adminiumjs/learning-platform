@@ -410,7 +410,7 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           const before = await nora.port.me();
           expect(before).toMatchObject({ name: "Nora Vance", ageConfirmed: false, minor: false });
           expect(afterSignIn(before)).toBe("age");
-          await nora.port.confirmAge();
+          await nora.port.confirmAge("adult");
           expect(afterSignIn(await nora.port.me())).toBe("done");
           expect(await rowOf(before!.id)).toMatchObject({ age_confirmed: true, minor: false });
           expect(afterSignIn(await (await signIn(at, school, nora.email)).port.me())).toBe("done");
@@ -428,7 +428,7 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect((await nora.client.list<Row>("people", { limit: 50 })).data.map((p) => str(p["id"]))).toEqual([id]);
           for (const values of [{ name: "Not Emil" }, { name: "Not Emil", language: "de-DE" }]) expect(await refusal(nora.client.update("people#name", str(emil["id"]), values)), JSON.stringify(values)).toBe(404);
           for (const values of [{ age_confirmed: true }, { bill_city: "Porto" }]) expect(await refusal(nora.client.update("people#details", str(emil["id"]), values)), JSON.stringify(values)).toBe(404);
-          for (const values of [{ minor: true }, { email: "else@tessera-learners.dev" }, { birth_date: "1990-01-01" }, { age_confirmed: false }, { state: "active" }, { name: "Nora" }]) expect(await refusal(nora.client.update("people#details", id, values)), JSON.stringify(values)).not.toBe("allowed");
+          for (const values of [{ minor: false }, { email: "else@tessera-learners.dev" }, { birth_date: "1990-01-01" }, { age_confirmed: false }, { state: "active" }, { name: "Nora" }]) expect(await refusal(nora.client.update("people#details", id, values)), JSON.stringify(values)).not.toBe("allowed");
           // No empty name, and no language the pages don't speak.
           for (const values of [{ name: "" }, { name: "  " }, { name: null }, { language: "de-DE" }, { name: "Nora", language: "tlh" }, { name: "Nora", language: "" }, { name: "Nora", minor: true }]) expect(await refusal(nora.client.update("people#name", id, values)), JSON.stringify(values)).not.toBe("allowed");
           expect([await rowOf(id), await rowOf(emil["id"])]).toEqual([mine, theirs]);

@@ -36,7 +36,7 @@ describe.skipIf(why !== null)(`the school's currency on a built Adminium${why ==
       /** Step 2 of "Set up", left with this currency and this name typed. */
       const leaves = async (currency: string, name: string): Promise<unknown> => {
         const settings = await school();
-        const form: StepInput["form"] = { name, country: "PT", zone: ZONE, currency, minimumAge: "16", ageOfMajority: "18" };
+        const form: StepInput["form"] = { name, country: "PT", zone: ZONE, currency, minimumAge: "16", ageOfMajority: "18", signUp: "anybody" };
         return saveStep(owner, 2, { parts: owner.modules(), form, course: { title: "", kind: "recorded", way: "free" }, settings, made: null }, t);
       };
       /** The fields of Adminium's own page of the school's settings. */
