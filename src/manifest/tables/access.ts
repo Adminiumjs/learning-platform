@@ -248,7 +248,9 @@ export const PROGRESS: Table = table(
     at("reached_at", "Watched enough on", { ...opt, rules: stampNow("reached", [1]) }),
     int("checks_passed", "Checks passed", { default: 0, rules: { rollup: { from: "attempts", via: "progress_id", count: true, where: { column: "counts", eq: 1 } } } }),
     // Finished: its check passed; its film watched; or, for a lesson with neither, ticked (or read long enough).
+    // Its default is for rows from before the column was there: a total counts by it, so no row may be without one.
     int("done", "Finished", {
+      default: 0,
       rules: {
         formula: {
           if: [
