@@ -10,7 +10,7 @@ import { PRODUCERS } from "../../manifest/mail.ts";
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
-import Certificates, { ALL_COURSES, certCoursesFor, dueFor, expiryWords, issueByHand, issuedFor, loadCertificates, mayIssue, revoke, saveCourseCertificate, stateChip } from "./Certificates.tsx";
+import Certificates, { ALL_COURSES, certCoursesFor, correctName, dueFor, expiryWords, issueByHand, issuedFor, loadCertificates, mayIssue, revoke, saveCourseCertificate, stateChip } from "./Certificates.tsx";
 
 const t = translator("en-US");
 const TODAY = "2026-10-13";
@@ -96,6 +96,9 @@ describe("E14 boards", () => {
     const out = await draw("daniel", { courseTitle: "B1 Evenings — Term 1" });
     for (const s of ["Expiry", "Never", "After 2 years", "Requires a passed check", "No certificates issued yet."]) expect(out).toContain(s);
   });
+  it("a pencil at each name, for who may correct it", async () => {
+    expect(await draw("head")).toContain("Correct the name on Aylin Demir");
+  });
   it("the revoke dialog: the comp's words", async () => {
     const out = await draw("head", { dialog: true });
     for (const s of ["Revoke this certificate?", "Revoked by the school", "Reason (the student sees it)", ">Revoke<"]) expect(out).toContain(s);
@@ -118,6 +121,21 @@ describe("E14 by hand", () => {
     const course = d.courses.find((c) => c["id"] === one.enrolment["course_id"])!;
     course["certificate_on"] = false;
     expect(dueFor(d, port.me(), String(course["id"]))).toEqual([]);
+  });
+  it("nobody whose enrolment ended or whose money was given back is listed", async () => {
+    const port = sampleStaff("head");
+    const d = await loadCertificates(port);
+    const [one, two] = dueFor(d, port.me(), ALL_COURSES);
+    one!.enrolment["state"] = "ended";
+    two!.enrolment["purchase_open"] = 0;
+    const after = dueFor(d, port.me(), ALL_COURSES).map((x) => x.enrolment["id"]);
+    expect(after).not.toContain(one!.enrolment["id"]);
+    expect(after).not.toContain(two!.enrolment["id"]);
+  });
+  it("the name on one is corrected by who may revoke it", async () => {
+    const port = sampleStaff("head");
+    const [cert] = await port.rows("certificates");
+    expect(await correctName(port, cert!, " Aylin M. Demir ")).toMatchObject({ full_name: "Aylin M. Demir" });
   });
   it("the head and a teacher on their own course give one; the office, an assistant and finance don't", async () => {
     for (const [who, may] of [["head", true], ["ines", true], ["daniel", true], ["rui", false], ["beatriz", false], ["leonor", false], ["kofi", false]] as const) expect(mayIssue(sampleStaff(who as "head").me()), who).toBe(may);

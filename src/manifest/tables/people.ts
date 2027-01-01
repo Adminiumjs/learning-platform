@@ -133,6 +133,8 @@ export const PEOPLE_TABLE: Table = table(
     at("waiting_since", "Account not opened yet, made", { ...opt, rules: { stamp: { set: "now", on: { column: "came_by", values: ["self", "seat"] } } } }),
     // "I am at least N" (D15): yes/no, never a birth date by default.
     bool("age_confirmed", "Said they are at least the minimum age", false),
+    // Said by themselves, signed in, of an account the school made: it stays, and the school sees it on its list.
+    bool("too_young", "Said they are under the minimum age", false),
     // Asked only when a guardian is needed (SP28): by the office, or in the guardian's flow.
     date("birth_date", "Date of birth", opt),
     // Set from the birth date, or by the office: a minor's paid enrolment needs a guardian (D16).

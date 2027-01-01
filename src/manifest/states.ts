@@ -29,7 +29,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
     { planned: ["live", "done", "cancelled"], live: ["done"], done: [], cancelled: ["planned"] },
     { actions: [{ id: "show-code", label: l("Show the code"), set: { code_opened_at: { now: true } }, in: ["planned", "live"] }] },
   ),
-  // A paused enrolment (a failed part, an overdue fee the school chose to pause on, D36, D38) opens again; an ended one stays ended.
+  // A paused enrolment (a failed part, an overdue fee the school chose to pause on, D36, D38) opens again; an ended one does when its course is paid for again (below), or the school says so.
   // The office invites, blocks and lets in again in any order. Somebody's own first visit says the account is theirs: it
   // no longer waits, and is not removed (`record-classes.ts`); so does the office's own invitation.
   people: states(
@@ -38,7 +38,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
     { active: ["invited", "blocked"], invited: ["active", "blocked"], blocked: ["active", "invited"] },
     { starts: ["invited", "blocked"], children: { first_visits: { via: "person_id", clearOnCreate: ["waiting_since"] }, invitations: { via: "person_id", clearOnCreate: ["waiting_since"] } } },
   ),
-  enrolments: states("state", "active", { active: ["paused", "ended"], paused: ["active", "ended"], ended: [] }),
+  enrolments: states("state", "active", { active: ["paused", "ended"], paused: ["active", "ended"], ended: ["active"] }),
   purchases: states(
     "state",
     "waiting",
@@ -50,7 +50,13 @@ export const STATES: Record<string, Record<string, unknown>> = {
       refunded: [],
       withdrawn: [],
     },
-    { noDelete: { when: ["paid", "part_paid", "refunded", "withdrawn", "disputed"] } },
+    {
+      noDelete: { when: ["paid", "part_paid", "refunded", "withdrawn", "disputed"] },
+      // On the school's pages nobody buys who hasn't said they are old enough (`may_sell`).
+      create: { requires: { where: [{ column: "may_sell", eq: 1 }] } },
+      // Money is never taken for a course that stays shut: paid, an enrolment the school had ended or paused is open again.
+      effects: [{ on: { to: "paid" }, via: "course_enrolment_id", set: { state: "active" } }],
+    },
   ),
   withdrawals: states("state", "received", { received: ["refunded", "refused"], refunded: [], refused: [] }),
   attempts: states("state", "open", { open: ["handed_in", "void"], handed_in: ["scored", "graded", "void"], scored: ["graded", "void"], graded: ["void"], void: [] }),

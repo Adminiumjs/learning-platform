@@ -147,6 +147,7 @@ CREATE TABLE learning_platform_people (
   "came_by" VARCHAR(8),
   "waiting_since" TIMESTAMPTZ,
   "age_confirmed" BOOLEAN NOT NULL DEFAULT FALSE,
+  "too_young" BOOLEAN NOT NULL DEFAULT FALSE,
   "birth_date" DATE,
   "minor" BOOLEAN NOT NULL DEFAULT FALSE,
   "state" TEXT NOT NULL DEFAULT 'active' CHECK ("state" IN ('active', 'invited', 'blocked')),
@@ -381,6 +382,7 @@ CREATE TABLE learning_platform_lessons (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "begun" INTEGER,
   "course_state" TEXT CHECK ("course_state" IN ('draft', 'review', 'published', 'retiring', 'retired')),
   "module_id" INTEGER REFERENCES learning_platform_modules (id),
   "title" VARCHAR(140) NOT NULL,
@@ -530,6 +532,8 @@ CREATE TABLE learning_platform_purchases (
   "offer_id" INTEGER NOT NULL REFERENCES learning_platform_offers (id),
   "sold_on" TEXT CHECK ("sold_on" IN ('page', 'office')),
   "sold_at" TIMESTAMPTZ,
+  "buyer_aged" BOOLEAN NOT NULL DEFAULT FALSE,
+  "may_sell" INTEGER NOT NULL,
   "kind" TEXT NOT NULL CHECK ("kind" IN ('recorded', 'live_online', 'in_person', 'mixed')),
   "refund_rule" TEXT,
   "refund_terms" TEXT CHECK ("refund_terms" IN ('law', 'd30')),
@@ -558,6 +562,8 @@ CREATE TABLE learning_platform_purchases (
   "affiliate_id" INTEGER REFERENCES learning_platform_affiliates (id),
   "approval_id" INTEGER REFERENCES learning_platform_approvals (id),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
+  "course_enrolment_id" INTEGER,
+  "opens" INTEGER NOT NULL DEFAULT 0,
   "offer_title" VARCHAR(140),
   "affiliate_code" VARCHAR(16),
   "paid" NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -617,8 +623,12 @@ CREATE TABLE learning_platform_memberships (
   "in_parts" INTEGER NOT NULL DEFAULT 0,
   "parts_way" VARCHAR(20) NOT NULL DEFAULT 'parts',
   "parts_by" VARCHAR(20) NOT NULL DEFAULT 'membership',
-  "parts_period" VARCHAR(7) NOT NULL DEFAULT 'parts-1',
-  "parts_done" INTEGER NOT NULL DEFAULT 0
+  "unlock_code" VARCHAR(7) UNIQUE,
+  "parts_done" INTEGER NOT NULL DEFAULT 0,
+  "agreed_at" TIMESTAMPTZ,
+  "course_enrolment_id" INTEGER,
+  "parts_kept" INTEGER NOT NULL DEFAULT 0,
+  "parts_kept_at" TIMESTAMPTZ
 );
 
 CREATE TABLE learning_platform_enrolments (
@@ -630,7 +640,14 @@ CREATE TABLE learning_platform_enrolments (
   "way" TEXT NOT NULL CHECK ("way" IN ('free', 'paid', 'parts', 'bundle', 'membership', 'credit', 'programme', 'seat', 'office', 'import')),
   "purchase_id" INTEGER REFERENCES learning_platform_purchases (id),
   "purchase_state" VARCHAR(20),
+  "bought" INTEGER NOT NULL DEFAULT 0,
+  "bought_in_parts" INTEGER NOT NULL DEFAULT 0,
+  "bought_at" TIMESTAMPTZ,
+  "parts_paid_at" TIMESTAMPTZ,
+  "is_bought" INTEGER NOT NULL,
+  "bought_since_end" INTEGER NOT NULL,
   "purchase_open" INTEGER NOT NULL,
+  "opens_alone" INTEGER NOT NULL,
   "seat_holder_id" INTEGER REFERENCES learning_platform_seat_holders (id),
   "membership_id" INTEGER REFERENCES learning_platform_memberships (id),
   "written_by" TEXT NOT NULL DEFAULT 'staff' CHECK ("written_by" IN ('engine', 'payments', 'membership', 'staff')),
@@ -644,10 +661,13 @@ CREATE TABLE learning_platform_enrolments (
   "sessions_had" INTEGER NOT NULL DEFAULT 0,
   "complete" INTEGER NOT NULL,
   "completed_at" TIMESTAMPTZ,
+  "stands" INTEGER NOT NULL,
+  "gives_certificate" BOOLEAN NOT NULL DEFAULT FALSE,
+  "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
+  "earns" INTEGER NOT NULL,
+  "earned" INTEGER NOT NULL DEFAULT 0,
   "certify_asked" BOOLEAN NOT NULL DEFAULT FALSE,
   "certified_by" VARCHAR(120),
-  "certify_given" BOOLEAN NOT NULL DEFAULT FALSE,
-  "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
   "certify" INTEGER NOT NULL,
   UNIQUE ("person_id", "course_id")
 );
@@ -671,6 +691,8 @@ CREATE TABLE learning_platform_progress (
   "checks_passed" INTEGER NOT NULL DEFAULT 0,
   "done" INTEGER NOT NULL DEFAULT 0,
   "completed_at" TIMESTAMPTZ,
+  "done_before" BOOLEAN NOT NULL DEFAULT FALSE,
+  "earned" INTEGER NOT NULL DEFAULT 0,
   "completed_by" TEXT CHECK ("completed_by" IN ('time', 'check')),
   "seen_at" TIMESTAMPTZ,
   "counted_at" TIMESTAMPTZ,
@@ -957,6 +979,8 @@ CREATE TABLE learning_platform_certificates (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "code" VARCHAR(16) NOT NULL UNIQUE,
   "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "full_name" VARCHAR(120),
+  "shown_as" VARCHAR(8),
   "holder_name" VARCHAR(120),
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "report_card_id" INTEGER REFERENCES learning_platform_report_cards (id),
@@ -1474,6 +1498,10 @@ CREATE TABLE learning_platform_fee_credit_notes (
   "buyer_id" INTEGER REFERENCES learning_platform_people (id)
 );
 
+-- Tables that point at each other.
+ALTER TABLE learning_platform_purchases ADD FOREIGN KEY ("course_enrolment_id") REFERENCES learning_platform_enrolments (id);
+ALTER TABLE learning_platform_memberships ADD FOREIGN KEY ("course_enrolment_id") REFERENCES learning_platform_enrolments (id);
+
 CREATE INDEX idx_invitations_person_id ON learning_platform_invitations ("person_id");
 CREATE INDEX idx_courses_instructor_id ON learning_platform_courses ("instructor_id");
 CREATE INDEX idx_offers_course_id ON learning_platform_offers ("course_id");
@@ -1525,11 +1553,13 @@ CREATE INDEX idx_purchases_referral_id ON learning_platform_purchases ("referral
 CREATE INDEX idx_purchases_affiliate_id ON learning_platform_purchases ("affiliate_id");
 CREATE INDEX idx_purchases_approval_id ON learning_platform_purchases ("approval_id");
 CREATE INDEX idx_purchases_course_id ON learning_platform_purchases ("course_id");
+CREATE INDEX idx_purchases_course_enrolment_id ON learning_platform_purchases ("course_enrolment_id");
 CREATE INDEX idx_membership_plans_parts_course_id ON learning_platform_membership_plans ("parts_course_id");
 CREATE INDEX idx_memberships_person_id ON learning_platform_memberships ("person_id");
 CREATE INDEX idx_memberships_plan_id ON learning_platform_memberships ("plan_id");
 CREATE INDEX idx_memberships_next_plan_id ON learning_platform_memberships ("next_plan_id");
 CREATE INDEX idx_memberships_parts_course_id ON learning_platform_memberships ("parts_course_id");
+CREATE INDEX idx_memberships_course_enrolment_id ON learning_platform_memberships ("course_enrolment_id");
 CREATE INDEX idx_enrolments_person_id ON learning_platform_enrolments ("person_id");
 CREATE INDEX idx_enrolments_course_id ON learning_platform_enrolments ("course_id");
 CREATE INDEX idx_enrolments_class_id ON learning_platform_enrolments ("class_id");

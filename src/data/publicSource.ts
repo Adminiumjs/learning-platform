@@ -309,6 +309,29 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       if (id === undefined) throw new SignInError("other");
       await client.update("people#details", String(id), { age_confirmed: true, ...(answer === "minor" ? { minor: true } : {}) });
     },
+    tooYoung: async () => {
+      const { data } = await client.list<Record<string, unknown>>("people", { limit: 1 });
+      const row = data[0];
+      if (row === undefined) throw new SignInError("other");
+      const made = row["came_by"] === "self" || row["came_by"] === "seat";
+      const holdsNothing = async () => {
+        for (const ref of ["enrolments", "purchases", "course_unlocks", "applications"]) if ((await client.list(ref, { limit: 1 })).data.length > 0) return false;
+        return (await readStillPaying(client)) === null;
+      };
+      if (made && (await holdsNothing())) {
+        try {
+          await client.forgetMe();
+          await client.signOut().catch(() => undefined);
+          return "erased";
+        } catch (error) {
+          // Refused, as they hold something after all: the account stays, and the school is told. Any other failure is said.
+          if (!(error instanceof PublicApiError && error.status >= 400 && error.status < 500 && error.status !== 429)) throw error;
+        }
+      }
+      await client.update("people#details", String(row["id"]), { too_young: true });
+      await client.signOut();
+      return "told";
+    },
     signOut: () => client.signOut(),
     signOutEverywhere: () => client.signOutEverywhere(),
     keepSignedIn: async (on) => {
@@ -327,7 +350,8 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       const held: Holding[] = enrolled.map((e) => ({
         courseId: String(e["course_id"]),
         way: e["way"] as Holding["way"],
-        state: e["state"] as Holding["state"],
+        // Refunded or withdrawn, the course is no longer theirs, and may be bought again.
+        state: (Number(e["purchase_open"] ?? 1) === 0 || (typeof e["ends_at"] === "string" && Date.parse(e["ends_at"]) < Date.now()) ? "ended" : e["state"]) as Holding["state"],
         lessonsDone: typeof e["lessons_done"] === "number" ? e["lessons_done"] : null,
         // 0 is "not counted", as a new enrolment has it: never "all of none done", which would hide the course as finished.
         lessonsOf: typeof e["lessons_of"] === "number" && e["lessons_of"] > 0 ? e["lessons_of"] : null,
@@ -598,6 +622,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       return (await listAll(client, "certificates")).map((c) => ({
         courseId: c["course_id"] === null || c["course_id"] === undefined ? null : String(c["course_id"]),
         title: typeof c["title"] === "string" ? c["title"] : "",
+        holder: strOf(c["holder_name"]) ?? "",
         issuedOn: String(c["issued_on"] ?? ""),
         code: typeof c["code"] === "string" ? c["code"] : null,
         revoked: c["revoked_at"] !== null && c["revoked_at"] !== undefined,

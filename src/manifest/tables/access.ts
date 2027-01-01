@@ -46,6 +46,10 @@ export const WAYS = {
   import: "Imported",
 };
 
+/** The ways in whose own row opens the course. A credit, a bundle's purchase, a seat and a membership open theirs themselves. */
+export const OPENED_ELSEWHERE: readonly string[] = ["credit", "bundle", "seat", "membership"];
+const OPENED_HERE = Object.keys(WAYS).filter((way) => !OPENED_ELSEWHERE.includes(way));
+
 export const ENROLMENTS: Table = table(
   "enrolments",
   "Enrolment",
@@ -60,10 +64,40 @@ export const ENROLMENTS: Table = table(
     // The purchase, seat or approval the enrolment came from, when it came from one.
     fk("purchase_id", "purchases", "Purchase", true),
     // A bought course stays open while its purchase is paid (or being paid in parts): refunded, withdrawn or disputed,
-    // the course closes, its progress kept. One with no purchase is open by its own state.
+    // the course closes, its progress kept, until it is bought again. One with no purchase is open by its own state.
     text("purchase_state", 20, "Purchase status", { ...opt, rules: { copy: { via: "purchase_id", from: "state", mode: "always", follow: true } } }),
+    // One enrolment for a person and a course, however often they buy it: what they have paid for and not been given
+    // back, a purchase or every part of one, whichever way this row was made.
+    int("bought", "Paid purchases of it", { default: 0, rules: { rollup: { from: "purchases", via: "course_enrolment_id", count: true, where: { column: "opens", eq: 1 } } } }),
+    int("bought_in_parts", "Paid in parts, every part", { default: 0, rules: { rollup: { from: "memberships", via: "course_enrolment_id", count: true, where: { column: "parts_kept", eq: 1 } } } }),
+    at("bought_at", "Last paid", { ...opt, rules: { rollup: { from: "purchases", via: "course_enrolment_id", latest: { of: "paid_at", by: "paid_at" }, where: { column: "opens", eq: 1 } } } }),
+    at("parts_paid_at", "Last part paid", { ...opt, rules: { rollup: { from: "memberships", via: "course_enrolment_id", latest: { of: "parts_kept_at", by: "parts_kept_at" }, where: { column: "parts_kept", eq: 1 } } } }),
+    int("is_bought", "Bought", { rules: { announce: true, formula: { if: [{ gt: [{ add: [{ coalesce: ["bought", 0] }, { coalesce: ["bought_in_parts", 0] }] }, 0] }, 1, 0] } } }),
+    // Bought after the day it ended on: that day no longer counts (`enrolment-rules.ts`).
+    int("bought_since_end", "Bought after its last day", {
+      rules: {
+        announce: true,
+        formula: {
+          if: [
+            {
+              and: [
+                { eq: ["is_bought", 1] },
+                { or: [{ gt: [{ coalesce: [{ hoursBetween: ["ends_at", "bought_at"] }, 0] }, 0] }, { gt: [{ coalesce: [{ hoursBetween: ["ends_at", "parts_paid_at"] }, 0] }, 0] }] },
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+    }),
     int("purchase_open", "Purchase holds", {
-      rules: { formula: { if: [{ or: [{ isNull: "purchase_id" }, { eq: ["purchase_state", "paid"] }, { eq: ["purchase_state", "part_paid"] }] }, 1, 0] } },
+      rules: { formula: { if: [{ or: [{ isNull: "purchase_id" }, { eq: ["purchase_state", "paid"] }, { eq: ["purchase_state", "part_paid"] }, { eq: ["is_bought", 1] }] }, 1, 0] } },
+    }),
+    // What the gate asks (`gates.ts`): a way in of its own whose purchase holds, outside a class; or the course paid for,
+    // whoever let them in before.
+    int("opens_alone", "Opens its course", {
+      rules: { formula: { if: [{ or: [{ eq: ["is_bought", 1] }, { and: [{ or: OPENED_HERE.map((way) => ({ eq: ["way", way] })) }, { eq: ["purchase_open", 1] }, { isNull: "class_id" }] }] }, 1, 0] } },
     }),
     fk("seat_holder_id", "seat_holders", "Seat", true),
     // The membership whose plan opened it (LA60): written by Adminium's enrol door, never by a browser; the course
@@ -92,38 +126,31 @@ export const ENROLMENTS: Table = table(
     // The live sessions had on it (present or late), counted by Adminium from the attendance it matches.
     int("sessions_had", "Sessions had", { default: 0, rules: { rollup: { from: "attendance", via: "enrolment_id", sum: "had" } } }),
     // Complete once every lesson of a course that has lessons is done: worked out by Adminium in the write that moves
-    // `lessons_done`, so the certificate is made (LA32, `issues.ts`).
-    // Announced (LA53): its settled move is heard (the certificate's issue, the stamp below) when the count moves it.
+    // `lessons_done`. Announced (LA53): its settled move is heard (the stamp below) when the count moves it.
     int("complete", "Complete", {
       rules: { announce: true, formula: { if: [{ and: [{ gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] } },
     }),
     at("completed_at", "Completed", { ...opt, rules: stampNow("complete", [1]) }),
-    // A certificate by hand: a yes written by the head, or by a teacher on their own course, with who said it.
-    bool("certify_asked", "Certificate given by the school", false),
-    text("certified_by", 120, "Given by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "certify_asked", values: [true] } } } }),
-    // Written by Adminium only, right after that yes (`certificates.ts`).
-    bool("certify_given", "Certificate by hand, being made", false),
+    // Still theirs: not ended, and what was paid for it not given back. Nobody else is given a certificate.
+    int("stands", "Still theirs", { rules: { formula: { if: [{ and: [{ neq: ["state", "ended"] }, { eq: ["purchase_open", 1] }] }, 1, 0] } } }),
+    bool("gives_certificate", "Its course gives certificates", false, { rules: { copy: { via: "course_id", from: "certificate_on", mode: "always", follow: true } } }),
     bool("needs_check", "Needs a passed check", false, { rules: { copy: { via: "course_id", from: "certificate_needs_check", mode: "always", follow: true } } }),
-    // What makes the certificate (`issues.ts`): 1 once the course is complete and needs no check of a teacher's, 2 when
-    // the school gives it. Announced, as `complete` is. Somebody who finished before is at 1 already (the course gave no
-    // certificates then, or the finish was counted by an update), and 1 to 2 is no move for what makes it: the school's
-    // yes takes them to 0 first, and Adminium's own next write to 2.
+    // Whether a lesson finished now earns the certificate: read once, right after the learner finishes one
+    // (`enrolment-rules.ts`), and by nothing else.
+    int("earns", "A lesson finished now earns the certificate", {
+      rules: { formula: { if: [{ and: [{ eq: ["complete", 1] }, { eq: ["stands", 1] }, { eq: ["gives_certificate", true] }, { neq: ["needs_check", true] }] }, 1, 0] } },
+    }),
+    int("earned", "Lessons that earned it", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "earned", eq: 1 } } } }),
+    // A certificate by hand: a yes written by the head, or by a teacher on their own course, with who said it.
+    bool("certify_asked", "Certificate given by the school", false, { rules: { changes: [{ to: [true], while: { column: "stands", in: [1] } }] } }),
+    text("certified_by", 120, "Given by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "certify_asked", values: [true] } } } }),
+    // What makes the certificate (`issues.ts`): 1 once the learner has earned it by a lesson of their own, 2 when the
+    // school gives it. The course's own changes move neither: a lesson added, moved or taken away, certificates switched
+    // on, a check no longer needed. Who had finished before waits for the school's yes. Announced, as `complete` is.
     int("certify", "Certificate due", {
       rules: {
         announce: true,
-        formula: {
-          if: [
-            { eq: ["certify_given", true] },
-            2,
-            {
-              if: [
-                { and: [{ neq: ["needs_check", true] }, { gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] },
-                { if: [{ eq: ["certify_asked", true] }, 0, 1] },
-                { if: [{ eq: ["certify_asked", true] }, 2, 0] },
-              ],
-            },
-          ],
-        },
+        formula: { if: [{ neq: ["stands", 1] }, 0, { if: [{ eq: ["certify_asked", true] }, 2, { if: [{ gt: [{ coalesce: ["earned", 0] }, 0] }, 1, 0] }] }] },
       },
     }),
   ],
@@ -262,6 +289,7 @@ export const PROGRESS: Table = table(
     int("done", "Finished", {
       default: 0,
       rules: {
+        announce: true,
         formula: {
           if: [
             { gte: [FINISH, 2] },
@@ -272,7 +300,12 @@ export const PROGRESS: Table = table(
       },
     }),
     // Stamped by the server the first time the lesson was finished: never written by a browser.
-    at("completed_at", "Completed", { ...opt, rules: stampNow("done", [1]) }),
+    at("completed_at", "Completed", { ...opt, rules: { stamp: { set: "now", on: [{ column: "done", values: [1] }, { column: "done_before", values: [true] }] } } }),
+    // Finished before Adminium kept the day (a tick of an earlier version): the lesson that waits for it opens only once
+    // there is one, so its learner's page asks, and this is written (`progress.ts`).
+    bool("done_before", "Finished before its day was kept", false),
+    // Written by Adminium only, right after the lesson was finished: 1 when it earned the certificate (`enrolment-rules.ts`).
+    int("earned", "Earned the certificate", { default: 0 }),
     choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),
     at("seen_at", "Last seen", opt),
     // When the server last counted `seconds` (LA48, T19b A7): a save adds no more than the time since, never written.

@@ -2,7 +2,7 @@
  * Rows Adminium makes when another moves (`issues`, plan 92 LA32; Adminium 0.4.0-rc.17).
  *
  * A certificate: made once per enrolment on a course that gives certificates, when `certify` says so
- * (`tables/access.ts`): the course is complete and needs no passed check, or its teacher or the head gave it by hand
+ * (`tables/access.ts`): the learner earned it by finishing its last lesson, or its teacher or the head gave it by hand
  * (E14). Whoever gives it says only yes: the title, the day, the code (`CRT-` + 10) and how long it is valid are
  * Adminium's, from the course.
  */
@@ -16,7 +16,7 @@ export const ISSUES = [
     make: "course_unlocks",
     link: "membership_id",
     per: ["person_id", "course_id", "period"],
-    values: { person_id: { from: "person_id" }, course_id: { from: "parts_course_id" }, period: { from: "parts_period" }, kind: { from: "parts_way" } },
+    values: { person_id: { from: "person_id" }, course_id: { from: "parts_course_id" }, period: { from: "unlock_code" }, kind: { from: "parts_way" } },
   },
   // Every part paid, the membership over: the course is the buyer's for good, an enrolment as a full purchase leaves. A
   // membership that ends with parts unpaid makes none, and its unlock closes with it.
@@ -94,6 +94,7 @@ export const ISSUES = [
     where: [{ column: "offer_id.bundle", in: [false] }],
     make: "enrolments",
     link: "purchase_id",
+    per: ["person_id", "course_id"],
     values: {
       person_id: { from: "opens_for" },
       course_id: { from: "course_id" },

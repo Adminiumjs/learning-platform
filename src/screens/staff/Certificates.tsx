@@ -12,7 +12,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { certificateState, EXPIRY_MONTHS, type CertificateState } from "../../lib/certificates.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
-import { Btn, Card, Chip, Dialog, Failed, Field, Icon, Loading, Mono, Note, Table } from "../../staff/parts.tsx";
+import { Btn, Card, Chip, Dialog, Failed, Field, Icon, IconBtn, Loading, Mono, Note, Table } from "../../staff/parts.tsx";
 import type { Row, StaffMe, StaffPort } from "../../staff/port.ts";
 import { say } from "../../staff/state.ts";
 
@@ -74,7 +74,7 @@ export function issuedFor(d: CertData, me: StaffMe, courseId: string, today: str
       const course = d.courses.find((c) => same(c["id"], row["course_id"]));
       return {
         row,
-        student: str(person?.["name"]),
+        student: str(row["full_name"]) || str(person?.["name"]),
         course: str(course?.["title"]) || str(row["title"]),
         state: certificateState({ revokedAt: row["revoked_at"] === null || row["revoked_at"] === undefined ? null : str(row["revoked_at"]), expiresOn: row["expires_on"] === null || row["expires_on"] === undefined ? null : dayOf(row["expires_on"]) }, today),
         initials: person?.["certificate_name"] !== "full",
@@ -95,15 +95,15 @@ export interface Due {
 /**
  * Who is enrolled in a course that gives certificates and has none: those who finished it first (their course needs a
  * passed check, or they finished before certificates came by themselves), and everybody else a certificate may be given
- * to by hand. One that was revoked stands as given, Adminium makes one an enrolment; and so does one just asked for, which
- * is made within a minute or so.
+ * to by hand. Nobody whose enrolment ended, or whose purchase was given back. One that was revoked stands as given,
+ * Adminium makes one an enrolment; and so does one just asked for, which is made in the moment after.
  */
 export function dueFor(d: CertData, me: StaffMe, courseId: string): Due[] {
   const courses = certCoursesFor(d, me).filter((c) => c["certificate_on"] === true && (courseId === ALL_COURSES || same(c["id"], courseId)));
   const byId = new Map(courses.map((c) => [str(c["id"]), c]));
   const given = new Set(d.certificates.map((c) => str(c["enrolment_id"])));
   return d.enrolments
-    .filter((e) => byId.has(str(e["course_id"])) && !given.has(str(e["id"])) && e["certify_asked"] !== true)
+    .filter((e) => byId.has(str(e["course_id"])) && !given.has(str(e["id"])) && e["certify_asked"] !== true && e["state"] !== "ended" && Number(e["purchase_open"] ?? 1) === 1)
     .map((e) => ({
       enrolment: e,
       student: str(d.people.find((p) => same(p["id"], e["person_id"]))?.["name"]),
@@ -201,6 +201,7 @@ export default function Certificates({ port, preload, dialog: startDialog = fals
   const [courseId, setCourseId] = useState(startCourse);
   const [dialog, setDialog] = useState(startDialog);
   const [byHand, setByHand] = useState(false);
+  const [naming, setNaming] = useState<Issued | null>(null);
   const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
 
   const load = () => {
@@ -230,9 +231,9 @@ export default function Certificates({ port, preload, dialog: startDialog = fals
     issueByHand(port, x).then(() => {
       say(t("e14.issuedSaid", { name: x.student }));
       setAsked((was) => new Set([...was, str(x.enrolment["id"])]));
-      // Adminium makes it in the moment after the save; for somebody who had finished long ago, about a minute later.
+      // Adminium makes it in the moment after the save.
       setTimeout(load, 2_000);
-      setTimeout(load, 75_000);
+      setTimeout(load, 10_000);
     });
   const revocable = issued.filter((i) => i.state !== "revoked");
   const dateText = (v: unknown) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${dayOf(v)}T00:00:00Z`));
@@ -269,7 +270,7 @@ export default function Certificates({ port, preload, dialog: startDialog = fals
       ) : (
         <Table
           label={title}
-          cols={[t("e14.code"), t("e15.student"), t("e15.course"), t("e14.issuedOn"), ""]}
+          cols={[t("e14.code"), t("e15.student"), t("e15.course"), t("e14.issuedOn"), "", ...(canRevoke ? [<span className="vh">{t("e14.rename")}</span>] : [])]}
           rowKey={(i) => str(issued[i]!.row["id"])}
           rows={issued.map((i) => {
             const chip = stateChip(i, t);
@@ -284,6 +285,7 @@ export default function Certificates({ port, preload, dialog: startDialog = fals
               <span title={i.state === "revoked" ? str(i.row["revoked_reason"]) : i.row["expires_on"] ? t("e14.validUntil", { date: dateText(i.row["expires_on"]) }) : undefined}>
                 <Chip tone={chip.tone}>{chip.text}</Chip>
               </span>,
+              ...(canRevoke ? [<IconBtn icon="pencil" kind="quiet" label={t("e14.renameOf", { name: i.student })} onClick={() => setNaming(i)} />] : []),
             ];
           })}
         />
@@ -336,6 +338,7 @@ export default function Certificates({ port, preload, dialog: startDialog = fals
         {look}
       </div>
       {byHand ? <IssueDialog due={due} onIssue={give} onClose={() => setByHand(false)} /> : null}
+      {naming !== null ? <NameDialog port={port} cert={naming} onClose={() => setNaming(null)} onDone={load} /> : null}
       {dialog && revocable.length > 0 ? <RevokeDialog port={port} issued={revocable} dateText={dateText} onClose={() => setDialog(false)} onDone={load} /> : null}
     </Page>
   );
@@ -391,6 +394,59 @@ function IssueDialog({ due, onIssue, onClose }: { due: Due[]; onIssue: (x: Due) 
           </select>
         </Field>
       )}
+      {problem !== null ? (
+        <Note tone="t-danger" icon="circle-alert">
+          {problem}
+        </Note>
+      ) : null}
+    </Dialog>
+  );
+}
+
+/** The name on a certificate is the one its holder had on the day; only the school corrects it. */
+export const correctName = (port: StaffPort, cert: Row, name: string): Promise<Row> => port.update("certificates", cert["id"], { full_name: name.trim().slice(0, 120) });
+
+function NameDialog({ port, cert, onClose, onDone }: { port: StaffPort; cert: Issued; onClose: () => void; onDone: () => void }) {
+  const { t } = useI18n();
+  const id = useId();
+  const [name, setName] = useState(cert.student);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  return (
+    <Dialog
+      title={t("e14.renameTitle")}
+      width={480}
+      onClose={onClose}
+      foot={
+        <>
+          <Btn kind="quiet" onClick={onClose}>
+            {t("staff.cancel")}
+          </Btn>
+          <Btn
+            kind="primary"
+            disabled={busy || name.trim() === "" || name.trim() === cert.student}
+            onClick={() => {
+              setBusy(true);
+              setProblem(null);
+              correctName(port, cert.row, name)
+                .then(() => {
+                  say(t("e14.renameSaid"));
+                  onDone();
+                  onClose();
+                })
+                .catch((e: unknown) => setProblem(e instanceof Error ? e.message : String(e)))
+                .finally(() => setBusy(false));
+            }}
+          >
+            {t("e14.renameSave")}
+          </Btn>
+        </>
+      }
+    >
+      <p className="sub">{t("e14.renameHelp")}</p>
+      <Field id={`${id}-n`} label={t("e15.student")}>
+        <input id={`${id}-n`} className="in" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />
+      </Field>
       {problem !== null ? (
         <Note tone="t-danger" icon="circle-alert">
           {problem}

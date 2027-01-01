@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { courseSources } from "./gates.ts";
 import { ROLES } from "./roles.ts";
+import { TABLES } from "./tables.ts";
+import { OPENED_ELSEWHERE, WAYS } from "./tables/access.ts";
 
 type Limits = Record<string, { rows?: Record<string, unknown>; readable?: string[]; writableFrom?: Record<string, unknown[]> }>;
 type Role = { key: string; permissions: string[]; limits?: Limits };
@@ -71,8 +73,9 @@ describe("T19b: a learner's own notes (tables/access.ts: \"Theirs alone: no staf
 describe("T19b: the lesson gate (T19a F8, manifest-dependent)", () => {
   it("the enrolment way in leaves a credit's enrolments out: the credit row (course_unlocks) opens those", () => {
     const enrolments = courseSources("course_id").find((s) => s.table === "enrolments")!;
-    const way = (enrolments.where as { column: string; in?: string[]; notIn?: string[] }[]).find((w) => w.column === "way");
-    expect(way, "a `way` condition on the enrolments source").toBeDefined();
-    expect(way!.in ?? [], "way in").not.toContain("credit");
+    expect(enrolments.where).toContainEqual({ column: "opens_alone", in: [1] });
+    expect(OPENED_ELSEWHERE).toContain("credit");
+    const formula = JSON.stringify(TABLES.find((table) => table.ref === "enrolments")!.columns.find((c) => c.ref === "opens_alone")!.rules);
+    for (const way of Object.keys(WAYS)) expect(formula.includes(`"${way}"`), way).toBe(!OPENED_ELSEWHERE.includes(way));
   });
 });

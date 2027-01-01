@@ -1605,6 +1605,21 @@
             }
           },
           {
+            "ref": "too_young",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Said they are under the minimum age",
+              "de-DE": "Hat angegeben, jünger als das Mindestalter zu sein",
+              "fr-FR": "A déclaré ne pas avoir l’âge minimum",
+              "da-DK": "Har oplyst at være under mindstealderen",
+              "cs-CZ": "Uvedl(a), že nemá minimální věk",
+              "ar-EG": "ذكر أنه دون الحد الأدنى للعمر",
+              "zh-CN": "自称未达到最低年龄",
+              "zh-TW": "自稱未達到最低年齡"
+            }
+          },
+          {
             "ref": "birth_date",
             "type": "date",
             "label": {
@@ -5622,6 +5637,41 @@
               "ar-EG": "الدورة",
               "zh-CN": "课程",
               "zh-TW": "課程"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "begun",
+                    "isNull": true
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "ref": "begun",
+            "type": "int",
+            "label": {
+              "en-US": "Newest progress on it",
+              "de-DE": "Neuester Lernfortschritt dazu",
+              "fr-FR": "Progression la plus récente",
+              "da-DK": "Nyeste fremskridt i den",
+              "cs-CZ": "Nejnovější postup v lekci",
+              "ar-EG": "أحدث تقدّم فيه",
+              "zh-CN": "最新学习进度",
+              "zh-TW": "最新學習進度"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "progress",
+                "via": "lesson_id",
+                "latest": {
+                  "of": "id",
+                  "by": "id"
+                }
+              }
             }
           },
           {
@@ -12771,6 +12821,52 @@
             }
           },
           {
+            "ref": "full_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Holder's name",
+              "de-DE": "Name auf dem Zertifikat",
+              "fr-FR": "Nom du titulaire",
+              "da-DK": "Navn på kursusbeviset",
+              "cs-CZ": "Jméno držitele",
+              "ar-EG": "اسم صاحب الشهادة",
+              "zh-CN": "持有人姓名",
+              "zh-TW": "持有人姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name"
+              }
+            }
+          },
+          {
+            "ref": "shown_as",
+            "type": "text",
+            "maxLength": 8,
+            "label": {
+              "en-US": "Name on the check",
+              "de-DE": "Name bei der Prüfung",
+              "fr-FR": "Nom affiché à la vérification",
+              "da-DK": "Navn ved kontrol",
+              "cs-CZ": "Jméno při ověření",
+              "ar-EG": "الاسم عند التحقق",
+              "zh-CN": "查验时显示的姓名",
+              "zh-TW": "查驗時顯示的姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "certificate_name",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "holder_name",
             "type": "text",
             "maxLength": 120,
@@ -12786,11 +12882,19 @@
             },
             "nullable": true,
             "rules": {
-              "copy": {
-                "via": "person_id",
-                "from": "shown_name",
-                "mode": "always",
-                "follow": true
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "shown_as",
+                      "full"
+                    ]
+                  },
+                  "full_name",
+                  {
+                    "initials": "full_name"
+                  }
+                ]
               }
             }
           },
@@ -13219,6 +13323,229 @@
             }
           },
           {
+            "ref": "bought",
+            "type": "int",
+            "label": {
+              "en-US": "Paid purchases of it",
+              "de-DE": "Bezahlte Käufe davon",
+              "fr-FR": "Achats payés de ce cours",
+              "da-DK": "Betalte køb af det",
+              "cs-CZ": "Zaplacené nákupy kurzu",
+              "ar-EG": "مشتريات مدفوعة لها",
+              "zh-CN": "已付款的购买",
+              "zh-TW": "已付款的購買"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "purchases",
+                "via": "course_enrolment_id",
+                "count": true,
+                "where": {
+                  "column": "opens",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "bought_in_parts",
+            "type": "int",
+            "label": {
+              "en-US": "Paid in parts, every part",
+              "de-DE": "In Raten bezahlt, alle Raten",
+              "fr-FR": "Payé en plusieurs fois, en totalité",
+              "da-DK": "Betalt i rater, alle rater",
+              "cs-CZ": "Zaplaceno ve splátkách, všechny",
+              "ar-EG": "مدفوع على أقساط بالكامل",
+              "zh-CN": "分期付款，已全部付清",
+              "zh-TW": "分期付款，已全部付清"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "memberships",
+                "via": "course_enrolment_id",
+                "count": true,
+                "where": {
+                  "column": "parts_kept",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "bought_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Last paid",
+              "de-DE": "Zuletzt bezahlt",
+              "fr-FR": "Dernier paiement",
+              "da-DK": "Senest betalt",
+              "cs-CZ": "Naposledy zaplaceno",
+              "ar-EG": "آخر دفعة",
+              "zh-CN": "最近付款",
+              "zh-TW": "最近付款"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "purchases",
+                "via": "course_enrolment_id",
+                "latest": {
+                  "of": "paid_at",
+                  "by": "paid_at"
+                },
+                "where": {
+                  "column": "opens",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "parts_paid_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Last part paid",
+              "de-DE": "Letzte Rate bezahlt",
+              "fr-FR": "Dernière part payée",
+              "da-DK": "Sidste rate betalt",
+              "cs-CZ": "Poslední splátka zaplacena",
+              "ar-EG": "سداد آخر قسط",
+              "zh-CN": "最后一期付款",
+              "zh-TW": "最後一期付款"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "memberships",
+                "via": "course_enrolment_id",
+                "latest": {
+                  "of": "parts_kept_at",
+                  "by": "parts_kept_at"
+                },
+                "where": {
+                  "column": "parts_kept",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "is_bought",
+            "type": "int",
+            "label": {
+              "en-US": "Bought",
+              "de-DE": "Gekauft",
+              "fr-FR": "Acheté",
+              "da-DK": "Købt",
+              "cs-CZ": "Koupeno",
+              "ar-EG": "مشتراة",
+              "zh-CN": "已购买",
+              "zh-TW": "已購買"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "add": [
+                          {
+                            "coalesce": [
+                              "bought",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "bought_in_parts",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "bought_since_end",
+            "type": "int",
+            "label": {
+              "en-US": "Bought after its last day",
+              "de-DE": "Nach dem letzten Tag gekauft",
+              "fr-FR": "Acheté après son dernier jour",
+              "da-DK": "Købt efter sidste dag",
+              "cs-CZ": "Koupeno po posledním dni",
+              "ar-EG": "تم الشراء بعد آخر يوم",
+              "zh-CN": "在最后一天之后购买",
+              "zh-TW": "在最後一天之後購買"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "is_bought",
+                          1
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "ends_at",
+                                      "bought_at"
+                                    ]
+                                  },
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "ends_at",
+                                      "parts_paid_at"
+                                    ]
+                                  },
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "purchase_open",
             "type": "int",
             "label": {
@@ -13249,6 +13576,97 @@
                         "eq": [
                           "purchase_state",
                           "part_paid"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "is_bought",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "opens_alone",
+            "type": "int",
+            "label": {
+              "en-US": "Opens its course",
+              "de-DE": "Öffnet den Kurs",
+              "fr-FR": "Ouvre son cours",
+              "da-DK": "Åbner kurset",
+              "cs-CZ": "Otevírá kurz",
+              "ar-EG": "يفتح الدورة",
+              "zh-CN": "开通课程",
+              "zh-TW": "開通課程"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "is_bought",
+                          1
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "way",
+                                  "free"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "way",
+                                  "paid"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "way",
+                                  "parts"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "way",
+                                  "programme"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "way",
+                                  "office"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "way",
+                                  "import"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "purchase_open",
+                              1
+                            ]
+                          },
+                          {
+                            "isNull": "class_id"
+                          }
                         ]
                       }
                     ]
@@ -13715,6 +14133,166 @@
             }
           },
           {
+            "ref": "stands",
+            "type": "int",
+            "label": {
+              "en-US": "Still theirs",
+              "de-DE": "Gilt noch",
+              "fr-FR": "Toujours valable",
+              "da-DK": "Gælder stadig",
+              "cs-CZ": "Stále platí",
+              "ar-EG": "ما زال ساريًا",
+              "zh-CN": "仍然有效",
+              "zh-TW": "仍然有效"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "neq": [
+                          "state",
+                          "ended"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "purchase_open",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "gives_certificate",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Its course gives certificates",
+              "de-DE": "Der Kurs vergibt Zertifikate",
+              "fr-FR": "Son cours délivre des certificats",
+              "da-DK": "Kurset giver kursusbevis",
+              "cs-CZ": "Kurz vydává certifikáty",
+              "ar-EG": "الدورة تمنح شهادات",
+              "zh-CN": "该课程颁发证书",
+              "zh-TW": "該課程頒發證書"
+            },
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "certificate_on",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "needs_check",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Needs a passed check",
+              "de-DE": "Braucht eine bestandene Prüfung",
+              "fr-FR": "Exige un contrôle réussi",
+              "da-DK": "Kræver et bestået tjek",
+              "cs-CZ": "Vyžaduje splněnou kontrolu",
+              "ar-EG": "يتطلب اجتياز اختبار",
+              "zh-CN": "需要通过检测",
+              "zh-TW": "需通過檢核"
+            },
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "certificate_needs_check",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "earns",
+            "type": "int",
+            "label": {
+              "en-US": "A lesson finished now earns the certificate",
+              "de-DE": "Eine jetzt abgeschlossene Lektion bringt das Zertifikat",
+              "fr-FR": "Une leçon terminée maintenant donne droit au certificat",
+              "da-DK": "En lektion fuldført nu giver kursusbeviset",
+              "cs-CZ": "Lekce dokončená teď přinese certifikát",
+              "ar-EG": "إنهاء درس الآن يمنح الشهادة",
+              "zh-CN": "现在完成一课即可获得证书",
+              "zh-TW": "現在完成一課即可獲得證書"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "complete",
+                          1
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "stands",
+                          1
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "gives_certificate",
+                          true
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "needs_check",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "earned",
+            "type": "int",
+            "label": {
+              "en-US": "Lessons that earned it",
+              "de-DE": "Lektionen, die es gebracht haben",
+              "fr-FR": "Leçons qui y ont donné droit",
+              "da-DK": "Lektioner, der gav det",
+              "cs-CZ": "Lekce, které ho přinesly",
+              "ar-EG": "الدروس التي منحتها",
+              "zh-CN": "使其获得证书的课",
+              "zh-TW": "使其獲得證書的課"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "progress",
+                "via": "enrolment_id",
+                "count": true,
+                "where": {
+                  "column": "earned",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
             "ref": "certify_asked",
             "type": "bool",
             "default": false,
@@ -13727,6 +14305,21 @@
               "ar-EG": "شهادة منحتها المدرسة",
               "zh-CN": "由学校颁发证书",
               "zh-TW": "由學校頒發證書"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "to": [
+                    true
+                  ],
+                  "while": {
+                    "column": "stands",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -13757,44 +14350,6 @@
             }
           },
           {
-            "ref": "certify_given",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Certificate by hand, being made",
-              "de-DE": "Zertifikat von Hand, wird erstellt",
-              "fr-FR": "Certificat donné à la main, en cours de création",
-              "da-DK": "Kursusbevis givet manuelt, oprettes",
-              "cs-CZ": "Certifikát udělený ručně, vytváří se",
-              "ar-EG": "شهادة مُنحت يدويًا، قيد الإنشاء",
-              "zh-CN": "手动颁发的证书，正在生成",
-              "zh-TW": "手動頒發的證書，正在產生"
-            }
-          },
-          {
-            "ref": "needs_check",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Needs a passed check",
-              "de-DE": "Braucht eine bestandene Prüfung",
-              "fr-FR": "Exige un contrôle réussi",
-              "da-DK": "Kræver et bestået tjek",
-              "cs-CZ": "Vyžaduje splněnou kontrolu",
-              "ar-EG": "يتطلب اجتياز اختبار",
-              "zh-CN": "需要通过检测",
-              "zh-TW": "需通過檢核"
-            },
-            "rules": {
-              "copy": {
-                "via": "course_id",
-                "from": "certificate_needs_check",
-                "mode": "always",
-                "follow": true
-              }
-            }
-          },
-          {
             "ref": "certify",
             "type": "int",
             "label": {
@@ -13812,72 +14367,35 @@
               "formula": {
                 "if": [
                   {
-                    "eq": [
-                      "certify_given",
-                      true
+                    "neq": [
+                      "stands",
+                      1
                     ]
                   },
-                  2,
+                  0,
                   {
                     "if": [
                       {
-                        "and": [
-                          {
-                            "neq": [
-                              "needs_check",
-                              true
-                            ]
-                          },
+                        "eq": [
+                          "certify_asked",
+                          true
+                        ]
+                      },
+                      2,
+                      {
+                        "if": [
                           {
                             "gt": [
                               {
                                 "coalesce": [
-                                  "lessons_of",
+                                  "earned",
                                   0
                                 ]
                               },
                               0
                             ]
                           },
-                          {
-                            "gte": [
-                              {
-                                "coalesce": [
-                                  "lessons_done",
-                                  0
-                                ]
-                              },
-                              {
-                                "coalesce": [
-                                  "lessons_of",
-                                  0
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "if": [
-                          {
-                            "eq": [
-                              "certify_asked",
-                              true
-                            ]
-                          },
-                          0,
-                          1
-                        ]
-                      },
-                      {
-                        "if": [
-                          {
-                            "eq": [
-                              "certify_asked",
-                              true
-                            ]
-                          },
-                          2,
+                          1,
                           0
                         ]
                       }
@@ -13906,7 +14424,9 @@
               "active",
               "ended"
             ],
-            "ended": []
+            "ended": [
+              "active"
+            ]
           }
         },
         "belongs": [
@@ -15228,6 +15748,7 @@
             },
             "default": 0,
             "rules": {
+              "announce": true,
               "formula": {
                 "if": [
                   {
@@ -15325,14 +15846,52 @@
             "rules": {
               "stamp": {
                 "set": "now",
-                "on": {
-                  "column": "done",
-                  "values": [
-                    1
-                  ]
-                }
+                "on": [
+                  {
+                    "column": "done",
+                    "values": [
+                      1
+                    ]
+                  },
+                  {
+                    "column": "done_before",
+                    "values": [
+                      true
+                    ]
+                  }
+                ]
               }
             }
+          },
+          {
+            "ref": "done_before",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Finished before its day was kept",
+              "de-DE": "Abgeschlossen, bevor der Tag vermerkt wurde",
+              "fr-FR": "Terminée avant que la date soit conservée",
+              "da-DK": "Fuldført, før dagen blev gemt",
+              "cs-CZ": "Dokončeno dříve, než se den ukládal",
+              "ar-EG": "أُنجز قبل حفظ اليوم",
+              "zh-CN": "在记录日期之前已完成",
+              "zh-TW": "在記錄日期之前已完成"
+            }
+          },
+          {
+            "ref": "earned",
+            "type": "int",
+            "label": {
+              "en-US": "Earned the certificate",
+              "de-DE": "Hat das Zertifikat gebracht",
+              "fr-FR": "A donné droit au certificat",
+              "da-DK": "Gav kursusbeviset",
+              "cs-CZ": "Přinesla certifikát",
+              "ar-EG": "منح الشهادة",
+              "zh-CN": "由此获得证书",
+              "zh-TW": "由此獲得證書"
+            },
+            "default": 0
           },
           {
             "ref": "completed_by",
@@ -17981,6 +18540,65 @@
             }
           },
           {
+            "ref": "buyer_aged",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Buyer said they are at least the minimum age",
+              "de-DE": "Käufer hat das Mindestalter bestätigt",
+              "fr-FR": "L’acheteur a déclaré avoir l’âge minimum",
+              "da-DK": "Køberen har bekræftet mindstealderen",
+              "cs-CZ": "Kupující potvrdil minimální věk",
+              "ar-EG": "أكّد المشتري أنه بلغ الحد الأدنى للعمر",
+              "zh-CN": "购买者已确认达到最低年龄",
+              "zh-TW": "購買者已確認達到最低年齡"
+            },
+            "rules": {
+              "copy": {
+                "via": "buyer_id",
+                "from": "age_confirmed"
+              }
+            }
+          },
+          {
+            "ref": "may_sell",
+            "type": "int",
+            "label": {
+              "en-US": "May be sold",
+              "de-DE": "Darf verkauft werden",
+              "fr-FR": "Vente autorisée",
+              "da-DK": "Må sælges",
+              "cs-CZ": "Smí se prodat",
+              "ar-EG": "يجوز بيعه",
+              "zh-CN": "允许出售",
+              "zh-TW": "允許出售"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "sold_on",
+                          "page"
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "buyer_aged",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
             "ref": "kind",
             "type": "enum",
             "enum": [
@@ -18761,6 +19379,84 @@
             }
           },
           {
+            "ref": "course_enrolment_id",
+            "type": "fk",
+            "references": "enrolments",
+            "label": {
+              "en-US": "Enrolment it opens",
+              "de-DE": "Einschreibung, die dadurch öffnet",
+              "fr-FR": "Inscription ouverte par ce paiement",
+              "da-DK": "Tilmelding, den åbner",
+              "cs-CZ": "Zápis, který otevírá",
+              "ar-EG": "التسجيل الذي يفتحه",
+              "zh-CN": "由此开通的报名",
+              "zh-TW": "由此開通的報名"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "enrolments",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "opens_for"
+                  },
+                  {
+                    "column": "course_id",
+                    "equals": "course_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "opens",
+            "type": "int",
+            "label": {
+              "en-US": "Opens its course",
+              "de-DE": "Öffnet den Kurs",
+              "fr-FR": "Ouvre son cours",
+              "da-DK": "Åbner kurset",
+              "cs-CZ": "Otevírá kurz",
+              "ar-EG": "يفتح الدورة",
+              "zh-CN": "开通课程",
+              "zh-TW": "開通課程"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "sold_at"
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "paid"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "part_paid"
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "offer_title",
             "type": "text",
             "maxLength": 140,
@@ -19190,7 +19886,28 @@
               "withdrawn",
               "disputed"
             ]
-          }
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "may_sell",
+                  "eq": 1
+                }
+              ]
+            }
+          },
+          "effects": [
+            {
+              "on": {
+                "to": "paid"
+              },
+              "via": "course_enrolment_id",
+              "set": {
+                "state": "active"
+              }
+            }
+          ]
         }
       },
       {
@@ -23870,20 +24587,26 @@
             "default": "membership"
           },
           {
-            "ref": "parts_period",
+            "ref": "unlock_code",
             "type": "text",
             "maxLength": 7,
             "label": {
-              "en-US": "Unlock period",
-              "de-DE": "Freischaltzeitraum",
-              "fr-FR": "Période de déblocage",
-              "da-DK": "Oplåsningsperiode",
-              "cs-CZ": "Období odemčení",
-              "ar-EG": "فترة الفتح",
-              "zh-CN": "解锁期",
-              "zh-TW": "解鎖期"
+              "en-US": "Unlock code",
+              "de-DE": "Freischaltcode",
+              "fr-FR": "Code de déblocage",
+              "da-DK": "Oplåsningskode",
+              "cs-CZ": "Kód odemčení",
+              "ar-EG": "رمز الفتح",
+              "zh-CN": "解锁代码",
+              "zh-TW": "解鎖代碼"
             },
-            "default": "parts-1"
+            "nullable": true,
+            "rules": {
+              "code": {
+                "prefix": "P-",
+                "length": 5
+              }
+            }
           },
           {
             "ref": "parts_done",
@@ -23921,6 +24644,131 @@
                   1,
                   0
                 ]
+              }
+            }
+          },
+          {
+            "ref": "agreed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Agreed",
+              "de-DE": "Vereinbart",
+              "fr-FR": "Convenu",
+              "da-DK": "Aftalt",
+              "cs-CZ": "Dohodnuto",
+              "ar-EG": "تاريخ الاتفاق",
+              "zh-CN": "约定时间",
+              "zh-TW": "約定時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "course_enrolment_id",
+            "type": "fk",
+            "references": "enrolments",
+            "label": {
+              "en-US": "Enrolment it opens",
+              "de-DE": "Einschreibung, die dadurch öffnet",
+              "fr-FR": "Inscription ouverte par ce paiement",
+              "da-DK": "Tilmelding, den åbner",
+              "cs-CZ": "Zápis, který otevírá",
+              "ar-EG": "التسجيل الذي يفتحه",
+              "zh-CN": "由此开通的报名",
+              "zh-TW": "由此開通的報名"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "enrolments",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  },
+                  {
+                    "column": "course_id",
+                    "equals": "parts_course_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "parts_kept",
+            "type": "int",
+            "label": {
+              "en-US": "The course is theirs",
+              "de-DE": "Der Kurs gehört ihnen",
+              "fr-FR": "Le cours leur est acquis",
+              "da-DK": "Kurset er deres",
+              "cs-CZ": "Kurz je jejich",
+              "ar-EG": "الدورة أصبحت لهم",
+              "zh-CN": "课程归其所有",
+              "zh-TW": "課程歸其所有"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "agreed_at"
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "status",
+                              "ended"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "parts_done",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "parts_kept_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "The course theirs since",
+              "de-DE": "Kurs gehört ihnen seit",
+              "fr-FR": "Cours acquis depuis",
+              "da-DK": "Kurset er deres siden",
+              "cs-CZ": "Kurz je jejich od",
+              "ar-EG": "الدورة لهم منذ",
+              "zh-CN": "课程归其所有始于",
+              "zh-TW": "課程歸其所有始於"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "parts_kept",
+                  "values": [
+                    1
+                  ]
+                }
               }
             }
           }
@@ -28067,6 +28915,10 @@
                   "control": "toggle-row"
                 },
                 {
+                  "column": "too_young",
+                  "control": "toggle-row"
+                },
+                {
                   "column": "birth_date",
                   "control": "date"
                 },
@@ -29578,6 +30430,7 @@
         },
         "certificates": {
           "writable": [
+            "full_name",
             "revoked_at",
             "revoked_reason",
             "revoked_by"
@@ -29650,6 +30503,24 @@
             "preview",
             "opens_at",
             "needs_check"
+          ],
+          "readable": [
+            "id",
+            "created_at",
+            "course_id",
+            "course_state",
+            "module_id",
+            "title",
+            "position",
+            "kind",
+            "body",
+            "minutes",
+            "preview",
+            "opens_at",
+            "needs_check",
+            "finish",
+            "watch_minutes",
+            "course_open"
           ]
         },
         "lesson_media": {
@@ -29828,6 +30699,8 @@
             "reached_at",
             "done",
             "completed_at",
+            "done_before",
+            "earned",
             "completed_by",
             "seen_at",
             "counted_at"
@@ -30461,6 +31334,24 @@
             "preview",
             "opens_at",
             "needs_check"
+          ],
+          "readable": [
+            "id",
+            "created_at",
+            "course_id",
+            "course_state",
+            "module_id",
+            "title",
+            "position",
+            "kind",
+            "body",
+            "minutes",
+            "preview",
+            "opens_at",
+            "needs_check",
+            "finish",
+            "watch_minutes",
+            "course_open"
           ]
         },
         "lesson_media": {
@@ -30667,6 +31558,8 @@
             "reached_at",
             "done",
             "completed_at",
+            "done_before",
+            "earned",
             "completed_by",
             "seen_at",
             "counted_at"
@@ -30847,7 +31740,25 @@
             "read": {
               "reach": "own"
             }
-          }
+          },
+          "readable": [
+            "id",
+            "created_at",
+            "course_id",
+            "course_state",
+            "module_id",
+            "title",
+            "position",
+            "kind",
+            "body",
+            "minutes",
+            "preview",
+            "opens_at",
+            "needs_check",
+            "finish",
+            "watch_minutes",
+            "course_open"
+          ]
         },
         "assignments": {
           "rows": {
@@ -30911,6 +31822,8 @@
             "reached_at",
             "done",
             "completed_at",
+            "done_before",
+            "earned",
             "completed_by",
             "seen_at",
             "counted_at"
@@ -31245,6 +32158,7 @@
           "writable": [
             "code",
             "person_id",
+            "full_name",
             "course_id",
             "report_card_id",
             "enrolment_id",
@@ -31580,6 +32494,7 @@
             "legal_accepted_at",
             "referral_id",
             "approval_id",
+            "course_enrolment_id",
             "opens_way",
             "opens_by",
             "state"
@@ -32336,6 +33251,7 @@
           "writable": [
             "code",
             "person_id",
+            "full_name",
             "course_id",
             "report_card_id",
             "enrolment_id",
@@ -32441,6 +33357,7 @@
             "legal_accepted_at",
             "referral_id",
             "approval_id",
+            "course_enrolment_id",
             "opens_way",
             "opens_by",
             "state"
@@ -32644,6 +33561,12 @@
           "table": "seat_holders",
           "column": "email",
           "holds": "email",
+          "via": "person_id"
+        },
+        {
+          "table": "certificates",
+          "column": "full_name",
+          "holds": "name",
           "via": "person_id"
         },
         {
@@ -33102,25 +34025,10 @@
                 ]
               },
               {
-                "column": "way",
-                "in": [
-                  "free",
-                  "paid",
-                  "parts",
-                  "programme",
-                  "office",
-                  "import"
-                ]
-              },
-              {
-                "column": "purchase_open",
+                "column": "opens_alone",
                 "in": [
                   1
                 ]
-              },
-              {
-                "column": "class_id",
-                "empty": true
               },
               {
                 "column": "ends_at",
@@ -34020,6 +34928,7 @@
         "id",
         "name",
         "language",
+        "came_by",
         "age_confirmed",
         "minor",
         "certificate_name",
@@ -34031,6 +34940,16 @@
         "bill_country",
         "bill_tax_id",
         "bill_reference"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "in",
+          "value": [
+            "active",
+            "invited"
+          ]
+        }
       ],
       "claim": {
         "verify": "email-link",
@@ -34135,6 +35054,7 @@
         "certificate_name",
         "age_confirmed",
         "minor",
+        "too_young",
         "bill_private",
         "bill_company",
         "bill_street",
@@ -34149,6 +35069,9 @@
           true
         ],
         "minor": [
+          true
+        ],
+        "too_young": [
           true
         ],
         "certificate_name": [
@@ -34393,6 +35316,7 @@
         "starts_at",
         "ends_at",
         "state",
+        "purchase_open",
         "lessons_done",
         "lessons_of",
         "completed_at"
@@ -34687,6 +35611,7 @@
         "code",
         "course_id",
         "title",
+        "holder_name",
         "issued_on",
         "expires_on",
         "revoked_at",
@@ -35291,25 +36216,10 @@
                 ]
               },
               {
-                "column": "way",
-                "in": [
-                  "free",
-                  "paid",
-                  "parts",
-                  "programme",
-                  "office",
-                  "import"
-                ]
-              },
-              {
-                "column": "purchase_open",
+                "column": "opens_alone",
                 "in": [
                   1
                 ]
-              },
-              {
-                "column": "class_id",
-                "empty": true
               },
               {
                 "column": "ends_at",
@@ -36416,7 +37326,7 @@
           "from": "parts_course_id"
         },
         "period": {
-          "from": "parts_period"
+          "from": "unlock_code"
         },
         "kind": {
           "from": "parts_way"
@@ -36635,6 +37545,10 @@
       ],
       "make": "enrolments",
       "link": "purchase_id",
+      "per": [
+        "person_id",
+        "course_id"
+      ],
       "values": {
         "person_id": {
           "from": "opens_for"
@@ -37058,7 +37972,7 @@
       },
       {
         "key": "paid-in-parts",
-        "rev": 1,
+        "rev": 2,
         "ask": "lawyer",
         "countries": [
           "EU",
@@ -37079,14 +37993,14 @@
           "zh-TW": "分期付款的錄播課程"
         },
         "does": {
-          "en-US": "It is treated like the same course bought at once: whoever asked to start gives up the right to withdraw with the first lesson.",
-          "de-DE": "Er wird behandelt wie derselbe Kurs auf einmal gekauft: Wer den Beginn verlangt hat, gibt das Widerrufsrecht mit der ersten Lektion auf.",
-          "fr-FR": "Il est traité comme le même cours acheté en une fois : qui a demandé à commencer renonce au droit de rétractation dès la première leçon.",
-          "da-DK": "Det behandles som det samme kursus købt på én gang: Den, der har bedt om at starte, opgiver fortrydelsesretten med den første lektion.",
-          "cs-CZ": "Zachází se s ním jako s týmž kurzem koupeným najednou: kdo požádal o zahájení, vzdává se práva odstoupit první lekcí.",
-          "ar-EG": "تُعامل كالدورة نفسها المشتراة دفعة واحدة: من طلب البدء يتنازل عن حق العدول مع أول درس.",
-          "zh-CN": "它与一次性购买的同一课程同样处理：请求开始的人在打开第一课时后即放弃撤回权。",
-          "zh-TW": "它與一次性購買的同一課程同樣處理：請求開始的人在打開第一個單元後即放棄解除權。"
+          "en-US": "It is treated like the same course bought at once: whoever asked to start gives up the right to withdraw with the first lesson. The last day of an offer does not stop this way of paying: pause its membership plan as well.",
+          "de-DE": "Er wird behandelt wie derselbe Kurs auf einmal gekauft: Wer den Beginn verlangt hat, gibt das Widerrufsrecht mit der ersten Lektion auf. Der letzte Tag eines Angebots beendet diese Zahlungsweise nicht: Pausieren Sie auch den zugehörigen Mitgliedschaftsplan.",
+          "fr-FR": "Il est traité comme le même cours acheté en une fois : qui a demandé à commencer renonce au droit de rétractation dès la première leçon. Le dernier jour d'une offre n'arrête pas ce mode de paiement : mettez aussi en pause sa formule d'abonnement.",
+          "da-DK": "Det behandles som det samme kursus købt på én gang: Den, der har bedt om at starte, opgiver fortrydelsesretten med den første lektion. Et tilbuds sidste dag stopper ikke denne betalingsmåde: Sæt også dets medlemskabsplan på pause.",
+          "cs-CZ": "Zachází se s ním jako s týmž kurzem koupeným najednou: kdo požádal o zahájení, vzdává se práva odstoupit první lekcí. Poslední den nabídky tento způsob placení neukončí: pozastavte i její členský plán.",
+          "ar-EG": "تُعامل كالدورة نفسها المشتراة دفعة واحدة: من طلب البدء يتنازل عن حق العدول مع أول درس. لا يوقف اليوم الأخير للعرض طريقة الدفع هذه: أوقف خطة العضوية الخاصة به مؤقتاً أيضاً.",
+          "zh-CN": "它与一次性购买的同一课程同样处理：请求开始的人在打开第一课时后即放弃撤回权。优惠的最后一天不会停止这种付款方式：请同时暂停对应的会员方案。",
+          "zh-TW": "它與一次性購買的同一課程同樣處理：請求開始的人在打開第一個單元後即放棄解除權。優惠的最後一天不會停止這種付款方式：請同時暫停對應的會員方案。"
         },
         "why": {
           "en-US": "It is one course, but it is paid like a membership. We found no ruling on it.",
@@ -37484,14 +38398,14 @@
           "zh-TW": "幾歲起可自行註冊"
         },
         "does": {
-          "en-US": "Before anything is sent, whoever makes an account says whether they are too young, under age or of age. Somebody too young gets no account, and nothing they typed is kept. The app doesn't check the answer.",
-          "de-DE": "Bevor etwas gesendet wird, gibt jede Person, die ein Konto anlegt, an, ob sie zu jung, minderjährig oder volljährig ist. Wer zu jung ist, bekommt kein Konto, und nichts Eingegebenes bleibt gespeichert. Die App prüft die Antwort nicht.",
-          "fr-FR": "Avant tout envoi, la personne qui crée un compte indique si elle est trop jeune, mineure ou majeure. Une personne trop jeune n'obtient pas de compte et rien de ce qu'elle a saisi n'est conservé. L'application ne vérifie pas la réponse.",
-          "da-DK": "Før noget sendes, angiver den, der opretter en konto, om de er for unge, mindreårige eller myndige. Den, der er for ung, får ingen konto, og intet af det indtastede gemmes. Appen kontrollerer ikke svaret.",
-          "cs-CZ": "Než se cokoli odešle, uvede zakladatel účtu, zda je příliš mladý, nezletilý, nebo zletilý. Kdo je příliš mladý, účet nedostane a nic z toho, co napsal, se neuloží. Aplikace odpověď neověřuje.",
-          "ar-EG": "قبل إرسال أي شيء، يحدد من ينشئ حساباً إن كان أصغر من السن المطلوبة أو قاصراً أو بالغاً. لا يحصل الأصغر سناً على حساب ولا يُحفظ شيء مما كتبه. ولا يتحقق التطبيق من الإجابة.",
-          "zh-CN": "在发送任何信息之前，创建账户的人需说明自己是年龄过小、未成年还是成年。年龄过小者不会获得账户，所填内容也不会保存。应用不核实该回答。",
-          "zh-TW": "在送出任何資訊之前，建立帳戶的人需說明自己是年齡過小、未成年還是成年。年齡過小者不會取得帳戶，所填內容也不會保存。應用程式不核實該回答。"
+          "en-US": "Before anything is sent, whoever makes an account says whether they are too young, under age or of age. Somebody too young gets no account, and nothing they typed is kept. If they say so only after signing in, an account they made themselves and that holds nothing is erased; one your school made, or that already holds something, stays and is marked on your student list. The app doesn't check the answer, and whoever erases their account can make a new one and answer differently.",
+          "de-DE": "Bevor etwas gesendet wird, gibt jede Person, die ein Konto anlegt, an, ob sie zu jung, minderjährig oder volljährig ist. Wer zu jung ist, bekommt kein Konto, und nichts Eingegebenes bleibt gespeichert. Sagt jemand das erst nach der Anmeldung, wird ein selbst angelegtes Konto ohne Inhalt gelöscht; ein von der Schule angelegtes oder schon genutztes bleibt und ist in Ihrer Liste der Lernenden markiert. Die App prüft die Antwort nicht, und wer sein Konto löscht, kann ein neues anlegen und anders antworten.",
+          "fr-FR": "Avant tout envoi, la personne qui crée un compte indique si elle est trop jeune, mineure ou majeure. Une personne trop jeune n'obtient pas de compte et rien de ce qu'elle a saisi n'est conservé. Si elle ne le dit qu'après s'être connectée, un compte qu'elle a créé elle-même et qui ne contient rien est effacé ; un compte créé par l'établissement, ou déjà utilisé, est conservé et signalé dans votre liste d'élèves. L'application ne vérifie pas la réponse, et qui efface son compte peut en créer un autre et répondre autrement.",
+          "da-DK": "Før noget sendes, angiver den, der opretter en konto, om de er for unge, mindreårige eller myndige. Den, der er for ung, får ingen konto, og intet af det indtastede gemmes. Siges det først efter login, slettes en konto, de selv har oprettet, og som er tom; en konto, skolen har oprettet, eller som allerede er i brug, bliver og markeres på jeres elevliste. Appen kontrollerer ikke svaret, og den, der sletter sin konto, kan oprette en ny og svare noget andet.",
+          "cs-CZ": "Než se cokoli odešle, uvede zakladatel účtu, zda je příliš mladý, nezletilý, nebo zletilý. Kdo je příliš mladý, účet nedostane a nic z toho, co napsal, se neuloží. Řekne-li to až po přihlášení, účet, který si založil sám a který nic neobsahuje, se smaže; účet založený školou nebo už používaný zůstane a ve vašem seznamu studentů je označen. Aplikace odpověď neověřuje a kdo svůj účet smaže, může si založit nový a odpovědět jinak.",
+          "ar-EG": "قبل إرسال أي شيء، يحدد من ينشئ حساباً إن كان أصغر من السن المطلوبة أو قاصراً أو بالغاً. لا يحصل الأصغر سناً على حساب ولا يُحفظ شيء مما كتبه. وإن قال ذلك بعد تسجيل الدخول فقط، يُمحى الحساب الذي أنشأه بنفسه ولا يحوي شيئاً، أما الحساب الذي أنشأته المدرسة أو المستخدم من قبل فيبقى ويُميَّز في قائمة طلابك. ولا يتحقق التطبيق من الإجابة، ومن يمحو حسابه يمكنه إنشاء حساب جديد والإجابة على نحو آخر.",
+          "zh-CN": "在发送任何信息之前，创建账户的人需说明自己是年龄过小、未成年还是成年。年龄过小者不会获得账户，所填内容也不会保存。如果登录后才说明，则本人自行创建且没有任何内容的账户会被删除；由学校创建或已在使用的账户会保留，并在您的学生名单中标出。应用不核实该回答；删除账户的人可以重新创建账户并作出不同的回答。",
+          "zh-TW": "在送出任何資訊之前，建立帳戶的人需說明自己是年齡過小、未成年還是成年。年齡過小者不會取得帳戶，所填內容也不會保存。如果登入後才說明，則本人自行建立且沒有任何內容的帳戶會被刪除；由學校建立或已在使用的帳戶會保留，並在您的學生名單中標出。應用程式不核實該回答；刪除帳戶的人可以重新建立帳戶並作出不同的回答。"
         },
         "why": {
           "en-US": "In Europe young people may agree to the use of their data from 13 to 16, depending on the country. Some countries ask for more than an answer, such as a parent's proven consent.",
@@ -37831,14 +38745,14 @@
           "zh-TW": "證書上的文字"
         },
         "does": {
-          "en-US": "You choose the certificate's title. It comes by itself once every lesson is done: a video watched to 70%, a check passed, anything else ticked by the student. You can also issue one by hand. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that.",
-          "de-DE": "Den Titel des Zertifikats wählen Sie. Es kommt von selbst, sobald jede Lektion erledigt ist: ein Video zu 70 % angesehen, eine Prüfung bestanden, alles andere von den Lernenden abgehakt. Sie können es auch von Hand ausstellen. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen.",
-          "fr-FR": "Vous choisissez le titre du certificat. Il arrive automatiquement quand toutes les leçons sont faites : vidéo regardée à 70 %, contrôle réussi, tout le reste coché par l'élève. Vous pouvez aussi en délivrer un à la main. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi.",
-          "da-DK": "Du vælger titlen. Beviset kommer af sig selv, når alle lektioner er gennemført: en video set 70 %, et tjek bestået, alt andet markeret af eleven. Du kan også udstede et manuelt. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det.",
-          "cs-CZ": "Název certifikátu volíte vy. Přijde sám, jakmile jsou hotové všechny lekce: video zhlédnuté ze 70 %, splněná kontrola, vše ostatní označené studentem. Můžete ho vydat i ručně. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil.",
-          "ar-EG": "أنت تختار عنوان الشهادة. تصدر تلقائياً عند إكمال كل الدروس: مشاهدة 70% من الفيديو، أو اجتياز الاختبار، أو علامة يضعها الطالب على ما سوى ذلك. ويمكنك أيضاً إصدارها يدوياً. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك.",
-          "zh-CN": "证书标题由您决定。全部课时完成后证书会自动颁发：视频看完 70%、检测通过、其他内容由学员自行勾选。您也可以手动颁发。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。",
-          "zh-TW": "證書標題由您決定。全部課時完成後證書會自動頒發：影片看完 70%、檢核通過、其他內容由學員自行勾選。您也可以手動頒發。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。"
+          "en-US": "You choose the certificate's title. It comes by itself once every lesson is done: a video watched to 70%, a check passed, anything else ticked by the student. You can also issue one by hand. Whoever has its code can check it, and sees the holder's initials, or the full name if the holder chose that. It keeps the name the holder had that day; only your school corrects it.",
+          "de-DE": "Den Titel des Zertifikats wählen Sie. Es kommt von selbst, sobald jede Lektion erledigt ist: ein Video zu 70 % angesehen, eine Prüfung bestanden, alles andere von den Lernenden abgehakt. Sie können es auch von Hand ausstellen. Wer den Code hat, kann es prüfen und sieht die Initialen oder, wenn gewünscht, den vollen Namen. Der Name bleibt der vom Tag der Ausstellung; nur Ihre Schule berichtigt ihn.",
+          "fr-FR": "Vous choisissez le titre du certificat. Il arrive automatiquement quand toutes les leçons sont faites : vidéo regardée à 70 %, contrôle réussi, tout le reste coché par l'élève. Vous pouvez aussi en délivrer un à la main. Qui a son code peut le vérifier et voit les initiales, ou le nom complet si le titulaire l'a choisi. Il garde le nom porté ce jour-là ; seul votre établissement le corrige.",
+          "da-DK": "Du vælger titlen. Beviset kommer af sig selv, når alle lektioner er gennemført: en video set 70 %, et tjek bestået, alt andet markeret af eleven. Du kan også udstede et manuelt. Den, der har koden, kan kontrollere beviset og ser indehaverens initialer eller det fulde navn, hvis indehaveren har valgt det. Det beholder navnet fra den dag; kun jeres skole retter det.",
+          "cs-CZ": "Název certifikátu volíte vy. Přijde sám, jakmile jsou hotové všechny lekce: video zhlédnuté ze 70 %, splněná kontrola, vše ostatní označené studentem. Můžete ho vydat i ručně. Kdo má jeho kód, může ho ověřit a vidí iniciály, nebo celé jméno, pokud si to držitel zvolil. Zůstává na něm jméno z toho dne; opravit ho může jen vaše škola.",
+          "ar-EG": "أنت تختار عنوان الشهادة. تصدر تلقائياً عند إكمال كل الدروس: مشاهدة 70% من الفيديو، أو اجتياز الاختبار، أو علامة يضعها الطالب على ما سوى ذلك. ويمكنك أيضاً إصدارها يدوياً. ومن لديه رمزها يمكنه التحقق منها ويرى الأحرف الأولى من اسم صاحبها، أو اسمه الكامل إن اختار ذلك. ويبقى عليها الاسم الذي كان لصاحبها في ذلك اليوم، ولا تصححه إلا مدرستك.",
+          "zh-CN": "证书标题由您决定。全部课时完成后证书会自动颁发：视频看完 70%、检测通过、其他内容由学员自行勾选。您也可以手动颁发。持有代码的人可以查验证书，并看到持有人的姓名缩写；若持有人选择，则显示全名。证书保留持有人当天的姓名，只有贵校可以更正。",
+          "zh-TW": "證書標題由您決定。全部課時完成後證書會自動頒發：影片看完 70%、檢核通過、其他內容由學員自行勾選。您也可以手動頒發。持有代碼的人可以查驗證書，並看到持有人的姓名縮寫；若持有人選擇，則顯示全名。證書保留持有人當天的姓名，只有貴校可以更正。"
         },
         "why": {
           "en-US": "Words such as \"diploma\", \"degree\", \"accredited\" or \"state-approved\" are protected or misleading in many countries when nothing stands behind them. And a lesson somebody ticked is no proof of what they learned.",
@@ -53878,7 +54792,16 @@
         "kind": "record",
         "event": "updated",
         "table": "progress",
-        "changedColumn": "facts_asked_at"
+        "changedColumn": "facts_asked_at",
+        "when": [
+          {
+            "left": {
+              "field": "done"
+            },
+            "op": "is",
+            "right": 0
+          }
+        ]
       },
       "graph": {
         "version": 1,
@@ -53904,30 +54827,36 @@
       }
     },
     {
-      "key": "certificate-given",
+      "key": "lesson-finished-before",
       "name": {
-        "en-US": "Make the certificate the school gives by hand",
-        "de-DE": "Das Zertifikat erstellen, das die Schule von Hand vergibt",
-        "fr-FR": "Créer le certificat que l’école donne à la main",
-        "da-DK": "Opret kursusbeviset, som skolen giver manuelt",
-        "cs-CZ": "Vytvořit certifikát, který škola udělí ručně",
-        "ar-EG": "إنشاء الشهادة التي تمنحها المدرسة يدويًا",
-        "zh-CN": "生成学校手动颁发的证书",
-        "zh-TW": "產生學校手動頒發的證書"
+        "en-US": "Give a lesson finished in an earlier version its day",
+        "de-DE": "Einer in einer früheren Version abgeschlossenen Lektion ihren Tag geben",
+        "fr-FR": "Donner sa date à une leçon terminée dans une version antérieure",
+        "da-DK": "Giv en lektion, der er fuldført i en tidligere version, sin dag",
+        "cs-CZ": "Doplnit den lekci dokončené ve starší verzi",
+        "ar-EG": "تسجيل يوم إنهاء درس أُنجز في إصدار سابق",
+        "zh-CN": "为旧版本中完成的课补记日期",
+        "zh-TW": "為舊版本中完成的課補記日期"
       },
       "enabled": true,
       "trigger": {
         "kind": "record",
         "event": "updated",
-        "table": "enrolments",
-        "changedColumn": "certify_asked",
+        "table": "progress",
+        "changedColumn": "facts_asked_at",
         "when": [
           {
             "left": {
-              "field": "certify_asked"
+              "field": "done"
             },
             "op": "is",
-            "right": "true"
+            "right": 1
+          },
+          {
+            "left": {
+              "field": "completed_at"
+            },
+            "op": "is_empty"
           }
         ]
       },
@@ -53937,16 +54866,203 @@
           {
             "id": "t",
             "kind": "trigger",
-            "title": "The school gives a certificate"
+            "title": "The lesson’s page found it has no day"
           },
           {
-            "id": "given",
+            "id": "day",
             "kind": "action",
-            "title": "Have it made",
+            "title": "Keep the day",
             "action": {
               "kind": "record.update",
               "values": {
-                "certify_given": "true"
+                "done_before": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "lesson-finished",
+      "name": {
+        "en-US": "See whether a finished lesson earned the certificate",
+        "de-DE": "Prüfen, ob eine abgeschlossene Lektion das Zertifikat gebracht hat",
+        "fr-FR": "Voir si une leçon terminée donne droit au certificat",
+        "da-DK": "Se, om en fuldført lektion gav kursusbeviset",
+        "cs-CZ": "Zjistit, zda dokončená lekce přinesla certifikát",
+        "ar-EG": "التحقق مما إذا كان إنهاء درس قد منح الشهادة",
+        "zh-CN": "查看完成的课是否使其获得证书",
+        "zh-TW": "查看完成的課是否使其獲得證書"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "progress",
+        "changedColumn": "done",
+        "when": [
+          {
+            "left": {
+              "field": "done"
+            },
+            "op": "is",
+            "right": 1
+          },
+          {
+            "left": {
+              "count": {
+                "table": "enrolments",
+                "matchColumn": "id",
+                "equalsField": "enrolment_id",
+                "where": {
+                  "left": {
+                    "field": "earns"
+                  },
+                  "op": "is",
+                  "right": 1
+                }
+              }
+            },
+            "op": "gt",
+            "right": 0
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "A learner finished a lesson"
+          },
+          {
+            "id": "read",
+            "kind": "action",
+            "title": "Note that it earned the certificate",
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "earned": "1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "parts-open-again",
+      "name": {
+        "en-US": "Open an ended enrolment again once its course is paid for in parts",
+        "de-DE": "Beendete Einschreibung wieder öffnen, sobald der Kurs in Raten bezahlt ist",
+        "fr-FR": "Rouvrir une inscription terminée une fois le cours payé en plusieurs fois",
+        "da-DK": "Åbn en afsluttet tilmelding igen, når kurset er betalt i rater",
+        "cs-CZ": "Znovu otevřít ukončený zápis, jakmile je kurz zaplacen ve splátkách",
+        "ar-EG": "إعادة فتح تسجيل منتهٍ بعد سداد الدورة على أقساط",
+        "zh-CN": "分期付清课程后重新开通已结束的报名",
+        "zh-TW": "分期付清課程後重新開通已結束的報名"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "enrolments",
+        "changedColumn": "is_bought",
+        "when": [
+          {
+            "left": {
+              "field": "is_bought"
+            },
+            "op": "is",
+            "right": 1
+          },
+          {
+            "left": {
+              "field": "state"
+            },
+            "op": "is",
+            "right": "ended"
+          },
+          {
+            "left": {
+              "field": "bought_in_parts"
+            },
+            "op": "gt",
+            "right": 0
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "Every part is paid"
+          },
+          {
+            "id": "open",
+            "kind": "action",
+            "title": "Open it again",
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "active"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "bought-after-the-end",
+      "name": {
+        "en-US": "Open a course again that is paid for after its last day",
+        "de-DE": "Kurs wieder öffnen, der nach seinem letzten Tag bezahlt wird",
+        "fr-FR": "Rouvrir un cours payé après son dernier jour",
+        "da-DK": "Åbn et kursus igen, der betales efter sidste dag",
+        "cs-CZ": "Znovu otevřít kurz zaplacený po posledním dni",
+        "ar-EG": "إعادة فتح دورة سُدد ثمنها بعد آخر يوم لها",
+        "zh-CN": "课程在最后一天之后付款时重新开通",
+        "zh-TW": "課程在最後一天之後付款時重新開通"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "enrolments",
+        "changedColumn": "bought_since_end",
+        "when": [
+          {
+            "left": {
+              "field": "bought_since_end"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "Paid for after its last day"
+          },
+          {
+            "id": "on",
+            "kind": "action",
+            "title": "Move its last day",
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "ends_at": {
+                  "daysAfter": {
+                    "now": true,
+                    "days": 3650
+                  }
+                }
               }
             }
           }

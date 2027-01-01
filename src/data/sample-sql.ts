@@ -41,14 +41,17 @@ export interface ManifestTables {
 const realName = (manifest: ManifestTables, ref: string) => (manifest.requiredSchema.prefixed === true ? `${manifest.key.replace(/-/g, "_")}_${ref}` : ref);
 const quote = (text: string) => `'${text.replace(/'/g, "''")}'`;
 
-/** Parents before the tables that point at them (a table may point at itself: a reply's parent post). */
+/**
+ * Parents before the tables that point at them (a table may point at itself: a reply's parent post). Two that point at
+ * each other are made one after the other, and the link that closes the circle is added last (`closing`).
+ */
 function creationOrder(tables: Table[]): Table[] {
   const byRef = new Map(tables.map((t) => [t.ref, t]));
   const done = new Set<string>();
   const out: Table[] = [];
   const visit = (table: Table, path: Set<string>) => {
     if (done.has(table.ref)) return;
-    if (path.has(table.ref)) throw new Error(`the tables point at each other in a cycle through "${table.ref}"`);
+    if (path.has(table.ref)) return;
     path.add(table.ref);
     for (const column of table.columns) {
       if (column.type !== "fk" || column.references === undefined || column.references === table.ref) continue;
@@ -62,7 +65,7 @@ function creationOrder(tables: Table[]): Table[] {
   return out;
 }
 
-function columnSql(manifest: ManifestTables, column: Column): string {
+function columnSql(manifest: ManifestTables, column: Column, links: boolean): string {
   if (column.role === "pk") return `${column.ref} SERIAL PRIMARY KEY`;
   const types: Record<string, string> = {
     text: column.maxLength === undefined ? "TEXT" : `VARCHAR(${String(column.maxLength)})`,
@@ -87,7 +90,7 @@ function columnSql(manifest: ManifestTables, column: Column): string {
     );
   }
   if (column.type === "enum") parts.push(`CHECK ("${column.ref}" IN (${(column.enum ?? []).map(quote).join(", ")}))`);
-  if (column.type === "fk") parts.push(`REFERENCES ${realName(manifest, column.references!)} (id)`);
+  if (column.type === "fk" && links) parts.push(`REFERENCES ${realName(manifest, column.references!)} (id)`);
   if (column.unique === true || column.rules?.["code"] !== undefined) parts.push("UNIQUE");
   return parts.join(" ");
 }
@@ -108,11 +111,19 @@ export function schemaSql(manifest: ManifestTables): string {
     ...[...tables].reverse().map((t) => `DROP TABLE IF EXISTS ${realName(manifest, t.ref)} CASCADE;`),
     "",
   ];
+  const made = new Set<string>();
+  const closing: string[] = [];
   for (const table of tables as WithUnique[]) {
-    const lines = table.columns.map((column) => `  ${columnSql(manifest, column)}`);
+    made.add(table.ref);
+    const lines = table.columns.map((column) => {
+      const links = column.references === undefined || made.has(column.references);
+      if (!links) closing.push(`ALTER TABLE ${realName(manifest, table.ref)} ADD FOREIGN KEY ("${column.ref}") REFERENCES ${realName(manifest, column.references!)} (id);`);
+      return `  ${columnSql(manifest, column, links)}`;
+    });
     for (const set of table.unique ?? []) lines.push(`  UNIQUE (${set.map((c) => `"${c}"`).join(", ")})`);
     out.push(`CREATE TABLE ${realName(manifest, table.ref)} (`, lines.join(",\n"), ");", "");
   }
+  if (closing.length > 0) out.push("-- Tables that point at each other.", ...closing, "");
   for (const table of tables) {
     for (const column of table.columns) {
       if (column.type !== "fk") continue;

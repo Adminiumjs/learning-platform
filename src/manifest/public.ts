@@ -148,7 +148,9 @@ export const PUBLIC_ACCESS = [
   {
     table: "people",
     methods: ["GET"],
-    select: ["id", "name", "language", "age_confirmed", "minor", "certificate_name", ...BILLING_WRITTEN],
+    select: ["id", "name", "language", "came_by", "age_confirmed", "minor", "certificate_name", ...BILLING_WRITTEN],
+    // Somebody the school blocked is nobody here: no code or link signs them in, and a session still open ends.
+    filters: [{ column: "state", op: "in", value: ["active", "invited"] }],
     // "Keep me signed in on this device" (S6, LA13): unticked; at most 30 days and 7 idle, lowered by the school (O9).
     claim: {
       verify: "email-link",
@@ -193,8 +195,8 @@ export const PUBLIC_ACCESS = [
     select: ["id", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
     // The age answer (S6), S20, and whom their invoices are made out to (S20m).
     // Somebody under the age of majority may say so themself, and is a minor from then on; only the office takes it back.
-    writable: ["certificate_name", "age_confirmed", "minor", ...BILLING_WRITTEN],
-    writableValues: { age_confirmed: [true], minor: [true], certificate_name: ["initials", "full"] },
+    writable: ["certificate_name", "age_confirmed", "minor", "too_young", ...BILLING_WRITTEN],
+    writableValues: { age_confirmed: [true], minor: [true], too_young: [true], certificate_name: ["initials", "full"] },
     claimedBy: { table: "people", column: "id" },
     level: "verified",
   },
@@ -217,7 +219,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "enrolments",
     methods: ["GET"],
-    select: ["id", "course_id", "class_id", "way", "starts_at", "ends_at", "state", "lessons_done", "lessons_of", "completed_at"],
+    select: ["id", "course_id", "class_id", "way", "starts_at", "ends_at", "state", "purchase_open", "lessons_done", "lessons_of", "completed_at"],
     ...mine,
     // S5's free and credit ways (LA36): Adminium writes the enrolment (and the credit), never the browser (D43). A
     // credit is the learner's own current membership's, within its month; one already there is answered, not doubled.
@@ -273,7 +275,7 @@ export const PUBLIC_ACCESS = [
   { table: "grade_categories", methods: ["GET"], select: ["id", "course_id", "name", "weight", "position"], ...under("grade_items", "category_id") },
   { table: "attendance", methods: ["GET"], select: ["id", "session_id", "class_id", "session_at", "mark"], ...mine, guardian: true },
   { table: "class_members", methods: ["GET"], select: ["id", "class_id", "joined_on", "left_on", "extra_time"], ...mine, guardian: true },
-  { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "issued_on", "expires_on", "revoked_at", "revoked_reason"], ...mine },
+  { table: "certificates", methods: ["GET"], select: ["id", "code", "course_id", "title", "holder_name", "issued_on", "expires_on", "revoked_at", "revoked_reason"], ...mine },
   {
     table: "report_cards",
     methods: ["GET"],

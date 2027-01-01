@@ -236,6 +236,11 @@ export interface LearnerPort {
   openLink(token: string): Promise<boolean>;
   /** How old they are, as they say it: of age, or a minor from the minimum age on. Somebody younger writes nothing. */
   confirmAge(answer: AgeAnswer): Promise<void>;
+  /**
+   * Too young, said once signed in. An account they made themselves that holds nothing is erased (`erased`); one the
+   * school made stays, and its list says so (`told`). Signed out either way.
+   */
+  tooYoung(): Promise<"erased" | "told">;
   /** Ask for an account (`sign_ups`). The same answer whether the address is known or new; the code is asked for next. */
   makeAccount(asked: NewAccount): Promise<void>;
   /** Take the company's seat they were invited to. False where the invitation is for another address, used or taken back. */
@@ -801,6 +806,8 @@ export interface CertificateCheck {
 export interface MyCertificate {
   courseId: string | null;
   title: string;
+  /** The holder's name as it is on it: kept from the day it was given, initials or in full as they chose. */
+  holder: string;
   issuedOn: string;
   code: string | null;
   revoked: boolean;

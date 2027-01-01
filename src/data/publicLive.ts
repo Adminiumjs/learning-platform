@@ -118,17 +118,25 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
       // Asked again the next time the lesson is opened.
     }
   };
+  /** Lessons ticked before Adminium kept the day: asked for it, so the lessons that wait for them open. */
+  const keepDays = async (ticked: Row[]): Promise<void> => {
+    for (const p of ticked) {
+      if (isDone(p) && str(p["completed_at"]) === null) await client.update("progress", id(p["id"]), { facts_asked_at: new Date(now()).toISOString() }).catch(() => undefined);
+    }
+  };
   const progressOf = async (lessonId: string): Promise<Row | undefined> => (await rows(client, "progress")).find((p) => id(p["lesson_id"]) === lessonId);
-  /** One row a lesson: where it was made a moment ago (the page opened it, another tab did), that one is written. */
+  /**
+   * One row a lesson: where it was made a moment ago (the page opened it, another tab did), that one is written. It is made
+   * bare and written after: a lesson is finished by a change of its row, which Adminium hears at once.
+   */
   const keep = async (lessonId: string, row: Row | undefined, values: (row: Row | undefined) => Row): Promise<Row> => {
     if (row !== undefined) return client.update<Row>("progress", id(row["id"]), values(row));
-    try {
-      return await client.create<Row>("progress", { lesson_id: lessonId, ...values(undefined) });
-    } catch (e) {
-      const made = await progressOf(lessonId);
-      if (made === undefined) throw e;
-      return client.update<Row>("progress", id(made["id"]), values(made));
-    }
+    const made = await client.create<Row>("progress", { lesson_id: lessonId }).catch(async (e: unknown) => {
+      const there = await progressOf(lessonId);
+      if (there === undefined) throw e;
+      return there;
+    });
+    return client.update<Row>("progress", id(made["id"]), values(made));
   };
   // P2 A: the invitation's page, opened from its e-mail (`guardian/<link>`). The guardian proves the mailbox by the
   // school's ordinary sign-in code; Adminium stamps the proof on the link for that verified session (LA10). Before it,
@@ -376,6 +384,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
           : { id: id(video["id"]), link: (mediaId) => client.mediaLink(mediaRef, mediaId, "file"), captions: captions.map((c) => ({ id: id(c["id"]), language: str(c["captions_language"]) ?? "en" })) };
       const progress = mine.find((p) => id(p["lesson_id"]) === lessonId);
       if (!visitor) void readAgain(lesson, progress);
+      if (!visitor && nextLocked !== undefined) void keepDays(mine.filter((p) => id(p["course_id"]) === courseId));
       return {
         id: lessonId,
         courseId,

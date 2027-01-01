@@ -319,8 +319,8 @@ const WRITTEN_ROLES = [
         writable: ["subtitle", "description", "cover", "level", "subject", "icon", "drip_days", "certificate_needs_check", "certificate_on", "certificate_months", "places", "waiting_list_on", "reviews_on", "records_sessions", "state"],
         writableValues: { state: ["draft", "review"] },
       },
-      // Revoking is all a teacher writes on a certificate (E14s).
-      certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
+      // A teacher revokes a certificate and corrects the name on it, and writes nothing else of it (E14s).
+      certificates: { writable: ["full_name", "revoked_at", "revoked_reason", "revoked_by"] },
       enrolments: { writable: ["certify_asked"], writableValues: { certify_asked: [true] } },
     }),
     // E5's quizzes in Forms (LA4): a teacher reads the quizzes of their own courses' assignments, and the answers to them.
@@ -457,8 +457,9 @@ const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp"]);
 /**
  * On an invoice some of them are only a start, which whoever writes invoices may set otherwise: the name it is made out
  * to, its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
+ * And the name on a certificate, which the school may correct.
  */
-export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on"], fee_invoice_lines: ["rate", "tax_rate"] };
+export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on"], fee_invoice_lines: ["rate", "tax_rate"], certificates: ["full_name"] };
 /**
  * A lesson stays in the course it was made for: what students did in it was counted there, so moved away it would leave
  * them a finished lesson the course no longer has. And a certificate by hand is the head's and a teacher's to give
@@ -466,7 +467,7 @@ export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_i
  */
 const STAYS: Readonly<Record<string, readonly string[]>> = { lessons: ["course_id"] };
 /** Adminium's own: no role writes them. */
-const ADMINIUMS: Readonly<Record<string, readonly string[]>> = { enrolments: ["certify_given"] };
+const ADMINIUMS: Readonly<Record<string, readonly string[]>> = { progress: ["earned", "done_before"] };
 const GIVES_CERTIFICATES = new Set(["head", "teacher"]);
 const WRITABLE = new Map(
   TABLES.map((t) => [
@@ -485,6 +486,8 @@ export const ROLES = WRITTEN_ROLES.map((role) => {
   // How many checks somebody passed is counted over every go at a quiz, and these roles reach only their own courses':
   // they read whether the lesson is finished, which says the same.
   if ((limits["attempts"]?.["rows"] as { read?: unknown } | undefined)?.read !== undefined) limits["progress"] = { ...limits["progress"], readable: TABLES.find((t) => t.ref === "progress")!.columns.map((c) => c.ref).filter((c) => c !== "checks_passed") };
+  // And when somebody of the whole school began a lesson is not theirs to read.
+  if ((limits["progress"]?.["rows"] as { read?: unknown } | undefined)?.read !== undefined) limits["lessons"] = { ...limits["lessons"], readable: TABLES.find((t) => t.ref === "lessons")!.columns.map((c) => c.ref).filter((c) => c !== "begun") };
   if (role.permissions.includes("table:@enrolments:create") && !GIVES_CERTIFICATES.has(role.key)) limits["enrolments"] = { ...limits["enrolments"], creatable: WRITABLE.get("enrolments")!.filter((c) => c !== "certify_asked") };
   return { ...role, limits };
 });

@@ -64,6 +64,9 @@ export const PURCHASES: Table = table(
         notAfter: { column: "on_sale_until", via: "offer_id", when: [{ column: "sold_on", eq: "page" }] },
       },
     }),
+    // Whoever buys on the school's pages has said they are old enough; the office answers for what it writes down.
+    bool("buyer_aged", "Buyer said they are at least the minimum age", false, { rules: { copy: { via: "buyer_id", from: "age_confirmed" } } }),
+    int("may_sell", "May be sold", { rules: { formula: { if: [{ and: [{ eq: ["sold_on", "page"] }, { neq: ["buyer_aged", true] }] }, 0, 1] } } }),
     // Frozen at sale (D12, D57), copied from the offer when the purchase is made, whatever the offer says later: its
     // kind, its refund rule and its price; the VAT in it at the school's rate then.
     choice("kind", "Kind", { recorded: "Recorded", live_online: "Live online", in_person: "In person", mixed: "Mixed" }, { rules: { copy: { via: "offer_id", from: "kind" } } }),
@@ -124,6 +127,10 @@ export const PURCHASES: Table = table(
     fk("approval_id", "approvals", "Guardian approval", true),
     // What the Earnings ledger is handed of the sale (D48): the course sold, its name, the referrer's code.
     fk("course_id", "courses", "Course sold", true, { rules: { copy: { via: "offer_id", from: "course_id" } } }),
+    // The enrolment its learner has on that course already, or is given by it: bought again, the same one opens again.
+    fk("course_enrolment_id", "enrolments", "Enrolment it opens", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "opens_for" }, { column: "course_id", equals: "course_id" }] } } }),
+    // Paid and not given back. Only a sale made since Adminium keeps its moment: an older one opens what it opened.
+    int("opens", "Opens its course", { default: 0, rules: { formula: { if: [{ isNull: "sold_at" }, 0, { if: [{ or: [{ eq: ["state", "paid"] }, { eq: ["state", "part_paid"] }] }, 1, 0] }] } } }),
     text("offer_title", 140, "Offer at sale", { ...opt, rules: { copy: { via: "offer_id", from: "title" } } }),
     text("affiliate_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "affiliate_id", from: "code" } } }),
     // What is paid and still due (the payable's due): its payments, voided ones left out.

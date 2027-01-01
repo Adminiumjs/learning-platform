@@ -89,7 +89,7 @@ const SPECS: PageSpec[] = [
     table: "people",
     config: form(
       [title("name"), f("email", { control: "email" }), f("language"), sel("state")],
-      [toggle("age_confirmed"), day("birth_date"), toggle("minor"), f("certificate_name", { control: "segmented" })],
+      [toggle("age_confirmed"), toggle("too_young"), day("birth_date"), toggle("minor"), f("certificate_name", { control: "segmented" })],
       [wide("note")],
     ),
   },

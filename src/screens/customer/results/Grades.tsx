@@ -231,7 +231,7 @@ export default function Grades({ school, grades, certificates, reportCards, name
             key={c.code ?? c.title}
             school={school}
             certificate={c}
-            name={name}
+            name={c.holder === "" ? name : c.holder}
             checkAt={checkAt}
             printing={printing === (c.code ?? c.title)}
             onPrint={() => onPrint(c.code ?? c.title)}

@@ -346,6 +346,12 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       ageConfirmed.add(session);
       if (answer === "minor") minors.add(session);
     },
+    tooYoung: async () => {
+      const own = session !== null && Number(byEmail(session)?.id) >= 90_000;
+      if (own) people.splice(people.findIndex((p) => p.email === session), 1);
+      session = null;
+      return own ? "erased" : "told";
+    },
     // A stranger is taken in as a new person; somebody known is left as they are, and the answer is the same.
     makeAccount: async ({ name, email, language }) => {
       const at = email.trim().toLowerCase();
@@ -813,6 +819,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         .map((c) => ({
           courseId: c["course_id"] === null ? null : String(c["course_id"]),
           title: str(c["title"]) ?? "",
+          holder: str(c["holder_name"]) ?? "",
           issuedOn: String(c["issued_on"]),
           code: str(c["code"]),
           revoked: c["revoked_at"] !== null,

@@ -198,10 +198,47 @@ describe("the public source's enrolments (slice 2)", () => {
   });
 });
 
+describe("somebody too young, signed in", () => {
+  const at = (person: Record<string, unknown>, held: Record<string, unknown[]> = {}, forgets: () => Promise<void> = async () => undefined) => {
+    const calls: string[] = [];
+    const client = fakeClient({
+      list: (async (ref: string) => ({ data: ref === "people" ? [{ id: 7, ...person }] : (held[ref] ?? []) })) as PublicClient["list"],
+      update: (async (ref: string, id: string, v: Record<string, unknown>) => (calls.push(`update ${ref} ${id} ${JSON.stringify(v)}`), {})) as PublicClient["update"],
+      forgetMe: (async () => (calls.push("forget"), forgets())) as unknown as PublicClient["forgetMe"],
+      signOut: (async () => void calls.push("out")) as PublicClient["signOut"],
+      memberships: { mine: async () => ({ memberships: [] }) } as unknown as PublicClient["memberships"],
+    });
+    return { port: publicSource(client), calls };
+  };
+  const told = ['update people 7 {"too_young":true}', "out"];
+  it("made the account themselves and holds nothing: it is erased", async () => {
+    for (const came_by of ["self", "seat"]) {
+      const { port, calls } = at({ came_by });
+      expect(await port.tooYoung()).toBe("erased");
+      expect(calls).toEqual(["forget", "out"]);
+    }
+  });
+  it("the school made it, or something hangs on it: it stays, and the school is told", async () => {
+    for (const [person, held] of [[{ came_by: null }, {}], [{ came_by: "office" }, {}], [{ came_by: "self" }, { enrolments: [{ id: 1 }] }], [{ came_by: "self" }, { purchases: [{ id: 1 }] }]] as const) {
+      const { port, calls } = at(person, held as Record<string, unknown[]>);
+      expect(await port.tooYoung()).toBe("told");
+      expect(calls).toEqual(told);
+    }
+  });
+  it("refused by Adminium, the school is told; with no answer, nothing is claimed", async () => {
+    const refused = at({ came_by: "self" }, {}, async () => Promise.reject(new PublicApiError("PUBLIC_MEMBERSHIP_RUNNING", 409, "no")));
+    expect(await refused.port.tooYoung()).toBe("told");
+    expect(refused.calls).toEqual(["forget", ...told]);
+    const silent = at({ came_by: "self" }, {}, async () => Promise.reject(new Error("offline")));
+    await expect(silent.port.tooYoung()).rejects.toThrow("offline");
+    expect(silent.calls).toEqual(["forget"]);
+  });
+});
+
 describe("the public source's week (slice 3)", () => {
   it("reads the learner's certificates", async () => {
-    const list = (async (ref: string) => ({ data: ref === "certificates" ? [{ id: 1, code: "CRT-0000000001", course_id: 1, title: "Portuguese for Newcomers (A1)", issued_on: "2026-09-28", revoked_at: null }] : [] })) as PublicClient["list"];
-    expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false, expiresOn: null, revokedAt: null, revokedReason: null }]);
+    const list = (async (ref: string) => ({ data: ref === "certificates" ? [{ id: 1, code: "CRT-0000000001", course_id: 1, title: "Portuguese for Newcomers (A1)", holder_name: "A. D.", issued_on: "2026-09-28", revoked_at: null }] : [] })) as PublicClient["list"];
+    expect(await publicSource(fakeClient({ list })).certificates()).toEqual([{ courseId: "1", title: "Portuguese for Newcomers (A1)", holder: "A. D.", issuedOn: "2026-09-28", code: "CRT-0000000001", revoked: false, expiresOn: null, revokedAt: null, revokedReason: null }]);
   });
   it("the week reads the learner's class sessions (LA1); the calendar link and the code need the raw doors (LA7, LA20)", async () => {
     const list = (async (ref: string) => ({
@@ -259,7 +296,10 @@ describe("the public source's lesson and talk (slice 4)", () => {
     await port.savePosition("86", 402);
     await port.savePosition("87", 12);
     expect(calls[0]).toBe("update progress 5 position,seconds,seen_at");
-    expect(calls[1]).toMatch(/^create progress \{"lesson_id":"87","position":12,"seconds":12/);
+// The row first, then what is on it: a lesson is finished by a change, which Adminium hears.
+    expect(calls[1]).toBe('create progress {"lesson_id":"87"}');
+    expect(calls[2]).toMatch(/^update progress \S+ position,seconds/);
+    calls.splice(2, 1);
     expect((await port.notes("86")).map((n) => n.body)).toEqual(["a", "b"]);
     await port.deleteNote("2");
     expect(calls[2]).toBe("update notes 2 removed_at");
@@ -277,9 +317,11 @@ describe("the public source's lesson and talk (slice 4)", () => {
   it("asks for a lesson changed since it was begun to be read again, and makes a check's row before the check", async () => {
     const calls: string[] = [];
     const lesson = { id: 86, course_id: 7, module_id: 1, title: "Requests", position: 1, finish: 1, minutes: 14 };
-    const held = async (progress: Record<string, unknown>[], of: Record<string, unknown> = {}) => {
+    const held = async (progress: Record<string, unknown>[], of: Record<string, unknown> = {}, locked: Record<string, unknown>[] = []) => {
       calls.length = 0;
-      const list = (async (ref: string) => ({ data: ref === "progress" ? progress : ref === "lessons" ? [{ ...lesson, ...of }] : [] })) as PublicClient["list"];
+      // Without a config both reads have one name: what the learner holds first, the course's outline after it.
+      let reads = 0;
+      const list = (async (ref: string) => ({ data: ref === "progress" ? progress : ref === "lessons" ? [{ ...lesson, ...of }, ...(reads++ === 0 ? [] : locked)] : [] })) as PublicClient["list"];
       const get = (async () => ({ ...lesson, ...of })) as unknown as PublicClient["get"];
       const update = (async (ref: string, id: string, v: Record<string, unknown>) => (calls.push(`update ${ref} ${id} ${Object.keys(v).join(",")}`), {})) as PublicClient["update"];
       const create = (async (ref: string, v: Record<string, unknown>) => (calls.push(`create ${ref} ${Object.keys(v).join(",")}`), {})) as PublicClient["create"];
@@ -296,6 +338,10 @@ describe("the public source's lesson and talk (slice 4)", () => {
     expect(await held([{ ...row, done: 1 }])).toMatchObject({ calls: [], view: { done: true, finish: "watch", ticked: false } });
     expect(await held([], { finish: 2 })).toMatchObject({ calls: ["create progress lesson_id,seen_at"], view: { done: false, finish: "check" } });
     expect((await held([])).calls).toEqual([]);
+    // Ticked before the day was kept, and a lesson waits for it: asked for its day.
+    const waits = { ...row, course_id: 7, finish: 0, minutes: 14, done: 1, marked_done_at: "2026-10-12T10:00:00Z" };
+    expect((await held([waits], { finish: 0 }, [{ ...lesson, id: 87, position: 2 }])).calls).toEqual(["update progress 5 facts_asked_at"]);
+    expect((await held([{ ...waits, completed_at: "2026-10-12T10:00:01Z" }], { finish: 0 }, [{ ...lesson, id: 87, position: 2 }])).calls).toEqual([]);
     expect((await held([{ ...row, finish: 0, minutes: 14, done: 1, marked_done_at: "2026-10-12T10:00:00Z" }], { finish: 0 })).view).toMatchObject({ done: true, ticked: true });
   });
   it("reads a held course's talk by short name and writes the learner's own question, reply and report (LA35, LA39)", async () => {

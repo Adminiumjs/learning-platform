@@ -20,28 +20,21 @@
  * door (`holds:@:enrol`, `roles.ts`); the install refuses a public entry that writes one (the contract proves it).
  * D52: a guardian's session and a token's session hold nothing here: no entry below says `guardian`.
  */
-import { WAYS } from "./tables/access.ts";
-
-/** The ways in whose own row opens the course (a credit, a bundle's purchase, a seat): never their enrolment row. */
-const HELD_ELSEWHERE = new Set(["credit", "bundle", "seat", "membership"]);
-
 const held = () => ({ claimedBy: { table: "people", column: "person_id" }, level: "verified", holds: { via: { column: "lesson_id", table: "lessons" }, changes: true } }) as const;
 
 /** The ways into a course, each a row source of the gate; `row` is the gated row's column that names the course. */
 export function courseSources(row: "course_id" | "id") {
   return [
-    // A way in that left its own enrolment (paid, free, office, import, a programme's): active and not past its end. A
-    // credit's, a bundle's and a seat's enrolment are left out (T19a F8): the credit, the purchase and the seat below
-    // open those courses, and close them when the membership, the purchase or the seat ends.
+    // A way in that left its own enrolment (paid, free, office, import, a programme's), or a course paid for whichever
+    // way its enrolment was made (`opens_alone`): active and not past its end. A credit's, a bundle's and a seat's
+    // enrolment are left out (T19a F8): the credit, the purchase and the seat below open those courses, and close them
+    // when the membership, the purchase or the seat ends.
     {
       table: "enrolments",
       by: "person_id",
       where: [
         { column: "state", in: ["active"] },
-        { column: "way", in: Object.keys(WAYS).filter((way) => !HELD_ELSEWHERE.has(way)) },
-        // A bought course's purchase still paid: a refund or a withdrawal closes it (S5, D55).
-        { column: "purchase_open", in: [1] },
-        { column: "class_id", empty: true },
+        { column: "opens_alone", in: [1] },
         { column: "ends_at", notBefore: "now", orEmpty: true },
       ],
       match: { column: "course_id", row },

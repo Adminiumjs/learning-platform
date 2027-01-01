@@ -245,7 +245,10 @@ export const LESSONS: Table = table(
   [
     id,
     createdAt,
-    fk("course_id", "courses", "Course"),
+    // A lesson somebody has begun stays in its course: their progress is that course's.
+    fk("course_id", "courses", "Course", false, { rules: { changes: [{ while: { column: "begun", isNull: true } }] } }),
+    // The newest progress on it, by its number; empty until somebody opens it.
+    int("begun", "Newest progress on it", { ...opt, rules: { rollup: { from: "progress", via: "lesson_id", latest: { of: "id", by: "id" } } } }),
     courseState(),
     fk("module_id", "modules", "Module", true),
     text("title", 140, "Title"),

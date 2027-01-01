@@ -121,11 +121,21 @@ export const MEMBERSHIPS: Table = table(
     // What its course's unlock and enrolment are written with (`issues.ts`).
     text("parts_way", 20, "Way in", { default: "parts" }),
     text("parts_by", 20, "Written by", { default: "membership" }),
-    text("parts_period", 7, "Unlock period", { default: "parts-1" }),
+    // Its own for each membership, so a course paid in parts a second time is unlocked a second time.
+    text("unlock_code", 7, "Unlock code", { ...opt, rules: { code: { prefix: "P-", length: 5 } } }),
     int("parts_done", "Every part paid", {
       default: 0,
       rules: { formula: { if: [{ and: [{ gte: ["parts_of", 1] }, { gte: ["parts_paid", "parts_of"] }] }, 1, 0] } },
     }),
+    // The enrolment the member has on that course already: paid for again in parts, the same one opens again. Only for
+    // one agreed since Adminium keeps the moment: an older one opens what it opened.
+    at("agreed_at", "Agreed", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
+    fk("course_enrolment_id", "enrolments", "Enrolment it opens", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "person_id" }, { column: "course_id", equals: "parts_course_id" }] } } }),
+    int("parts_kept", "The course is theirs", {
+      default: 0,
+      rules: { formula: { if: [{ isNull: "agreed_at" }, 0, { if: [{ and: [{ eq: ["status", "ended"] }, { eq: ["parts_done", 1] }] }, 1, 0] }] } },
+    }),
+    at("parts_kept_at", "The course theirs since", { ...opt, rules: stampNow("parts_kept", [1]) }),
   ],
   { keyField: "email" },
 );
