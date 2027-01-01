@@ -9,6 +9,7 @@
  * public source refuses with `WaitingDoor`, and the screen is not offered on a
  * connected build (`screens.ts`).
  */
+import type { Finish } from "../lib/finish.ts";
 import type { Billing } from "../lib/billing.ts";
 import type { Paper } from "../lib/paper.ts";
 import type { StillPaying } from "./stillPaying.ts";
@@ -408,8 +409,11 @@ export interface LearnerPort {
   // ── lesson and talk (slice 4: S8, S9, S10, S19) ──
   /** A lesson the learner holds (S8): its place in the course, media, resume point and locks. LA1 + LA3. */
   lesson(lessonId: string): Promise<LessonView>;
-  /** Where the video stopped, and the learner's own tick (D46: progress, never money). LA1. */
-  savePosition(lessonId: string, seconds: number): Promise<void>;
+  /** Where the video stopped; answers whether the lesson is finished with it. LA1. */
+  savePosition(lessonId: string, seconds: number): Promise<boolean>;
+  /** So many seconds more with a film another site plays, which tells no place; answers as `savePosition`. */
+  addTime(lessonId: string, seconds: number): Promise<boolean>;
+  /** The learner's own tick (D46: progress, never money): it finishes a lesson with no film and no check. */
   markDone(lessonId: string, done: boolean): Promise<void>;
   /** The learner's own notes on a lesson. LA1. */
   notes(lessonId: string): Promise<LessonNote[]>;
@@ -580,6 +584,12 @@ export interface LessonView {
   /** Resume at (seconds), from the school, on any device. */
   position: number;
   done: boolean;
+  /** How it is finished: the learner's tick, its film watched, its check passed. */
+  finish: Finish;
+  /** Finished by the learner's own tick alone, so it may be taken back. */
+  ticked: boolean;
+  /** A film nobody said the length of: it can't be finished yet. */
+  lacksLength: boolean;
   /** Opens later (S8s Locked). */
   opensAt: string | null;
   /** Finish another lesson first (S8s Prerequisite). */

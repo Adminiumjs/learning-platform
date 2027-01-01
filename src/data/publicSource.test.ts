@@ -263,6 +263,30 @@ describe("the public source's lesson and talk (slice 4)", () => {
     await port.deleteNote("2");
     expect(calls[2]).toBe("update notes 2 removed_at");
   });
+  it("asks for a lesson changed since it was begun to be read again, and makes a check's row before the check", async () => {
+    const calls: string[] = [];
+    const lesson = { id: 86, course_id: 7, module_id: 1, title: "Requests", position: 1, finish: 1, minutes: 14 };
+    const held = async (progress: Record<string, unknown>[], of: Record<string, unknown> = {}) => {
+      calls.length = 0;
+      const list = (async (ref: string) => ({ data: ref === "progress" ? progress : ref === "lessons" ? [{ ...lesson, ...of }] : [] })) as PublicClient["list"];
+      const get = (async () => ({ ...lesson, ...of })) as unknown as PublicClient["get"];
+      const update = (async (ref: string, id: string, v: Record<string, unknown>) => (calls.push(`update ${ref} ${id} ${Object.keys(v).join(",")}`), {})) as PublicClient["update"];
+      const create = (async (ref: string, v: Record<string, unknown>) => (calls.push(`create ${ref} ${Object.keys(v).join(",")}`), {})) as PublicClient["create"];
+      const view = await publicSource(fakeClient({ list, get, update, create })).lesson("86");
+      await new Promise((r) => setTimeout(r, 0));
+      return { calls: [...calls], view };
+    };
+    const row = { id: 5, lesson_id: 86, finish: 1, minutes: null, done: 0 };
+    // Begun before the school set the film's length: asked for once, and not again when it was read.
+    expect((await held([row])).calls).toEqual(["update progress 5 facts_asked_at"]);
+    expect((await held([{ ...row, finish_now: 1, minutes_now: 14 }])).calls).toEqual([]);
+    expect((await held([{ ...row, minutes: 14 }])).calls).toEqual([]);
+    // Finished stays finished: what the lesson became since is not read onto it.
+    expect(await held([{ ...row, done: 1 }])).toMatchObject({ calls: [], view: { done: true, finish: "watch", ticked: false } });
+    expect(await held([], { finish: 2 })).toMatchObject({ calls: ["create progress lesson_id,seen_at"], view: { done: false, finish: "check" } });
+    expect((await held([])).calls).toEqual([]);
+    expect((await held([{ ...row, finish: 0, minutes: 14, done: 1, marked_done_at: "2026-10-12T10:00:00Z" }], { finish: 0 })).view).toMatchObject({ done: true, ticked: true });
+  });
   it("reads a held course's talk by short name and writes the learner's own question, reply and report (LA35, LA39)", async () => {
     const made: [string, unknown][] = [];
     const lists: Record<string, Record<string, unknown>[]> = {

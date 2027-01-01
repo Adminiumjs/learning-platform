@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { SAMPLE_MOMENT } from "../../../data/sample.ts";
 import { sampleRows, sampleSource } from "../../../data/sampleSource.ts";
+import type { LearnerPort } from "../../../data/port.ts";
 import { schoolOf } from "../../../data/schoolRow.ts";
 import { I18nProvider } from "../../../i18n/index.tsx";
 import Discussion, { ReportSheet } from "./Discussion.tsx";
@@ -18,7 +19,7 @@ const now = new Date(SAMPLE_MOMENT).toISOString();
 const evId = String(rows["courses"]!.find((c) => c["title"] === "B1 Evenings — Term 1")!["id"]);
 const lessonOf = (title: string) => String(rows["lessons"]!.find((l) => l["title"] === title && String(l["course_id"]) === evId)!["id"]);
 const aylin = () => sampleSource({ as: "aylin.demir@example.com" });
-const lessonProps = { school, notes: [], questions: [], sending: null, onTab: nop, onOpen: nop, onPosition: nop, onMarkDone: nop, onAddNote: nop, onEditNote: nop, onDeleteNote: nop, onAsk: nop, onReply: nop, onReport: nop };
+const lessonProps = { school, notes: [], questions: [], sending: null, onTab: nop, onOpen: nop, onPosition: nop, onTime: nop, onMarkDone: nop, onAddNote: nop, onEditNote: nop, onDeleteNote: nop, onAsk: nop, onReply: nop, onReport: nop };
 
 describe("the clock a video shows", () => {
   it("reads minutes and seconds, and hours past one", () => {
@@ -72,6 +73,33 @@ describe("S8: Aylin's lesson", () => {
     await port.savePosition(id, 500.4);
     await port.markDone(id, true);
     expect(await port.lesson(id)).toMatchObject({ position: 500, done: true });
+  });
+  it("a film is finished by watching it, by its place or by its time; a check by passing it; neither by a click", async () => {
+    const id = lessonOf("Making polite requests");
+    const row = rows["lessons"]!.find((l) => String(l["id"]) === id)!;
+    const was = { kind: row["kind"], minutes: row["minutes"], needs_check: row["needs_check"] };
+    const page = async (port: LearnerPort) => html(<Lesson {...lessonProps} lesson={await port.lesson(id)} tab="overview" />);
+    try {
+      Object.assign(row, { kind: "video", minutes: 14 });
+      const port = aylin();
+      await port.markDone(id, true);
+      expect(await port.lesson(id)).toMatchObject({ done: false, finish: "watch", lacksLength: false });
+      expect(await page(port)).toContain("Done once you have watched most of the video");
+      expect(await page(port)).not.toContain("Mark done");
+      // She had watched 402 seconds: seven tenths of fourteen minutes are 588.
+      expect(await port.addTime(id, 180)).toBe(false);
+      expect(await port.addTime(id, 6)).toBe(true);
+      // Watched is watched: nothing to take back.
+      expect(await port.lesson(id)).toMatchObject({ done: true, ticked: false });
+      expect(await page(port)).not.toContain("Not done");
+      expect(await aylin().savePosition(id, 600)).toBe(true);
+      Object.assign(row, { minutes: null });
+      expect(await page(aylin())).toContain("the school has to enter its length first");
+      Object.assign(row, { needs_check: true });
+      expect(await page(aylin())).toContain("Done once you pass its quiz");
+    } finally {
+      Object.assign(row, was);
+    }
   });
   it("Complaints asks for Making polite requests first; done, it opens", async () => {
     const port = aylin();

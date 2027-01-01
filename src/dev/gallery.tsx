@@ -187,7 +187,7 @@ const lessonBoard = (lessonId: string, tab: LessonTab = "notes", failed = false)
 function LessonBoard({ lessonId, tab, failed }: { lessonId: string; tab: LessonTab; failed: boolean }) {
   const l = LESSONS.get(lessonId)!;
   return (
-    <Lesson school={school} lesson={l} tab={tab} notes={l.id === polite.id ? politeNotes : []} questions={evQuestions.filter((p) => p.lessonId === l.id)} sending={null} failed={failed} onTab={nop} onOpen={nop} onPosition={nop} onMarkDone={nop} onAddNote={nop} onEditNote={nop} onDeleteNote={nop} onAsk={nop} onReply={nop} onReport={nop} />
+    <Lesson school={school} lesson={l} tab={tab} notes={l.id === polite.id ? politeNotes : []} questions={evQuestions.filter((p) => p.lessonId === l.id)} sending={null} failed={failed} onTab={nop} onOpen={nop} onPosition={nop} onTime={nop} onMarkDone={nop} onAddNote={nop} onEditNote={nop} onDeleteNote={nop} onAsk={nop} onReply={nop} onReport={nop} />
   );
 }
 const LESSONS = new Map(

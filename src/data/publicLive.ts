@@ -7,6 +7,7 @@
  * not there (404), not hidden by this file. Names of other people (a seat holder, a classmate) are never read: the
  * public entries show none.
  */
+import { finishWord } from "../lib/finish.ts";
 import type { PublicClient } from "@adminiumjs/public-client";
 
 import type { Row } from "./catalogue.ts";
@@ -83,6 +84,7 @@ export type LiveDoors = Pick<
   | "removeSeat"
   | "lesson"
   | "savePosition"
+  | "addTime"
   | "markDone"
   | "notes"
   | "addNote"
@@ -97,6 +99,25 @@ export type LiveDoors = Pick<
 >;
 
 export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () => number = Date.now): LiveDoors {
+  const isDone = (p: Row): boolean => Number(p["done"]) === 1;
+  /**
+   * The lesson changed since this learner began it (its film's length set at last, a check added): Adminium is asked to
+   * read it again onto their progress. And a lesson with a check has its row before the check is passed. Neither is ever
+   * in the page's way.
+   */
+  const readAgain = async (lesson: Row, progress: Row | undefined): Promise<void> => {
+    const seen = new Date(now()).toISOString();
+    try {
+      if (progress === undefined) {
+        if (finishWord(lesson["finish"]) === "check") await client.create("progress", { lesson_id: id(lesson["id"]), seen_at: seen });
+        return;
+      }
+      const held = (now: string, first: string) => num(progress[now]) ?? num(progress[first]);
+      if (!isDone(progress) && (held("finish_now", "finish") !== num(lesson["finish"]) || held("minutes_now", "minutes") !== num(lesson["minutes"]))) await client.update("progress", id(progress["id"]), { facts_asked_at: seen });
+    } catch {
+      // Asked again the next time the lesson is opened.
+    }
+  };
   const progressOf = async (lessonId: string): Promise<Row | undefined> => (await rows(client, "progress")).find((p) => id(p["lesson_id"]) === lessonId);
   // P2 A: the invitation's page, opened from its e-mail (`guardian/<link>`). The guardian proves the mailbox by the
   // school's ordinary sign-in code; Adminium stamps the proof on the link for that verified session (LA10). Before it,
@@ -315,7 +336,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         visitor ? Promise.resolve([] as Row[]) : rows(client, "progress"),
         rows(client, "courses"),
       ]);
-      const done = new Set(mine.filter((p) => p["completed_at"] != null || p["marked_done_at"] != null).map((p) => id(p["lesson_id"])));
+      const done = new Set(mine.filter(isDone).map((p) => id(p["lesson_id"])));
       const open = new Set(held.map((l) => id(l["id"])));
       const all = (outline.length > 0 ? outline : held).filter((l) => id(l["course_id"]) === courseId).sort((a, b) => {
         const ma = num(modules.find((m) => id(m["id"]) === id(a["module_id"]))?.["position"]) ?? 0;
@@ -341,6 +362,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
           ? null
           : { id: id(video["id"]), link: (mediaId) => client.mediaLink(mediaRef, mediaId, "file"), captions: captions.map((c) => ({ id: id(c["id"]), language: str(c["captions_language"]) ?? "en" })) };
       const progress = mine.find((p) => id(p["lesson_id"]) === lessonId);
+      if (!visitor) void readAgain(lesson, progress);
       return {
         id: lessonId,
         courseId,
@@ -354,7 +376,10 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         files: await Promise.all(media.filter((m) => m["kind"] === "file").map(async (m) => ({ name: str(m["file"])?.split("/").pop() ?? "", url: await link(m) }))),
         transcript: null,
         position: num(progress?.["position"]) ?? 0,
-        done: progress?.["marked_done_at"] != null || progress?.["completed_at"] != null,
+        done: progress !== undefined && isDone(progress),
+        finish: finishWord(lesson["finish"]),
+        ticked: finishWord(lesson["finish"]) === "tick" && progress?.["marked_done_at"] != null,
+        lacksLength: finishWord(lesson["finish"]) === "watch" && num(lesson["minutes"]) === null,
         opensAt: str(lesson["opens_at"]),
         needs: null,
         previousId: at > 0 ? id(all[at - 1]!["id"]) : null,
@@ -366,8 +391,15 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
     savePosition: async (lessonId, seconds) => {
       const row = await progressOf(lessonId);
       const at = Math.max(0, Math.min(86_400, Math.round(seconds)));
-      if (row === undefined) await client.create("progress", { lesson_id: lessonId, position: at, seconds: at, seen_at: new Date(now()).toISOString() });
-      else await client.update("progress", id(row["id"]), { position: at, seconds: Math.max(num(row["seconds"]) ?? 0, at), seen_at: new Date(now()).toISOString() });
+      const values = { position: at, seconds: Math.max(num(row?.["seconds"]) ?? 0, at), seen_at: new Date(now()).toISOString() };
+      return isDone(row === undefined ? await client.create<Row>("progress", { lesson_id: lessonId, ...values }) : await client.update<Row>("progress", id(row["id"]), values));
+    },
+    // A film on another site tells its place to nobody: the time it was open on the page counts, and the server keeps
+    // no more of it than what passed (LA48).
+    addTime: async (lessonId, seconds) => {
+      const row = await progressOf(lessonId);
+      const values = { seconds: Math.min(86_400, (num(row?.["seconds"]) ?? 0) + Math.max(0, Math.round(seconds))), seen_at: new Date(now()).toISOString() };
+      return isDone(row === undefined ? await client.create<Row>("progress", { lesson_id: lessonId, ...values }) : await client.update<Row>("progress", id(row["id"]), values));
     },
     markDone: async (lessonId, isDone) => {
       const row = await progressOf(lessonId);

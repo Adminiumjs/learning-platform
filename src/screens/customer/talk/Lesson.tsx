@@ -23,9 +23,20 @@ import type { FilmHandle } from "./Film.tsx";
  * A film on YouTube or Vimeo, in that player's own frame: nothing of theirs is loaded before play is pressed. The page
  * may frame only the players the owner switched on in Studio; a browser that refuses one says so, and so does the page.
  */
-export function Embed({ src, title, onFailed }: { src: string; title: string; onFailed: () => void }) {
+const EMBED_KEPT_S = 15;
+export function Embed({ src, title, onFailed, onTime }: { src: string; title: string; onFailed: () => void; onTime?: (seconds: number) => void }) {
   const failed = useRef(onFailed);
   failed.current = onFailed;
+  const time = useRef(onTime);
+  time.current = onTime;
+  // The other site tells no place in its film: the time it is open in front of the learner is what counts, kept every
+  // quarter of a minute. A page in the background counts none.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") time.current?.(EMBED_KEPT_S);
+    }, EMBED_KEPT_S * 1000);
+    return () => clearInterval(timer);
+  }, []);
   const url = new URL(src);
   const { origin } = url;
   url.searchParams.set("autoplay", "1");
@@ -78,6 +89,8 @@ export interface LessonProps {
   onTab: (tab: LessonTab) => void;
   onOpen: (lessonId: string) => void;
   onPosition: (seconds: number) => void;
+  /** So many seconds more with a film another site plays. */
+  onTime: (seconds: number) => void;
   onMarkDone: (done: boolean) => void;
   onAddNote: (atSecond: number | null, body: string) => void;
   onEditNote: (id: string, body: string) => void;
@@ -198,7 +211,7 @@ export default function Lesson(p: LessonProps) {
         </Suspense>
       </Catch>
     ) : lesson.video.embed !== null && playing ? (
-      <Embed src={lesson.video.embed} title={lesson.title} onFailed={() => setFailed(true)} />
+      <Embed src={lesson.video.embed} title={lesson.title} onFailed={() => setFailed(true)} onTime={p.onTime} />
     ) : lesson.video.url !== null && playing ? (
       <video
         ref={video}
@@ -456,9 +469,11 @@ export default function Lesson(p: LessonProps) {
                 <Chip tone="t-pos" icon="circle-check">
                   {t("lesson.done")}
                 </Chip>
-                <Btn small kind="quiet" disabled={p.sending === "done"} onClick={() => p.onMarkDone(false)}>
-                  {t("lesson.undo")}
-                </Btn>
+                {lesson.ticked ? (
+                  <Btn small kind="quiet" disabled={p.sending === "done"} onClick={() => p.onMarkDone(false)}>
+                    {t("lesson.undo")}
+                  </Btn>
+                ) : null}
                 {lesson.nextId !== null ? (
                   <Btn kind="primary" icon="arrow-right" onClick={() => p.onOpen(lesson.nextId!)}>
                     {t("lesson.next")}
@@ -466,12 +481,16 @@ export default function Lesson(p: LessonProps) {
                 ) : null}
               </>
             ) : (
+              lesson.finish !== "tick" ? (
+                <span className="tiny">{t(lesson.finish === "check" ? "lesson.byCheck" : lesson.lacksLength ? "lesson.noLength" : "lesson.byWatching")}</span>
+              ) : (
               <>
                 <span className="tiny">{t("lesson.counts")}</span>
                 <Btn kind="primary" icon="check" disabled={p.sending === "done"} onClick={() => p.onMarkDone(true)}>
                   {t("lesson.markDone")}
                 </Btn>
               </>
+              )
             )}
           </div>
         </>

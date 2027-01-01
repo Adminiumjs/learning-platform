@@ -100,6 +100,20 @@ export function liveQuiz(client: PublicClient, raw: RawDoors | null, lang: () =>
     });
     return { attempt: summaryOf(assignmentId, go.attempt), questions: questionsOf(go.questions), answers };
   };
+  /**
+   * The quiz of a lesson: a passed go finishes the lesson on the student's progress there, so that row is made when they
+   * start (Adminium matches the two). Somebody who has it already keeps it, and a start is never held up by it.
+   */
+  const ofLesson = async (assignmentId: string): Promise<void> => {
+    try {
+      const host = await client.get<Row>(refFor((await client.config()).refs, "assignments", "read") ?? "assignments", assignmentId);
+      if (host["lesson_id"] === null || host["lesson_id"] === undefined) return;
+      const mine = await client.list<Row>("progress", { limit: 200 });
+      if (!mine.data.some((p) => String(p["lesson_id"]) === String(host["lesson_id"]))) await client.create("progress", { lesson_id: host["lesson_id"], seen_at: new Date().toISOString() });
+    } catch {
+      // The lesson's own page makes it too.
+    }
+  };
   return {
     quiz: async (assignmentId): Promise<QuizView> => {
       const r = need();
@@ -132,6 +146,7 @@ export function liveQuiz(client: PublicClient, raw: RawDoors | null, lang: () =>
         throw e;
       });
       if ("refused" in started) return { refused: started.refused };
+      await ofLesson(assignmentId);
       return open(assignmentId, started.data.attempt.n);
     },
     saveAnswer: async (attemptId, n, value) => {

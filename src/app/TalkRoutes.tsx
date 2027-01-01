@@ -3,11 +3,11 @@
  * Discussion (`class`), S10 Study rooms (`rooms`), S19 Messages (`messages`),
  * and S9s, the report sheet the three talk screens share.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { CantReach, Loading, NotFound } from "../components/States.tsx";
 import type { Catalogue, CourseKind } from "../data/catalogue.ts";
-import type { Holding, LearnerPort, Me, Post, ReportReason, School } from "../data/port.ts";
+import type { Holding, LearnerPort, LessonView, Me, Post, ReportReason, School } from "../data/port.ts";
 import Discussion, { ReportSheet, type TalkFilter, type TalkTab } from "../screens/customer/talk/Discussion.tsx";
 import Lesson, { type LessonTab } from "../screens/customer/talk/Lesson.tsx";
 import Messages from "../screens/customer/talk/Messages.tsx";
@@ -57,7 +57,16 @@ export function LessonRoute({ port, school, lessonId, visitor = false }: { port:
   const [sending, setSending] = useState<string | null>(null);
   const lesson = useAsync(() => port.lesson(lessonId), [port, lessonId, tick]);
   const notes = useAsync(async () => (visitor ? [] : port.notes(lessonId)), [port, lessonId, tick, visitor]);
-  const l = ready(lesson);
+  const read = ready(lesson);
+  // Watched enough while the film still plays: the page says so, and what it opened, without touching the player.
+  const [after, setAfter] = useState<LessonView | null>(null);
+  const asked = useRef<string | null>(null);
+  const nowDone = (finished: boolean) => {
+    if (!finished || read?.done !== false || asked.current === lessonId) return;
+    asked.current = lessonId;
+    port.lesson(lessonId).then(setAfter, () => (asked.current = null));
+  };
+  const l = read !== null && after !== null && after.id === read.id && !read.done ? { ...read, done: after.done, steps: after.steps, nextLocked: after.nextLocked, nextId: after.nextId } : read;
   const questions = useAsync(async () => (l === null || tab !== "questions" ? null : visitor ? [] : (await port.posts(l.courseId, "lesson")).filter((p) => p.lessonId === lessonId)), [port, l?.courseId, lessonId, tab, tick, visitor]);
   const report = useReport(port);
   if (lesson.status === "error" || lesson.status === "waiting") return <NotFound onCourses={() => go("learning")} />;
@@ -86,7 +95,8 @@ export function LessonRoute({ port, school, lessonId, visitor = false }: { port:
         sending={sending}
         onTab={setTab}
         onOpen={(id) => go("lesson", id)}
-        onPosition={(s) => (visitor ? undefined : void port.savePosition(lessonId, s).catch(() => undefined))}
+        onPosition={(s) => (visitor ? undefined : void port.savePosition(lessonId, s).then(nowDone, () => undefined))}
+        onTime={(s) => (visitor ? undefined : void port.addTime(lessonId, s).then(nowDone, () => undefined))}
         onMarkDone={(done) => write("done", visitor ? Promise.resolve() : port.markDone(lessonId, done))}
         onAddNote={(at, body) => write("note", visitor ? Promise.resolve() : port.addNote(lessonId, at, body))}
         onEditNote={(id, body) => write("note", visitor ? Promise.resolve() : port.editNote(id, body))}

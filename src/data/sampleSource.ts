@@ -7,6 +7,7 @@
  * card, the clock); here it only reads, and its sign-in stands in for the
  * e-mail: any sample address, then the code `482917` (S6's board).
  */
+import { finishOf, lacksLength } from "../lib/finish.ts";
 import manifest from "../../manifest.json" with { type: "json" };
 import { buildSample, SAMPLE_MOMENT } from "./sample.ts";
 import { resolveSample, type ManifestTables, type ResolvedRow } from "./sample-sql.ts";
@@ -187,6 +188,15 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   };
   const progressOf = (lessonId: unknown) => (rows["progress"] ?? []).find((p) => p["person_id"] === mine() && p["lesson_id"] === lessonId);
   const isDone = (lessonId: unknown) => doneNow.get(String(lessonId)) ?? (progressOf(lessonId)?.["completed_at"] != null || progressOf(lessonId)?.["marked_done_at"] != null);
+  /** Seconds with the lesson's film in this visit: seven tenths of its length finish it, as Adminium counts it. */
+  const timeNow = new Map<string, number>();
+  const watched = (lessonId: string, seconds: number): boolean => {
+    timeNow.set(lessonId, seconds);
+    const l = lessonRow(lessonId);
+    const minutes = num(l?.["minutes"]) ?? 0;
+    if (l !== undefined && finishOf(l) !== "check" && minutes > 0 && seconds >= minutes * 42) doneNow.set(lessonId, true);
+    return isDone(l?.["id"]);
+  };
   const answersNow = new Map<string, Record<number, QuizAnswer>>();
   // Account (slice 7): what this visit changed.
   let cancelled = false;
@@ -945,6 +955,9 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         transcript: str(media.find((m) => m["kind"] === "captions")?.["file"]) ?? null,
         position: positionNow.get(lessonId) ?? num(progressOf(l["id"])?.["position"]) ?? 0,
         done: isDone(l["id"]),
+        finish: finishOf(l),
+        ticked: finishOf(l) === "tick" && isDone(l["id"]),
+        lacksLength: lacksLength(l),
         opensAt: lockedAt(l),
         needs: needsOf(l),
         previousId: i > 0 ? String(courseLessons[i - 1]!["id"]) : null,
@@ -954,10 +967,17 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
     savePosition: async (lessonId, seconds) => {
       signedIn();
       positionNow.set(lessonId, Math.max(0, Math.round(seconds)));
+      return watched(lessonId, Math.max(timeNow.get(lessonId) ?? num(progressOf(lessonRow(lessonId)?.["id"])?.["seconds"]) ?? 0, seconds));
+    },
+    addTime: async (lessonId, seconds) => {
+      signedIn();
+      return watched(lessonId, (timeNow.get(lessonId) ?? num(progressOf(lessonRow(lessonId)?.["id"])?.["seconds"]) ?? 0) + seconds);
     },
     markDone: async (lessonId, done) => {
       signedIn();
-      doneNow.set(lessonId, done);
+      // A tick finishes only a lesson with no film and no check.
+      const l = lessonRow(lessonId);
+      if (l !== undefined && finishOf(l) === "tick") doneNow.set(lessonId, done);
     },
     notes: async (lessonId): Promise<LessonNote[]> => {
       const who = signedIn();
