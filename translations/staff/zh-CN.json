@@ -989,7 +989,7 @@
   "e14.issueTitle": "手动颁发证书",
   "e14.issueHelp": "适用于线下授课的课程，或由您亲自检测的课程。证书日期为今天，注明由您颁发，学生会收到邮件。每位学生每门课程一张证书。",
   "e14.issueNobody": "您的课程中没有缺少证书的学生。",
-  "e14.issuedSaid": "{name} 的证书正在颁发。",
+  "e14.issuedSaid": "{name} 的证书正在颁发。可能需要一分钟。",
   "e14.issuedBy": "由 {name} 颁发",
   "e14.finishedOn": "完成日期",
   "e14.saved": "证书设置已保存。",

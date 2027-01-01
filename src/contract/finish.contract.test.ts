@@ -150,7 +150,9 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const due = dueFor(await loadCertificates(owner), owner.me(), ALL_COURSES).filter((x) => x.finished);
         expect(due.map((x) => [x.student, x.course])).toEqual([["Ada Stone", "Knitting"]]);
         await issueByHand(owner, due[0]!);
-        await until(async () => ((await knitting()).length > 0 ? true : undefined), "the certificate given by hand", 60_000, 1_000);
+        // The rule behind it waits a minute, as on every change made in Adminium: it can still be taken back.
+        await until(async () => ((await knitting()).length > 0 ? true : undefined), "the certificate given by hand", 150_000, 1_000);
+        expect(dueFor(await loadCertificates(owner), owner.me(), ALL_COURSES).filter((x) => x.course === "Knitting")).toEqual([]);
         await wait(3_000);
         expect(await knitting()).toHaveLength(1);
       }, 240_000);

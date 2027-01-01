@@ -125,7 +125,7 @@ describe.skipIf(why !== null)(`a school updated from 0.2.8 on a built Adminium${
         const mark = (await mails(at.server)).length;
         await issueByHand(head, due[0]!);
         const made = async () => (await owner.rows("certificates")).filter((c) => str(c["person_id"]) === str(own["Nora Kay"]!["id"]));
-        await until(async () => ((await made()).length > 0 ? true : undefined), "her certificate", 60_000, 1_000);
+        await until(async () => ((await made()).length > 0 ? true : undefined), "her certificate", 150_000, 1_000);
         await until(async () => ((await mails(at.server)).length > mark ? true : undefined), "its e-mail", 60_000, 1_000);
         await wait(3_000);
         expect(await made()).toHaveLength(1);

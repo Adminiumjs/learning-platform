@@ -989,7 +989,7 @@
   "e14.issueTitle": "Udsted et kursusbevis manuelt",
   "e14.issueHelp": "Til et kursus i et lokale eller et, hvor du selv holder tjekket. Det får dagens dato og viser, at du har udstedt det, og eleven får en e-mail. Hver elev får ét kursusbevis pr. kursus.",
   "e14.issueNobody": "Ingen tilmeldte på dine kurser mangler et kursusbevis.",
-  "e14.issuedSaid": "Kursusbeviset til {name} er på vej.",
+  "e14.issuedSaid": "Kursusbeviset til {name} er på vej. Det kan tage et minut.",
   "e14.issuedBy": "Udstedt af {name}",
   "e14.finishedOn": "Gennemført den",
   "e14.saved": "Indstillinger for kursusbeviser gemt.",

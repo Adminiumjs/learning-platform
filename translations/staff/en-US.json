@@ -989,7 +989,7 @@
   "e14.issueTitle": "Issue a certificate by hand",
   "e14.issueHelp": "For a course taught in a room, or one whose check you hold yourself. It is dated today, shows that you issued it, and the student gets an e-mail. Each student gets one certificate per course.",
   "e14.issueNobody": "Nobody enrolled in your courses is without a certificate.",
-  "e14.issuedSaid": "The certificate for {name} is on its way.",
+  "e14.issuedSaid": "The certificate for {name} is on its way. It can take a minute.",
   "e14.issuedBy": "Issued by {name}",
   "e14.finishedOn": "Finished on",
   "e14.saved": "Certificate settings saved.",

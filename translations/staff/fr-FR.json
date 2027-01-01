@@ -989,7 +989,7 @@
   "e14.issueTitle": "Délivrer un certificat à la main",
   "e14.issueHelp": "Pour un cours donné en salle, ou dont vous faites passer le contrôle vous-même. Il porte la date du jour et votre nom, et l’élève reçoit un e-mail. Un seul certificat par élève et par cours.",
   "e14.issueNobody": "Aucun inscrit à vos cours n’est sans certificat.",
-  "e14.issuedSaid": "Le certificat de {name} est en route.",
+  "e14.issuedSaid": "Le certificat de {name} est en route. Cela peut prendre une minute.",
   "e14.issuedBy": "Délivré par {name}",
   "e14.finishedOn": "Terminé le",
   "e14.saved": "Paramètres des certificats enregistrés.",

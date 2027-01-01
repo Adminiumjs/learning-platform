@@ -989,7 +989,7 @@
   "e14.issueTitle": "Zertifikat von Hand ausstellen",
   "e14.issueHelp": "Für einen Kurs im Klassenraum oder einen, dessen Prüfung Sie selbst abnehmen. Es trägt das heutige Datum und Ihren Namen als ausstellende Person, und die Lernenden erhalten eine E-Mail. Pro Kurs gibt es ein Zertifikat.",
   "e14.issueNobody": "In Ihren Kursen ist niemand ohne Zertifikat eingeschrieben.",
-  "e14.issuedSaid": "Das Zertifikat für {name} ist unterwegs.",
+  "e14.issuedSaid": "Das Zertifikat für {name} ist unterwegs. Das kann eine Minute dauern.",
   "e14.issuedBy": "Ausgestellt von {name}",
   "e14.finishedOn": "Abgeschlossen am",
   "e14.saved": "Zertifikatseinstellungen gespeichert.",

@@ -989,7 +989,7 @@
   "e14.issueTitle": "Vydat certifikát ručně",
   "e14.issueHelp": "Pro kurz vyučovaný v učebně nebo takový, kde kontrolu vedete sami. Nese dnešní datum a údaj, že jste ho vydali, a student dostane e-mail. Každý student má na kurz jeden certifikát.",
   "e14.issueNobody": "Ve vašich kurzech není zapsaný nikdo bez certifikátu.",
-  "e14.issuedSaid": "Certifikát pro {name} je na cestě.",
+  "e14.issuedSaid": "Certifikát pro {name} je na cestě. Může to trvat minutu.",
   "e14.issuedBy": "Vydal(a) {name}",
   "e14.finishedOn": "Dokončeno dne",
   "e14.saved": "Nastavení certifikátů uloženo.",

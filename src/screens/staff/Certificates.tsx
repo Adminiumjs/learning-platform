@@ -95,14 +95,15 @@ export interface Due {
 /**
  * Who is enrolled in a course that gives certificates and has none: those who finished it first (their course needs a
  * passed check, or they finished before certificates came by themselves), and everybody else a certificate may be given
- * to by hand. One that was revoked stands as given: Adminium makes one an enrolment.
+ * to by hand. One that was revoked stands as given, Adminium makes one an enrolment; and so does one just asked for, which
+ * is made within a minute or so.
  */
 export function dueFor(d: CertData, me: StaffMe, courseId: string): Due[] {
   const courses = certCoursesFor(d, me).filter((c) => c["certificate_on"] === true && (courseId === ALL_COURSES || same(c["id"], courseId)));
   const byId = new Map(courses.map((c) => [str(c["id"]), c]));
   const given = new Set(d.certificates.map((c) => str(c["enrolment_id"])));
   return d.enrolments
-    .filter((e) => byId.has(str(e["course_id"])) && !given.has(str(e["id"])))
+    .filter((e) => byId.has(str(e["course_id"])) && !given.has(str(e["id"])) && e["certify_asked"] !== true)
     .map((e) => ({
       enrolment: e,
       student: str(d.people.find((p) => same(p["id"], e["person_id"]))?.["name"]),
@@ -229,8 +230,9 @@ export default function Certificates({ port, preload, dialog: startDialog = fals
     issueByHand(port, x).then(() => {
       say(t("e14.issuedSaid", { name: x.student }));
       setAsked((was) => new Set([...was, str(x.enrolment["id"])]));
-      // Adminium makes it in the moment after the save.
+      // Adminium makes it in the moment after the save; for somebody who had finished long ago, about a minute later.
       setTimeout(load, 2_000);
+      setTimeout(load, 75_000);
     });
   const revocable = issued.filter((i) => i.state !== "revoked");
   const dateText = (v: unknown) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${dayOf(v)}T00:00:00Z`));
