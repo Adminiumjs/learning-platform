@@ -21,6 +21,8 @@ export const PEOPLE = [
     firstName: "firstWordOfName",
     language: "language",
     copies: [
+      { table: "sign_ups", column: "email", holds: "email", via: "person_id" },
+      { table: "sign_ups", column: "name", holds: "name", via: "person_id" },
       { table: "seat_holders", column: "email", holds: "email", via: "person_id" },
       { table: "outbox", column: "to_address", holds: "email", via: "person_id" },
       // The invoice keeps the name it went out with, for the tax years (`keep`).

@@ -40,6 +40,8 @@ export const DOORS: Door[] = [
   I.entry("Send code (S6)", "people"),
   I.entry("Check code, keep me signed in (S6)", "people"),
   I.entry("Age question (S6)", "people", "PATCH"),
+  I.entry("Make an account", "sign_ups", "POST"),
+  I.entry("First visit", "first_visits", "POST"),
   I.engine("Sign out everywhere (S20)", "account routes"),
 
   L.entry("Today (S7, one entry, three shapes)", "enrolments"),
@@ -109,6 +111,7 @@ export const DOORS: Door[] = [
   T.entry("Team seats (S21)", "seats"),
   T.entry("Invite to a seat", "seat_holders", "POST"),
   T.engine("Remove or cancel an invite", "seats remove door (LA6)"),
+  T.engine("Take a seat", "seats take door (LA6)"),
 
   G.engine("Invitation", "the guardian_invite mail (K3, LA44) and the guardian doors (LA10)"),
   G.entry("Prove e-mail (send code)", "people"),

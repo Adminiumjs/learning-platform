@@ -30,6 +30,14 @@ export const STATES: Record<string, Record<string, unknown>> = {
     { actions: [{ id: "show-code", label: l("Show the code"), set: { code_opened_at: { now: true } }, in: ["planned", "live"] }] },
   ),
   // A paused enrolment (a failed part, an overdue fee the school chose to pause on, D36, D38) opens again; an ended one stays ended.
+  // The office invites, blocks and lets in again in any order. Somebody's own first visit says the account is theirs: it
+  // no longer waits, and is not removed (`record-classes.ts`); so does the office's own invitation.
+  people: states(
+    "state",
+    "active",
+    { active: ["invited", "blocked"], invited: ["active", "blocked"], blocked: ["active", "invited"] },
+    { starts: ["invited", "blocked"], children: { first_visits: { via: "person_id", clearOnCreate: ["waiting_since"] }, invitations: { via: "person_id", clearOnCreate: ["waiting_since"] } } },
+  ),
   enrolments: states("state", "active", { active: ["paused", "ended"], paused: ["active", "ended"], ended: [] }),
   purchases: states(
     "state",

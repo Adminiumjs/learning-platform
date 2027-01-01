@@ -23,6 +23,9 @@ const CURRENCY = { setting: setting("currency") };
 export const MEMBERSHIPS = [
   {
     members: "memberships",
+    // Nobody under age agrees to pay by themselves: asked on joining, coming back and every dearer price, never on
+    // leaving, nor on a period of a membership that was paid for before.
+    startRequires: { table: "first_visits", by: "person_id", where: [{ column: "minor", in: [false] }, { column: "age_confirmed", in: [true] }] },
     plans: {
       table: "membership_plans",
       name: "name",

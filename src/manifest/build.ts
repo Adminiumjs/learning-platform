@@ -27,6 +27,7 @@ import { outbox } from "./mail.ts";
 import { CHECK_ACCESS, PUBLIC_ACCESS, PUBLIC_READS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
+import { INVITE_RULE } from "./sign-up.ts";
 import { TABLES } from "./tables.ts";
 
 /** This release. The reworked app began at 0.2.0 (D1, start clean: 0.1.0 was never released, so nothing migrates). */
@@ -99,7 +100,7 @@ export function buildManifest(): Record<string, unknown> {
     outbox: outbox(),
     emailTemplates: [...emailTemplates(), digestTemplate()],
     // T7 (LA51): the office's morning summary, by the clock.
-    automations: AUTOMATIONS,
+    automations: [...AUTOMATIONS, INVITE_RULE],
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
     // Its members are recorded as Adminium's own test memberships, so O10's actions work on them (LA28).
     // Earnings' rows for the sample (LA58): its payees and rules, so the sample's payments post through them.

@@ -573,6 +573,51 @@
             "default": 18
           },
           {
+            "ref": "sign_up",
+            "type": "enum",
+            "enum": [
+              "anybody",
+              "school"
+            ],
+            "label": {
+              "en-US": "Who can make an account",
+              "de-DE": "Wer ein Konto anlegen kann",
+              "fr-FR": "Qui peut créer un compte",
+              "da-DK": "Hvem der kan oprette en konto",
+              "cs-CZ": "Kdo si může založit účet",
+              "ar-EG": "من يمكنه إنشاء حساب",
+              "zh-CN": "谁可以创建账户",
+              "zh-TW": "誰可以建立帳戶"
+            },
+            "default": "school",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "anybody": {
+                    "en-US": "Anybody",
+                    "de-DE": "Alle",
+                    "fr-FR": "Tout le monde",
+                    "da-DK": "Alle",
+                    "cs-CZ": "Kdokoli",
+                    "ar-EG": "أي شخص",
+                    "zh-CN": "任何人",
+                    "zh-TW": "任何人"
+                  },
+                  "school": {
+                    "en-US": "Only people the school adds",
+                    "de-DE": "Nur Personen, die die Schule hinzufügt",
+                    "fr-FR": "Seulement les personnes ajoutées par l’école",
+                    "da-DK": "Kun personer, som skolen tilføjer",
+                    "cs-CZ": "Jen lidé, které přidá škola",
+                    "ar-EG": "الأشخاص الذين تضيفهم المدرسة فقط",
+                    "zh-CN": "仅限学校添加的人",
+                    "zh-TW": "僅限學校新增的人"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "keep_years",
             "type": "int",
             "label": {
@@ -1481,7 +1526,8 @@
             "rules": {
               "validation": {
                 "format": "email"
-              }
+              },
+              "normalize": "email"
             }
           },
           {
@@ -1499,6 +1545,49 @@
               "zh-TW": "語言"
             },
             "nullable": true
+          },
+          {
+            "ref": "came_by",
+            "type": "text",
+            "maxLength": 8,
+            "label": {
+              "en-US": "Made their own account",
+              "de-DE": "Konto selbst angelegt",
+              "fr-FR": "A créé son compte",
+              "da-DK": "Har selv oprettet konto",
+              "cs-CZ": "Účet založil(a) sám/sama",
+              "ar-EG": "أنشأ الحساب بنفسه",
+              "zh-CN": "自己创建的账户",
+              "zh-TW": "自行建立的帳戶"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "waiting_since",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Account not opened yet, made",
+              "de-DE": "Konto noch nicht geöffnet, angelegt am",
+              "fr-FR": "Compte pas encore ouvert, créé le",
+              "da-DK": "Konto endnu ikke åbnet, oprettet",
+              "cs-CZ": "Účet zatím neotevřen, založen",
+              "ar-EG": "حساب لم يُفتح بعد، أُنشئ في",
+              "zh-CN": "账户尚未打开，创建于",
+              "zh-TW": "帳戶尚未開啟，建立於"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "came_by",
+                  "values": [
+                    "self",
+                    "seat"
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "age_confirmed",
@@ -1941,6 +2030,42 @@
           }
         ],
         "keyField": "name",
+        "states": {
+          "column": "state",
+          "initial": "active",
+          "moves": {
+            "active": [
+              "invited",
+              "blocked"
+            ],
+            "invited": [
+              "active",
+              "blocked"
+            ],
+            "blocked": [
+              "active",
+              "invited"
+            ]
+          },
+          "starts": [
+            "invited",
+            "blocked"
+          ],
+          "children": {
+            "first_visits": {
+              "via": "person_id",
+              "clearOnCreate": [
+                "waiting_since"
+              ]
+            },
+            "invitations": {
+              "via": "person_id",
+              "clearOnCreate": [
+                "waiting_since"
+              ]
+            }
+          }
+        },
         "belongs": [
           {
             "through": {
@@ -1964,6 +2089,374 @@
                   "active",
                   "paused"
                 ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "invitations",
+        "label": {
+          "en-US": "Invitation",
+          "de-DE": "Einladung",
+          "fr-FR": "Invitation",
+          "da-DK": "Invitation",
+          "cs-CZ": "Pozvánka",
+          "ar-EG": "دعوة",
+          "zh-CN": "邀请",
+          "zh-TW": "邀請"
+        },
+        "labelPlural": {
+          "en-US": "Invitations",
+          "de-DE": "Einladungen",
+          "fr-FR": "Invitations",
+          "da-DK": "Invitationer",
+          "cs-CZ": "Pozvánky",
+          "ar-EG": "الدعوات",
+          "zh-CN": "邀请",
+          "zh-TW": "邀請"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Erstellt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            },
+            "unique": true
+          }
+        ]
+      },
+      {
+        "ref": "sign_ups",
+        "label": {
+          "en-US": "Account asked for",
+          "de-DE": "Angefragtes Konto",
+          "fr-FR": "Compte demandé",
+          "da-DK": "Ønsket konto",
+          "cs-CZ": "Žádost o účet",
+          "ar-EG": "حساب مطلوب",
+          "zh-CN": "申请的账户",
+          "zh-TW": "申請的帳戶"
+        },
+        "labelPlural": {
+          "en-US": "Accounts asked for",
+          "de-DE": "Angefragte Konten",
+          "fr-FR": "Comptes demandés",
+          "da-DK": "Ønskede konti",
+          "cs-CZ": "Žádosti o účet",
+          "ar-EG": "حسابات مطلوبة",
+          "zh-CN": "申请的账户",
+          "zh-TW": "申請的帳戶"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Erstellt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "E-mail",
+              "de-DE": "E-Mail",
+              "fr-FR": "E-mail",
+              "da-DK": "E-mail",
+              "cs-CZ": "E-mail",
+              "ar-EG": "البريد الإلكتروني",
+              "zh-CN": "电子邮箱",
+              "zh-TW": "電子郵件"
+            },
+            "semantic": "email",
+            "rules": {
+              "validation": {
+                "format": "email"
+              },
+              "normalize": "email"
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "名稱"
+            },
+            "semantic": "name"
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "came_by",
+            "type": "text",
+            "maxLength": 8,
+            "label": {
+              "en-US": "Made their own account",
+              "de-DE": "Konto selbst angelegt",
+              "fr-FR": "A créé son compte",
+              "da-DK": "Har selv oprettet konto",
+              "cs-CZ": "Účet založil(a) sám/sama",
+              "ar-EG": "أنشأ الحساب بنفسه",
+              "zh-CN": "自己创建的账户",
+              "zh-TW": "自行建立的帳戶"
+            }
+          },
+          {
+            "ref": "seat_code",
+            "type": "text",
+            "maxLength": 32,
+            "label": {
+              "en-US": "Seat invitation's code",
+              "de-DE": "Code der Platzeinladung",
+              "fr-FR": "Code de l’invitation à une place",
+              "da-DK": "Kode til pladsinvitationen",
+              "cs-CZ": "Kód pozvánky na místo",
+              "ar-EG": "رمز دعوة المقعد",
+              "zh-CN": "席位邀请码",
+              "zh-TW": "席位邀請碼"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "seat_holder_id",
+            "type": "fk",
+            "references": "seat_holders",
+            "label": {
+              "en-US": "Seat invitation",
+              "de-DE": "Einladung zu einem Firmenplatz",
+              "fr-FR": "Invitation à une licence",
+              "da-DK": "Invitation til plads",
+              "cs-CZ": "Pozvánka na místo",
+              "ar-EG": "دعوة المقعد",
+              "zh-CN": "席位邀请",
+              "zh-TW": "名額邀請"
+            },
+            "nullable": true,
+            "rules": {
+              "lookup": {
+                "from": "seat_code",
+                "table": "seat_holders",
+                "column": "code",
+                "where": [
+                  {
+                    "column": "removed_at",
+                    "notBefore": "now",
+                    "orEmpty": true
+                  },
+                  {
+                    "column": "accepted_at",
+                    "notBefore": "now",
+                    "orEmpty": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
+        "ref": "first_visits",
+        "label": {
+          "en-US": "First visit",
+          "de-DE": "Erster Besuch",
+          "fr-FR": "Première visite",
+          "da-DK": "Første besøg",
+          "cs-CZ": "První návštěva",
+          "ar-EG": "الزيارة الأولى",
+          "zh-CN": "首次访问",
+          "zh-TW": "首次造訪"
+        },
+        "labelPlural": {
+          "en-US": "First visits",
+          "de-DE": "Erste Besuche",
+          "fr-FR": "Premières visites",
+          "da-DK": "Første besøg",
+          "cs-CZ": "První návštěvy",
+          "ar-EG": "الزيارات الأولى",
+          "zh-CN": "首次访问",
+          "zh-TW": "首次造訪"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Erstellt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            },
+            "unique": true
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "minor",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Under the age of majority",
+              "de-DE": "Minderjährig",
+              "fr-FR": "Mineur",
+              "da-DK": "Under myndighedsalderen",
+              "cs-CZ": "Nezletilý",
+              "ar-EG": "دون سن الرشد",
+              "zh-CN": "未成年",
+              "zh-TW": "未成年"
+            },
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "minor",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "age_confirmed",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Said they are at least the minimum age",
+              "de-DE": "Hat angegeben, mindestens das Mindestalter zu haben",
+              "fr-FR": "A déclaré avoir au moins l'âge minimum",
+              "da-DK": "Har oplyst at have mindst minimumsalderen",
+              "cs-CZ": "Uvedl(a), že splňuje minimální věk",
+              "ar-EG": "أقرّ بأنه بلغ الحد الأدنى للعمر على الأقل",
+              "zh-CN": "已声明达到最低年龄",
+              "zh-TW": "已表示達到最低年齡"
+            },
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "age_confirmed",
+                "mode": "always",
+                "follow": true
               }
             }
           }
@@ -13550,6 +14043,29 @@
             "rules": {
               "validation": {
                 "format": "email"
+              },
+              "normalize": "email"
+            }
+          },
+          {
+            "ref": "code",
+            "type": "text",
+            "maxLength": 24,
+            "label": {
+              "en-US": "Invitation's code",
+              "de-DE": "Code der Einladung",
+              "fr-FR": "Code de l’invitation",
+              "da-DK": "Invitationens kode",
+              "cs-CZ": "Kód pozvánky",
+              "ar-EG": "رمز الدعوة",
+              "zh-CN": "邀请码",
+              "zh-TW": "邀請碼"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "code": {
+                "length": 16
               }
             }
           },
@@ -21217,6 +21733,22 @@
               "ar-EG": "الطالب المدعو",
               "zh-CN": "受邀学员",
               "zh-TW": "受邀學員"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "invitation_id",
+            "type": "fk",
+            "references": "invitations",
+            "label": {
+              "en-US": "Invitation",
+              "de-DE": "Einladung",
+              "fr-FR": "Invitation",
+              "da-DK": "Invitation",
+              "cs-CZ": "Pozvánka",
+              "ar-EG": "دعوة",
+              "zh-CN": "邀请",
+              "zh-TW": "邀請"
             },
             "nullable": true
           },
@@ -29777,6 +30309,7 @@
         "app:@:staff",
         "table:@settings:read",
         "table:@people:read",
+        "table:@invitations:read",
         "table:@guardian_links:read",
         "table:@affiliates:read",
         "table:@consents:read",
@@ -29940,6 +30473,8 @@
         "table:@payments:create",
         "holds:@:enrol",
         "table:@people:import",
+        "table:@invitations:create",
+        "table:@invitations:import",
         "table:@enrolments:import",
         "memberships:@:manage",
         "table:@memberships:update",
@@ -30079,6 +30614,7 @@
         "app:@:staff",
         "table:@settings:read",
         "table:@people:read",
+        "table:@invitations:read",
         "table:@affiliates:read",
         "table:@consents:read",
         "table:@staff:read",
@@ -30510,6 +31046,7 @@
         "app:@:staff",
         "table:@settings:read",
         "table:@people:read",
+        "table:@invitations:read",
         "table:@guardian_links:read",
         "table:@affiliates:read",
         "table:@consents:read",
@@ -30593,6 +31130,8 @@
         "table:@people:create",
         "table:@people:update",
         "table:@people:delete",
+        "table:@invitations:create",
+        "table:@invitations:update",
         "table:@guardian_links:create",
         "table:@guardian_links:update",
         "table:@guardian_links:delete",
@@ -31376,6 +31915,18 @@
       "language": "language",
       "copies": [
         {
+          "table": "sign_ups",
+          "column": "email",
+          "holds": "email",
+          "via": "person_id"
+        },
+        {
+          "table": "sign_ups",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
           "table": "seat_holders",
           "column": "email",
           "holds": "email",
@@ -31407,6 +31958,57 @@
     }
   ],
   "recordClasses": [
+    {
+      "key": "never-opened",
+      "label": {
+        "en-US": "Accounts nobody opened",
+        "de-DE": "Konten, die niemand geöffnet hat",
+        "fr-FR": "Comptes que personne n’a ouverts",
+        "da-DK": "Konti, som ingen har åbnet",
+        "cs-CZ": "Účty, které nikdo neotevřel",
+        "ar-EG": "حسابات لم يفتحها أحد",
+        "zh-CN": "无人打开的账户",
+        "zh-TW": "無人開啟的帳戶"
+      },
+      "tables": [
+        "people"
+      ],
+      "person": {
+        "people": "id"
+      },
+      "keep": {
+        "n": 7,
+        "unit": "days",
+        "from": [
+          "waiting_since"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "sign-ups",
+      "label": {
+        "en-US": "Accounts asked for",
+        "de-DE": "Angefragte Konten",
+        "fr-FR": "Comptes demandés",
+        "da-DK": "Ønskede konti",
+        "cs-CZ": "Žádosti o účet",
+        "ar-EG": "حسابات مطلوبة",
+        "zh-CN": "申请的账户",
+        "zh-TW": "申請的帳戶"
+      },
+      "tables": [
+        "sign_ups"
+      ],
+      "keep": {
+        "n": 7,
+        "unit": "days",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
+    },
     {
       "key": "student-work",
       "label": {
@@ -31674,10 +32276,12 @@
         "zh-TW": "已寄出的電子郵件"
       },
       "tables": [
-        "outbox"
+        "outbox",
+        "invitations"
       ],
       "person": {
-        "outbox": "person_id"
+        "outbox": "person_id",
+        "invitations": "person_id"
       },
       "keep": {
         "n": 1,
@@ -32281,6 +32885,7 @@
         "language",
         "minimum_age",
         "age_of_majority",
+        "sign_up",
         "keep_years",
         "vat_rate",
         "prices_include_vat",
@@ -32808,6 +33413,7 @@
       "writable": [
         "certificate_name",
         "age_confirmed",
+        "minor",
         "bill_private",
         "bill_company",
         "bill_street",
@@ -32819,6 +33425,9 @@
       ],
       "writableValues": {
         "age_confirmed": [
+          true
+        ],
+        "minor": [
           true
         ],
         "certificate_name": [
@@ -32864,6 +33473,189 @@
       "claimedBy": {
         "table": "people",
         "column": "id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "sign_ups",
+      "name": "open",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "email",
+        "name",
+        "language",
+        "came_by"
+      ],
+      "writableValues": {
+        "came_by": [
+          "self"
+        ],
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
+        ]
+      },
+      "requires": [
+        "email",
+        "name",
+        "came_by"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id",
+        "optional": true
+      },
+      "level": "verified",
+      "identity": {
+        "table": "people",
+        "email": "email",
+        "link": "person_id",
+        "fill": {
+          "name": "name",
+          "language": "language",
+          "came_by": "came_by"
+        }
+      },
+      "humanCheck": true,
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 5
+        },
+        "perIpHour": 20,
+        "perKeyHour": 300,
+        "plainText": [
+          "name"
+        ]
+      },
+      "requireSetting": [
+        {
+          "table": "settings",
+          "column": "sign_up",
+          "in": [
+            "anybody"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "sign_ups",
+      "name": "seat",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id",
+        "seat_holder_id"
+      ],
+      "writable": [
+        "email",
+        "name",
+        "language",
+        "came_by",
+        "seat_code"
+      ],
+      "writableValues": {
+        "came_by": [
+          "seat"
+        ],
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
+        ]
+      },
+      "requires": [
+        "email",
+        "name",
+        "came_by",
+        "seat_code"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id",
+        "optional": true
+      },
+      "level": "verified",
+      "identity": {
+        "table": "people",
+        "email": "email",
+        "link": "person_id",
+        "fill": {
+          "name": "name",
+          "language": "language",
+          "came_by": "came_by"
+        }
+      },
+      "humanCheck": true,
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 5
+        },
+        "perIpHour": 20,
+        "perKeyHour": 300,
+        "plainText": [
+          "name"
+        ]
+      },
+      "agrees": [
+        {
+          "column": "email",
+          "eq": {
+            "via": "seat_holder_id",
+            "column": "email"
+          }
+        }
+      ]
+    },
+    {
+      "table": "first_visits",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "language"
+      ],
+      "writableValues": {
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
+        ]
+      },
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
       },
       "level": "verified"
     },
@@ -34775,6 +35567,24 @@
   "memberships": [
     {
       "members": "memberships",
+      "startRequires": {
+        "table": "first_visits",
+        "by": "person_id",
+        "where": [
+          {
+            "column": "minor",
+            "in": [
+              false
+            ]
+          },
+          {
+            "column": "age_confirmed",
+            "in": [
+              true
+            ]
+          }
+        ]
+      },
       "plans": {
         "table": "membership_plans",
         "name": "name",
@@ -36665,6 +37475,7 @@
       "peer_review": "peer_review_id",
       "report": "report_id",
       "invited": "invited_id",
+      "invitation": "invitation_id",
       "invoice": "invoice_id",
       "payment": "payment_id"
     },
@@ -37811,21 +38622,17 @@
       },
       {
         "kind": "student_invite",
-        "link": "invited_id",
+        "link": "invitation_id",
         "onCreate": {
-          "table": "people",
-          "where": {
-            "column": "state",
-            "eq": "invited"
-          }
+          "table": "invitations"
         },
         "each": {
           "from": "id",
           "through": [
             {
-              "table": "people",
+              "table": "invitations",
               "from": "id",
-              "to": "id"
+              "to": "person_id"
             }
           ]
         }
@@ -37839,10 +38646,16 @@
             "invited_at"
           ],
           "changed": true,
-          "where": {
-            "column": "state",
-            "eq": "invited"
-          }
+          "where": [
+            {
+              "column": "state",
+              "eq": "invited"
+            },
+            {
+              "column": "waiting_since",
+              "isNull": true
+            }
+          ]
         },
         "repeat": true,
         "each": {
@@ -46145,7 +46958,7 @@
               "id": "button",
               "data": {
                 "label": "Start",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46176,7 +46989,7 @@
               "id": "button",
               "data": {
                 "label": "Starten",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46207,7 +47020,7 @@
               "id": "button",
               "data": {
                 "label": "Commencer",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46238,7 +47051,7 @@
               "id": "button",
               "data": {
                 "label": "Start",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46269,7 +47082,7 @@
               "id": "button",
               "data": {
                 "label": "Začít",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46300,7 +47113,7 @@
               "id": "button",
               "data": {
                 "label": "ابدأ",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46331,7 +47144,7 @@
               "id": "button",
               "data": {
                 "label": "开始",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -46362,7 +47175,7 @@
               "id": "button",
               "data": {
                 "label": "開始",
-                "url": "{{booking_url}}learning"
+                "url": "{{booking_url}}seat/{{seat_holder.id}}-{{seat_holder.code}}"
               }
             }
           ],
@@ -52271,6 +53084,56 @@
                 }
               ],
               "sendEmpty": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "invite-student",
+      "name": {
+        "en-US": "Invite a student the school adds",
+        "de-DE": "Lernende einladen, die die Schule hinzufügt",
+        "fr-FR": "Inviter un élève ajouté par l’école",
+        "da-DK": "Inviter en elev, som skolen tilføjer",
+        "cs-CZ": "Pozvat studenta, kterého přidá škola",
+        "ar-EG": "دعوة طالب تضيفه المدرسة",
+        "zh-CN": "邀请学校添加的学员",
+        "zh-TW": "邀請學校新增的學員"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "people",
+        "when": [
+          {
+            "left": {
+              "field": "state"
+            },
+            "op": "is",
+            "right": "invited"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "A student is added as invited"
+          },
+          {
+            "id": "invite",
+            "kind": "action",
+            "title": "Write the invitation",
+            "action": {
+              "kind": "record.create",
+              "table": "invitations",
+              "values": {
+                "person_id": "{{record.id}}"
+              }
             }
           }
         ]

@@ -8,8 +8,8 @@ const manifest = buildManifest() as { publicAccess: { table: string; methods: st
 
 describe("the customer side's doors", () => {
   it("lists every door the comps draw", () => {
-    expect(DOORS).toHaveLength(90);
-    expect(new Set(DOORS.map((d) => `${d.group}/${d.name}`)).size).toBe(90);
+    expect(DOORS).toHaveLength(93);
+    expect(new Set(DOORS.map((d) => `${d.group}/${d.name}`)).size).toBe(93);
   });
 
   it("serves each door it says it serves with a public entry", () => {

@@ -44,6 +44,9 @@ const nobodys = (key: string, label: string, tables: string[], keep: { n: number
 });
 
 export const RECORD_CLASSES = [
+  // Somebody's own account whose code or link was never used: nobody's, so it goes after a week, and what was typed with it.
+  cls("never-opened", "Accounts nobody opened", { people: "id" }, { n: 7, unit: "days", from: "waiting_since" }),
+  nobodys("sign-ups", "Accounts asked for", ["sign_ups"], { n: 7, unit: "days", from: "created_at" }),
   cls(
     "student-work",
     "Students' work and marks",
@@ -58,7 +61,7 @@ export const RECORD_CLASSES = [
   cls("report-cards", "Report cards", { report_cards: "person_id" }, { n: 10, unit: "years", from: "created_at" }),
   cls("report-card-lines", "Report card lines", { report_card_lines: "person_id" }, { n: 10, unit: "years", from: "report_card_id.created_at" }),
   nobodys("recordings", "Class recordings", ["recordings"], { n: 1, unit: "days", from: "remove_on" }),
-  cls("mail", "E-mails sent", { outbox: "person_id" }, { n: 1, unit: "years", from: "created_at" }),
+  cls("mail", "E-mails sent", { outbox: "person_id", invitations: "person_id" }, { n: 1, unit: "years", from: "created_at" }),
   cls(
     "money",
     "Purchases, payments and withdrawals",

@@ -49,6 +49,9 @@ export const VARIANTS: Record<string, Variant> = {
   people: { has: ["minor"] },
   "people#details": { has: ["age_confirmed"], lacks: ["minor"] },
   "people#name": { has: ["name"], lacks: ["minor"] },
+  // The school's own door, and the one an invitation to a seat opens.
+  sign_ups: { lacks: ["seat_holder_id"] },
+  "sign_ups#seat": { has: ["seat_holder_id"] },
   // A held course's talk, and the learner's own posts with the hidden ones (LA35).
   posts: { lacks: ["hidden"] },
   "posts#mine": { has: ["hidden"] },

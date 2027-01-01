@@ -7,7 +7,10 @@ export type ColumnKind = "n" | "b" | "j" | "d" | "t";
 
 export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, ColumnKind>>>> = {
   settings: {id:"n",minimum_age:"n",age_of_majority:"n",keep_years:"n",keep_signed_in_days:"n",idle_days:"n",recordings_keep_days:"n",academy_pass:"n",school_pass:"n",grace_days:"n",vat_rate:"n",prices_include_vat:"b",complete_share:"n",fernusg_notice:"b",affiliates_on:"b",affiliate_rate:"n",affiliate_hold_days:"n",instructor_share:"n",peer_review_on:"b",reminder_hours:"n",study_rooms_on:"b",reviews_on:"b",sells_eu:"b",eu_on:"n"},
-  people: {id:"n",created_at:"t",age_confirmed:"b",birth_date:"d",minor:"b",invited_at:"t",bounced_at:"t",bill_private:"b"},
+  people: {id:"n",created_at:"t",waiting_since:"t",age_confirmed:"b",birth_date:"d",minor:"b",invited_at:"t",bounced_at:"t",bill_private:"b"},
+  invitations: {id:"n",created_at:"t",person_id:"n"},
+  sign_ups: {id:"n",created_at:"t",seat_holder_id:"n",person_id:"n"},
+  first_visits: {id:"n",created_at:"t",person_id:"n",minor:"b",age_confirmed:"b"},
   guardian_links: {id:"n",created_at:"t",guardian_id:"n",student_id:"n",guardian_proved_at:"t",student_accepted_at:"t",office_confirmed_at:"t",ended_at:"t",invite_ends_at:"t"},
   affiliates: {id:"n",created_at:"t",person_id:"n",rate:"n",tax_business:"b",tax_data_at:"t",payee_id:"n"},
   consents: {id:"n",created_at:"t",person_id:"n",given_at:"t",withdrawn_at:"t"},
@@ -75,7 +78,7 @@ export const COLUMN_KINDS: Readonly<Record<string, Readonly<Record<string, Colum
   withdrawals: {id:"n",created_at:"t",purchase_id:"n",person_id:"n",received_at:"t",refund_by:"t",sessions_had:"n",sessions_of:"n",kept:"n",refund:"n",refunded_at:"t"},
   withdrawal_notices: {id:"n",number_seq:"n",received_at:"t",order_id:"n",checked:"b",checked_at:"t"},
   referrals: {id:"n",created_at:"t",affiliate_id:"n",person_id:"n",affiliate_person_id:"n",own:"n",payable_at:"t"},
-  outbox: {id:"n",person_id:"n",course_id:"n",purchase_id:"n",enrolment_id:"n",withdrawal_id:"n",notice_id:"n",membership_id:"n",release_id:"n",change_id:"n",recording_id:"n",grade_id:"n",post_id:"n",announcement_id:"n",certificate_id:"n",report_card_id:"n",attendance_id:"n",guardian_link_id:"n",approval_id:"n",seat_holder_id:"n",waiting_id:"n",application_id:"n",session_id:"n",class_id:"n",assignment_id:"n",peer_review_id:"n",report_id:"n",invited_id:"n",invoice_id:"n",payment_id:"n",due_at:"t",sent_at:"t",created_at:"t"},
+  outbox: {id:"n",person_id:"n",course_id:"n",purchase_id:"n",enrolment_id:"n",withdrawal_id:"n",notice_id:"n",membership_id:"n",release_id:"n",change_id:"n",recording_id:"n",grade_id:"n",post_id:"n",announcement_id:"n",certificate_id:"n",report_card_id:"n",attendance_id:"n",guardian_link_id:"n",approval_id:"n",seat_holder_id:"n",waiting_id:"n",application_id:"n",session_id:"n",class_id:"n",assignment_id:"n",peer_review_id:"n",report_id:"n",invited_id:"n",invitation_id:"n",invoice_id:"n",payment_id:"n",due_at:"t",sent_at:"t",created_at:"t"},
   membership_plans: {id:"n",created_at:"t",price:"n",period_count:"n",credits:"n",trial_days:"n",trial_notice_hours:"n",joining_fee:"n",max_periods:"n",parts_course_id:"n",minimum_periods:"n",active:"b",sort:"n"},
   plan_courses: {id:"n",plan_id:"n",course_id:"n"},
   memberships: {id:"n",person_id:"n",plan_id:"n",next_plan_id:"n",paid_through:"d",renews_at:"t",trial_ends_at:"t",pauses_at:"t",price_moves_at:"t",terms_accepted_at:"t",early_start:"b",joined_at:"t",parts_course_id:"n",parts_of:"n",parts_paid:"n",in_parts:"n",parts_done:"n"},

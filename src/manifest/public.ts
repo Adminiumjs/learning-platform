@@ -24,6 +24,7 @@ import { setting } from "./columns.ts";
 import { BILLING_WRITTEN } from "./tables/people.ts";
 import { CLASS_ACCESS, GATED_ACCESS, HELD_COURSES, heldBy } from "./gates.ts";
 import { LANGUAGES } from "../i18n/locale.ts";
+import { SIGN_UP_ACCESS } from "./sign-up.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, level: "verified" }) as const;
@@ -51,6 +52,7 @@ export const PUBLIC_ACCESS = [
       "language",
       "minimum_age",
       "age_of_majority",
+      "sign_up",
       "keep_years",
       "vat_rate",
       "prices_include_vat",
@@ -190,8 +192,9 @@ export const PUBLIC_ACCESS = [
     methods: ["PATCH"],
     select: ["id", "certificate_name", "age_confirmed", ...BILLING_WRITTEN],
     // The age answer (S6), S20, and whom their invoices are made out to (S20m).
-    writable: ["certificate_name", "age_confirmed", ...BILLING_WRITTEN],
-    writableValues: { age_confirmed: [true], certificate_name: ["initials", "full"] },
+    // Somebody under the age of majority may say so themself, and is a minor from then on; only the office takes it back.
+    writable: ["certificate_name", "age_confirmed", "minor", ...BILLING_WRITTEN],
+    writableValues: { age_confirmed: [true], minor: [true], certificate_name: ["initials", "full"] },
     claimedBy: { table: "people", column: "id" },
     level: "verified",
   },
@@ -207,6 +210,8 @@ export const PUBLIC_ACCESS = [
     claimedBy: { table: "people", column: "id" },
     level: "verified",
   },
+
+  ...SIGN_UP_ACCESS,
 
   // ── a learner's own rows (S7, S11, S14, S15) ───────────────────────────────
   {

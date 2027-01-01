@@ -152,7 +152,9 @@ export const SEAT_HOLDERS: Table = table(
     createdAt,
     fk("seat_id", "seats", "Seat purchase"),
     fk("person_id", "people", "Holder", true),
-    text("email", 254, "E-mail", { semantic: "email", rules: { validation: { format: "email" } } }),
+    text("email", 254, "E-mail", { semantic: "email", rules: { validation: { format: "email" }, normalize: "email" } }),
+    // In the invitation's link: with it the person invited makes their account, where a stranger may not.
+    text("code", 24, "Invitation's code", { ...opt, unique: true, rules: { code: { length: 16 } } }),
     at("invited_at", "Invited", opt),
     at("accepted_at", "Accepted", opt),
     at("removed_at", "Removed", opt),

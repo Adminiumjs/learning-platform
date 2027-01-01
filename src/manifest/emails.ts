@@ -208,7 +208,7 @@ function blocks(kind: MailKind, w: MailWords): Block[] {
     case "approval_asked":
       return [heading(w.approval_asked.heading), para("body", w.approval_asked.body), button(w.approval_asked.button, page("students"))];
     case "seat_invite":
-      return [heading(w.seat_invite.heading), para("body", w.seat_invite.body), button(w.seat_invite.button, page("learning"))];
+      return [heading(w.seat_invite.heading), para("body", w.seat_invite.body), button(w.seat_invite.button, page("seat/{{seat_holder.id}}-{{seat_holder.code}}"))];
     case "waiting_place":
       return [heading(w.waiting_place.heading), para("body", w.waiting_place.body), button(w.waiting_place.button, page("courses/{{course.id}}"))];
     case "application_received":

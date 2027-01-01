@@ -38,10 +38,12 @@ const pii = (table: string) => `table:@${table}:read_pii`;
 const FORMS_PAGE = "page:@forms:view";
 const pages = (...refs: string[]) => refs.map((ref) => view(`lp-${ref}`));
 
+/** What the school's pages write when somebody makes an account: nobody's to read, and kept a week. */
+const DOOR_TABLES = ["sign_ups", "first_visits"];
 /**
  * Every table but a learner's own lesson notes (`notes`): theirs alone, no staff role reads or writes them (T19b A8).
  */
-const EVERY_TABLE = TABLES.map((t) => t.ref).filter((t) => t !== "notes");
+const EVERY_TABLE = TABLES.map((t) => t.ref).filter((t) => t !== "notes" && !DOOR_TABLES.includes(t));
 /**
  * A learner's schoolwork and their family's and pastoral records: the teaching side's and the office's, never finance's
  * (T19b A8). Finance reads the money, the memberships, the people it bills, the catalogue, the staff and the school's
@@ -205,7 +207,7 @@ const MAIL_LIMITS = {
 };
 const MEMBER_WORK = ["memberships:@:manage", ...grant("memberships", "update")];
 /** Nobody deletes the money, the outbox or a certificate: they are voided, ended or revoked. */
-const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans", "fee_invoices", "fee_invoice_payments", "fee_credit_notes"]);
+const NEVER_DELETED = new Set(["purchases", "payments", "withdrawals", "outbox", "certificates", "referrals", "membership_plans", "fee_invoices", "fee_invoice_payments", "fee_credit_notes", "invitations"]);
 const writes = (tables: string[]) => tables.flatMap((t) => grant(t, "create", "update", ...(NEVER_DELETED.has(t) ? [] : ["delete"])));
 
 /** The students' contact details a role works with: the office and finance write to people; teachers read names only. */
@@ -371,6 +373,7 @@ const WRITTEN_ROLES = [
       HOLDS_ENROL,
       // O3's import (LA11): a file of students, invited, and a file of what each owns.
       ...grant("people", "import"),
+      ...grant("invitations", "create", "import"),
       ...grant("enrolments", "import"),
       ...MEMBER_WORK,
       ...NOTICE_WORK,

@@ -129,6 +129,7 @@ export const MAIL_LINKS = {
   peer_review: ["peer_review_id", "peer_reviews", "Peer feedback"],
   report: ["report_id", "reports", "Report"],
   invited: ["invited_id", "people", "Invited student"],
+  invitation: ["invitation_id", "invitations", "Invitation"],
   invoice: ["invoice_id", "fee_invoices", "Invoice"],
   payment: ["payment_id", "fee_invoice_payments", "Invoice payment"],
 } as const;
@@ -268,12 +269,12 @@ export const ALL_PRODUCERS = [
   { kind: "absence", link: col("attendance"), ...onCreate("attendance", { column: "mark", eq: "absent" }), ...each("person_id", GUARDIANS) },
   // The guardian proves the mailbox by the sign-in link the mail carries; the school then checks with them (SP3).
   // O3's import (LA11): each student brought in as invited gets their seven-day sign-in link.
-  { kind: "student_invite", link: col("invited"), ...onCreate("people", { column: "state", eq: "invited" }), ...each("id", { table: "people", from: "id", to: "id" }) },
+  { kind: "student_invite", link: col("invitation"), ...onCreate("invitations"), ...each("id", { table: "invitations", from: "id", to: "person_id" }) },
   // And each time the office sends it again: its moment stamped on a student still invited.
   {
     kind: "student_invite",
     link: col("invited"),
-    onChange: { table: "people", columns: ["invited_at"], changed: true, where: { column: "state", eq: "invited" } },
+    onChange: { table: "people", columns: ["invited_at"], changed: true, where: [{ column: "state", eq: "invited" }, { column: "waiting_since", isNull: true }] },
     repeat: true,
     ...each("id", { table: "people", from: "id", to: "id" }),
   },

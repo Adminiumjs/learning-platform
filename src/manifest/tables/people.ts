@@ -13,9 +13,13 @@
 import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
 
 import { at, bool, choice, clientKey, createdAt, date, decimal, fk, hhmm, id, int, opt, stampNow, table, text, type Table } from "../columns.ts";
+import { l } from "../labels.ts";
 
 /** The kinds of school this install runs (D2): a kind hides menus and screens, never data. */
 export const SHAPES = { creator: "Courses sold one by one", academy: "Programmes with teachers", school: "Years, classes and an office" };
+
+/** Who can make an account (`settings.sign_up`): the open door is held to it by Adminium (`public.ts`). */
+export const SIGN_UP = { anybody: "Anybody", school: "Only people the school adds" };
 
 export const SETTINGS: Table = table(
   "settings",
@@ -36,6 +40,9 @@ export const SETTINGS: Table = table(
     // Ages (D15, D16): below the minimum nobody signs up; under the age of majority a paid enrolment needs a guardian.
     int("minimum_age", "Minimum age", { default: 16 }),
     int("age_of_majority", "Age of majority", { default: 18 }),
+    // Whether a stranger may make an account on the school's pages. A school that was there before it could be asked
+    // keeps what it had: nobody but whom it adds. Set up opens the door of a new school.
+    choice("sign_up", "Who can make an account", SIGN_UP, { default: "school" }),
     // A purchase lasts while the school offers the course, for at least this many years (Q25 A, D56).
     int("keep_years", "Courses kept for at least (years)", { default: 5 }),
     // Keep me signed in (Q20, LA13): at most 30 days, at most 7 idle.
@@ -117,8 +124,13 @@ export const PEOPLE_TABLE: Table = table(
     clientKey,
     // Both empty only once the person asked to be erased (S20): the row stays for the money it points at.
     text("name", 120, "Name", { semantic: "name", ...opt }),
-    text("email", 254, "E-mail", { semantic: "email", unique: true, ...opt, rules: { validation: { format: "email" } } }),
+    text("email", 254, "E-mail", { semantic: "email", unique: true, ...opt, rules: { validation: { format: "email" }, normalize: "email" } }),
     text("language", 16, "Language", opt),
+    // Who made their account themself (`self`), or after an invitation to a seat (`seat`), and when: emptied by their
+    // own first visit, which only the code or the link mailed to them opens. Until then the row is nobody's, and goes
+    // after a week (`record-classes.ts`).
+    text("came_by", 8, "Made their own account", opt),
+    at("waiting_since", "Account not opened yet, made", { ...opt, rules: { stamp: { set: "now", on: { column: "came_by", values: ["self", "seat"] } } } }),
     // "I am at least N" (D15): yes/no, never a birth date by default.
     bool("age_confirmed", "Said they are at least the minimum age", false),
     // Asked only when a guardian is needed (SP28): by the office, or in the guardian's flow.
@@ -140,6 +152,60 @@ export const PEOPLE_TABLE: Table = table(
     ...BILLING,
   ],
   { keyField: "name" },
+);
+
+/**
+ * An account somebody asked for on the school's pages: what they typed. Adminium finds the person by the address or makes
+ * one, and never says which. Kept a week, then gone; the person's own row is what counts.
+ */
+export const SIGN_UPS: Table = table(
+  "sign_ups",
+  "Account asked for",
+  "Accounts asked for",
+  [
+    id,
+    createdAt,
+    text("email", 254, "E-mail", { semantic: "email", rules: { validation: { format: "email" }, normalize: "email" } }),
+    text("name", 120, "Name", { semantic: "name" }),
+    text("language", 16, "Language", opt),
+    text("came_by", 8, "Made their own account"),
+    // An invitation to a company's seat carries a code: it opens an account where the school's own door is shut too.
+    text("seat_code", 32, "Seat invitation's code", opt),
+    fk("seat_holder_id", "seat_holders", "Seat invitation", true, {
+      rules: {
+        lookup: {
+          from: "seat_code",
+          table: "seat_holders",
+          column: "code",
+          // An invitation still out: not taken back, and not taken yet.
+          where: [{ column: "removed_at", notBefore: "now", orEmpty: true }, { column: "accepted_at", notBefore: "now", orEmpty: true }],
+        },
+      },
+    }),
+    fk("person_id", "people", "Person", true),
+  ],
+);
+
+/** One row for each student the office invites: the invitation's e-mail is written on it, never on the person's row. */
+export const INVITATIONS: Table = table("invitations", "Invitation", "Invitations", [id, createdAt, fk("person_id", "people", "Person", false, { unique: true })]);
+
+/**
+ * Somebody's own first visit, one row a person: only a session their mailbox opened writes it. It says that the account
+ * is theirs (`waiting_since` is emptied), and whether they may agree to pay a membership by themselves.
+ */
+export const FIRST_VISITS: Table = table(
+  "first_visits",
+  "First visit",
+  "First visits",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Person", false, { unique: true }),
+    text("language", 16, "Language", opt),
+    bool("minor", "Under the age of majority", false, { rules: { copy: { via: "person_id", from: "minor", mode: "always", follow: true } } }),
+    // Empty until Adminium fills it: a page that writes the row can't say it.
+    { ref: "age_confirmed", type: "bool", nullable: true, label: l("Said they are at least the minimum age"), rules: { copy: { via: "person_id", from: "age_confirmed", mode: "always", follow: true } } },
+  ],
 );
 
 /**
@@ -241,4 +307,4 @@ export const CONSENTS: Table = table(
   ],
 );
 
-export const PEOPLE_TABLES: Table[] = [SETTINGS, PEOPLE_TABLE, GUARDIAN_LINKS, AFFILIATES, CONSENTS];
+export const PEOPLE_TABLES: Table[] = [SETTINGS, PEOPLE_TABLE, INVITATIONS, SIGN_UPS, FIRST_VISITS, GUARDIAN_LINKS, AFFILIATES, CONSENTS];
