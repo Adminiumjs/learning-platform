@@ -23,6 +23,7 @@ import { PEOPLE } from "./people.ts";
 import { ISSUES } from "./issues.ts";
 import { emailTemplates } from "./emails.ts";
 import { AUTOMATIONS, digestTemplate } from "./digest.ts";
+import { LESSON_AGAIN_RULE } from "./progress.ts";
 import { outbox } from "./mail.ts";
 import { CHECK_ACCESS, PUBLIC_ACCESS, PUBLIC_READS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
@@ -100,7 +101,7 @@ export function buildManifest(): Record<string, unknown> {
     outbox: outbox(),
     emailTemplates: [...emailTemplates(), digestTemplate()],
     // T7 (LA51): the office's morning summary, by the clock.
-    automations: [...AUTOMATIONS, INVITE_RULE],
+    automations: [...AUTOMATIONS, INVITE_RULE, LESSON_AGAIN_RULE],
     // Tessera Languages, the school the comps draw (`src/data/sample.ts`); its staff are sample people.
     // Its members are recorded as Adminium's own test memberships, so O10's actions work on them (LA28).
     // Earnings' rows for the sample (LA58): its payees and rules, so the sample's payments post through them.

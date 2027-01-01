@@ -4360,6 +4360,28 @@
             }
           },
           {
+            "ref": "lessons",
+            "type": "int",
+            "label": {
+              "en-US": "Number of lessons",
+              "de-DE": "Anzahl der Lektionen",
+              "fr-FR": "Nombre de leçons",
+              "da-DK": "Antal lektioner",
+              "cs-CZ": "Počet lekcí",
+              "ar-EG": "عدد الدروس",
+              "zh-CN": "课时数",
+              "zh-TW": "課時數"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "lessons",
+                "via": "course_id",
+                "count": true
+              }
+            }
+          },
+          {
             "ref": "certificate_on",
             "type": "bool",
             "default": true,
@@ -5905,6 +5927,60 @@
               "ar-EG": "يكتمل باجتياز اختبار",
               "zh-CN": "通过检测即完成",
               "zh-TW": "通過檢核即算完成"
+            }
+          },
+          {
+            "ref": "finish",
+            "type": "int",
+            "label": {
+              "en-US": "How it is finished",
+              "de-DE": "Wie sie abgeschlossen wird",
+              "fr-FR": "Comment elle se termine",
+              "da-DK": "Sådan afsluttes den",
+              "cs-CZ": "Jak se dokončí",
+              "ar-EG": "كيف يُستكمل",
+              "zh-CN": "如何算完成",
+              "zh-TW": "如何算完成"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "needs_check",
+                      true
+                    ]
+                  },
+                  2,
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "kind",
+                              "video"
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "minutes",
+                                  1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
             }
           },
           {
@@ -7504,6 +7580,97 @@
               "ar-EG": "ناجح",
               "zh-CN": "通过",
               "zh-TW": "通過"
+            }
+          },
+          {
+            "ref": "lesson_id",
+            "type": "fk",
+            "references": "lessons",
+            "label": {
+              "en-US": "Lesson",
+              "de-DE": "Lektion",
+              "fr-FR": "Leçon",
+              "da-DK": "Lektion",
+              "cs-CZ": "Lekce",
+              "ar-EG": "الدرس",
+              "zh-CN": "课时",
+              "zh-TW": "單元"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "assignment_id",
+                "from": "lesson_id"
+              }
+            }
+          },
+          {
+            "ref": "progress_id",
+            "type": "fk",
+            "references": "progress",
+            "label": {
+              "en-US": "Lesson progress",
+              "de-DE": "Lektionsfortschritt",
+              "fr-FR": "Progression dans la leçon",
+              "da-DK": "Fremskridt i lektion",
+              "cs-CZ": "Postup v lekci",
+              "ar-EG": "التقدّم في الدرس",
+              "zh-CN": "课时进度",
+              "zh-TW": "單元進度"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "progress",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  },
+                  {
+                    "column": "lesson_id",
+                    "equals": "lesson_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "counts",
+            "type": "int",
+            "label": {
+              "en-US": "Passed and standing",
+              "de-DE": "Bestanden und gültig",
+              "fr-FR": "Réussi et valable",
+              "da-DK": "Bestået og gældende",
+              "cs-CZ": "Splněno a platí",
+              "ar-EG": "ناجحة وسارية",
+              "zh-CN": "已通过且有效",
+              "zh-TW": "已通過且有效"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "passed",
+                          true
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "state",
+                          "void"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
             }
           },
           {
@@ -12682,6 +12849,22 @@
             }
           },
           {
+            "ref": "issued_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Issued by",
+              "de-DE": "Ausgestellt von",
+              "fr-FR": "Délivré par",
+              "da-DK": "Udstedt af",
+              "cs-CZ": "Vydal(a)",
+              "ar-EG": "أصدرها",
+              "zh-CN": "颁发人",
+              "zh-TW": "頒發人"
+            },
+            "nullable": true
+          },
+          {
             "ref": "expires_on",
             "type": "date",
             "label": {
@@ -13377,7 +13560,7 @@
                 "via": "enrolment_id",
                 "count": true,
                 "where": {
-                  "column": "reached",
+                  "column": "done",
                   "eq": 1
                 }
               }
@@ -13396,7 +13579,15 @@
               "zh-CN": "课时",
               "zh-TW": "單元"
             },
-            "default": 0
+            "default": 0,
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "lessons",
+                "mode": "always",
+                "follow": true
+              }
+            }
           },
           {
             "ref": "sessions_had",
@@ -13497,6 +13688,142 @@
                     1
                   ]
                 }
+              }
+            }
+          },
+          {
+            "ref": "certify_asked",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Certificate given by the school",
+              "de-DE": "Zertifikat von der Schule ausgestellt",
+              "fr-FR": "Certificat remis par l’école",
+              "da-DK": "Kursusbevis givet af skolen",
+              "cs-CZ": "Certifikát udělila škola",
+              "ar-EG": "شهادة منحتها المدرسة",
+              "zh-CN": "由学校颁发证书",
+              "zh-TW": "由學校頒發證書"
+            }
+          },
+          {
+            "ref": "certified_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Given by",
+              "de-DE": "Ausgestellt von",
+              "fr-FR": "Remis par",
+              "da-DK": "Givet af",
+              "cs-CZ": "Udělil(a)",
+              "ar-EG": "منحها",
+              "zh-CN": "颁发人",
+              "zh-TW": "頒發人"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "certify_asked",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "needs_check",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Needs a passed check",
+              "de-DE": "Braucht eine bestandene Prüfung",
+              "fr-FR": "Exige un contrôle réussi",
+              "da-DK": "Kræver et bestået tjek",
+              "cs-CZ": "Vyžaduje splněnou kontrolu",
+              "ar-EG": "يتطلب اجتياز اختبار",
+              "zh-CN": "需要通过检测",
+              "zh-TW": "需通過檢核"
+            },
+            "rules": {
+              "copy": {
+                "via": "course_id",
+                "from": "certificate_needs_check",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "certify",
+            "type": "int",
+            "label": {
+              "en-US": "Certificate due",
+              "de-DE": "Zertifikat fällig",
+              "fr-FR": "Certificat à remettre",
+              "da-DK": "Kursusbevis skal udstedes",
+              "cs-CZ": "Certifikát k vydání",
+              "ar-EG": "شهادة مستحقة",
+              "zh-CN": "应颁发证书",
+              "zh-TW": "應頒發證書"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "certify_asked",
+                      true
+                    ]
+                  },
+                  2,
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "neq": [
+                              "needs_check",
+                              true
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "lessons_of",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  "lessons_done",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "lessons_of",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -14640,6 +14967,73 @@
             }
           },
           {
+            "ref": "finish",
+            "type": "int",
+            "label": {
+              "en-US": "How it is finished",
+              "de-DE": "Wie sie abgeschlossen wird",
+              "fr-FR": "Comment elle se termine",
+              "da-DK": "Sådan afsluttes den",
+              "cs-CZ": "Jak se dokončí",
+              "ar-EG": "كيف يُستكمل",
+              "zh-CN": "如何算完成",
+              "zh-TW": "如何算完成"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "lesson_id",
+                "from": "finish",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "facts_asked_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Lesson read again",
+              "de-DE": "Lektion neu gelesen",
+              "fr-FR": "Leçon relue",
+              "da-DK": "Lektion læst igen",
+              "cs-CZ": "Lekce znovu načtena",
+              "ar-EG": "أُعيدت قراءة الدرس",
+              "zh-CN": "已重新读取课时",
+              "zh-TW": "已重新讀取課時"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "minutes_now",
+            "type": "int",
+            "label": {
+              "en-US": "Lesson length, read again (minutes)",
+              "de-DE": "Lektionsdauer, neu gelesen (Minuten)",
+              "fr-FR": "Durée de la leçon, relue (minutes)",
+              "da-DK": "Lektionens længde, læst igen (minutter)",
+              "cs-CZ": "Délka lekce, znovu načtená (minuty)",
+              "ar-EG": "مدة الدرس بعد إعادة القراءة (بالدقائق)",
+              "zh-CN": "重新读取的课时时长（分钟）",
+              "zh-TW": "重新讀取的課時時長（分鐘）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "finish_now",
+            "type": "int",
+            "label": {
+              "en-US": "How it is finished, read again",
+              "de-DE": "Wie sie abgeschlossen wird, neu gelesen",
+              "fr-FR": "Comment elle se termine, relu",
+              "da-DK": "Sådan afsluttes den, læst igen",
+              "cs-CZ": "Jak se dokončí, znovu načteno",
+              "ar-EG": "كيف يُستكمل بعد إعادة القراءة",
+              "zh-CN": "重新读取的完成方式",
+              "zh-TW": "重新讀取的完成方式"
+            },
+            "nullable": true
+          },
+          {
             "ref": "reached",
             "type": "int",
             "label": {
@@ -14661,7 +15055,12 @@
                         "gt": [
                           {
                             "coalesce": [
-                              "minutes",
+                              {
+                                "coalesce": [
+                                  "minutes_now",
+                                  "minutes"
+                                ]
+                              },
                               0
                             ]
                           },
@@ -14680,7 +15079,12 @@
                             "mul": [
                               {
                                 "coalesce": [
-                                  "minutes",
+                                  {
+                                    "coalesce": [
+                                      "minutes_now",
+                                      "minutes"
+                                    ]
+                                  },
                                   0
                                 ]
                               },
@@ -14693,6 +15097,152 @@
                   },
                   1,
                   0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "reached_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Watched enough on",
+              "de-DE": "Genug angesehen am",
+              "fr-FR": "Assez regardée le",
+              "da-DK": "Set nok den",
+              "cs-CZ": "Dostatečně zhlédnuto dne",
+              "ar-EG": "شوهد ما يكفي بتاريخ",
+              "zh-CN": "看够的时间",
+              "zh-TW": "看夠的時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "reached",
+                  "values": [
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "checks_passed",
+            "type": "int",
+            "label": {
+              "en-US": "Checks passed",
+              "de-DE": "Bestandene Prüfungen",
+              "fr-FR": "Contrôles réussis",
+              "da-DK": "Beståede tjek",
+              "cs-CZ": "Splněné kontroly",
+              "ar-EG": "الاختبارات المجتازة",
+              "zh-CN": "已通过的检测",
+              "zh-TW": "已通過的檢核"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "attempts",
+                "via": "progress_id",
+                "count": true,
+                "where": {
+                  "column": "counts",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "done",
+            "type": "int",
+            "label": {
+              "en-US": "Finished",
+              "de-DE": "Abgeschlossen",
+              "fr-FR": "Terminé",
+              "da-DK": "Afsluttet",
+              "cs-CZ": "Dokončeno",
+              "ar-EG": "مكتمل",
+              "zh-CN": "已完成",
+              "zh-TW": "已完成"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      {
+                        "coalesce": [
+                          {
+                            "coalesce": [
+                              "finish_now",
+                              "finish"
+                            ]
+                          },
+                          1
+                        ]
+                      },
+                      2
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "checks_passed",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "reached",
+                          1
+                        ]
+                      },
+                      1,
+                      {
+                        "if": [
+                          {
+                            "lt": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "coalesce": [
+                                      "finish_now",
+                                      "finish"
+                                    ]
+                                  },
+                                  1
+                                ]
+                              },
+                              1
+                            ]
+                          },
+                          {
+                            "if": [
+                              {
+                                "isNull": "marked_done_at"
+                              },
+                              0,
+                              1
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  }
                 ]
               }
             }
@@ -14715,7 +15265,7 @@
               "stamp": {
                 "set": "now",
                 "on": {
-                  "column": "reached",
+                  "column": "done",
                   "values": [
                     1
                   ]
@@ -28801,6 +29351,7 @@
         "table:@attempts:update",
         "table:@reports:update",
         "table:@certificates:update",
+        "table:@enrolments:update",
         "table:@class_members:update",
         "table:@absence_notes:update",
         "table:@conversations:read",
@@ -28979,6 +29530,24 @@
             }
           }
         },
+        "enrolments": {
+          "writable": [
+            "certify_asked"
+          ],
+          "writableValues": {
+            "certify_asked": [
+              true
+            ]
+          },
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
         "modules": {
           "rows": {
             "read": {
@@ -29011,7 +29580,6 @@
             }
           },
           "writable": [
-            "course_id",
             "module_id",
             "title",
             "position",
@@ -29175,19 +29743,34 @@
             }
           }
         },
-        "enrolments": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            }
-          }
-        },
         "progress": {
           "rows": {
             "read": {
               "reach": "own"
             }
-          }
+          },
+          "readable": [
+            "id",
+            "person_id",
+            "course_id",
+            "lesson_id",
+            "enrolment_id",
+            "seconds",
+            "position",
+            "marked_done_at",
+            "minutes",
+            "finish",
+            "facts_asked_at",
+            "minutes_now",
+            "finish_now",
+            "reached",
+            "reached_at",
+            "done",
+            "completed_at",
+            "completed_by",
+            "seen_at",
+            "counted_at"
+          ]
         },
         "posts": {
           "rows": {
@@ -29808,7 +30391,6 @@
             }
           },
           "writable": [
-            "course_id",
             "module_id",
             "title",
             "position",
@@ -30005,7 +30587,29 @@
             "read": {
               "reach": "own"
             }
-          }
+          },
+          "readable": [
+            "id",
+            "person_id",
+            "course_id",
+            "lesson_id",
+            "enrolment_id",
+            "seconds",
+            "position",
+            "marked_done_at",
+            "minutes",
+            "finish",
+            "facts_asked_at",
+            "minutes_now",
+            "finish_now",
+            "reached",
+            "reached_at",
+            "done",
+            "completed_at",
+            "completed_by",
+            "seen_at",
+            "counted_at"
+          ]
         },
         "conversations": {
           "rows": {
@@ -30227,7 +30831,29 @@
             "read": {
               "reach": "own"
             }
-          }
+          },
+          "readable": [
+            "id",
+            "person_id",
+            "course_id",
+            "lesson_id",
+            "enrolment_id",
+            "seconds",
+            "position",
+            "marked_done_at",
+            "minutes",
+            "finish",
+            "facts_asked_at",
+            "minutes_now",
+            "finish_now",
+            "reached",
+            "reached_at",
+            "done",
+            "completed_at",
+            "completed_by",
+            "seen_at",
+            "counted_at"
+          ]
         },
         "posts": {
           "rows": {
@@ -30563,6 +31189,7 @@
             "enrolment_id",
             "title",
             "issued_on",
+            "issued_by",
             "expires_on",
             "revoked_at",
             "revoked_reason",
@@ -30582,8 +31209,21 @@
             "starts_at",
             "ends_at",
             "state",
-            "ended_why",
-            "lessons_of"
+            "ended_why"
+          ],
+          "creatable": [
+            "person_id",
+            "course_id",
+            "class_id",
+            "way",
+            "purchase_id",
+            "seat_holder_id",
+            "membership_id",
+            "written_by",
+            "starts_at",
+            "ends_at",
+            "state",
+            "ended_why"
           ]
         },
         "conversations": {
@@ -31490,7 +32130,6 @@
         },
         "lessons": {
           "writable": [
-            "course_id",
             "module_id",
             "title",
             "position",
@@ -31568,6 +32207,7 @@
             "copy_hash",
             "response_id",
             "passed",
+            "progress_id",
             "answers"
           ]
         },
@@ -31631,6 +32271,7 @@
             "enrolment_id",
             "title",
             "issued_on",
+            "issued_by",
             "expires_on",
             "revoked_at",
             "revoked_reason",
@@ -31651,7 +32292,7 @@
             "ends_at",
             "state",
             "ended_why",
-            "lessons_of"
+            "certify_asked"
           ]
         },
         "progress": {
@@ -31662,6 +32303,9 @@
             "seconds",
             "position",
             "marked_done_at",
+            "facts_asked_at",
+            "minutes_now",
+            "finish_now",
             "completed_by",
             "seen_at",
             "counted_at"
@@ -32364,7 +33008,8 @@
         "minutes",
         "preview",
         "opens_at",
-        "needs_check"
+        "needs_check",
+        "finish"
       ],
       "filters": [
         {
@@ -32701,14 +33346,20 @@
         "position",
         "marked_done_at",
         "completed_at",
-        "seen_at"
+        "seen_at",
+        "done",
+        "finish",
+        "minutes",
+        "finish_now",
+        "minutes_now"
       ],
       "writable": [
         "lesson_id",
         "seconds",
         "position",
         "marked_done_at",
-        "seen_at"
+        "seen_at",
+        "facts_asked_at"
       ],
       "measured": {
         "column": "seconds",
@@ -35747,9 +36398,10 @@
       "key": "certificate",
       "when": {
         "table": "enrolments",
-        "column": "complete",
+        "column": "certify",
         "to": [
-          1
+          1,
+          2
         ]
       },
       "where": [
@@ -35757,12 +36409,6 @@
           "column": "course_id.certificate_on",
           "in": [
             true
-          ]
-        },
-        {
-          "column": "course_id.certificate_needs_check",
-          "in": [
-            false
           ]
         }
       ],
@@ -35784,6 +36430,9 @@
         "expires_on": {
           "today": true,
           "months": "course_id.certificate_months"
+        },
+        "issued_by": {
+          "from": "certified_by"
         }
       }
     },
@@ -35820,7 +36469,7 @@
           "from": "course_id"
         },
         "month": {
-          "monthOf": "completed_at"
+          "monthOf": "reached_at"
         }
       }
     },
@@ -35852,7 +36501,7 @@
           "from": "course_id"
         },
         "month": {
-          "monthOf": "completed_at"
+          "monthOf": "reached_at"
         }
       }
     },
@@ -53133,6 +53782,48 @@
               "table": "invitations",
               "values": {
                 "person_id": "{{record.id}}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "lesson-read-again",
+      "name": {
+        "en-US": "Take a changed lesson’s length and check onto the progress of who began it",
+        "de-DE": "Länge und Prüfung einer geänderten Lektion in den Fortschritt übernehmen",
+        "fr-FR": "Reprendre la durée et le contrôle d’une leçon modifiée dans la progression",
+        "da-DK": "Overfør en ændret lektions længde og tjek til fremskridtet",
+        "cs-CZ": "Převzít délku a kontrolu změněné lekce do postupu",
+        "ar-EG": "نقل مدة الدرس المعدّل واختباره إلى تقدم من بدأه",
+        "zh-CN": "把已更改课时的时长和检测带入学习进度",
+        "zh-TW": "把已更改課時的時長和檢核帶入學習進度"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "progress",
+        "changedColumn": "facts_asked_at"
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": "The lesson’s page found it changed"
+          },
+          {
+            "id": "again",
+            "kind": "action",
+            "title": "Read the lesson again",
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "finish_now": "{{lesson_id.finish}}",
+                "minutes_now": "{{lesson_id.minutes}}"
               }
             }
           }

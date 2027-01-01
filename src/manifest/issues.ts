@@ -1,9 +1,10 @@
 /**
  * Rows Adminium makes when another moves (`issues`, plan 92 LA32; Adminium 0.4.0-rc.17).
  *
- * A certificate (D20, D54): made once per enrolment, when it completes, on a course that gives certificates and needs
- * no passed check (a course that needs one has its certificates issued by its teacher, E14). The code is Adminium's
- * (`CRT-` + 10); the title is the course's; it is valid from today for the course's months, or for ever.
+ * A certificate (D20, D54): made once per enrolment on a course that gives certificates, when `certify` says so
+ * (`tables/access.ts`): the course is complete and needs no passed check, or its teacher or the head gave it by hand
+ * (E14). Whoever gives it says only yes: the title, the day, the code (`CRT-` + 10) and how long it is valid are
+ * Adminium's, from the course.
  */
 export const ISSUES = [
   // A course paid in parts (D36). While its parts are being paid it is the membership's: an unlock of the course, made
@@ -30,11 +31,8 @@ export const ISSUES = [
   },
   {
     key: "certificate",
-    when: { table: "enrolments", column: "complete", to: [1] },
-    where: [
-      { column: "course_id.certificate_on", in: [true] },
-      { column: "course_id.certificate_needs_check", in: [false] },
-    ],
+    when: { table: "enrolments", column: "certify", to: [1, 2] },
+    where: [{ column: "course_id.certificate_on", in: [true] }],
     make: "certificates",
     link: "enrolment_id",
     values: {
@@ -43,6 +41,7 @@ export const ISSUES = [
       title: { from: "course_id.title" },
       issued_on: { today: true },
       expires_on: { today: true, months: "course_id.certificate_months" },
+      issued_by: { from: "certified_by" },
     },
   },
   // A member's course in a month (Q22 A, LA56): one per member, course and month, made by the first lesson completed
@@ -57,7 +56,7 @@ export const ISSUES = [
     make: "course_months",
     link: "first_progress_id",
     per: ["person_id", "course_id", "month"],
-    values: { person_id: { from: "person_id" }, course_id: { from: "course_id" }, month: { monthOf: "completed_at" } },
+    values: { person_id: { from: "person_id" }, course_id: { from: "course_id" }, month: { monthOf: "reached_at" } },
   },
   // And each completed lesson's own row in its month, which the course month counts.
   {
@@ -66,7 +65,7 @@ export const ISSUES = [
     where: [{ column: "enrolment_id.way", in: ["membership", "credit"] }],
     make: "lesson_months",
     link: "progress_id",
-    values: { person_id: { from: "person_id" }, course_id: { from: "course_id" }, month: { monthOf: "completed_at" } },
+    values: { person_id: { from: "person_id" }, course_id: { from: "course_id" }, month: { monthOf: "reached_at" } },
   },
   // A member's month (LA56): one per payment of a membership's period, with what was paid, shared at finance's close.
   {

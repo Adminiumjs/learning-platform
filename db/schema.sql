@@ -32,7 +32,6 @@ DROP TABLE IF EXISTS learning_platform_room_members CASCADE;
 DROP TABLE IF EXISTS learning_platform_rooms CASCADE;
 DROP TABLE IF EXISTS learning_platform_year_moves CASCADE;
 DROP TABLE IF EXISTS learning_platform_notes CASCADE;
-DROP TABLE IF EXISTS learning_platform_progress CASCADE;
 DROP TABLE IF EXISTS learning_platform_saved_courses CASCADE;
 DROP TABLE IF EXISTS learning_platform_waiting_list CASCADE;
 DROP TABLE IF EXISTS learning_platform_course_unlocks CASCADE;
@@ -42,12 +41,6 @@ DROP TABLE IF EXISTS learning_platform_report_cards CASCADE;
 DROP TABLE IF EXISTS learning_platform_applications CASCADE;
 DROP TABLE IF EXISTS learning_platform_absence_notes CASCADE;
 DROP TABLE IF EXISTS learning_platform_attendance CASCADE;
-DROP TABLE IF EXISTS learning_platform_enrolments CASCADE;
-DROP TABLE IF EXISTS learning_platform_memberships CASCADE;
-DROP TABLE IF EXISTS learning_platform_membership_plans CASCADE;
-DROP TABLE IF EXISTS learning_platform_purchases CASCADE;
-DROP TABLE IF EXISTS learning_platform_approvals CASCADE;
-DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
 DROP TABLE IF EXISTS learning_platform_recordings CASCADE;
 DROP TABLE IF EXISTS learning_platform_sessions CASCADE;
 DROP TABLE IF EXISTS learning_platform_timetable_changes CASCADE;
@@ -56,12 +49,8 @@ DROP TABLE IF EXISTS learning_platform_extensions CASCADE;
 DROP TABLE IF EXISTS learning_platform_class_releases CASCADE;
 DROP TABLE IF EXISTS learning_platform_class_staff CASCADE;
 DROP TABLE IF EXISTS learning_platform_class_members CASCADE;
-DROP TABLE IF EXISTS learning_platform_classes CASCADE;
 DROP TABLE IF EXISTS learning_platform_term_breaks CASCADE;
-DROP TABLE IF EXISTS learning_platform_terms CASCADE;
 DROP TABLE IF EXISTS learning_platform_programme_courses CASCADE;
-DROP TABLE IF EXISTS learning_platform_year_levels CASCADE;
-DROP TABLE IF EXISTS learning_platform_programmes CASCADE;
 DROP TABLE IF EXISTS learning_platform_grades CASCADE;
 DROP TABLE IF EXISTS learning_platform_grade_items CASCADE;
 DROP TABLE IF EXISTS learning_platform_grade_categories CASCADE;
@@ -69,6 +58,17 @@ DROP TABLE IF EXISTS learning_platform_peer_reviews CASCADE;
 DROP TABLE IF EXISTS learning_platform_peer_assignments CASCADE;
 DROP TABLE IF EXISTS learning_platform_submissions CASCADE;
 DROP TABLE IF EXISTS learning_platform_attempts CASCADE;
+DROP TABLE IF EXISTS learning_platform_progress CASCADE;
+DROP TABLE IF EXISTS learning_platform_enrolments CASCADE;
+DROP TABLE IF EXISTS learning_platform_memberships CASCADE;
+DROP TABLE IF EXISTS learning_platform_membership_plans CASCADE;
+DROP TABLE IF EXISTS learning_platform_purchases CASCADE;
+DROP TABLE IF EXISTS learning_platform_approvals CASCADE;
+DROP TABLE IF EXISTS learning_platform_referrals CASCADE;
+DROP TABLE IF EXISTS learning_platform_classes CASCADE;
+DROP TABLE IF EXISTS learning_platform_year_levels CASCADE;
+DROP TABLE IF EXISTS learning_platform_programmes CASCADE;
+DROP TABLE IF EXISTS learning_platform_terms CASCADE;
 DROP TABLE IF EXISTS learning_platform_assignments CASCADE;
 DROP TABLE IF EXISTS learning_platform_rubrics CASCADE;
 DROP TABLE IF EXISTS learning_platform_lesson_prerequisites CASCADE;
@@ -212,6 +212,7 @@ CREATE TABLE learning_platform_courses (
   "retires_on" TIMESTAMPTZ,
   "drip_days" INTEGER,
   "certificate_needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
+  "lessons" INTEGER NOT NULL DEFAULT 0,
   "certificate_on" BOOLEAN NOT NULL DEFAULT TRUE,
   "certificate_months" INTEGER,
   "grade_scale" TEXT NOT NULL DEFAULT 'percent' CHECK ("grade_scale" IN ('percent', 'twenty', 'letters')),
@@ -390,6 +391,7 @@ CREATE TABLE learning_platform_lessons (
   "preview" BOOLEAN NOT NULL DEFAULT FALSE,
   "opens_at" TIMESTAMPTZ,
   "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
+  "finish" INTEGER NOT NULL,
   "course_open" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
@@ -449,99 +451,12 @@ CREATE TABLE learning_platform_assignments (
   "late_allowed" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
-CREATE TABLE learning_platform_attempts (
+CREATE TABLE learning_platform_terms (
   id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "student_name" VARCHAR(80),
-  "n" INTEGER NOT NULL,
-  "started_at" TIMESTAMPTZ NOT NULL,
-  "ends_at" TIMESTAMPTZ,
-  "extra_time" INTEGER,
-  "handed_in_at" TIMESTAMPTZ,
-  "state" TEXT NOT NULL DEFAULT 'open' CHECK ("state" IN ('open', 'handed_in', 'scored', 'graded', 'void')),
-  "score" NUMERIC(18, 2),
-  "score_of" NUMERIC(18, 2),
-  "essay_waiting" BOOLEAN NOT NULL DEFAULT FALSE,
-  "copy_hash" VARCHAR(64),
-  "response_id" VARCHAR(36),
-  "passed" BOOLEAN,
-  "answers" JSONB,
-  UNIQUE ("assignment_id", "person_id", "n")
-);
-
-CREATE TABLE learning_platform_submissions (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "student_name" VARCHAR(80),
-  "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'handed_in', 'returned', 'graded')),
-  "body" TEXT,
-  "files" JSONB,
-  "saved_at" TIMESTAMPTZ,
-  "handed_in_at" TIMESTAMPTZ,
-  "late" BOOLEAN NOT NULL DEFAULT FALSE,
-  UNIQUE ("assignment_id", "person_id")
-);
-
-CREATE TABLE learning_platform_peer_assignments (
-  id SERIAL PRIMARY KEY,
-  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "submission_id" INTEGER NOT NULL REFERENCES learning_platform_submissions (id),
-  "reviewer_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "due_at" TIMESTAMPTZ,
-  UNIQUE ("submission_id", "reviewer_id")
-);
-
-CREATE TABLE learning_platform_peer_reviews (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "peer_assignment_id" INTEGER NOT NULL REFERENCES learning_platform_peer_assignments (id) UNIQUE,
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "reviewer_id" INTEGER REFERENCES learning_platform_people (id),
-  "feedback" TEXT,
-  "submitted_at" TIMESTAMPTZ,
-  "hidden" BOOLEAN NOT NULL DEFAULT FALSE
-);
-
-CREATE TABLE learning_platform_grade_categories (
-  id SERIAL PRIMARY KEY,
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "name" VARCHAR(80) NOT NULL,
-  "weight" NUMERIC(18, 2) NOT NULL,
-  "position" INTEGER NOT NULL DEFAULT 1
-);
-
-CREATE TABLE learning_platform_grade_items (
-  id SERIAL PRIMARY KEY,
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "category_id" INTEGER REFERENCES learning_platform_grade_categories (id),
-  "assignment_id" INTEGER REFERENCES learning_platform_assignments (id),
-  "title" VARCHAR(140) NOT NULL,
-  "out_of" NUMERIC(18, 2),
-  "position" INTEGER NOT NULL DEFAULT 1,
-  "typed" BOOLEAN NOT NULL DEFAULT FALSE
-);
-
-CREATE TABLE learning_platform_grades (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "grade_item_id" INTEGER NOT NULL REFERENCES learning_platform_grade_items (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "mark" NUMERIC(18, 2),
-  "comment" TEXT,
-  "attempt_id" INTEGER REFERENCES learning_platform_attempts (id),
-  "submission_id" INTEGER REFERENCES learning_platform_submissions (id),
-  "graded_by" VARCHAR(64),
-  "graded_at" TIMESTAMPTZ,
-  "released" BOOLEAN NOT NULL DEFAULT FALSE,
-  UNIQUE ("grade_item_id", "person_id")
+  "name" VARCHAR(60) NOT NULL,
+  "school_year" VARCHAR(9),
+  "starts_on" DATE NOT NULL,
+  "ends_on" DATE NOT NULL
 );
 
 CREATE TABLE learning_platform_programmes (
@@ -563,32 +478,6 @@ CREATE TABLE learning_platform_year_levels (
   "term_fee" NUMERIC(12, 2)
 );
 
-CREATE TABLE learning_platform_programme_courses (
-  id SERIAL PRIMARY KEY,
-  "programme_id" INTEGER NOT NULL REFERENCES learning_platform_programmes (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "year_level_id" INTEGER REFERENCES learning_platform_year_levels (id),
-  "position" INTEGER NOT NULL DEFAULT 1,
-  UNIQUE ("programme_id", "course_id")
-);
-
-CREATE TABLE learning_platform_terms (
-  id SERIAL PRIMARY KEY,
-  "name" VARCHAR(60) NOT NULL,
-  "school_year" VARCHAR(9),
-  "starts_on" DATE NOT NULL,
-  "ends_on" DATE NOT NULL
-);
-
-CREATE TABLE learning_platform_term_breaks (
-  id SERIAL PRIMARY KEY,
-  "term_id" INTEGER REFERENCES learning_platform_terms (id),
-  "name" VARCHAR(80) NOT NULL,
-  "kind" TEXT NOT NULL DEFAULT 'holiday' CHECK ("kind" IN ('break', 'holiday')),
-  "from_on" DATE NOT NULL,
-  "to_on" DATE NOT NULL
-);
-
 CREATE TABLE learning_platform_classes (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -601,96 +490,6 @@ CREATE TABLE learning_platform_classes (
   "places" INTEGER,
   "recorded" BOOLEAN NOT NULL DEFAULT FALSE,
   "state" TEXT NOT NULL DEFAULT 'planned' CHECK ("state" IN ('planned', 'running', 'ended'))
-);
-
-CREATE TABLE learning_platform_class_members (
-  id SERIAL PRIMARY KEY,
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "joined_on" DATE,
-  "left_on" DATE,
-  "extra_time" INTEGER,
-  "fee_due_on" DATE,
-  UNIQUE ("class_id", "person_id")
-);
-
-CREATE TABLE learning_platform_class_staff (
-  id SERIAL PRIMARY KEY,
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "staff_id" INTEGER NOT NULL REFERENCES learning_platform_staff (id),
-  "role" TEXT NOT NULL DEFAULT 'teacher' CHECK ("role" IN ('teacher', 'assistant', 'substitute')),
-  "grades" BOOLEAN NOT NULL DEFAULT TRUE,
-  UNIQUE ("class_id", "staff_id")
-);
-
-CREATE TABLE learning_platform_class_releases (
-  id SERIAL PRIMARY KEY,
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
-  "opens_at" TIMESTAMPTZ NOT NULL,
-  UNIQUE ("class_id", "lesson_id")
-);
-
-CREATE TABLE learning_platform_extensions (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "until" TIMESTAMPTZ NOT NULL,
-  "state" TEXT NOT NULL DEFAULT 'asked' CHECK ("state" IN ('asked', 'granted', 'refused')),
-  "decided_by" VARCHAR(64),
-  UNIQUE ("assignment_id", "person_id")
-);
-
-CREATE TABLE learning_platform_timetable_slots (
-  id SERIAL PRIMARY KEY,
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "weekday" TEXT NOT NULL CHECK ("weekday" IN ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')),
-  "starts" VARCHAR(5) NOT NULL,
-  "ends" VARCHAR(5) NOT NULL,
-  "room" VARCHAR(40)
-);
-
-CREATE TABLE learning_platform_timetable_changes (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "slot_id" INTEGER REFERENCES learning_platform_timetable_slots (id),
-  "on_date" DATE NOT NULL,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('room', 'substitute', 'moved', 'cancelled')),
-  "room" VARCHAR(40),
-  "staff_id" INTEGER REFERENCES learning_platform_staff (id),
-  "starts" VARCHAR(5),
-  "ends" VARCHAR(5),
-  "note" VARCHAR(300)
-);
-
-CREATE TABLE learning_platform_sessions (
-  id SERIAL PRIMARY KEY,
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "lesson_id" INTEGER REFERENCES learning_platform_lessons (id),
-  "n" INTEGER NOT NULL,
-  "title" VARCHAR(80),
-  "starts_at" TIMESTAMPTZ NOT NULL,
-  "ends_at" TIMESTAMPTZ NOT NULL,
-  "code" VARCHAR(16) UNIQUE,
-  "code_opened_at" TIMESTAMPTZ,
-  "meeting_link" VARCHAR(500),
-  "recorded" BOOLEAN NOT NULL DEFAULT FALSE,
-  "state" TEXT NOT NULL DEFAULT 'planned' CHECK ("state" IN ('planned', 'live', 'done', 'cancelled')),
-  UNIQUE ("class_id", "n")
-);
-
-CREATE TABLE learning_platform_recordings (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "session_id" INTEGER NOT NULL REFERENCES learning_platform_sessions (id),
-  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('link', 'file')),
-  "link" VARCHAR(500),
-  "file" VARCHAR(500),
-  "remove_on" DATE NOT NULL
 );
 
 CREATE TABLE learning_platform_referrals (
@@ -844,7 +643,242 @@ CREATE TABLE learning_platform_enrolments (
   "sessions_had" INTEGER NOT NULL DEFAULT 0,
   "complete" INTEGER NOT NULL,
   "completed_at" TIMESTAMPTZ,
+  "certify_asked" BOOLEAN NOT NULL DEFAULT FALSE,
+  "certified_by" VARCHAR(120),
+  "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
+  "certify" INTEGER NOT NULL,
   UNIQUE ("person_id", "course_id")
+);
+
+CREATE TABLE learning_platform_progress (
+  id SERIAL PRIMARY KEY,
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
+  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
+  "seconds" INTEGER NOT NULL DEFAULT 0,
+  "position" INTEGER NOT NULL DEFAULT 0,
+  "marked_done_at" TIMESTAMPTZ,
+  "minutes" INTEGER,
+  "finish" INTEGER,
+  "facts_asked_at" TIMESTAMPTZ,
+  "minutes_now" INTEGER,
+  "finish_now" INTEGER,
+  "reached" INTEGER NOT NULL,
+  "reached_at" TIMESTAMPTZ,
+  "checks_passed" INTEGER NOT NULL DEFAULT 0,
+  "done" INTEGER NOT NULL,
+  "completed_at" TIMESTAMPTZ,
+  "completed_by" TEXT CHECK ("completed_by" IN ('time', 'check')),
+  "seen_at" TIMESTAMPTZ,
+  "counted_at" TIMESTAMPTZ,
+  UNIQUE ("person_id", "lesson_id")
+);
+
+CREATE TABLE learning_platform_attempts (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "student_name" VARCHAR(80),
+  "n" INTEGER NOT NULL,
+  "started_at" TIMESTAMPTZ NOT NULL,
+  "ends_at" TIMESTAMPTZ,
+  "extra_time" INTEGER,
+  "handed_in_at" TIMESTAMPTZ,
+  "state" TEXT NOT NULL DEFAULT 'open' CHECK ("state" IN ('open', 'handed_in', 'scored', 'graded', 'void')),
+  "score" NUMERIC(18, 2),
+  "score_of" NUMERIC(18, 2),
+  "essay_waiting" BOOLEAN NOT NULL DEFAULT FALSE,
+  "copy_hash" VARCHAR(64),
+  "response_id" VARCHAR(36),
+  "passed" BOOLEAN,
+  "lesson_id" INTEGER REFERENCES learning_platform_lessons (id),
+  "progress_id" INTEGER REFERENCES learning_platform_progress (id),
+  "counts" INTEGER NOT NULL,
+  "answers" JSONB,
+  UNIQUE ("assignment_id", "person_id", "n")
+);
+
+CREATE TABLE learning_platform_submissions (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "student_name" VARCHAR(80),
+  "state" TEXT NOT NULL DEFAULT 'draft' CHECK ("state" IN ('draft', 'handed_in', 'returned', 'graded')),
+  "body" TEXT,
+  "files" JSONB,
+  "saved_at" TIMESTAMPTZ,
+  "handed_in_at" TIMESTAMPTZ,
+  "late" BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE ("assignment_id", "person_id")
+);
+
+CREATE TABLE learning_platform_peer_assignments (
+  id SERIAL PRIMARY KEY,
+  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "submission_id" INTEGER NOT NULL REFERENCES learning_platform_submissions (id),
+  "reviewer_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "due_at" TIMESTAMPTZ,
+  UNIQUE ("submission_id", "reviewer_id")
+);
+
+CREATE TABLE learning_platform_peer_reviews (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "peer_assignment_id" INTEGER NOT NULL REFERENCES learning_platform_peer_assignments (id) UNIQUE,
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "reviewer_id" INTEGER REFERENCES learning_platform_people (id),
+  "feedback" TEXT,
+  "submitted_at" TIMESTAMPTZ,
+  "hidden" BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE learning_platform_grade_categories (
+  id SERIAL PRIMARY KEY,
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "name" VARCHAR(80) NOT NULL,
+  "weight" NUMERIC(18, 2) NOT NULL,
+  "position" INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE learning_platform_grade_items (
+  id SERIAL PRIMARY KEY,
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "category_id" INTEGER REFERENCES learning_platform_grade_categories (id),
+  "assignment_id" INTEGER REFERENCES learning_platform_assignments (id),
+  "title" VARCHAR(140) NOT NULL,
+  "out_of" NUMERIC(18, 2),
+  "position" INTEGER NOT NULL DEFAULT 1,
+  "typed" BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE learning_platform_grades (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "grade_item_id" INTEGER NOT NULL REFERENCES learning_platform_grade_items (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "mark" NUMERIC(18, 2),
+  "comment" TEXT,
+  "attempt_id" INTEGER REFERENCES learning_platform_attempts (id),
+  "submission_id" INTEGER REFERENCES learning_platform_submissions (id),
+  "graded_by" VARCHAR(64),
+  "graded_at" TIMESTAMPTZ,
+  "released" BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE ("grade_item_id", "person_id")
+);
+
+CREATE TABLE learning_platform_programme_courses (
+  id SERIAL PRIMARY KEY,
+  "programme_id" INTEGER NOT NULL REFERENCES learning_platform_programmes (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "year_level_id" INTEGER REFERENCES learning_platform_year_levels (id),
+  "position" INTEGER NOT NULL DEFAULT 1,
+  UNIQUE ("programme_id", "course_id")
+);
+
+CREATE TABLE learning_platform_term_breaks (
+  id SERIAL PRIMARY KEY,
+  "term_id" INTEGER REFERENCES learning_platform_terms (id),
+  "name" VARCHAR(80) NOT NULL,
+  "kind" TEXT NOT NULL DEFAULT 'holiday' CHECK ("kind" IN ('break', 'holiday')),
+  "from_on" DATE NOT NULL,
+  "to_on" DATE NOT NULL
+);
+
+CREATE TABLE learning_platform_class_members (
+  id SERIAL PRIMARY KEY,
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "joined_on" DATE,
+  "left_on" DATE,
+  "extra_time" INTEGER,
+  "fee_due_on" DATE,
+  UNIQUE ("class_id", "person_id")
+);
+
+CREATE TABLE learning_platform_class_staff (
+  id SERIAL PRIMARY KEY,
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "staff_id" INTEGER NOT NULL REFERENCES learning_platform_staff (id),
+  "role" TEXT NOT NULL DEFAULT 'teacher' CHECK ("role" IN ('teacher', 'assistant', 'substitute')),
+  "grades" BOOLEAN NOT NULL DEFAULT TRUE,
+  UNIQUE ("class_id", "staff_id")
+);
+
+CREATE TABLE learning_platform_class_releases (
+  id SERIAL PRIMARY KEY,
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
+  "opens_at" TIMESTAMPTZ NOT NULL,
+  UNIQUE ("class_id", "lesson_id")
+);
+
+CREATE TABLE learning_platform_extensions (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "assignment_id" INTEGER NOT NULL REFERENCES learning_platform_assignments (id),
+  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
+  "until" TIMESTAMPTZ NOT NULL,
+  "state" TEXT NOT NULL DEFAULT 'asked' CHECK ("state" IN ('asked', 'granted', 'refused')),
+  "decided_by" VARCHAR(64),
+  UNIQUE ("assignment_id", "person_id")
+);
+
+CREATE TABLE learning_platform_timetable_slots (
+  id SERIAL PRIMARY KEY,
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "weekday" TEXT NOT NULL CHECK ("weekday" IN ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')),
+  "starts" VARCHAR(5) NOT NULL,
+  "ends" VARCHAR(5) NOT NULL,
+  "room" VARCHAR(40)
+);
+
+CREATE TABLE learning_platform_timetable_changes (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "slot_id" INTEGER REFERENCES learning_platform_timetable_slots (id),
+  "on_date" DATE NOT NULL,
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('room', 'substitute', 'moved', 'cancelled')),
+  "room" VARCHAR(40),
+  "staff_id" INTEGER REFERENCES learning_platform_staff (id),
+  "starts" VARCHAR(5),
+  "ends" VARCHAR(5),
+  "note" VARCHAR(300)
+);
+
+CREATE TABLE learning_platform_sessions (
+  id SERIAL PRIMARY KEY,
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
+  "lesson_id" INTEGER REFERENCES learning_platform_lessons (id),
+  "n" INTEGER NOT NULL,
+  "title" VARCHAR(80),
+  "starts_at" TIMESTAMPTZ NOT NULL,
+  "ends_at" TIMESTAMPTZ NOT NULL,
+  "code" VARCHAR(16) UNIQUE,
+  "code_opened_at" TIMESTAMPTZ,
+  "meeting_link" VARCHAR(500),
+  "recorded" BOOLEAN NOT NULL DEFAULT FALSE,
+  "state" TEXT NOT NULL DEFAULT 'planned' CHECK ("state" IN ('planned', 'live', 'done', 'cancelled')),
+  UNIQUE ("class_id", "n")
+);
+
+CREATE TABLE learning_platform_recordings (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "session_id" INTEGER NOT NULL REFERENCES learning_platform_sessions (id),
+  "class_id" INTEGER NOT NULL REFERENCES learning_platform_classes (id),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('link', 'file')),
+  "link" VARCHAR(500),
+  "file" VARCHAR(500),
+  "remove_on" DATE NOT NULL
 );
 
 CREATE TABLE learning_platform_attendance (
@@ -927,6 +961,7 @@ CREATE TABLE learning_platform_certificates (
   "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
   "title" VARCHAR(140) NOT NULL,
   "issued_on" DATE NOT NULL,
+  "issued_by" VARCHAR(120),
   "expires_on" DATE,
   "revoked_at" TIMESTAMPTZ,
   "revoked_reason" VARCHAR(500),
@@ -964,24 +999,6 @@ CREATE TABLE learning_platform_saved_courses (
   "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
   "saved" BOOLEAN NOT NULL DEFAULT TRUE,
   UNIQUE ("person_id", "course_id")
-);
-
-CREATE TABLE learning_platform_progress (
-  id SERIAL PRIMARY KEY,
-  "person_id" INTEGER NOT NULL REFERENCES learning_platform_people (id),
-  "course_id" INTEGER NOT NULL REFERENCES learning_platform_courses (id),
-  "lesson_id" INTEGER NOT NULL REFERENCES learning_platform_lessons (id),
-  "enrolment_id" INTEGER REFERENCES learning_platform_enrolments (id),
-  "seconds" INTEGER NOT NULL DEFAULT 0,
-  "position" INTEGER NOT NULL DEFAULT 0,
-  "marked_done_at" TIMESTAMPTZ,
-  "minutes" INTEGER,
-  "reached" INTEGER NOT NULL,
-  "completed_at" TIMESTAMPTZ,
-  "completed_by" TEXT CHECK ("completed_by" IN ('time', 'check')),
-  "seen_at" TIMESTAMPTZ,
-  "counted_at" TIMESTAMPTZ,
-  UNIQUE ("person_id", "lesson_id")
 );
 
 CREATE TABLE learning_platform_notes (
@@ -1486,53 +1503,10 @@ CREATE INDEX idx_rubrics_course_id ON learning_platform_rubrics ("course_id");
 CREATE INDEX idx_assignments_course_id ON learning_platform_assignments ("course_id");
 CREATE INDEX idx_assignments_lesson_id ON learning_platform_assignments ("lesson_id");
 CREATE INDEX idx_assignments_rubric_id ON learning_platform_assignments ("rubric_id");
-CREATE INDEX idx_attempts_assignment_id ON learning_platform_attempts ("assignment_id");
-CREATE INDEX idx_attempts_course_id ON learning_platform_attempts ("course_id");
-CREATE INDEX idx_attempts_person_id ON learning_platform_attempts ("person_id");
-CREATE INDEX idx_submissions_assignment_id ON learning_platform_submissions ("assignment_id");
-CREATE INDEX idx_submissions_course_id ON learning_platform_submissions ("course_id");
-CREATE INDEX idx_submissions_person_id ON learning_platform_submissions ("person_id");
-CREATE INDEX idx_peer_assignments_assignment_id ON learning_platform_peer_assignments ("assignment_id");
-CREATE INDEX idx_peer_assignments_course_id ON learning_platform_peer_assignments ("course_id");
-CREATE INDEX idx_peer_assignments_submission_id ON learning_platform_peer_assignments ("submission_id");
-CREATE INDEX idx_peer_assignments_reviewer_id ON learning_platform_peer_assignments ("reviewer_id");
-CREATE INDEX idx_peer_reviews_peer_assignment_id ON learning_platform_peer_reviews ("peer_assignment_id");
-CREATE INDEX idx_peer_reviews_course_id ON learning_platform_peer_reviews ("course_id");
-CREATE INDEX idx_peer_reviews_reviewer_id ON learning_platform_peer_reviews ("reviewer_id");
-CREATE INDEX idx_grade_categories_course_id ON learning_platform_grade_categories ("course_id");
-CREATE INDEX idx_grade_items_course_id ON learning_platform_grade_items ("course_id");
-CREATE INDEX idx_grade_items_category_id ON learning_platform_grade_items ("category_id");
-CREATE INDEX idx_grade_items_assignment_id ON learning_platform_grade_items ("assignment_id");
-CREATE INDEX idx_grades_grade_item_id ON learning_platform_grades ("grade_item_id");
-CREATE INDEX idx_grades_course_id ON learning_platform_grades ("course_id");
-CREATE INDEX idx_grades_person_id ON learning_platform_grades ("person_id");
-CREATE INDEX idx_grades_attempt_id ON learning_platform_grades ("attempt_id");
-CREATE INDEX idx_grades_submission_id ON learning_platform_grades ("submission_id");
 CREATE INDEX idx_year_levels_programme_id ON learning_platform_year_levels ("programme_id");
-CREATE INDEX idx_programme_courses_programme_id ON learning_platform_programme_courses ("programme_id");
-CREATE INDEX idx_programme_courses_course_id ON learning_platform_programme_courses ("course_id");
-CREATE INDEX idx_programme_courses_year_level_id ON learning_platform_programme_courses ("year_level_id");
-CREATE INDEX idx_term_breaks_term_id ON learning_platform_term_breaks ("term_id");
 CREATE INDEX idx_classes_course_id ON learning_platform_classes ("course_id");
 CREATE INDEX idx_classes_term_id ON learning_platform_classes ("term_id");
 CREATE INDEX idx_classes_year_level_id ON learning_platform_classes ("year_level_id");
-CREATE INDEX idx_class_members_class_id ON learning_platform_class_members ("class_id");
-CREATE INDEX idx_class_members_person_id ON learning_platform_class_members ("person_id");
-CREATE INDEX idx_class_staff_class_id ON learning_platform_class_staff ("class_id");
-CREATE INDEX idx_class_staff_staff_id ON learning_platform_class_staff ("staff_id");
-CREATE INDEX idx_class_releases_class_id ON learning_platform_class_releases ("class_id");
-CREATE INDEX idx_class_releases_lesson_id ON learning_platform_class_releases ("lesson_id");
-CREATE INDEX idx_extensions_assignment_id ON learning_platform_extensions ("assignment_id");
-CREATE INDEX idx_extensions_person_id ON learning_platform_extensions ("person_id");
-CREATE INDEX idx_timetable_slots_class_id ON learning_platform_timetable_slots ("class_id");
-CREATE INDEX idx_timetable_changes_class_id ON learning_platform_timetable_changes ("class_id");
-CREATE INDEX idx_timetable_changes_slot_id ON learning_platform_timetable_changes ("slot_id");
-CREATE INDEX idx_timetable_changes_staff_id ON learning_platform_timetable_changes ("staff_id");
-CREATE INDEX idx_sessions_class_id ON learning_platform_sessions ("class_id");
-CREATE INDEX idx_sessions_course_id ON learning_platform_sessions ("course_id");
-CREATE INDEX idx_sessions_lesson_id ON learning_platform_sessions ("lesson_id");
-CREATE INDEX idx_recordings_session_id ON learning_platform_recordings ("session_id");
-CREATE INDEX idx_recordings_class_id ON learning_platform_recordings ("class_id");
 CREATE INDEX idx_referrals_affiliate_id ON learning_platform_referrals ("affiliate_id");
 CREATE INDEX idx_referrals_person_id ON learning_platform_referrals ("person_id");
 CREATE INDEX idx_referrals_affiliate_person_id ON learning_platform_referrals ("affiliate_person_id");
@@ -1560,6 +1534,55 @@ CREATE INDEX idx_enrolments_class_id ON learning_platform_enrolments ("class_id"
 CREATE INDEX idx_enrolments_purchase_id ON learning_platform_enrolments ("purchase_id");
 CREATE INDEX idx_enrolments_seat_holder_id ON learning_platform_enrolments ("seat_holder_id");
 CREATE INDEX idx_enrolments_membership_id ON learning_platform_enrolments ("membership_id");
+CREATE INDEX idx_progress_person_id ON learning_platform_progress ("person_id");
+CREATE INDEX idx_progress_course_id ON learning_platform_progress ("course_id");
+CREATE INDEX idx_progress_lesson_id ON learning_platform_progress ("lesson_id");
+CREATE INDEX idx_progress_enrolment_id ON learning_platform_progress ("enrolment_id");
+CREATE INDEX idx_attempts_assignment_id ON learning_platform_attempts ("assignment_id");
+CREATE INDEX idx_attempts_course_id ON learning_platform_attempts ("course_id");
+CREATE INDEX idx_attempts_person_id ON learning_platform_attempts ("person_id");
+CREATE INDEX idx_attempts_lesson_id ON learning_platform_attempts ("lesson_id");
+CREATE INDEX idx_attempts_progress_id ON learning_platform_attempts ("progress_id");
+CREATE INDEX idx_submissions_assignment_id ON learning_platform_submissions ("assignment_id");
+CREATE INDEX idx_submissions_course_id ON learning_platform_submissions ("course_id");
+CREATE INDEX idx_submissions_person_id ON learning_platform_submissions ("person_id");
+CREATE INDEX idx_peer_assignments_assignment_id ON learning_platform_peer_assignments ("assignment_id");
+CREATE INDEX idx_peer_assignments_course_id ON learning_platform_peer_assignments ("course_id");
+CREATE INDEX idx_peer_assignments_submission_id ON learning_platform_peer_assignments ("submission_id");
+CREATE INDEX idx_peer_assignments_reviewer_id ON learning_platform_peer_assignments ("reviewer_id");
+CREATE INDEX idx_peer_reviews_peer_assignment_id ON learning_platform_peer_reviews ("peer_assignment_id");
+CREATE INDEX idx_peer_reviews_course_id ON learning_platform_peer_reviews ("course_id");
+CREATE INDEX idx_peer_reviews_reviewer_id ON learning_platform_peer_reviews ("reviewer_id");
+CREATE INDEX idx_grade_categories_course_id ON learning_platform_grade_categories ("course_id");
+CREATE INDEX idx_grade_items_course_id ON learning_platform_grade_items ("course_id");
+CREATE INDEX idx_grade_items_category_id ON learning_platform_grade_items ("category_id");
+CREATE INDEX idx_grade_items_assignment_id ON learning_platform_grade_items ("assignment_id");
+CREATE INDEX idx_grades_grade_item_id ON learning_platform_grades ("grade_item_id");
+CREATE INDEX idx_grades_course_id ON learning_platform_grades ("course_id");
+CREATE INDEX idx_grades_person_id ON learning_platform_grades ("person_id");
+CREATE INDEX idx_grades_attempt_id ON learning_platform_grades ("attempt_id");
+CREATE INDEX idx_grades_submission_id ON learning_platform_grades ("submission_id");
+CREATE INDEX idx_programme_courses_programme_id ON learning_platform_programme_courses ("programme_id");
+CREATE INDEX idx_programme_courses_course_id ON learning_platform_programme_courses ("course_id");
+CREATE INDEX idx_programme_courses_year_level_id ON learning_platform_programme_courses ("year_level_id");
+CREATE INDEX idx_term_breaks_term_id ON learning_platform_term_breaks ("term_id");
+CREATE INDEX idx_class_members_class_id ON learning_platform_class_members ("class_id");
+CREATE INDEX idx_class_members_person_id ON learning_platform_class_members ("person_id");
+CREATE INDEX idx_class_staff_class_id ON learning_platform_class_staff ("class_id");
+CREATE INDEX idx_class_staff_staff_id ON learning_platform_class_staff ("staff_id");
+CREATE INDEX idx_class_releases_class_id ON learning_platform_class_releases ("class_id");
+CREATE INDEX idx_class_releases_lesson_id ON learning_platform_class_releases ("lesson_id");
+CREATE INDEX idx_extensions_assignment_id ON learning_platform_extensions ("assignment_id");
+CREATE INDEX idx_extensions_person_id ON learning_platform_extensions ("person_id");
+CREATE INDEX idx_timetable_slots_class_id ON learning_platform_timetable_slots ("class_id");
+CREATE INDEX idx_timetable_changes_class_id ON learning_platform_timetable_changes ("class_id");
+CREATE INDEX idx_timetable_changes_slot_id ON learning_platform_timetable_changes ("slot_id");
+CREATE INDEX idx_timetable_changes_staff_id ON learning_platform_timetable_changes ("staff_id");
+CREATE INDEX idx_sessions_class_id ON learning_platform_sessions ("class_id");
+CREATE INDEX idx_sessions_course_id ON learning_platform_sessions ("course_id");
+CREATE INDEX idx_sessions_lesson_id ON learning_platform_sessions ("lesson_id");
+CREATE INDEX idx_recordings_session_id ON learning_platform_recordings ("session_id");
+CREATE INDEX idx_recordings_class_id ON learning_platform_recordings ("class_id");
 CREATE INDEX idx_attendance_session_id ON learning_platform_attendance ("session_id");
 CREATE INDEX idx_attendance_class_id ON learning_platform_attendance ("class_id");
 CREATE INDEX idx_attendance_person_id ON learning_platform_attendance ("person_id");
@@ -1588,10 +1611,6 @@ CREATE INDEX idx_waiting_list_class_id ON learning_platform_waiting_list ("class
 CREATE INDEX idx_waiting_list_person_id ON learning_platform_waiting_list ("person_id");
 CREATE INDEX idx_saved_courses_person_id ON learning_platform_saved_courses ("person_id");
 CREATE INDEX idx_saved_courses_course_id ON learning_platform_saved_courses ("course_id");
-CREATE INDEX idx_progress_person_id ON learning_platform_progress ("person_id");
-CREATE INDEX idx_progress_course_id ON learning_platform_progress ("course_id");
-CREATE INDEX idx_progress_lesson_id ON learning_platform_progress ("lesson_id");
-CREATE INDEX idx_progress_enrolment_id ON learning_platform_progress ("enrolment_id");
 CREATE INDEX idx_notes_person_id ON learning_platform_notes ("person_id");
 CREATE INDEX idx_notes_course_id ON learning_platform_notes ("course_id");
 CREATE INDEX idx_notes_lesson_id ON learning_platform_notes ("lesson_id");

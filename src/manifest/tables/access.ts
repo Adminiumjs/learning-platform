@@ -84,10 +84,11 @@ export const ENROLMENTS: Table = table(
       retired: "The course was retired",
     }, opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
-    // How far the learner is (D46, LA38/LA49): Adminium counts the lessons watched enough, on the progress rows it
+    // How far the learner is (D46, LA38/LA49): Adminium counts the lessons they finished, on the progress rows it
     // links to this enrolment by person and course; nobody writes it.
-    int("lessons_done", "Lessons completed", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "reached", eq: 1 } } } }),
-    int("lessons_of", "Lessons", { default: 0 }),
+    int("lessons_done", "Lessons completed", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "done", eq: 1 } } } }),
+    // How many the course has now: a lesson added, moved or taken away moves it on every enrolment in the same save.
+    int("lessons_of", "Lessons", { default: 0, rules: { copy: { via: "course_id", from: "lessons", mode: "always", follow: true } } }),
     // The live sessions had on it (present or late), counted by Adminium from the attendance it matches.
     int("sessions_had", "Sessions had", { default: 0, rules: { rollup: { from: "attendance", via: "enrolment_id", sum: "had" } } }),
     // Complete once every lesson of a course that has lessons is done: worked out by Adminium in the write that moves
@@ -97,6 +98,24 @@ export const ENROLMENTS: Table = table(
       rules: { announce: true, formula: { if: [{ and: [{ gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] } },
     }),
     at("completed_at", "Completed", { ...opt, rules: stampNow("complete", [1]) }),
+    // A certificate by hand: a yes written by the head, or by a teacher on their own course, with who said it.
+    bool("certify_asked", "Certificate given by the school", false),
+    text("certified_by", 120, "Given by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "certify_asked", values: [true] } } } }),
+    bool("needs_check", "Needs a passed check", false, { rules: { copy: { via: "course_id", from: "certificate_needs_check", mode: "always", follow: true } } }),
+    // What makes the certificate (`issues.ts`): 1 once the course is complete and needs no check of a teacher's, 2 when
+    // the school gives it. Announced, as `complete` is.
+    int("certify", "Certificate due", {
+      rules: {
+        announce: true,
+        formula: {
+          if: [
+            { eq: ["certify_asked", true] },
+            2,
+            { if: [{ and: [{ neq: ["needs_check", true] }, { gt: [{ coalesce: ["lessons_of", 0] }, 0] }, { gte: [{ coalesce: ["lessons_done", 0] }, { coalesce: ["lessons_of", 0] }] }] }, 1, 0] },
+          ],
+        },
+      },
+    }),
   ],
   { unique: [["person_id", "course_id"]] },
 );
@@ -192,6 +211,10 @@ export const SAVED_COURSES: Table = table(
   { unique: [["person_id", "course_id"]] },
 );
 
+/** The lesson's length and how it is finished, as last read from it; one never read is finished by watching. */
+const LENGTH = { coalesce: [{ coalesce: ["minutes_now", "minutes"] }, 0] };
+const FINISH = { coalesce: [{ coalesce: ["finish_now", "finish"] }, 1] };
+
 /** How far one student is in one lesson (D46, LA3's resume position, saved in batches). */
 export const PROGRESS: Table = table(
   "progress",
@@ -208,15 +231,36 @@ export const PROGRESS: Table = table(
     fk("enrolment_id", "enrolments", "Enrolment", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "person_id" }, { column: "course_id", equals: "course_id" }] } } }),
     int("seconds", "Time on it (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
     int("position", "Resume at (seconds)", { default: 0, rules: { validation: { min: 0, max: 86400 } } }),
-    // The student's own tick: counts for progress, never for money (D46).
+    // The student's own tick: it finishes a lesson with no film and no check, and never counts for money (D46).
     at("marked_done_at", "Marked done", opt),
-    // The lesson's length, copied in; reached once seven tenths of it was watched (D46, the school's default share).
+    // The lesson's length and how it is finished (`lessons.finish`), taken from it when the row is made; and taken again
+    // when its page finds the lesson changed since (`progress.ts`): its film's length set at last, a check added.
     int("minutes", "Lesson length (minutes)", { ...opt, rules: { copy: { via: "lesson_id", from: "minutes" } } }),
+    int("finish", "How it is finished", { ...opt, rules: { copy: { via: "lesson_id", from: "finish", mode: "always" } } }),
+    at("facts_asked_at", "Lesson read again", opt),
+    int("minutes_now", "Lesson length, read again (minutes)", opt),
+    int("finish_now", "How it is finished, read again", opt),
+    // Watched enough: seven tenths of the lesson's length (D46, the school's default share). What a member month's money
+    // counts, by the day it happened: never a tick.
     int("reached", "Watched enough", {
-      rules: { formula: { if: [{ and: [{ gt: [{ coalesce: ["minutes", 0] }, 0] }, { gte: [{ coalesce: ["seconds", 0] }, { mul: [{ coalesce: ["minutes", 0] }, 42] }] }] }, 1, 0] } },
+      rules: { formula: { if: [{ and: [{ gt: [LENGTH, 0] }, { gte: [{ coalesce: ["seconds", 0] }, { mul: [LENGTH, 42] }] }] }, 1, 0] } },
     }),
-    // Stamped by the server the first time the lesson was watched enough (LA9): never written by a browser (D43, D46).
-    at("completed_at", "Completed", { ...opt, rules: stampNow("reached", [1]) }),
+    at("reached_at", "Watched enough on", { ...opt, rules: stampNow("reached", [1]) }),
+    int("checks_passed", "Checks passed", { default: 0, rules: { rollup: { from: "attempts", via: "progress_id", count: true, where: { column: "counts", eq: 1 } } } }),
+    // Finished: its check passed; its film watched; or, for a lesson with neither, ticked (or read long enough).
+    int("done", "Finished", {
+      rules: {
+        formula: {
+          if: [
+            { gte: [FINISH, 2] },
+            { if: [{ gt: [{ coalesce: ["checks_passed", 0] }, 0] }, 1, 0] },
+            { if: [{ eq: ["reached", 1] }, 1, { if: [{ lt: [FINISH, 1] }, { if: [{ isNull: "marked_done_at" }, 0, 1] }, 0] }] },
+          ],
+        },
+      },
+    }),
+    // Stamped by the server the first time the lesson was finished (LA9): never written by a browser (D43, D46).
+    at("completed_at", "Completed", { ...opt, rules: stampNow("done", [1]) }),
     choice("completed_by", "Completed by", { time: "Time on the lesson", check: "A passed check" }, opt),
     at("seen_at", "Last seen", opt),
     // When the server last counted `seconds` (LA48, T19b A7): a save adds no more than the time since, never written.

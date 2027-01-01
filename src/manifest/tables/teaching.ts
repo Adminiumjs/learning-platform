@@ -121,6 +121,8 @@ export const COURSES: Table = table(
     int("drip_days", "Release a module every (days)", opt),
     // The certificate needs a passed check (D54); its words follow the settings (D20).
     bool("certificate_needs_check", "Certificate needs a passed check", false),
+    // How many lessons it has now, counted by Adminium from the lessons themselves, whoever adds or takes one away.
+    int("lessons", "Number of lessons", { default: 0, rules: { rollup: { from: "lessons", via: "course_id", count: true } } }),
     bool("certificate_on", "Certificate on completion", true),
     // How long its certificates are valid (§4.6, E14): empty = never expires.
     int("certificate_months", "Certificates valid for (months)", opt),
@@ -259,6 +261,12 @@ export const LESSONS: Table = table(
     at("opens_at", "Opens", opt),
     // A passed check completes it (D46).
     bool("needs_check", "Completed by a passed check", false),
+    // How a student finishes it, worked out here and taken onto their progress: 2 by passing its check, 1 by watching its
+    // film (also while nobody has said how long it is: a click alone never finishes a film), 0 by their own "Mark done".
+    // A film of less than a minute (length 0) is a tick, as a text is.
+    int("finish", "How it is finished", {
+      rules: { formula: { if: [{ eq: ["needs_check", true] }, 2, { if: [{ and: [{ eq: ["kind", "video"] }, { gt: [{ coalesce: ["minutes", 1] }, 0] }] }, 1, 0] }] } },
+    }),
     // An open course (S2c): read by anyone with no sign-in, kept in step with the course's own switch.
     bool("course_open", "Open course", false, { rules: { copy: { via: "course_id", from: "open", mode: "always", follow: true } } }),
   ],
@@ -388,6 +396,10 @@ export const ATTEMPTS: Table = table(
     { ref: "response_id", type: "text", maxLength: 36, nullable: true, label: l("Answers"), rules: { addOnLink: { addOn: "forms", table: "answers" } } },
     // Passed by the key's pass mark (empty while a question waits, or with no pass mark), and the answers handed in.
     { ref: "passed", type: "bool", nullable: true, label: l("Passed") },
+    // A passed one that still stands finishes its lesson: matched by Adminium to the student's progress on it.
+    fk("lesson_id", "lessons", "Lesson", true, { rules: { copy: { via: "assignment_id", from: "lesson_id" } } }),
+    fk("progress_id", "progress", "Lesson progress", true, { rules: { linkBy: { table: "progress", on: [{ column: "person_id", equals: "person_id" }, { column: "lesson_id", equals: "lesson_id" }] } } }),
+    int("counts", "Passed and standing", { rules: { formula: { if: [{ and: [{ eq: ["passed", true] }, { neq: ["state", "void"] }] }, 1, 0] } } }),
     { ref: "answers", type: "json", nullable: true, label: l("Answers handed in") },
   ],
   {

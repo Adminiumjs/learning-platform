@@ -238,7 +238,8 @@ function outline(c: Course): { modules: SampleRow[]; lessons: SampleRow[] } {
       module_id: ref(`module:${c.id}:${String(m)}`),
       title,
       position: n,
-      kind: c.kind === "live online" ? "live" : "video",
+      // The sample holds no films: a lesson is read, or was held live, and ticked when done.
+      kind: c.kind === "live online" ? "live" : "text",
       minutes: c.kind === "live online" ? 90 : 12,
       preview: n === 1,
       ...(LESSON_BODY[title] !== undefined ? { body: LESSON_BODY[title] } : {}),

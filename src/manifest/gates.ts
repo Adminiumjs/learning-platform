@@ -114,7 +114,7 @@ const CLASS_RELEASE = {
   match: { column: "class_id", row: "id", through: [{ table: "class_releases", from: "class_id", to: "lesson_id", where: [{ column: "opens_at", notAfter: "now" }] }] },
 };
 
-/** The earlier lesson complete first (`lesson_prerequisites`): complete is the server's stamp, never the learner's tick. */
+/** The earlier lesson finished first (`lesson_prerequisites`): Adminium stamps it, by how that lesson is finished. */
 const PREREQUISITES = {
   table: "lesson_prerequisites",
   column: "lesson_id",
@@ -144,7 +144,7 @@ export const GATED_ACCESS = [
   {
     table: "lessons",
     methods: ["GET"],
-    select: ["id", "course_id", "module_id", "title", "position", "kind", "body", "minutes", "preview", "opens_at", "needs_check"],
+    select: ["id", "course_id", "module_id", "title", "position", "kind", "body", "minutes", "preview", "opens_at", "needs_check", "finish"],
     filters: [{ column: "opens_at", op: "not-after-now", orEmpty: true }],
     level: "verified",
     holds: LESSON_GATE,
@@ -162,8 +162,8 @@ export const GATED_ACCESS = [
   {
     table: "progress",
     methods: ["GET", "POST", "PATCH"],
-    select: ["id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "completed_at", "seen_at"],
-    writable: ["lesson_id", "seconds", "position", "marked_done_at", "seen_at"],
+    select: ["id", "course_id", "lesson_id", "seconds", "position", "marked_done_at", "completed_at", "seen_at", "done", "finish", "minutes", "finish_now", "minutes_now"],
+    writable: ["lesson_id", "seconds", "position", "marked_done_at", "seen_at", "facts_asked_at"],
     // The time on a lesson is the server's measure (LA48, T19b A7): a save asks for a number, and gets at most what it
     // held plus the seconds since it was last counted; a new row starts at nought.
     measured: { column: "seconds", at: "counted_at" },

@@ -402,6 +402,8 @@ export const CERTIFICATES: Table = table(
     fk("enrolment_id", "enrolments", "Enrolment", true),
     text("title", 140, "Title"),
     date("issued_on", "Issued"),
+    // Who gave it, when the school did by hand; empty on one Adminium made as the course was completed.
+    text("issued_by", 120, "Issued by", opt),
     // Expiry (§4.6): set when it is issued, from the course's months; empty = never. Changing a course's months later
     // never moves a certificate already issued.
     date("expires_on", "Valid until", opt),

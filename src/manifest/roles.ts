@@ -223,6 +223,8 @@ const TEACHER_PERMISSIONS = [
   ...grant("reports", "update"),
   // E14 (T18): a teacher revokes a certificate of their own course, with a reason.
   ...grant("certificates", "update"),
+  // And gives one by hand, on their own course: a yes on the student's enrolment, nothing else of it.
+  ...grant("enrolments", "update"),
   // T15b: E6 sets a student's extra time on their own class's place; E13 marks an absence note seen; E16 writes to a
   // student or a guardian about their own course (the conversation and its messages).
   ...grant("class_members", "update"),
@@ -319,6 +321,7 @@ const WRITTEN_ROLES = [
       },
       // Revoking is all a teacher writes on a certificate (E14s).
       certificates: { writable: ["revoked_at", "revoked_reason", "revoked_by"] },
+      enrolments: { writable: ["certify_asked"], writableValues: { certify_asked: [true] } },
     }),
     // E5's quizzes in Forms (LA4): a teacher reads the quizzes of their own courses' assignments, and the answers to them.
     tables: FORMS_QUIZZES,
@@ -454,6 +457,13 @@ const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp"]);
  * to, its due day (moved for a family that asks), a line's price and tax rate. A sent invoice is locked but for its due day.
  */
 export const ONLY_A_START: Readonly<Record<string, readonly string[]>> = { fee_invoices: ["billed_to", "due_on"], fee_invoice_lines: ["rate", "tax_rate"] };
+/**
+ * A lesson stays in the course it was made for: what students did in it was counted there, so moved away it would leave
+ * them a finished lesson the course no longer has. And a certificate by hand is the head's and a teacher's to give
+ * (E14), not of whoever else keeps enrolments.
+ */
+const STAYS: Readonly<Record<string, readonly string[]>> = { lessons: ["course_id"] };
+const GIVES_CERTIFICATES = new Set(["head", "teacher"]);
 const WRITABLE = new Map(
   TABLES.map((t) => [
     t.ref,
@@ -466,7 +476,11 @@ export const ROLES = WRITTEN_ROLES.map((role) => {
   const limits: Record<string, Record<string, unknown>> = { ...((role as { limits?: Record<string, Record<string, unknown>> }).limits ?? {}) };
   for (const table of COPIED) {
     if (!role.permissions.includes(`table:@${table}:update`) || limits[table]?.["writable"] !== undefined) continue;
-    limits[table] = { ...limits[table], writable: WRITABLE.get(table)! };
+    limits[table] = { ...limits[table], writable: WRITABLE.get(table)!.filter((c) => STAYS[table]?.includes(c) !== true && !(table === "enrolments" && c === "certify_asked" && !GIVES_CERTIFICATES.has(role.key))) };
   }
+  // How many checks somebody passed is counted over every go at a quiz, and these roles reach only their own courses':
+  // they read whether the lesson is finished, which says the same.
+  if ((limits["attempts"]?.["rows"] as { read?: unknown } | undefined)?.read !== undefined) limits["progress"] = { ...limits["progress"], readable: TABLES.find((t) => t.ref === "progress")!.columns.map((c) => c.ref).filter((c) => c !== "checks_passed") };
+  if (role.permissions.includes("table:@enrolments:create") && !GIVES_CERTIFICATES.has(role.key)) limits["enrolments"] = { ...limits["enrolments"], creatable: WRITABLE.get("enrolments")!.filter((c) => c !== "certify_asked") };
   return { ...role, limits };
 });
