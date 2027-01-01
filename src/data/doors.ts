@@ -55,6 +55,9 @@ export const VARIANTS: Record<string, Variant> = {
   // A held course's talk, and the learner's own posts with the hidden ones (LA35).
   posts: { lacks: ["hidden"] },
   "posts#mine": { has: ["hidden"] },
+  // The learner's own certificates, and the one anybody checks by its code (S22).
+  certificates: { has: ["code"] },
+  "certificates#check": { has: ["holder_name"], lacks: ["code"] },
   // The catalogue anyone reads, and the courses the learner holds (LA35).
   courses: { has: ["description"] },
   "courses#held": { lacks: ["description"] },

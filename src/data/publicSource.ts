@@ -584,7 +584,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     },
     // S22: the code unlocks one certificate for anyone; the name waits on its formula column (D53).
     checkCertificate: async (code): Promise<CertificateCheck | null> => {
-      const { data } = await client.list("certificates", { code: code.trim().toUpperCase(), limit: 1 });
+      const { data } = await client.list("certificates#check", { code: code.trim().toUpperCase(), limit: 1 });
       const c = (data as Row[])[0];
       if (c === undefined) return null;
       const course = c["course_id"] == null ? undefined : (await listAll(client, "courses")).find((x) => String(x["id"]) === String(c["course_id"]));
