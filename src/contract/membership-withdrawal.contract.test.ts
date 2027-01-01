@@ -156,11 +156,17 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
           at.owner.post<{ from: string; to: string; error?: { details?: { reason?: string; publicWider?: { columns: string[]; methods: string[]; rows: boolean }[] } } }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(at.connectionId)}`, { planChecksum: plan.checksum, ...more });
         // The pages now say how long a course is kept, the school's own number, which visitors may read and
         // could not before, so the update asks its owner first. So are the details a person's invoices are made out to
-        // (0.2.8): they read their own, and erasing an account deletes them. The form that takes a withdrawal with no sign-in
+        // (0.2.8): they read their own, and erasing an account deletes them. And how a lesson is finished, whether their own
+        // is, and whether a stranger may make an account. The form that takes a withdrawal with no sign-in
         // (0.2.5) is a new endpoint: the check names it, and it is made when the owner allows the app's public access.
         const asked = await update();
         expect([asked.status, asked.body.error?.details?.reason]).toEqual([422, "PUBLIC_WIDER"]);
-        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([[["keep_years"], [], false], [[...BILLING_WRITTEN], [], true]]);
+        expect(asked.body.error!.details!.publicWider!.map((w) => [w.columns, w.methods, w.rows])).toEqual([
+          [["finish"], [], false],
+          [["done", "finish", "minutes", "finish_now", "minutes_now"], [], false],
+          [["sign_up", "keep_years"], [], false],
+          [[...BILLING_WRITTEN], [], true],
+        ]);
         expect(plan.publicAccess!.endpoints.find((e) => e.ref.includes("withdrawal_notices")), JSON.stringify(plan.publicAccess).slice(0, 1_500)).toMatchObject({ onUpdate: "granted" });
         const updated = await update({ publicWider: true, publicAccess: true });
         expect(updated.status, JSON.stringify(updated.body).slice(0, 2_000)).toBe(200);

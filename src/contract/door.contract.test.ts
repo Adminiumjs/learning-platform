@@ -191,8 +191,8 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
 
       it("one visitor asks for so many accounts an hour and no more, each for another address", async () => {
         const tries: string[] = [];
-        while (tries.length < 21 && (tries.at(-1) ?? "ok").startsWith("ok")) tries.push((await answer(sign(visitor(at), `many.${String(tries.length)}@tessera-learners.dev`))).slice(0, 3));
-        expect(tries.at(-1), `after ${String(tries.length)}`).toBe("429");
+        while (tries.length < 21 && (tries.at(-1) ?? "ok").startsWith("ok")) tries.push((await answer(sign(visitor(at), `many.${String(tries.length)}@tessera-learners.dev`))));
+        expect(tries.at(-1), `after ${String(tries.length)}`).toMatch(/^429/);
         // Nobody else's account is touched by it, and who waits is still nobody's student.
         expect((await owner.rows("people")).some((p) => str(p["email"]).startsWith("many."))).toBe(false);
       }, 300_000);
