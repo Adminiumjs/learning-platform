@@ -31310,6 +31310,7 @@
         "table:@fee_invoice_lines:read",
         "table:@fee_invoice_payments:read",
         "table:@fee_credit_notes:read",
+        "table:@guardian_links:read",
         "table:@staff_payees:create",
         "table:@staff_payees:update",
         "table:@staff_payees:delete",
@@ -31447,6 +31448,14 @@
               "payment-receipt"
             ]
           }
+        },
+        "guardian_links": {
+          "readable": [
+            "id",
+            "guardian_id",
+            "student_id",
+            "state"
+          ]
         },
         "people": {
           "writable": [

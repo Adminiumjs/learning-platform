@@ -445,7 +445,7 @@ function FailedMails({ port, mails, onDone }: { port: StaffPort; mails: FailedMa
                 <p>
                   <b className="m">{m.invoice}</b> {m.paid ? <Chip tone="t-pos">{t("o5.paid")}</Chip> : null}
                 </p>
-                <p>{t(m.reminder ? "o5.mailReminder" : "o5.mailInvoice", { to: m.to ?? "—" })}</p>
+                <p>{t(m.receipt ? "o5.mailReceipt" : m.reminder ? "o5.mailReminder" : "o5.mailInvoice", { to: m.to ?? "—" })}</p>
                 {m.why !== null ? (
                   <p className="tiny" dir="auto">
                     {t("o5.mailWhy", { why: m.why })}

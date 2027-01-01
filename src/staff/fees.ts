@@ -52,6 +52,8 @@ export interface FailedMail {
   /** The e-mail that carries the invoice itself; Adminium writes that one again where the person's address moved. */
   carries: boolean;
   reminder: boolean;
+  /** The receipt for one of the invoice's payments. */
+  receipt: boolean;
   /** Written to somebody under age: it goes nowhere. */
   minor: boolean;
   to: string | null;
@@ -144,12 +146,15 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
           lines: mine.length,
           minor: isMinor(person),
           forCompany,
-          billing: forCompany ? ofCompany(i, seat) : theirs,
+          billing: forCompany ? ofCompany(i, seat, person) : theirs,
           about: { order: str(i["order_number"]) ?? "", from: day(term?.["starts_on"] ?? i["service_from"]) ?? "", to: day(term?.["ends_on"] ?? i["service_to"]) ?? "" },
         };
       }),
     failed: mails.flatMap((m): FailedMail[] => {
-      const invoice = sent.find((i) => str(m["invoice_id"]) !== null && String(i["id"]) === String(m["invoice_id"]));
+      // A receipt names its payment, and the payment its invoice.
+      const receipt = m["kind"] === "payment-receipt";
+      const of = str(m["invoice_id"]) ?? str(payments.find((p) => receipt && String(p["id"]) === String(m["payment_id"]))?.["document_id"]);
+      const invoice = sent.find((i) => of !== null && String(i["id"]) === of);
       const reminder = String(m["kind"]).startsWith("invoice-rung-");
       if (invoice === undefined) return [];
       const paid = num(invoice["total"]) > 0 && num(invoice["balance"]) <= 0;
@@ -165,6 +170,7 @@ export async function loadFees(port: StaffPort): Promise<FeesBlock | null> {
           minor: isMinor(people.find((p) => String(p["id"]) === String(m["person_id"]))),
           invoice: str(invoice["number"]) ?? `#${String(invoice["id"])}`,
           reminder,
+          receipt,
           to: str(m["to_address"]),
           now: str(people.find((p) => String(p["id"]) === String(m["person_id"]))?.["email"]),
           why: str(m["error"]),
@@ -189,8 +195,10 @@ const isMinor = (person: Row | undefined): boolean => person?.["minor"] === true
  * A company that bought seats, as this invoice already says it, else as it was typed with the purchase. Its address was
  * not asked then: it is empty, never the private one of the person who ordered.
  */
-function ofCompany(invoice: Row, seat: Row): Billing {
-  if (invoice["buyer_private"] === false || invoice["buyer_private"] === 0) {
+function ofCompany(invoice: Row, seat: Row, person: Row | undefined): Billing {
+  // Moved to another buyer since its details were written: they are the former one's, and its name is the new person's.
+  const moved = str(invoice["billed_to"]) === str(person?.["name"]) || (str(invoice["buyer_at"]) !== null && str(invoice["details_at"]) !== null && Date.parse(String(invoice["buyer_at"])) > Date.parse(String(invoice["details_at"])));
+  if (!moved && (invoice["buyer_private"] === false || invoice["buyer_private"] === 0)) {
     return {
       business: true,
       company: str(invoice["billed_to"]) ?? "",

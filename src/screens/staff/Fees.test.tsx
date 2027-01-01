@@ -107,6 +107,25 @@ describe("O5 sends a draft with whom it is made out to", () => {
     delete tables["seats"]![0]!["invoice_id"];
     expect((await loadFees(port))!.drafts[0]!.billing).toMatchObject({ business: false, company: "", street: "Home 3", country: "PT" });
   });
+  it("lists a receipt that failed as one: a receipt names its payment, never the invoice", async () => {
+    const { port, tables } = liveFees();
+    const payment = tables["fee_invoice_payments"]![0]!;
+    tables["outbox"] = [{ id: 41, kind: "payment-receipt", status: "failed", payment_id: payment["id"], person_id: 7, to_address: "d@example.com" }, { id: 42, kind: "payment-receipt", status: "failed", payment_id: 999, person_id: 7, to_address: "d@example.com" }];
+    expect((await loadFees(port))!.failed.map((m) => [m.id, m.invoiceId, m.receipt, m.reminder, m.carries])).toEqual([["41", String(payment["document_id"]), true, false, false]]);
+  });
+  it("moved to another buyer, it names the company the seats were bought for, never the new person", async () => {
+    const { port, tables } = liveFees();
+    Object.assign(tables["people"]!.find((p) => p["id"] === 7)!, { bill_private: true });
+    const invoice = tables["fee_invoices"]!.find((i) => i["id"] === 3)!;
+    const details = { buyer_private: false, buyer_street: "Kai 9", buyer_city: "Bremen", buyer_country: "DE", buyer_tax_id: "DE1" };
+    // Adminium wrote the new buyer's name on it; the rest is still the former one's.
+    Object.assign(invoice, details, { billed_to: "Duarte Sousa" });
+    expect((await loadFees(port))!.drafts[0]!.billing).toMatchObject({ company: "Harbour GmbH", street: "", city: "" });
+    Object.assign(invoice, { billed_to: "Nordkai GmbH", details_at: "2026-10-01T08:00:00Z", buyer_at: "2026-10-02T08:00:00Z" });
+    expect((await loadFees(port))!.drafts[0]!.billing).toMatchObject({ company: "Harbour GmbH", street: "" });
+    Object.assign(invoice, { details_at: "2026-10-02T08:00:00Z" });
+    expect((await loadFees(port))!.drafts[0]!.billing).toMatchObject({ company: "Nordkai GmbH", street: "Kai 9" });
+  });
   it("keeps the details on the person and on the invoice, and sends them in the save that locks it", async () => {
     const { port, made, tables } = liveFees();
     tables["seats"] = [];

@@ -393,6 +393,8 @@ const WRITTEN_ROLES = [
     permissions: [
       "app:@:staff",
       ...EVERY_TABLE.filter((t) => !SCHOOLWORK.has(t)).map(read),
+      // Who somebody under age's parents and guardians are: an invoice bills one of them.
+      read("guardian_links"),
       ...writes(FINANCE_WRITES),
       ...CONTACT_PII.map(pii),
       // How an instructor or an affiliate is paid (D58).
@@ -420,7 +422,7 @@ const WRITTEN_ROLES = [
       ...pages("purchases", "payments", "withdrawals", "withdrawal-notices", "affiliates", "seats", "people", "outbox", "memberships", "membership-plans"),
     ],
     tables: earningsRead(EARNINGS_TABLES),
-    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, ...MAIL_LIMITS, people: { writable: [...BILLING_WRITTEN] }, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
+    limits: { ...MEMBER_LIMITS, ...NOTICE_LIMITS, ...MAIL_LIMITS, guardian_links: { readable: ["id", "guardian_id", "student_id", "state"] }, people: { writable: [...BILLING_WRITTEN] }, member_months: { writable: ["closed", "rest", "rest_vat"] }, course_months: { writable: ["member_month_id", "slice", "slice_vat"] } },
   },
   {
     key: "head",

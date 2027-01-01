@@ -55,7 +55,9 @@ describe("T19b: a teaching role reaches its own rows, or the school's shape, not
 describe("T19b: finance reads money", () => {
   it("finance reads no grade, absence note, handed-in work, attendance or report card", () => {
     const reads = tablesOf(role("finance"), ["read"]);
-    expect(reads.filter((t) => ["grades", "absence_notes", "submissions", "attempts", "attendance", "report_cards", "report_card_lines", "guardian_links", "notes", "progress"].includes(t))).toEqual([]);
+    expect(reads.filter((t) => ["grades", "absence_notes", "submissions", "attempts", "attendance", "report_cards", "report_card_lines", "notes", "progress"].includes(t))).toEqual([]);
+    // Who a student's guardians are, to bill one of them, and nothing of how the link was checked.
+    expect((role("finance") as unknown as { limits: Record<string, unknown> }).limits["guardian_links"]).toEqual({ readable: ["id", "guardian_id", "student_id", "state"] });
   });
 });
 
