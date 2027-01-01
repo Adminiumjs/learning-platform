@@ -33,6 +33,8 @@ export interface School {
   language: string;
   minimumAge: number;
   ageOfMajority: number;
+  /** Whether a stranger may make an account here, or only the school adds people (O9). */
+  signUp: boolean;
   /** How long a bought course stays at least, in years (O9): the pages promise it before anybody pays. */
   keepYears: number;
   tagline: string | null;
@@ -51,6 +53,17 @@ export interface School {
 
 export const LOOKS = ["classroom", "soft", "editorial"] as const;
 export type Look = (typeof LOOKS)[number];
+
+/** `minor`: old enough for the school, and under the age of majority. */
+export type AgeAnswer = "adult" | "minor";
+
+export interface NewAccount {
+  name: string;
+  email: string;
+  language: string;
+  /** The code of an invitation to a company's seat, which opens an account where the school's own door is shut too. */
+  seat?: string;
+}
 
 /** The signed-in learner, from their own `people` row. */
 export interface Me {
@@ -136,7 +149,7 @@ export interface GuardianInvite {
 export type CodeResult = { ok: true } | { ok: false; triesLeft: number };
 
 /** Why a sign-in step failed, in the words the screen has for it. */
-export type SignInProblem = "too-soon" | "no-mail" | "locked" | "expired" | "wrong" | "offline" | "elsewhere" | "other";
+export type SignInProblem = "too-soon" | "no-mail" | "locked" | "expired" | "wrong" | "offline" | "elsewhere" | "closed" | "too-many" | "other";
 
 /** Adminium refused a withdrawal (LA26): `window`, `no-right`, `not-paid` or `already`. */
 export class WithdrawRefused extends Error {
@@ -218,8 +231,12 @@ export interface LearnerPort {
   verifyCode(email: string, code: string): Promise<CodeResult>;
   /** Use the link from the e-mail (`/c#<token>`), once. False for a link used, expired or taken back. */
   openLink(token: string): Promise<boolean>;
-  /** "Yes, I am at least N" (D15): the one value the person may write on their own age. */
-  confirmAge(): Promise<void>;
+  /** How old they are, as they say it: of age, or a minor from the minimum age on (D15). Somebody younger writes nothing. */
+  confirmAge(answer: AgeAnswer): Promise<void>;
+  /** Ask for an account (`sign_ups`). The same answer whether the address is known or new; the code is asked for next. */
+  makeAccount(asked: NewAccount): Promise<void>;
+  /** Take the company's seat they were invited to. False where the invitation is for another address, used or taken back. */
+  takeSeat(id: string): Promise<boolean>;
   signOut(): Promise<void>;
   signOutEverywhere(): Promise<void>;
   /**

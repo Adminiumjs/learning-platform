@@ -5,16 +5,27 @@
  * asked once (D15), and "No" signs them out with nothing of theirs kept. A device
  * that is kept signed in has no such steps: `CustomerApp` asks there.
  */
-import type { Me, SignInProblem } from "../../data/port.ts";
+import type { AgeAnswer, Me, SignInProblem } from "../../data/port.ts";
 import type { MessageKey } from "../../i18n/messages.ts";
 
-export type Step = "email" | "code" | "opening" | "age" | "refused" | "done";
+export type Step = "email" | "make" | "code" | "opening" | "age" | "refused" | "done";
 
 /** How long a link and its code work: Adminium's sign-in link (`sign-in-link.ts`), twenty minutes. */
 export const CODE_MINUTES = 20;
 
 export const looksLikeEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 export const looksLikeCode = (s: string): boolean => /^\d{6}$/.test(s.replace(/\s/g, ""));
+
+/** The answers to "How old are you?" (`no`: younger than the school's minimum), and no middle one where the two ages are the same. */
+export type AgeChoice = AgeAnswer | "no";
+export const ageChoices = (school: { minimumAge: number; ageOfMajority: number }): AgeChoice[] => (school.ageOfMajority > school.minimumAge ? ["adult", "minor", "no"] : ["adult", "no"]);
+
+/** What a new account still lacks, or null. */
+export function lacksForAccount(typed: { name: string; email: string; age: AgeChoice | null }): MessageKey | null {
+  if (typed.name.trim() === "") return "signin.errName";
+  if (!looksLikeEmail(typed.email)) return "signin.errEmail";
+  return typed.age === null ? "signin.errAge" : null;
+}
 
 /** After a sign-in: the age question for someone who never answered it, else done. A minor's age is the office's (D16). */
 export const afterSignIn = (me: Me | null): Step => (me !== null && !me.ageConfirmed && !me.minor ? "age" : "done");
@@ -27,6 +38,8 @@ export const PROBLEM_WORD: Record<SignInProblem, MessageKey> = {
   wrong: "signin.errCode",
   offline: "signin.offline",
   elsewhere: "signin.elsewhere",
+  closed: "signin.closed",
+  "too-many": "signin.tooMany",
   other: "signin.other",
 };
 

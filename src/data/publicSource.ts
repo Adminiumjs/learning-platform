@@ -63,6 +63,8 @@ export function problemOf(error: unknown): SignInError {
       return new SignInError("expired");
     case "PUBLIC_CODE_WRONG":
       return new SignInError("wrong");
+    case "PUBLIC_SWITCHED_OFF":
+      return new SignInError("closed");
     case "PUBLIC_NETWORK_UNAVAILABLE":
       return new SignInError("offline");
     default:
@@ -197,6 +199,19 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
   const talk = liveTalk(client);
   // S6 (LA13): "keep me signed in" is answered before the code is checked, so the server keeps the device.
   let remember = false;
+  // Somebody's own first visit: it says that the account is theirs, and is written as soon as their code or link has
+  // opened (`VISIT`, main.tsx: also when the tab is closed right then), or on the next page they open. One row a person:
+  // a second is refused, which is as good.
+  const visited = new Set<string>();
+  const visit = async (): Promise<void> => {
+    await client.create("first_visits", {}).catch(() => undefined);
+  };
+  const visitOnce = async (id: string): Promise<void> => {
+    if (visited.has(id)) return;
+    const there = await client.list<Row>("first_visits", { limit: 1 });
+    if (there.data.length === 0) await client.create("first_visits", {});
+    visited.add(id);
+  };
   // D49: the signed-in buyer's click for a link they allowed, kept now when the one they made was a stranger's.
   const myClick = async (affiliateId: string | null): Promise<string | null> => {
     if (affiliateId === null) return null;
@@ -241,6 +256,8 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       const { data } = await client.list<Record<string, unknown>>("people", { limit: 1 });
       const row = data[0];
       if (row === undefined) return null;
+      // Not written for any reason, they are still themselves: it is tried again on the next page.
+      await visitOnce(String(row["id"])).catch(() => undefined);
       return {
         id: String(row["id"]),
         name: typeof row["name"] === "string" ? row["name"] : null,
@@ -260,14 +277,37 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     },
     verifyCode: async (email, code): Promise<CodeResult> => {
       const result = await client.verifyLinkCode({ email: email.trim(), code: code.replace(/\s/g, ""), ...(remember ? { remember: true } : {}) }).catch(rethrow);
+      if (result.ok) await visit();
       return result.ok ? { ok: true } : { ok: false, triesLeft: result.triesLeft };
     },
-    openLink: async (token) => (await client.openLink(token, remember ? { remember: true } : undefined).catch(rethrow)) !== false,
-    confirmAge: async () => {
+    openLink: async (token) => {
+      const opened = (await client.openLink(token, remember ? { remember: true } : undefined).catch(rethrow)) !== false;
+      if (opened) await visit();
+      return opened;
+    },
+    makeAccount: async ({ name, email, language, seat }) => {
+      const asked = { name: name.trim(), email: email.trim().toLowerCase(), language };
+      await (seat === undefined ? client.create("sign_ups", { ...asked, came_by: "self" }) : client.create("sign_ups#seat", { ...asked, came_by: "seat", seat_code: seat })).catch(tooMany).catch((error: unknown) => {
+        if (error instanceof TooMany) throw new SignInError("too-many");
+        return rethrow(error);
+      });
+    },
+    takeSeat: async (id) => {
+      if (raw === null) throw new WaitingDoor(["LA6"]);
+      try {
+        await raw.send("POST", `/public/seats/${await raw.ref("seat_holders", "read")}/${encodeURIComponent(id)}/take`, {});
+        return true;
+      } catch (error) {
+        const { status } = error as { status?: number };
+        if (status === 404 || status === 409 || status === 410 || status === 400) return false;
+        throw error;
+      }
+    },
+    confirmAge: async (answer) => {
       const { data } = await client.list<Record<string, unknown>>("people", { limit: 1 });
       const id = data[0]?.["id"];
       if (id === undefined) throw new SignInError("other");
-      await client.update("people#details", String(id), { age_confirmed: true });
+      await client.update("people#details", String(id), { age_confirmed: true, ...(answer === "minor" ? { minor: true } : {}) });
     },
     signOut: () => client.signOut(),
     signOutEverywhere: () => client.signOutEverywhere(),

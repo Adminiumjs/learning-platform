@@ -16,6 +16,8 @@ import Courses from "../screens/customer/catalogue/Courses.tsx";
 import Programmes from "../screens/customer/catalogue/Programmes.tsx";
 import Saved from "../screens/customer/catalogue/Saved.tsx";
 import SignIn from "../screens/customer/SignIn.tsx";
+import TakeSeat, { parseSeat } from "../screens/customer/account/TakeSeat.tsx";
+import { keepWish } from "../data/wish.ts";
 import { afterSignIn } from "../screens/customer/signInFlow.ts";
 import Enrol from "../screens/customer/enrol/Enrol.tsx";
 import Plans from "../screens/customer/enrol/Plans.tsx";
@@ -46,6 +48,7 @@ import { AssignmentRoute, openWork, PeerRoute, QuizRoute, WorkListRoute } from "
 const ACTIVE: Record<CustomerView, string | null> = {
   home: "courses",
   signin: null,
+  seat: null,
   course: "courses",
   compare: "courses",
   programmes: "programmes",
@@ -82,7 +85,7 @@ const ACTIVE: Record<CustomerView, string | null> = {
 };
 
 /** The pages of somebody's own, which nobody opens signed out. */
-const OWN_PAGES: ReadonlySet<CustomerView> = new Set(["students", "student", "week", "day", "learning", "schedule", "class", "rooms", "messages", "account", "money", "team", "referrals", "grades", "report", "work", "assignment", "peer", "quiz", "saved"]);
+const OWN_PAGES: ReadonlySet<CustomerView> = new Set(["students", "student", "week", "day", "learning", "schedule", "class", "rooms", "messages", "account", "money", "team", "referrals", "grades", "report", "work", "assignment", "peer", "quiz", "saved", "live"]);
 
 export function CustomerApp() {
   const { t, locale, dir } = useI18n();
@@ -212,10 +215,14 @@ export function CustomerApp() {
             link={link}
             onLinkTaken={() => app.set({ link: null })}
             onOpened={forgetWho}
-            onSignedIn={() => {
+            {...(after?.make === true ? { start: { step: "make" as const } } : {})}
+            onMailed={(email, age) => keepWish(email, { view: after?.view ?? null, rest: after?.rest ?? null, age })}
+            onSignedIn={(wish) => {
+              // Where they were going: this tab knows, or the one they left for their e-mail does.
+              const to = after ?? (wish?.view == null ? null : { view: wish.view, rest: wish.rest });
               void refresh().then(() => {
                 app.set({ after: null });
-                go(after?.view ?? "day", after?.rest ?? null);
+                go(to?.view ?? "day", to?.rest ?? null);
               });
             }}
             onBack={() => go("home")}
@@ -223,7 +230,28 @@ export function CustomerApp() {
         );
     }
     // A link from an e-mail, or a page opened again once the sign-in has run out: they sign in there, and it opens.
-    if (me === null && OWN_PAGES.has(view)) return <SignIn key="own" port={port} school={school} link={null} onLinkTaken={() => undefined} onSignedIn={() => void refresh()} onBack={() => go("home")} />;
+    if (me === null && OWN_PAGES.has(view)) return <SignIn key="own" port={port} school={school} link={null} onLinkTaken={() => undefined} onOpened={forgetWho} onMailed={(email, age) => keepWish(email, { view, rest, age })} onSignedIn={() => void refresh()} onBack={() => go("home")} />;
+    if (view === "seat") {
+      const seat = parseSeat(rest);
+      if (seat === null) return <NotFound onCourses={() => go("home")} />;
+      return (
+        <TakeSeat
+          port={port}
+          school={school}
+          seat={seat}
+          me={me}
+          onOpened={forgetWho}
+          onMailed={(email, age) => keepWish(email, { view, rest, age })}
+          onSignedIn={() => void refresh()}
+          onTaken={() => {
+            app.set({ toast: "seat.taken" });
+            void refresh().then(() => go("learning"));
+          }}
+          onSignOut={() => void signOut(false).then(() => go("seat", rest))}
+          onBack={() => go("home")}
+        />
+      );
+    }
     if (catalogue === null) return <Loading />;
     const held = new Set((mine?.holdings ?? []).filter((h) => h.state !== "ended").map((h) => h.courseId));
     const open = (id: string) => go("course", id);
@@ -370,8 +398,13 @@ export function CustomerApp() {
           return (
             <div className="narrow col" style={{ gap: 14 }}>
               <h1 className="h1">{t("enrol.title")}</h1>
-              <p className="sub">{t("enrol.signIn")}</p>
-              <Btn kind="primary" onClick={() => signInThen("enrol", rest)}>
+              <p className="sub">{t(school.signUp ? "enrol.signInOrMake" : "enrol.signIn")}</p>
+              {school.signUp ? (
+                <Btn kind="primary" onClick={() => signInThen("enrol", rest, true)}>
+                  {t("signin.makeTitle")}
+                </Btn>
+              ) : null}
+              <Btn {...(school.signUp ? {} : { kind: "primary" as const })} onClick={() => signInThen("enrol", rest)}>
                 {t("shell.signIn")}
               </Btn>
             </div>

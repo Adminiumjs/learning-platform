@@ -24,7 +24,7 @@ export interface AppState {
   /** The screen's parameter (a course's id on `course` and `compare`), or null. */
   rest: string | null;
   /** Where a visitor goes once signed in: the screen that sent them to S6 (a way in, Join, Apply). */
-  after: { view: CustomerView; rest: string | null } | null;
+  after: { view: CustomerView; rest: string | null; make?: boolean } | null;
   /** The courses search (the shell's box and S1's), "" for none. */
   query: string;
   catalogue: Catalogue | null;
@@ -118,9 +118,9 @@ export async function stillThem(): Promise<void> {
   await refresh();
 }
 
-/** Send a visitor to S6, and back to this screen once signed in. */
-export function signInThen(view: CustomerView, rest: string | null = null): void {
-  app.set({ after: { view, rest } });
+/** Send a visitor to S6, and back to this screen once signed in; with `make`, to the form for a new account. */
+export function signInThen(view: CustomerView, rest: string | null = null, make = false): void {
+  app.set({ after: { view, rest, make } });
   go("signin");
 }
 

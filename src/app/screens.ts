@@ -11,7 +11,8 @@ import type { CustomerView } from "../surface-nav.ts";
 
 export const SCREEN_DOORS: Record<CustomerView, readonly string[]> = {
   home: ["Courses (S1)"],
-  signin: ["Send code (S6)", "Check code, keep me signed in (S6)", "Age question (S6)"],
+  signin: ["Send code (S6)", "Check code, keep me signed in (S6)", "Age question (S6)", "Make an account", "First visit"],
+  seat: ["Take a seat"],
   // S2 reads what S1 and S18 read (the course row, its offers, the plans); its own door is the outline, a part (`SCREEN_PARTS`).
   course: [],
   compare: ["Compare the ways in (S18)"],

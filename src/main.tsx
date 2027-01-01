@@ -55,10 +55,10 @@ async function bootCustomer(): Promise<void> {
       fail(surfaceClosed() ? "startup.closed" : "startup.noKey", surfaceClosed() ? "SURFACE_CLOSED" : "NO_BACKEND");
       return;
     }
-    const [{ createPublicClient }, { keptSession }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/keptSession.ts")]);
+    const [{ createPublicClient }, { keptSession, keepingFirstVisit }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/keptSession.ts")]);
     // Somebody of the school who tries the checkout in Adminium's test mode: their writes say so, as Adminium asks.
     const trying = config.rehearsal?.csrfToken;
-    const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, ...(trying === undefined ? {} : { csrfToken: trying }), ...keptSession(config.publishableKey) });
+    const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, fetch: keepingFirstVisit(), ...(trying === undefined ? {} : { csrfToken: trying }), ...keptSession(config.publishableKey) });
     if (client === null) {
       fail("startup.noServer", "NO_BACKEND");
       return;

@@ -19,7 +19,7 @@ export const APP_KEY = "learning-platform";
 export const APP_LABEL_KEY: MessageKey = "app.name";
 
 /** The customer side's views. Each slice of T14 adds its screens' views. */
-export type CustomerView = "home" | "signin" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals" | "students" | "student" | "week" | "invite" | "legal" | "help" | "withdraw" | "cancel";
+export type CustomerView = "home" | "signin" | "seat" | "course" | "compare" | "programmes" | "saved" | "membership" | "enrol" | "day" | "learning" | "schedule" | "live" | "lesson" | "class" | "rooms" | "messages" | "work" | "assignment" | "peer" | "quiz" | "grades" | "report" | "check" | "account" | "money" | "team" | "referrals" | "students" | "student" | "week" | "invite" | "legal" | "help" | "withdraw" | "cancel";
 /** The staff side's views: T15 and T16 add theirs. */
 export type StaffView =
   | "today"
@@ -133,6 +133,8 @@ export const SURFACE_PARAMS = [
   { id: "compare", path: "compare", view: "compare", side: "customer", rest: ID },
   // S5: `enrol/<course>_<way>`, the way `o<offer>`, `free`, `credit` or `wait` (`src/screens/customer/enrol/route.ts`).
   { id: "enrol", path: "enrol", view: "enrol", side: "customer", rest: ID },
+  // An invitation to a company's seat: `seat/<invitation>-<its code>`.
+  { id: "seat", path: "seat", view: "seat", side: "customer", rest: ID },
   // S16: `live/<session>`.
   { id: "live", path: "live", view: "live", side: "customer", rest: ID },
   // S8: `lesson/<lesson>`.

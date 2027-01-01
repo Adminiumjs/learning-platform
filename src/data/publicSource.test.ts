@@ -51,7 +51,7 @@ describe("the public source", () => {
     const calls: unknown[] = [];
     const refs = { learning_platform_people_claimed: { actions: ["read"], expose: ["id", "name", "minor"] }, learning_platform_people_verified: { actions: ["update"], expose: ["id", "age_confirmed"] }, learning_platform_people_verified_2: { actions: ["update"], expose: ["id", "name"] } };
     const port = publicSource(fakeClient({ config: (async () => ({ refs })) as unknown as PublicClient["config"], update: (async (...args: unknown[]) => calls.push(args)) as unknown as PublicClient["update"] }));
-    await port.confirmAge();
+    await port.confirmAge("adult");
     await port.saveDetails(" Aylin Demir ", "de-DE");
     await port.saveDetails("Aylin Demir", null);
     expect(calls).toEqual([["learning_platform_people_verified", "7", { age_confirmed: true }], ["learning_platform_people_verified_2", "7", { name: "Aylin Demir", language: "de-DE" }], ["learning_platform_people_verified_2", "7", { name: "Aylin Demir" }]]);

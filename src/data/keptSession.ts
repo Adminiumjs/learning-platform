@@ -35,3 +35,9 @@ export function keptSession(publishableKey: string, store: Store | null = tab())
     },
   };
 }
+
+/** The page's `fetch`, which still delivers somebody's first visit when they close the tab right after their code. */
+export const keepingFirstVisit =
+  (send: typeof fetch = (input, init) => globalThis.fetch(input, init)): typeof fetch =>
+  (input, init) =>
+    send(input, init?.method === "POST" && String(input).includes("first_visits") ? { ...init, keepalive: true } : init);

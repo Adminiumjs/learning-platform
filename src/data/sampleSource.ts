@@ -156,6 +156,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
   let pending: string | null = null;
   let tries = 5;
   const ageConfirmed = new Set<string>();
+  const minors = new Set<string>();
   const modules = new Set<ModuleId>(opts.modules ?? ["creator", "academy", "school"]);
   /** The signed-in person's row id, or undefined. */
   const mine = () => (session === null ? undefined : byEmail(session)?.["id"]);
@@ -303,7 +304,7 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
         email,
         language: str(row["language"]),
         ageConfirmed: row["age_confirmed"] === true || ageConfirmed.has(email),
-        minor: row["minor"] === true,
+        minor: row["minor"] === true || minors.has(email),
         certificateName: row["certificate_name"] === "full" ? "full" : "initials",
         inSchool: inSchool(row["id"]),
         guards: (rows["guardian_links"] ?? []).some((l) => l["guardian_id"] === row["id"] && l["state"] === "active"),
@@ -330,9 +331,17 @@ export function sampleSource(opts: SampleSourceOptions = {}): LearnerPort & { re
       pending = null;
       return true;
     },
-    confirmAge: async () => {
-      if (session !== null) ageConfirmed.add(session);
+    confirmAge: async (answer) => {
+      if (session === null) return;
+      ageConfirmed.add(session);
+      if (answer === "minor") minors.add(session);
     },
+    // A stranger is taken in as a new person; somebody known is left as they are, and the answer is the same.
+    makeAccount: async ({ name, email, language }) => {
+      const at = email.trim().toLowerCase();
+      if (byEmail(at) === undefined) people.push({ id: 90_000 + people.length, name: name.trim(), email: at, language, state: "active", minor: false, age_confirmed: false });
+    },
+    takeSeat: async (id) => (rows["seat_holders"] ?? []).some((h) => String(h["id"]) === id && String(h["email"] ?? "").toLowerCase() === session && (h["removed_at"] ?? null) === null),
     signOut: async () => {
       session = null;
     },

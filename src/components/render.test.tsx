@@ -67,8 +67,8 @@ describe("S6", () => {
   });
   it("the age question names the school's minimum age", () => {
     const out = s6("age");
-    expect(out).toContain("Are you at least 16?");
-    expect(out).toContain("Yes, I am 16 or older");
+    expect(out).toContain("How old are you?");
+    expect(out).toContain("I am younger than 16");
   });
   it("the refusal says what happened and how to reach the school", () => {
     const out = s6("refused");

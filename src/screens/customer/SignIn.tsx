@@ -3,8 +3,8 @@
  * "Keep me signed in on this device" unticked, the age question, the refusal.
  * The link in the e-mail lands at `<surface>/c#<token>` and is opened here once.
  *
- * Departures (workplan/92-t14/0-base.md): DT14-1, the "New here?" line, since
- * signing in makes no account (the school adds its learners); DT14-2, the age question comes after the
+ * Departures (workplan/92-t14/0-base.md): DT14-1, the "New here?" line: where the
+ * school lets anybody make an account it leads to the form (name, e-mail, language, age), else to the school; DT14-2, the age question comes after the
  * sign-in, for a person the school added without it, and its refusal signs
  * them out (S5 asks it before anything is kept, as the board's refusal says).
  * "Keep me signed in" is Adminium's (LA13): drawn on the sample, and offered on a
@@ -12,10 +12,12 @@
  */
 import { useEffect, useState, type FormEvent } from "react";
 
-import { SignInError, type LearnerPort, type School } from "../../data/port.ts";
+import { SignInError, type AgeAnswer, type LearnerPort, type School } from "../../data/port.ts";
+import { takeWish, type Wish } from "../../data/wish.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { LANGUAGES, NATIVE } from "../../i18n/locale.ts";
 import { Btn, Check, Field, Icon, Mono, Note, Radio } from "../../components/ui.tsx";
-import { CODE_MINUTES, PROBLEM_WORD, afterSignIn, looksLikeCode, looksLikeEmail, maskEmail, type Step } from "./signInFlow.ts";
+import { CODE_MINUTES, PROBLEM_WORD, afterSignIn, ageChoices, lacksForAccount, looksLikeCode, looksLikeEmail, maskEmail, type AgeChoice, type Step } from "./signInFlow.ts";
 import { PrivacyLine } from "./shared/Legal.tsx";
 
 export interface SignInProps {
@@ -24,22 +26,32 @@ export interface SignInProps {
   /** A link token the page opened with, taken once. */
   link: string | null;
   onLinkTaken: () => void;
-  /** Signed in (and past the age question): read who it is and go on. */
-  onSignedIn: () => void;
+  /** Signed in (and past the age question): read who it is and go on, with what they were doing before they went to their e-mail. */
+  onSignedIn: (wish: Wish | null) => void;
   onBack: () => void;
   /** A session was opened: from here on the page is not whoever's it was before. */
   onOpened?: () => void;
+  /** A code and a link are on their way to this address: what they were doing is kept for the tab the link opens. */
+  onMailed?: (email: string, age: AgeAnswer | null) => void;
+  /** The code of an invitation to a company's seat: it makes an account whether the school's own door is open or not. */
+  seat?: string;
   /** The gallery's boards: start at a step with these values. */
   start?: { step: Step; email?: string; code?: string };
 }
 
-export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, onBack, onOpened, start }: SignInProps) {
+export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, onBack, onOpened, onMailed, seat, start }: SignInProps) {
   const { t, locale } = useI18n();
   const [step, setStep] = useState<Step>(start?.step ?? (link !== null ? "opening" : "email"));
   const [email, setEmail] = useState(start?.email ?? "");
   const [code, setCode] = useState(start?.code ?? "");
   const [keep, setKeep] = useState(false);
-  const [age, setAge] = useState<"yes" | "no" | null>(null);
+  const [name, setName] = useState("");
+  const [language, setLanguage] = useState<string>(locale);
+  const [age, setAge] = useState<AgeChoice | null>(null);
+  const [wish, setWish] = useState<Wish | null>(null);
+  // Too young: refused before anything was sent, or after a sign-in, which is then ended.
+  const [never, setNever] = useState(false);
+  const canMake = seat !== undefined || school.signUp;
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // "Keep me signed in" (LA13): offered on every build; Adminium keeps the school's own limits.
@@ -56,9 +68,19 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
 
   const signedIn = async () => {
     onOpened?.();
-    const next = afterSignIn(await port.me());
-    if (next === "age") setStep("age");
-    else onSignedIn();
+    const me = await port.me();
+    const kept = takeWish(me?.email ?? null);
+    if (afterSignIn(me) === "age") {
+      // What they answered as they made the account, in this browser. Opened anywhere else, they are asked there.
+      if (kept?.age == null) {
+        setWish(kept);
+        setAge(null);
+        setStep("age");
+        return;
+      }
+      await port.confirmAge(kept.age);
+    }
+    onSignedIn(kept);
   };
 
   useEffect(() => {
@@ -85,7 +107,8 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
     setBusy(true);
     setErr(null);
     try {
-      await port.requestLink(email, locale);
+      await port.requestLink(email, step === "make" ? language : locale);
+      if (step !== "code") onMailed?.(email, step === "make" && age !== "no" ? age : null);
       setStep("code");
       setCode("");
     } catch (e) {
@@ -101,6 +124,31 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
     if (step === "email") {
       if (!looksLikeEmail(email)) {
         setErr(t("signin.errEmail"));
+        return;
+      }
+      await send();
+      return;
+    }
+    if (step === "make") {
+      const lacks = lacksForAccount({ name, email, age });
+      if (lacks !== null) {
+        setErr(t(lacks));
+        return;
+      }
+      if (age === "no") {
+        // Nothing has been sent, and nothing typed stays on the page.
+        setName("");
+        setEmail("");
+        setNever(true);
+        setStep("refused");
+        return;
+      }
+      setBusy(true);
+      try {
+        await port.makeAccount({ name, email, language, ...(seat === undefined ? {} : { seat }) });
+      } catch (e1) {
+        problem(e1);
+        setBusy(false);
         return;
       }
       await send();
@@ -135,9 +183,9 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
       }
       setBusy(true);
       try {
-        if (age === "yes") {
-          await port.confirmAge();
-          onSignedIn();
+        if (age !== "no") {
+          await port.confirmAge(age);
+          onSignedIn(wish);
         } else {
           await port.signOut();
           setStep("refused");
@@ -165,13 +213,34 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
   if (step === "refused") {
     return (
       <div className="narrow">
-        <h1 className="h1">{t("signin.refusedTitle")}</h1>
-        <p className="sub">{t("signin.refusedSub", { school: school.name, age: minAge })}</p>
+        <h1 className="h1">{t(never ? "signin.refusedNewTitle" : "signin.refusedTitle")}</h1>
+        <p className="sub">{t(never ? "signin.refusedNew" : "signin.refusedSub", { school: school.name, age: minAge })}</p>
         {school.email !== null ? <p className="tiny">{t("signin.refusedAsk", { email: school.email })}</p> : null}
         <Btn onClick={onBack}>{t("signin.back")}</Btn>
       </div>
     );
   }
+  const ages = (
+    <fieldset className="col" style={{ border: "none", padding: 0, margin: 0 }} {...(err === null ? {} : { "aria-describedby": errId })}>
+      <legend className="lbl" style={{ marginBottom: 8 }}>
+        {t("signin.ageQuestion")}
+      </legend>
+      {ageChoices(school).map((one) => (
+        <Radio
+          key={one}
+          name="age"
+          checked={age === one}
+          onChange={() => setAge(one)}
+          label={one === "no" ? t("signin.ageUnder", { age: minAge }) : one === "minor" ? t("signin.ageMinor", { age: minAge, last: school.ageOfMajority - 1 }) : t("signin.ageAdult", { age: Math.max(minAge, school.ageOfMajority) })}
+          {...(one === "minor" ? { sub: t("signin.ageMinorSub") } : {})}
+        />
+      ))}
+    </fieldset>
+  );
+  const other = (to: "email" | "make") => {
+    setStep(to);
+    setErr(null);
+  };
   return (
     <form className="narrow" noValidate onSubmit={(e) => void submit(e)}>
       {step === "email" ? (
@@ -181,6 +250,30 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
           <Field id="si-e" label={t("signin.email")} hint={<PrivacyLine>{t("legal.signUpLine")}</PrivacyLine>}>
             <input id="si-e" type="email" className="in" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} {...described} />
           </Field>
+        </>
+      ) : step === "make" ? (
+        <>
+          <h1 className="h1">{t("signin.makeTitle")}</h1>
+          <p className="sub">{t(seat === undefined ? "signin.makeIntro" : "signin.makeSeat", { school: school.name })}</p>
+          <Field id="si-n" label={t("signin.name")}>
+            <input id="si-n" className="in" autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field id="si-e" label={t("signin.email")}>
+            <input id="si-e" type="email" className="in" dir="ltr" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} {...(err === null ? {} : described)} />
+          </Field>
+          <Field id="si-l" label={t("signin.language")}>
+            <select id="si-l" className="in" value={language} onChange={(e) => setLanguage(e.target.value)}>
+              {LANGUAGES.map((l) => (
+                <option key={l} value={l} lang={l}>
+                  {NATIVE[l]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {ages}
+          <p className="tiny">
+            <PrivacyLine>{t("legal.accountLine")}</PrivacyLine>
+          </p>
         </>
       ) : step === "code" ? (
         <>
@@ -207,13 +300,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
         <>
           <h1 className="h1">{t("signin.ageTitle")}</h1>
           <p className="sub">{t("signin.ageSub", { school: school.name, age: minAge })}</p>
-          <fieldset className="col" style={{ border: "none", padding: 0, margin: 0 }} {...(err === null ? {} : { "aria-describedby": errId })}>
-            <legend className="lbl" style={{ marginBottom: 8 }}>
-              {t("signin.ageQuestion", { age: minAge })}
-            </legend>
-            <Radio name="age" checked={age === "yes"} onChange={() => setAge("yes")} label={t("signin.ageYes", { age: minAge })} />
-            <Radio name="age" checked={age === "no"} onChange={() => setAge("no")} label={t("signin.ageNo")} />
-          </fieldset>
+          {ages}
         </>
       )}
       {err !== null ? (
@@ -222,9 +309,25 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
         </Note>
       ) : null}
       <Btn kind="primary" type="submit" disabled={busy}>
-        {step === "email" ? t("signin.send") : step === "code" ? t("signin.submit") : t("signin.continue")}
+        {step === "email" ? t("signin.send") : step === "make" ? t("signin.make") : step === "code" ? t("signin.submit") : t("signin.continue")}
       </Btn>
-      {step === "email" ? <p className="tiny">{t("signin.newHere")}</p> : null}
+      {step === "email" && !canMake ? <p className="tiny">{t("signin.newHere")}</p> : null}
+      {step === "email" && canMake ? (
+        <div className="row wrap" style={{ gap: 4 }}>
+          <span className="sub">{t("signin.noAccount")}</span>
+          <Btn kind="quiet" small onClick={() => other("make")}>
+            {t("signin.makeTitle")}
+          </Btn>
+        </div>
+      ) : null}
+      {step === "make" ? (
+        <div className="row wrap" style={{ gap: 4 }}>
+          <span className="sub">{t("signin.haveAccount")}</span>
+          <Btn kind="quiet" small onClick={() => other("email")}>
+            {t("signin.title")}
+          </Btn>
+        </div>
+      ) : null}
       {step === "code" ? (
         <div className="row wrap" style={{ gap: 4 }}>
           <Btn kind="quiet" small disabled={busy} onClick={() => void send()}>
