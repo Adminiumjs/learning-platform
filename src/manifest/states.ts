@@ -54,8 +54,6 @@ export const STATES: Record<string, Record<string, unknown>> = {
       noDelete: { when: ["paid", "part_paid", "refunded", "withdrawn", "disputed"] },
       // On the school's pages nobody buys who hasn't said they are old enough (`may_sell`).
       create: { requires: { where: [{ column: "may_sell", eq: 1 }] } },
-      // Money is never taken for a course that stays shut: paid, an enrolment the school had ended or paused is open again.
-      effects: [{ on: { to: "paid" }, via: "course_enrolment_id", set: { state: "active" } }],
     },
   ),
   withdrawals: states("state", "received", { received: ["refunded", "refused"], refunded: [], refused: [] }),

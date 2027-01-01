@@ -83,6 +83,13 @@ three engines.
 - **A lesson somebody has begun stays in its course.** It can't be moved to another one, or be deleted.
 - **"Download my data" doesn't list everything.** It holds the person's own record, how they signed up and the e-mails
   sent to them, not their courses, lessons or purchases. Somebody who asks for all of it needs those from you too.
+- **A last day also counts for a course bought before it.** The pages don't sell a course to somebody who still has it.
+  A purchase made another way, or one you write down yourself, doesn't move the last day. Take the day out if they should
+  keep the course.
+- **A bought course doesn't follow a class's opening dates.** Somebody who bought the course and sits in a class opens
+  every lesson at once.
+- **No list of blocked addresses is kept.** Somebody you block can still erase their account in the minute before they
+  are signed out. Nothing is left then to know them by, and the same address can make a new account if strangers may sign up.
 - **A course in parts isn't held to the dates of its offer** once its membership plan is on sale. Pause the plan too.
 
 ## Installing it
@@ -119,8 +126,9 @@ link that is sent there, say how old they are, and can buy at once. Nobody in th
 **The age question has three answers:** old enough, old enough but under age, and too young. Somebody who is
 too young gets no account, and nothing they typed is kept. If they only say so after signing in, an account they made
 themselves and that holds nothing is erased. One your school made, or that is in use, stays: **Admissions** names them,
-their record says **Says they are too young**, and you decide. Somebody under age can look around and take what is free;
-a parent or guardian has to agree before anything is bought. Adminium itself refuses the purchase otherwise, and also
+their record says **Says they are too young**, and you decide. If they later say they are old enough, both answers are
+shown until you take out the tick at **Said they are under the minimum age**. Somebody under age can look around and
+take what is free; a parent or guardian has to agree before anything is bought. Adminium itself refuses the purchase otherwise, and also
 from somebody who hasn't said their age.
 
 **A course is finished when every lesson is, and then its certificate comes.** How a lesson is finished:
@@ -149,8 +157,15 @@ page says who gave it.
 - Instructors' shares of a membership month are worked out as before.
 
 **Paid again, open again.** Somebody whose course was refunded, ended by you or past its last day can buy it again and has
-it back, with everything they had done. A last day that had passed moves ten years on. Until now they could pay and the
-course stayed shut.
+it back, with everything they had done. Until now they could pay and the course stayed shut.
+
+- It is theirs as long as that payment holds. If you give the money back, or the payment is withdrawn or disputed, the
+  course closes again and brings no certificate. Somebody whose place from you was still running keeps it.
+- To give a place you had closed again without a payment, set the enrolment to **Ended** and then to **Active**. If the
+  enrolment itself came from a purchase, take that purchase out of it too.
+- A last day that had passed shows a date ten years on. The day it was before is kept beside it, and counts again when
+  the money is given back. To let somebody in again after that, give them a new last day.
+- A dispute you win opens the course again, unless you had ended it in the meantime.
 
 **Blocked is blocked.** Somebody you set to **Blocked** can't sign in, and is signed out everywhere within a
 minute. Until now they could go on.

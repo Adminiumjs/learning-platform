@@ -131,6 +131,9 @@ export const PURCHASES: Table = table(
     fk("course_enrolment_id", "enrolments", "Enrolment it opens", true, { rules: { linkBy: { table: "enrolments", on: [{ column: "person_id", equals: "opens_for" }, { column: "course_id", equals: "course_id" }] } } }),
     // Paid and not given back. Only a sale made since Adminium keeps its moment: an older one opens what it opened.
     int("opens", "Opens its course", { default: 0, rules: { formula: { if: [{ isNull: "sold_at" }, 0, { if: [{ or: [{ eq: ["state", "paid"] }, { eq: ["state", "part_paid"] }] }, 1, 0] }] } } }),
+    // When it was first paid. A dispute that is won is no new payment: `paid_at` moves then, this never.
+    int("was_paid", "Was paid", { default: 0, rules: { formula: { if: [{ isNull: "sold_at" }, 0, { if: [{ eq: ["state", "waiting"] }, 0, 1] }] } } }),
+    at("first_paid_at", "First paid", { ...opt, rules: stampNow("was_paid", [1]) }),
     text("offer_title", 140, "Offer at sale", { ...opt, rules: { copy: { via: "offer_id", from: "title" } } }),
     text("affiliate_code", 16, "Affiliate's code", { ...opt, rules: { copy: { via: "affiliate_id", from: "code" } } }),
     // What is paid and still due (the payable's due): its payments, voided ones left out.

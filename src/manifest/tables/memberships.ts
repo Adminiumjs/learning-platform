@@ -135,7 +135,9 @@ export const MEMBERSHIPS: Table = table(
       default: 0,
       rules: { formula: { if: [{ isNull: "agreed_at" }, 0, { if: [{ and: [{ eq: ["status", "ended"] }, { eq: ["parts_done", 1] }] }, 1, 0] }] } },
     }),
-    at("parts_kept_at", "The course theirs since", { ...opt, rules: stampNow("parts_kept", [1]) }),
+    // Once, by the last part: a part given back and paid again, or a dispute that is won, is no new purchase.
+    int("parts_were_kept", "Every part was paid once", { default: 0, rules: { formula: { if: [{ isNull: "parts_kept_at" }, "parts_kept", 1] } } }),
+    at("parts_kept_at", "The course theirs since", { ...opt, rules: stampNow("parts_were_kept", [1]) }),
   ],
   { keyField: "email" },
 );

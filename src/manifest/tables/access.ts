@@ -50,6 +50,24 @@ export const WAYS = {
 export const OPENED_ELSEWHERE: readonly string[] = ["credit", "bundle", "seat", "membership"];
 const OPENED_HERE = Object.keys(WAYS).filter((way) => !OPENED_ELSEWHERE.includes(way));
 
+/**
+ * WHAT WAS PAID FOR AN ENROLMENT, AGAINST WHAT HAD CLOSED IT, by their moments alone.
+ *
+ * `HELD` is paid for and not given back now. A payment opens again what was closed before it, never what the school closes
+ * after: so a dispute that is won opens nothing the school ended meanwhile. And a place that only a payment opened again
+ * is theirs while one holds: money given back, it closes again.
+ */
+const HELD = [
+  { at: "bought_at", some: { gt: [{ coalesce: ["bought", 0] }, 0] } },
+  { at: "parts_paid_at", some: { gt: [{ coalesce: ["bought_in_parts", 0] }, 0] } },
+];
+/** Both moments are there, and the second is not before the first. */
+const since = (first: string, second: string) => ({ gte: [{ coalesce: [{ hoursBetween: [first, second] }, -1] }, 0] });
+/** That it is so, as a column holds it. */
+const yes = (when: unknown) => ({ formula: { if: [when, 1, 0] } });
+/** Ten years, less a day for the clocks: how far on `enrolment-rules.ts` moves a last day. */
+const MOVED_ON = 3649 * 24;
+
 export const ENROLMENTS: Table = table(
   "enrolments",
   "Enrolment",
@@ -70,34 +88,69 @@ export const ENROLMENTS: Table = table(
     // back, a purchase or every part of one, whichever way this row was made.
     int("bought", "Paid purchases of it", { default: 0, rules: { rollup: { from: "purchases", via: "course_enrolment_id", count: true, where: { column: "opens", eq: 1 } } } }),
     int("bought_in_parts", "Paid in parts, every part", { default: 0, rules: { rollup: { from: "memberships", via: "course_enrolment_id", count: true, where: { column: "parts_kept", eq: 1 } } } }),
-    at("bought_at", "Last paid", { ...opt, rules: { rollup: { from: "purchases", via: "course_enrolment_id", latest: { of: "paid_at", by: "paid_at" }, where: { column: "opens", eq: 1 } } } }),
+    at("bought_at", "Last paid", { ...opt, rules: { rollup: { from: "purchases", via: "course_enrolment_id", latest: { of: "first_paid_at", by: "first_paid_at" }, where: { column: "opens", eq: 1 } } } }),
     at("parts_paid_at", "Last part paid", { ...opt, rules: { rollup: { from: "memberships", via: "course_enrolment_id", latest: { of: "parts_kept_at", by: "parts_kept_at" }, where: { column: "parts_kept", eq: 1 } } } }),
-    int("is_bought", "Bought", { rules: { announce: true, formula: { if: [{ gt: [{ add: [{ coalesce: ["bought", 0] }, { coalesce: ["bought_in_parts", 0] }] }, 0] }, 1, 0] } } }),
-    // Bought after the day it ended on: that day no longer counts (`enrolment-rules.ts`).
-    int("bought_since_end", "Bought after its last day", {
+    int("is_bought", "Bought", { rules: yes({ gt: [{ add: [{ coalesce: ["bought", 0] }, { coalesce: ["bought_in_parts", 0] }] }, 0] }) }),
+    // Bought after the school had ended or paused it: open at once, and running again a moment later
+    // (`enrolment-rules.ts`). A moment nobody kept (closed by an older version) was before any payment counted here.
+    int("bought_since_shut", "Bought after it was ended or paused", {
       rules: {
         announce: true,
-        formula: {
-          if: [
-            {
-              and: [
-                { eq: ["is_bought", 1] },
-                { or: [{ gt: [{ coalesce: [{ hoursBetween: ["ends_at", "bought_at"] }, 0] }, 0] }, { gt: [{ coalesce: [{ hoursBetween: ["ends_at", "parts_paid_at"] }, 0] }, 0] }] },
-              ],
-            },
-            1,
-            0,
-          ],
-        },
+        ...yes({
+          or: [["ended", "ended_at"] as const, ["paused", "paused_at"] as const].flatMap(([state, shut]) =>
+            HELD.flatMap((paid) => [{ and: [{ eq: ["state", state] }, since(shut, paid.at)] }, { and: [{ eq: ["state", state] }, { isNull: shut }, paid.some] }]),
+          ),
+        }),
       },
     }),
-    int("purchase_open", "Purchase holds", {
-      rules: { formula: { if: [{ or: [{ isNull: "purchase_id" }, { eq: ["purchase_state", "paid"] }, { eq: ["purchase_state", "part_paid"] }, { eq: ["is_bought", 1] }] }, 1, 0] } },
+    // The same, whether it runs again by now or not: paid since the school had last ended it or, never ended, paused it.
+    int("held_since_shut", "Paid for since it was ended or paused", {
+      rules: yes({
+        or: HELD.flatMap((paid) => [
+          since("ended_at", paid.at),
+          { and: [{ isNull: "ended_at" }, since("paused_at", paid.at)] },
+          { and: [{ isNull: "ended_at" }, { isNull: "paused_at" }, paid.some] },
+        ]),
+      }),
     }),
-    // What the gate asks (`gates.ts`): a way in of its own whose purchase holds, outside a class; or the course paid for,
-    // whoever let them in before.
+    // Bought after the day it ended on: that day is kept here, and moved on (`enrolment-rules.ts`).
+    int("bought_since_end", "Bought after its last day", { rules: { announce: true, ...yes({ or: HELD.map((paid) => since("ends_at", paid.at)) }) } }),
+    at("school_end", "Last day before it was bought", { ...opt, rules: { stamp: { set: { copy: "ends_at" }, on: { column: "bought_since_end", values: [1] } } } }),
+    // Running only because it was bought after the school had closed it. Ended and opened again by the school, it is
+    // the school's place once more; so is one the school gives another last day, or none.
+    at("reopened_at", "Open again since it was bought", { ...opt, rules: stampNow("bought_since_shut", [1]) }),
+    int("reopened", "Open again because it was bought", {
+      rules: yes({
+        or: [
+          { eq: ["bought_since_shut", 1] },
+          since("ended_at", "reopened_at"),
+          { and: [{ isNull: "ended_at" }, since("paused_at", "reopened_at")] },
+          { and: [{ isNull: "ended_at" }, { isNull: "paused_at" }, since("created_at", "reopened_at")] },
+        ],
+      }),
+    }),
+    int("past_its_end", "Past its last day because it was bought", {
+      rules: yes({ or: [{ eq: ["bought_since_end", 1] }, { and: [since("school_end", "ends_at"), since("ends_at", "school_end")] }, { gte: [{ coalesce: [{ hoursBetween: ["school_end", "ends_at"] }, 0] }, MOVED_ON] }] }),
+    }),
+    int("purchase_open", "Purchase holds", {
+      rules: yes({
+        and: [
+          { or: [{ isNull: "purchase_id" }, { eq: ["purchase_state", "paid"] }, { eq: ["purchase_state", "part_paid"] }, { eq: ["is_bought", 1] }] },
+          { or: [{ neq: ["reopened", 1] }, { eq: ["held_since_shut", 1] }] },
+          { or: [{ neq: ["past_its_end", 1] }, { eq: ["bought_since_end", 1] }, ...HELD.map((paid) => since("school_end", paid.at))] },
+        ],
+      }),
+    }),
+    // What the gate asks (`gates.ts`): running, or bought since it was closed; and a way in of its own whose purchase
+    // holds, outside a class, or the course paid for, whoever let them in before.
     int("opens_alone", "Opens its course", {
-      rules: { formula: { if: [{ or: [{ eq: ["is_bought", 1] }, { and: [{ or: OPENED_HERE.map((way) => ({ eq: ["way", way] })) }, { eq: ["purchase_open", 1] }, { isNull: "class_id" }] }] }, 1, 0] } },
+      rules: yes({
+        and: [
+          { or: [{ eq: ["state", "active"] }, { eq: ["bought_since_shut", 1] }] },
+          { eq: ["purchase_open", 1] },
+          { or: [{ eq: ["is_bought", 1] }, { and: [{ or: OPENED_HERE.map((way) => ({ eq: ["way", way] })) }, { isNull: "class_id" }] }] },
+        ],
+      }),
     }),
     fk("seat_holder_id", "seat_holders", "Seat", true),
     // The membership whose plan opened it (LA60): written by Adminium's enrol door, never by a browser; the course
@@ -118,6 +171,7 @@ export const ENROLMENTS: Table = table(
       retired: "The course was retired",
     }, opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
+    at("paused_at", "Paused", { ...opt, rules: stampNow("state", ["paused"]) }),
     // How far the learner is: Adminium counts the lessons they finished, on the progress rows it
     // links to this enrolment by person and course; nobody writes it.
     int("lessons_done", "Lessons completed", { default: 0, rules: { rollup: { from: "progress", via: "enrolment_id", count: true, where: { column: "done", eq: 1 } } } }),

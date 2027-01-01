@@ -315,7 +315,7 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
       if (row === undefined) throw new SignInError("other");
       const made = row["came_by"] === "self" || row["came_by"] === "seat";
       const holdsNothing = async () => {
-        for (const ref of ["enrolments", "purchases", "course_unlocks", "applications"]) if ((await client.list(ref, { limit: 1 })).data.length > 0) return false;
+        for (const ref of ["enrolments", "purchases", "course_unlocks", "applications", "class_members", "seats"]) if ((await client.list(ref, { limit: 1 })).data.length > 0) return false;
         return (await readStillPaying(client)) === null;
       };
       if (made && (await holdsNothing())) {
@@ -347,11 +347,15 @@ export function publicSource(bare: PublicClient, raw: RawDoors | null = null): L
     holdings: async (): Promise<Holding[]> => {
       if ((await client.signedInAs()) === null) return [];
       const [enrolled, unlocks] = await Promise.all([listAll(client, "enrolments"), listAll(client, "course_unlocks").catch(() => [] as Row[])]);
+      // Refunded or withdrawn, the course is no longer theirs, and may be bought again. Just bought after it was closed,
+      // it is theirs already, while Adminium still puts its state and its last day right.
+      const justBought = (e: Row) => Number(e["bought_since_shut"] ?? 0) === 1 || Number(e["bought_since_end"] ?? 0) === 1;
+      const over = (e: Row) => typeof e["ends_at"] === "string" && Date.parse(e["ends_at"]) < Date.now();
+      const stateOf = (e: Row) => (Number(e["purchase_open"] ?? 1) === 0 ? "ended" : justBought(e) ? "active" : over(e) ? "ended" : e["state"]);
       const held: Holding[] = enrolled.map((e) => ({
         courseId: String(e["course_id"]),
         way: e["way"] as Holding["way"],
-        // Refunded or withdrawn, the course is no longer theirs, and may be bought again.
-        state: (Number(e["purchase_open"] ?? 1) === 0 || (typeof e["ends_at"] === "string" && Date.parse(e["ends_at"]) < Date.now()) ? "ended" : e["state"]) as Holding["state"],
+        state: stateOf(e) as Holding["state"],
         lessonsDone: typeof e["lessons_done"] === "number" ? e["lessons_done"] : null,
         // 0 is "not counted", as a new enrolment has it: never "all of none done", which would hide the course as finished.
         lessonsOf: typeof e["lessons_of"] === "number" && e["lessons_of"] > 0 ? e["lessons_of"] : null,

@@ -219,7 +219,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "enrolments",
     methods: ["GET"],
-    select: ["id", "course_id", "class_id", "way", "starts_at", "ends_at", "state", "purchase_open", "lessons_done", "lessons_of", "completed_at"],
+    select: ["id", "course_id", "class_id", "way", "starts_at", "ends_at", "state", "purchase_open", "bought_since_shut", "bought_since_end", "lessons_done", "lessons_of", "completed_at"],
     ...mine,
     // S5's free and credit ways (LA36): Adminium writes the enrolment (and the credit), never the browser (D43). A
     // credit is the learner's own current membership's, within its month; one already there is answered, not doubled.

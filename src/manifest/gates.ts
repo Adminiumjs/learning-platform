@@ -26,14 +26,13 @@ const held = () => ({ claimedBy: { table: "people", column: "person_id" }, level
 export function courseSources(row: "course_id" | "id") {
   return [
     // A way in that left its own enrolment (paid, free, office, import, a programme's), or a course paid for whichever
-    // way its enrolment was made (`opens_alone`): active and not past its end. A credit's, a bundle's and a seat's
+    // way its enrolment was made (`opens_alone`, which asks that it runs): not past its end. A credit's, a bundle's and a seat's
     // enrolment are left out (T19a F8): the credit, the purchase and the seat below open those courses, and close them
     // when the membership, the purchase or the seat ends.
     {
       table: "enrolments",
       by: "person_id",
       where: [
-        { column: "state", in: ["active"] },
         { column: "opens_alone", in: [1] },
         { column: "ends_at", notBefore: "now", orEmpty: true },
       ],

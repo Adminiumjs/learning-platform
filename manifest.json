@@ -13393,8 +13393,8 @@
                 "from": "purchases",
                 "via": "course_enrolment_id",
                 "latest": {
-                  "of": "paid_at",
-                  "by": "paid_at"
+                  "of": "first_paid_at",
+                  "by": "first_paid_at"
                 },
                 "where": {
                   "column": "opens",
@@ -13446,7 +13446,6 @@
               "zh-TW": "已購買"
             },
             "rules": {
-              "announce": true,
               "formula": {
                 "if": [
                   {
@@ -13477,6 +13476,379 @@
             }
           },
           {
+            "ref": "bought_since_shut",
+            "type": "int",
+            "label": {
+              "en-US": "Bought after it was ended or paused",
+              "de-DE": "Gekauft, nachdem sie beendet oder pausiert war",
+              "fr-FR": "Achetée après avoir été terminée ou mise en pause",
+              "da-DK": "Købt efter at den var afsluttet eller sat på pause",
+              "cs-CZ": "Koupeno po ukončení nebo pozastavení",
+              "ar-EG": "اشتُري بعد إنهائه أو إيقافه مؤقتًا",
+              "zh-CN": "结束或暂停后购买",
+              "zh-TW": "結束或暫停後購買"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "ended"
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "ended_at",
+                                      "bought_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "ended"
+                            ]
+                          },
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "bought",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "ended"
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "ended_at",
+                                      "parts_paid_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "ended"
+                            ]
+                          },
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "bought_in_parts",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "paused"
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "paused_at",
+                                      "bought_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "paused"
+                            ]
+                          },
+                          {
+                            "isNull": "paused_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "bought",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "paused"
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "paused_at",
+                                      "parts_paid_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "paused"
+                            ]
+                          },
+                          {
+                            "isNull": "paused_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "bought_in_parts",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "held_since_shut",
+            "type": "int",
+            "label": {
+              "en-US": "Paid for since it was ended or paused",
+              "de-DE": "Bezahlt, seit sie beendet oder pausiert wurde",
+              "fr-FR": "Payée depuis qu’elle a été terminée ou mise en pause",
+              "da-DK": "Betalt, siden den blev afsluttet eller sat på pause",
+              "cs-CZ": "Zaplaceno od ukončení nebo pozastavení",
+              "ar-EG": "دُفع منذ إنهائه أو إيقافه مؤقتًا",
+              "zh-CN": "结束或暂停之后已付款",
+              "zh-TW": "結束或暫停之後已付款"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              {
+                                "hoursBetween": [
+                                  "ended_at",
+                                  "bought_at"
+                                ]
+                              },
+                              -1
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "paused_at",
+                                      "bought_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "isNull": "paused_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "bought",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              {
+                                "hoursBetween": [
+                                  "ended_at",
+                                  "parts_paid_at"
+                                ]
+                              },
+                              -1
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "paused_at",
+                                      "parts_paid_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "isNull": "paused_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "bought_in_parts",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "bought_since_end",
             "type": "int",
             "label": {
@@ -13494,47 +13866,272 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
+                    "or": [
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              {
+                                "hoursBetween": [
+                                  "ends_at",
+                                  "bought_at"
+                                ]
+                              },
+                              -1
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              {
+                                "hoursBetween": [
+                                  "ends_at",
+                                  "parts_paid_at"
+                                ]
+                              },
+                              -1
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "school_end",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Last day before it was bought",
+              "de-DE": "Letzter Tag vor dem Kauf",
+              "fr-FR": "Dernier jour avant l’achat",
+              "da-DK": "Sidste dag før købet",
+              "cs-CZ": "Poslední den před koupí",
+              "ar-EG": "آخر يوم قبل الشراء",
+              "zh-CN": "购买前的最后一天",
+              "zh-TW": "購買前的最後一天"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "copy": "ends_at"
+                },
+                "on": {
+                  "column": "bought_since_end",
+                  "values": [
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "reopened_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Open again since it was bought",
+              "de-DE": "Wieder offen seit dem Kauf",
+              "fr-FR": "Rouverte depuis l’achat",
+              "da-DK": "Åben igen siden købet",
+              "cs-CZ": "Znovu otevřeno od koupě",
+              "ar-EG": "مفتوح من جديد منذ الشراء",
+              "zh-CN": "购买后重新开放时间",
+              "zh-TW": "購買後重新開放時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "bought_since_shut",
+                  "values": [
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "reopened",
+            "type": "int",
+            "label": {
+              "en-US": "Open again because it was bought",
+              "de-DE": "Wieder offen, weil gekauft",
+              "fr-FR": "Rouverte grâce à l’achat",
+              "da-DK": "Åben igen, fordi den blev købt",
+              "cs-CZ": "Znovu otevřeno díky koupi",
+              "ar-EG": "مفتوح من جديد لأنه اشتُري",
+              "zh-CN": "因购买而重新开放",
+              "zh-TW": "因購買而重新開放"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
                       {
                         "eq": [
-                          "is_bought",
+                          "bought_since_shut",
                           1
                         ]
                       },
                       {
-                        "or": [
+                        "gte": [
                           {
-                            "gt": [
+                            "coalesce": [
+                              {
+                                "hoursBetween": [
+                                  "ended_at",
+                                  "reopened_at"
+                                ]
+                              },
+                              -1
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "gte": [
                               {
                                 "coalesce": [
                                   {
                                     "hoursBetween": [
-                                      "ends_at",
-                                      "bought_at"
+                                      "paused_at",
+                                      "reopened_at"
                                     ]
                                   },
-                                  0
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "ended_at"
+                          },
+                          {
+                            "isNull": "paused_at"
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "created_at",
+                                      "reopened_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "past_its_end",
+            "type": "int",
+            "label": {
+              "en-US": "Past its last day because it was bought",
+              "de-DE": "Über den letzten Tag hinaus, weil gekauft",
+              "fr-FR": "Au-delà du dernier jour grâce à l’achat",
+              "da-DK": "Ud over sidste dag, fordi den blev købt",
+              "cs-CZ": "Po posledním dni díky koupi",
+              "ar-EG": "بعد آخر يوم لأنه اشتُري",
+              "zh-CN": "因购买而超过最后一天",
+              "zh-TW": "因購買而超過最後一天"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "bought_since_end",
+                          1
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "school_end",
+                                      "ends_at"
+                                    ]
+                                  },
+                                  -1
                                 ]
                               },
                               0
                             ]
                           },
                           {
-                            "gt": [
+                            "gte": [
                               {
                                 "coalesce": [
                                   {
                                     "hoursBetween": [
                                       "ends_at",
-                                      "parts_paid_at"
+                                      "school_end"
                                     ]
                                   },
-                                  0
+                                  -1
                                 ]
                               },
                               0
                             ]
                           }
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              {
+                                "hoursBetween": [
+                                  "school_end",
+                                  "ends_at"
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          87576
                         ]
                       }
                     ]
@@ -13562,26 +14159,94 @@
               "formula": {
                 "if": [
                   {
-                    "or": [
+                    "and": [
                       {
-                        "isNull": "purchase_id"
-                      },
-                      {
-                        "eq": [
-                          "purchase_state",
-                          "paid"
+                        "or": [
+                          {
+                            "isNull": "purchase_id"
+                          },
+                          {
+                            "eq": [
+                              "purchase_state",
+                              "paid"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "purchase_state",
+                              "part_paid"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "is_bought",
+                              1
+                            ]
+                          }
                         ]
                       },
                       {
-                        "eq": [
-                          "purchase_state",
-                          "part_paid"
+                        "or": [
+                          {
+                            "neq": [
+                              "reopened",
+                              1
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "held_since_shut",
+                              1
+                            ]
+                          }
                         ]
                       },
                       {
-                        "eq": [
-                          "is_bought",
-                          1
+                        "or": [
+                          {
+                            "neq": [
+                              "past_its_end",
+                              1
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "bought_since_end",
+                              1
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "school_end",
+                                      "bought_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          {
+                            "gte": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "school_end",
+                                      "parts_paid_at"
+                                    ]
+                                  },
+                                  -1
+                                ]
+                              },
+                              0
+                            ]
+                          }
                         ]
                       }
                     ]
@@ -13609,63 +14274,83 @@
               "formula": {
                 "if": [
                   {
-                    "or": [
+                    "and": [
                       {
-                        "eq": [
-                          "is_bought",
-                          1
-                        ]
-                      },
-                      {
-                        "and": [
+                        "or": [
                           {
-                            "or": [
-                              {
-                                "eq": [
-                                  "way",
-                                  "free"
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "way",
-                                  "paid"
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "way",
-                                  "parts"
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "way",
-                                  "programme"
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "way",
-                                  "office"
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "way",
-                                  "import"
-                                ]
-                              }
+                            "eq": [
+                              "state",
+                              "active"
                             ]
                           },
                           {
                             "eq": [
-                              "purchase_open",
+                              "bought_since_shut",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "purchase_open",
+                          1
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "is_bought",
                               1
                             ]
                           },
                           {
-                            "isNull": "class_id"
+                            "and": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "free"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "paid"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "parts"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "programme"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "office"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "way",
+                                      "import"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "isNull": "class_id"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -13976,6 +14661,32 @@
                   "column": "state",
                   "values": [
                     "ended"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "paused_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Paused",
+              "de-DE": "Pausiert",
+              "fr-FR": "Suspendu",
+              "da-DK": "På pause",
+              "cs-CZ": "Pozastaveno",
+              "ar-EG": "متوقف مؤقتًا",
+              "zh-CN": "已暂停",
+              "zh-TW": "已暫停"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "paused"
                   ]
                 }
               }
@@ -19457,6 +20168,69 @@
             }
           },
           {
+            "ref": "was_paid",
+            "type": "int",
+            "label": {
+              "en-US": "Was paid",
+              "de-DE": "War bezahlt",
+              "fr-FR": "A été payé",
+              "da-DK": "Har været betalt",
+              "cs-CZ": "Bylo zaplaceno",
+              "ar-EG": "دُفع من قبل",
+              "zh-CN": "曾已付款",
+              "zh-TW": "曾已付款"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "sold_at"
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "state",
+                          "waiting"
+                        ]
+                      },
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "first_paid_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "First paid",
+              "de-DE": "Erstmals bezahlt",
+              "fr-FR": "Payé la première fois",
+              "da-DK": "Første gang betalt",
+              "cs-CZ": "Poprvé zaplaceno",
+              "ar-EG": "أول دفع",
+              "zh-CN": "首次付款",
+              "zh-TW": "首次付款"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "was_paid",
+                  "values": [
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "offer_title",
             "type": "text",
             "maxLength": 140,
@@ -19896,18 +20670,7 @@
                 }
               ]
             }
-          },
-          "effects": [
-            {
-              "on": {
-                "to": "paid"
-              },
-              "via": "course_enrolment_id",
-              "set": {
-                "state": "active"
-              }
-            }
-          ]
+          }
         }
       },
       {
@@ -24747,6 +25510,32 @@
             }
           },
           {
+            "ref": "parts_were_kept",
+            "type": "int",
+            "label": {
+              "en-US": "Every part was paid once",
+              "de-DE": "Jede Rate war einmal bezahlt",
+              "fr-FR": "Tous les versements ont été payés une fois",
+              "da-DK": "Alle rater har været betalt",
+              "cs-CZ": "Všechny splátky už byly zaplaceny",
+              "ar-EG": "دُفعت كل الأقساط مرة",
+              "zh-CN": "各期曾全部付清",
+              "zh-TW": "各期曾全部付清"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "parts_kept_at"
+                  },
+                  "parts_kept",
+                  1
+                ]
+              }
+            }
+          },
+          {
             "ref": "parts_kept_at",
             "type": "timestamptz",
             "label": {
@@ -24764,7 +25553,7 @@
               "stamp": {
                 "set": "now",
                 "on": {
-                  "column": "parts_kept",
+                  "column": "parts_were_kept",
                   "values": [
                     1
                   ]
@@ -34019,12 +34808,6 @@
             "by": "person_id",
             "where": [
               {
-                "column": "state",
-                "in": [
-                  "active"
-                ]
-              },
-              {
                 "column": "opens_alone",
                 "in": [
                   1
@@ -35317,6 +36100,8 @@
         "ends_at",
         "state",
         "purchase_open",
+        "bought_since_shut",
+        "bought_since_end",
         "lessons_done",
         "lessons_of",
         "completed_at"
@@ -36209,12 +36994,6 @@
             "table": "enrolments",
             "by": "person_id",
             "where": [
-              {
-                "column": "state",
-                "in": [
-                  "active"
-                ]
-              },
               {
                 "column": "opens_alone",
                 "in": [
@@ -54951,44 +55730,30 @@
       }
     },
     {
-      "key": "parts-open-again",
+      "key": "bought-open-again",
       "name": {
-        "en-US": "Open an ended enrolment again once its course is paid for in parts",
-        "de-DE": "Beendete Einschreibung wieder öffnen, sobald der Kurs in Raten bezahlt ist",
-        "fr-FR": "Rouvrir une inscription terminée une fois le cours payé en plusieurs fois",
-        "da-DK": "Åbn en afsluttet tilmelding igen, når kurset er betalt i rater",
-        "cs-CZ": "Znovu otevřít ukončený zápis, jakmile je kurz zaplacen ve splátkách",
-        "ar-EG": "إعادة فتح تسجيل منتهٍ بعد سداد الدورة على أقساط",
-        "zh-CN": "分期付清课程后重新开通已结束的报名",
-        "zh-TW": "分期付清課程後重新開通已結束的報名"
+        "en-US": "Run an ended or paused enrolment again once its course is paid for",
+        "de-DE": "Eine beendete oder pausierte Einschreibung wieder laufen lassen, sobald der Kurs bezahlt ist",
+        "fr-FR": "Réactiver une inscription terminée ou en pause dès que le cours est payé",
+        "da-DK": "Gør en afsluttet eller pauset tilmelding aktiv igen, når kurset er betalt",
+        "cs-CZ": "Znovu spustit ukončený nebo pozastavený zápis, jakmile je kurz zaplacen",
+        "ar-EG": "تفعيل التحاق منتهٍ أو موقوف من جديد عند دفع ثمن الدورة",
+        "zh-CN": "课程付款后重新启用已结束或已暂停的报名",
+        "zh-TW": "課程付款後重新啟用已結束或已暫停的報名"
       },
       "enabled": true,
       "trigger": {
         "kind": "record",
         "event": "updated",
         "table": "enrolments",
-        "changedColumn": "is_bought",
+        "changedColumn": "bought_since_shut",
         "when": [
           {
             "left": {
-              "field": "is_bought"
+              "field": "bought_since_shut"
             },
             "op": "is",
             "right": 1
-          },
-          {
-            "left": {
-              "field": "state"
-            },
-            "op": "is",
-            "right": "ended"
-          },
-          {
-            "left": {
-              "field": "bought_in_parts"
-            },
-            "op": "gt",
-            "right": 0
           }
         ]
       },
@@ -54998,12 +55763,12 @@
           {
             "id": "t",
             "kind": "trigger",
-            "title": "Every part is paid"
+            "title": "Paid for after it was closed"
           },
           {
             "id": "open",
             "kind": "action",
-            "title": "Open it again",
+            "title": "Run it again",
             "action": {
               "kind": "record.update",
               "values": {

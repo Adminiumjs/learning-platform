@@ -6,7 +6,8 @@
  * school changes on the course later is read, were it a second later: a lesson taken away makes nobody finish, and nobody who finished long ago
  * is sent one because certificates were switched on.
  *
- * A course paid for again opens again, whatever had closed its enrolment.
+ * A course paid for again opens again, whatever had closed its enrolment, for as long as that payment holds
+ * (`tables/access.ts`).
  */
 import { l } from "./labels.ts";
 
@@ -39,22 +40,25 @@ const EARNED = {
   },
 };
 
-/** Paid for again in parts, every part: an enrolment the school had ended is the member's again. A purchase does so by itself (`states.ts`). */
-const AGAIN_IN_PARTS = {
-  key: "parts-open-again",
-  name: l("Open an ended enrolment again once its course is paid for in parts"),
+/**
+ * Money is never taken for a course that stays shut: paid for, whole or every part, after the school had ended or paused
+ * it, it is open at once (`bought_since_shut`), and here its enrolment runs again. Never for a payment from before.
+ */
+const AGAIN = {
+  key: "bought-open-again",
+  name: l("Run an ended or paused enrolment again once its course is paid for"),
   enabled: true,
-  trigger: { kind: "record", event: "updated", table: "enrolments", changedColumn: "is_bought", when: [{ left: { field: "is_bought" }, op: "is", right: 1 }, { left: { field: "state" }, op: "is", right: "ended" }, { left: { field: "bought_in_parts" }, op: "gt", right: 0 }] },
+  trigger: { kind: "record", event: "updated", table: "enrolments", changedColumn: "bought_since_shut", when: [{ left: { field: "bought_since_shut" }, op: "is", right: 1 }] },
   graph: {
     version: 1,
     nodes: [
-      { id: "t", kind: "trigger", title: "Every part is paid" },
-      { id: "open", kind: "action", title: "Open it again", action: { kind: "record.update", values: { state: "active" } } },
+      { id: "t", kind: "trigger", title: "Paid for after it was closed" },
+      { id: "open", kind: "action", title: "Run it again", action: { kind: "record.update", values: { state: "active" } } },
     ],
   },
 };
 
-/** Paid for after its last day: that day is moved ten years on, as no day can be emptied here. */
+/** Paid for after its last day: that day is moved ten years on, as no day can be emptied here. The one it was stays in `school_end`. */
 const PAST_ITS_END = {
   key: "bought-after-the-end",
   name: l("Open a course again that is paid for after its last day"),
@@ -69,4 +73,4 @@ const PAST_ITS_END = {
   },
 };
 
-export const ENROLMENT_RULES = [EARNED, AGAIN_IN_PARTS, PAST_ITS_END];
+export const ENROLMENT_RULES = [EARNED, AGAIN, PAST_ITS_END];

@@ -167,7 +167,7 @@ describe.skipIf(why !== null)(`withdrawing from a membership on a built Adminium
           [["done", "finish", "minutes", "finish_now", "minutes_now"], [], false],
           [["sign_up", "keep_years"], [], false],
           [["came_by", ...BILLING_WRITTEN], [], true],
-          [["purchase_open"], [], false],
+          [["purchase_open", "bought_since_shut", "bought_since_end"], [], false],
           [["holder_name"], [], false],
           [[], [], false],
         ]);

@@ -564,6 +564,8 @@ CREATE TABLE learning_platform_purchases (
   "course_id" INTEGER REFERENCES learning_platform_courses (id),
   "course_enrolment_id" INTEGER,
   "opens" INTEGER NOT NULL DEFAULT 0,
+  "was_paid" INTEGER NOT NULL DEFAULT 0,
+  "first_paid_at" TIMESTAMPTZ,
   "offer_title" VARCHAR(140),
   "affiliate_code" VARCHAR(16),
   "paid" NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -628,6 +630,7 @@ CREATE TABLE learning_platform_memberships (
   "agreed_at" TIMESTAMPTZ,
   "course_enrolment_id" INTEGER,
   "parts_kept" INTEGER NOT NULL DEFAULT 0,
+  "parts_were_kept" INTEGER NOT NULL DEFAULT 0,
   "parts_kept_at" TIMESTAMPTZ
 );
 
@@ -645,7 +648,13 @@ CREATE TABLE learning_platform_enrolments (
   "bought_at" TIMESTAMPTZ,
   "parts_paid_at" TIMESTAMPTZ,
   "is_bought" INTEGER NOT NULL,
+  "bought_since_shut" INTEGER NOT NULL,
+  "held_since_shut" INTEGER NOT NULL,
   "bought_since_end" INTEGER NOT NULL,
+  "school_end" TIMESTAMPTZ,
+  "reopened_at" TIMESTAMPTZ,
+  "reopened" INTEGER NOT NULL,
+  "past_its_end" INTEGER NOT NULL,
   "purchase_open" INTEGER NOT NULL,
   "opens_alone" INTEGER NOT NULL,
   "seat_holder_id" INTEGER REFERENCES learning_platform_seat_holders (id),
@@ -656,6 +665,7 @@ CREATE TABLE learning_platform_enrolments (
   "state" TEXT NOT NULL DEFAULT 'active' CHECK ("state" IN ('active', 'paused', 'ended')),
   "ended_why" TEXT CHECK ("ended_why" IN ('refunded', 'withdrawn', 'membership_ended', 'dispute_lost', 'removed', 'retired')),
   "ended_at" TIMESTAMPTZ,
+  "paused_at" TIMESTAMPTZ,
   "lessons_done" INTEGER NOT NULL DEFAULT 0,
   "lessons_of" INTEGER NOT NULL DEFAULT 0,
   "sessions_had" INTEGER NOT NULL DEFAULT 0,
