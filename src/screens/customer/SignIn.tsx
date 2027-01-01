@@ -4,8 +4,7 @@
  * The link in the e-mail lands at `<surface>/c#<token>` and is opened here once.
  *
  * Departures (workplan/92-t14/0-base.md): DT14-1, the "New here?" line, since
- * signing in makes no account (an account is made at the first enrolment,
- * application or waiting list, S5); DT14-2, the age question comes after the
+ * signing in makes no account (the school adds its learners); DT14-2, the age question comes after the
  * sign-in, for a person the school added without it, and its refusal signs
  * them out (S5 asks it before anything is kept, as the board's refusal says).
  * "Keep me signed in" is Adminium's (LA13): drawn on the sample, and offered on a

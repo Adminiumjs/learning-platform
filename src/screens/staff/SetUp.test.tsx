@@ -118,7 +118,7 @@ describe("O11 boards", () => {
   it("step 2: the details, with Portugal's default age", () => {
     const out = draw(2);
     expect(out).toContain('value="Tessera Languages"');
-    expect(out).toContain("Portugal’s default for signing up alone: 16.");
+    expect(out).toContain("Default for Portugal: 16.");
     expect(out).toContain(">Back<");
   });
   it("step 2: a currency that is paid in is shown and can't be changed", () => {

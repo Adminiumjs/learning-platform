@@ -11,7 +11,7 @@ database. One app covers three kinds of school:
 - **A multi-year school** has years, classes, a timetable, report cards, guardians and a
   school office.
 
-Learners sign in with an e-mailed link or code. The staff work from their own screens inside
+The school adds its learners; they sign in with an e-mailed link or code. The staff work from their own screens inside
 Adminium, each role seeing only its own classes, courses and money. Adminium applies the rules
 when a row is saved: a course opens only for someone who paid for it, holds a membership, used a
 credit or was enrolled by the school (or for anyone, when it is open), and a page can never open it any
@@ -69,6 +69,17 @@ list to yours.
 Every person reads only what is theirs: a teacher their classes and courses, a guardian their
 students, a learner their own work. The contract tests drive each screen as each role on all
 three engines.
+
+## What it doesn't do yet
+
+- **Nobody can sign up alone.** The school makes the account: enrol the person in **Admissions**, import a list
+  there, or add them under **People** in Adminium. They then sign in with that e-mail address. Somebody you have not
+  added can read the catalogue, but **Buy** leads to the sign-in, and no code is sent to an address the school doesn't know.
+- **No certificate comes by itself.** The app doesn't count yet how many lessons a course has, so a course is never
+  finished, also when every lesson is done, and **Give a certificate on completion** has no effect. Staff can't
+  issue one by hand either: there is no screen for it, also not for a course that **requires a passed check**.
+  The certificates you see after an install with the sample belong to the sample. For the same reason a learner
+  sees which lesson comes next, but not "3 of 12".
 
 ## Installing it
 
@@ -147,8 +158,13 @@ says which price the save puts on sale.
 **A course somebody enrolled in shows under "Continue where you stopped".** Up to 0.2.7 a new learner's course was missing
 there: only the sample's learners saw theirs. It is there now, with **Resume**, but without "3 of 12".
 
+**The pages no longer promise what the app doesn't do.** The sign-in said that an account is made when somebody first
+enrols. That was never so: the school adds its learners. It says so now, and the pages about certificates
+no longer say that one comes by itself. See "What it doesn't do yet" above.
+
 **You can try your own checkout.** In Adminium's test mode, open the school's pages in the same browser and buy as one of
-your learners: no money moves. Up to 0.2.7 the page said "That didn't go through."
+your learners: no money moves. Up to 0.2.7 the page said "That didn't go through." A purchase that a guardian approves
+is a real one, also in test mode: don't pay it.
 
 **The age question comes on every way in**, also after a page is opened again and on a device kept signed in. A name
 on the account page can no longer be saved empty.
