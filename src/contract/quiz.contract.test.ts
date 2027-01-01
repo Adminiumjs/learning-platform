@@ -84,7 +84,9 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         // A quiz on a course a learner holds, linked to it, open now, two goes.
         const enrolment = (await owner.rows("enrolments")).find((e) => e["state"] === "active" && e["way"] === "paid" && e["class_id"] == null)!;
         const learnerName = str((await owner.rows("people")).find((p) => p["id"] === enrolment["person_id"])!["name"]);
-        const quiz = await owner.create("assignments", { course_id: enrolment["course_id"], kind: "quiz", title: "Unit 5 check", attempts: 2, reveal: "after_hand_in", form_id: quizForm, opens_at: new Date(Date.now() - 60_000).toISOString() });
+        const lesson = await owner.create("lessons", { course_id: enrolment["course_id"], title: "Unit 5", position: 90, kind: "quiz", needs_check: true });
+        const doneOf = async () => Number((await owner.rows("enrolments")).find((e) => e["id"] === enrolment["id"])!["lessons_done"]);
+        const quiz = await owner.create("assignments", { course_id: enrolment["course_id"], lesson_id: lesson["id"], kind: "quiz", title: "Unit 5 check", attempts: 2, reveal: "after_hand_in", form_id: quizForm, opens_at: new Date(Date.now() - 60_000).toISOString() });
         const school = await openSchool(at);
         const learner = await signIn(at, school, await reachable(at, learnerName));
         const view = await learner.port.quiz(str(quiz["id"]));
@@ -95,8 +97,15 @@ describe.skipIf(why !== null)(`E5 with Forms on a built Adminium${why === null ?
         expect(go.questions[0]!.options).toEqual(["Lisbon", "Porto"]);
         await learner.port.saveAnswer(go.attempt.id, 1, 0);
         await learner.port.saveAnswer(go.attempt.id, 2, "went");
+        // It is a lesson's check: a tick doesn't finish the lesson, passing does.
+        expect(await learner.port.lesson(str(lesson["id"]))).toMatchObject({ finish: "check", done: false });
+        await learner.port.markDone(str(lesson["id"]), true);
+        expect((await learner.port.lesson(str(lesson["id"]))).done).toBe(false);
+        const had = await doneOf();
         const scored = await learner.port.handInAttempt(go.attempt.id);
         expect([scored.state, scored.score, scored.scoreOf]).toEqual(["scored", 3, 3]);
+        expect((await learner.port.lesson(str(lesson["id"]))).done).toBe(true);
+        expect(await doneOf()).toBe(had + 1);
         // The attempt row is the quiz door's alone; the forms door never serves the quiz.
         await expect(owner.update("attempts", (await owner.rows("attempts")).find((a) => str(a["assignment_id"]) === str(quiz["id"]))!["id"], { score: 0 })).rejects.toThrow();
         const formsDoor = await fetch(`${at.server.base}/api/v1/public/forms/unit-5-check-${engine}`).then((r) => r.status);

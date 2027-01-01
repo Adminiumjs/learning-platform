@@ -162,7 +162,8 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
           expect(await answer(sign(visitor(at), "shut.out@tessera-learners.dev"))).toBe("403 PUBLIC_SWITCHED_OFF");
           const offer = (await owner.rows("offers"))[0]!;
           const buyer = (await owner.rows("people")).find((p) => p["name"] === "Nora Kay")!;
-          const seat = await owner.create("seats", { company: "Harbour Ltd", buyer_id: buyer["id"], offer_id: offer["id"], count: 2, state: "open" });
+          const seat = await owner.create("seats", { company: "Harbour Ltd", buyer_id: buyer["id"], offer_id: offer["id"], count: 2 });
+          await owner.update("seats", seat["id"], { state: "open" });
           const after = (await mails(at.server)).length;
           const holder = await owner.create("seat_holders", { seat_id: seat["id"], email: "kim.h@tessera-learners.dev", invited_at: new Date().toISOString() });
           const mail = await until(async () => (await mails(at.server)).slice(after).find((m) => m.to.some((to) => to.includes("kim.h@"))), "the seat's invitation");

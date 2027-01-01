@@ -70,11 +70,12 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const sent = await owner.importFile("lessons", `course_id,module_id,title,position,kind\n${str(course["id"])},${str(d.modules[0]!["id"])},Sixth,6,text\n`, ["course_id", "module_id", "title", "position", "kind"].map((c) => ({ from: c, to: c })), { mode: "insert", run: true });
         expect(sent.done?.inserted, JSON.stringify(sent.issues)).toBe(1);
         expect(await counts()).toEqual([0, 6, 0, false]);
-        // Another course takes it: both counts follow.
+        // Whoever runs Adminium moves it to another course: both counts follow.
         const other = await owner.create("courses", { title: "English A2", kind: "recorded", state: "draft" });
         const sixth = (await owner.rows("lessons")).find((l) => l["title"] === "Sixth")!;
-        const moved = await owner.update("lessons", sixth["id"], { course_id: other["id"], module_id: null }).then(() => true, () => false);
-        expect(moved, "the owner's own screens don't move a lesson to another course").toBe(false);
+        await owner.update("lessons", sixth["id"], { course_id: other["id"], module_id: null });
+        expect(await counts()).toEqual([0, 5, 0, false]);
+        expect(num((await owner.rows("courses")).find((c) => c["id"] === other["id"])!["lessons"])).toBe(1);
         for (const l of [sixth, fifth, fourth]) await owner.remove("lessons", l["id"]);
         expect(await counts()).toEqual([0, 3, 0, false]);
         expect(num((await owner.rows("courses")).find((c) => c["id"] === course["id"])!["lessons"])).toBe(3);
@@ -134,26 +135,20 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         expect(await counts()).toEqual([3, 3, 1, true]);
       }, 240_000);
 
-      it("a lesson with a check is finished by passing it, in a course that gives its certificate only by hand", async () => {
+      it("where the school checks somebody itself the certificate waits for it: finished is listed, and given by hand once", async () => {
         const made = await publishedCourse(owner, "First aid", ["Read this", "The check"], { course: { free_signup: true, certificate_on: true, certificate_needs_check: true } });
         const check = made.lessons[1]!;
-        const work = await owner.create("assignments", { course_id: made.course["id"], lesson_id: check["id"], kind: "quiz", title: "The check" });
-        await owner.update("lessons", check["id"], { kind: "quiz", needs_check: true });
+        await owner.update("lessons", check["id"], { needs_check: true });
         await ada.port.enrol({ way: "free", courseId: str(made.course["id"]) });
         await ada.port.markDone(str(made.lessons[0]!["id"]), true);
+        // A tick finishes no lesson that has a check.
         expect(await ada.port.lesson(str(check["id"]))).toMatchObject({ finish: "check", done: false });
         await ada.port.markDone(str(check["id"]), true);
         expect(await counts("Ada Stone", made.course["id"])).toEqual([1, 2, 0, false]);
-        const e = await enrolment("Ada Stone", made.course["id"]);
-        const attempt = async (n: number, passed: boolean) => owner.create("attempts", { assignment_id: work["id"], person_id: e["person_id"], n, state: "graded", score: passed ? 90 : 10, passed });
-        await attempt(1, false);
-        expect(await counts("Ada Stone", made.course["id"])).toEqual([1, 2, 0, false]);
-        const good = await attempt(2, true);
-        expect(await counts("Ada Stone", made.course["id"])).toEqual([2, 2, 1, true]);
-        // A voided attempt finished nothing; passed again, it is.
-        await owner.update("attempts", good["id"], { state: "void" });
-        expect((await counts("Ada Stone", made.course["id"]))[0]).toBe(1);
-        await attempt(3, true);
+        // The school takes the check off, and she opens the lesson again: her tick counts.
+        await owner.update("lessons", check["id"], { needs_check: false });
+        await ada.port.lesson(str(check["id"]));
+        await until(async () => ((await counts("Ada Stone", made.course["id"]))[2] === 1 ? true : undefined), "the course finished");
         // No certificate comes by itself: the school gives it.
         await wait(4_000);
         expect(await certificates("Ada Stone")).toHaveLength(1);
@@ -174,9 +169,8 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const teacher = await at.staff("teacher");
         const port = await teacher.port();
         const own = await publishedCourse(owner, "Pottery", ["Clay"], { course: { free_signup: true, certificate_on: true } });
-        const email = str(ok(await teacher.caller.get<{ user: { email: string; id: string } }>("/api/v1/auth/me")).user.email);
         const users = ok(await at.owner.get<{ users: { id: string; email: string }[] }>("/api/v1/users")).users;
-        const person = await owner.create("staff", { name: "Tess Hill", email, user_id: users.find((u) => u.email === email)!.id, role: "teacher" });
+        const person = await owner.create("staff", { name: "Tess Hill", email: teacher.email, user_id: users.find((u) => u.email === teacher.email)!.id });
         await owner.create("course_staff", { course_id: own.course["id"], staff_id: person["id"], role: "teacher" });
         const ben = await joins(at, { name: "Ben Dale", email: "ben@tessera-learners.dev" });
         for (const c of [own.course, course]) await ben.port.enrol({ way: "free", courseId: str(c["id"]) });

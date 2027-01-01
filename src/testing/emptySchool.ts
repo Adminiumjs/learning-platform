@@ -29,7 +29,7 @@ export interface EmptySchool {
   /** The owner's staff port, as the app's own screens have it. */
   port(): Promise<StaffPort>;
   /** One member of staff in a role, signed in to the app's screens with their second factor. */
-  staff(role: StaffKey): Promise<{ caller: Caller; port: () => Promise<StaffPort> }>;
+  staff(role: StaffKey): Promise<{ email: string; caller: Caller; port: () => Promise<StaffPort> }>;
   /** Put this build in place of the release the school was installed from. */
   update(): Promise<void>;
   /** The publishable key the school's pages are served with. */
@@ -88,7 +88,7 @@ export async function emptySchool(engine: Engine, portBase: number, database: st
         const caller = new Caller(server.base, { origin: server.base });
         await caller.signInToScreens(email, password, KEY);
         await caller.setUpSecondFactor(password);
-        return { caller, port: () => portOf(caller) };
+        return { email, caller, port: () => portOf(caller) };
       },
       update: async () => {
         await upload(appBundle());
