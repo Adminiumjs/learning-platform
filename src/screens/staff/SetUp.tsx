@@ -37,6 +37,8 @@ export interface SchoolForm {
   currency: string;
   minimumAge: string;
   ageOfMajority: string;
+  /** Who can make an account on the school's pages. */
+  signUp: "anybody" | "school";
 }
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : typeof v === "number" ? String(v) : d);
@@ -126,6 +128,7 @@ export async function saveStep(port: StaffPort, step: number, input: StepInput, 
       currency: form.currency,
       minimum_age: Number(form.minimumAge),
       age_of_majority: Number(form.ageOfMajority),
+      sign_up: form.signUp,
     };
     // Asked right before it is written, of the row as it is now: somebody may have signed up since the page was opened.
     const [now] = await port.rows("settings");
@@ -158,6 +161,8 @@ const formOf = (row: Row, school: string, port: StaffPort): SchoolForm => ({
   currency: str(row["currency"], port.currency()),
   minimumAge: str(row["minimum_age"], "16"),
   ageOfMajority: str(row["age_of_majority"], "18"),
+  // A new school starts open. One that was there before is as it was until somebody chooses here or in School settings.
+  signUp: row["id"] === undefined || row["sign_up"] === "anybody" ? "anybody" : "school",
 });
 
 export default function SetUp({ port, start = 1, preload }: ScreenProps & { start?: number; preload?: SetUpData }) {
@@ -310,6 +315,15 @@ export default function SetUp({ port, start = 1, preload }: ScreenProps & { star
                 <input id={`${id}-m`} className="in m" inputMode="numeric" value={form.ageOfMajority} onChange={(e) => setForm({ ...form, ageOfMajority: e.target.value.replace(/\D/g, "") })} />
               </Field>
             </div>
+            <fieldset className="col" style={{ border: "none", padding: 0, margin: 0, gap: 8 }}>
+              <legend className="lbl" style={{ marginBottom: 6 }}>
+                {t("o9.f.sign_up")}
+              </legend>
+              {(["anybody", "school"] as const).map((who) => (
+                <Choice key={who} type="radio" name={`${id}-su`} id={`${id}-su-${who}`} checked={form.signUp === who} onChange={() => setForm({ ...form, signUp: who })} label={t(`o9.signUp.${who}`)} sub={t(`o9.signUp.${who}Sub`)} />
+              ))}
+            </fieldset>
+            {settings?.["id"] !== undefined && settings["sign_up"] !== "anybody" ? <Note>{t("setup.signUpOffer")}</Note> : null}
           </>
         );
       case 3:

@@ -117,6 +117,8 @@ export interface StaffPort {
   addOns(): readonly string[];
   /** Every row of a table this person reads; `where` keeps the rows whose column holds a value. */
   rows(ref: string, where?: { column: string; is: string }): Promise<Row[]>;
+  /** Somebody who made their own account and has not opened it yet, by their address: no list shows them (`rows`). */
+  unopened(email: string): Promise<Row | null>;
   /** Whether any row's column holds one of these values. */
   any(ref: string, column: string, values: readonly string[]): Promise<boolean>;
   /** What a draft invoice still lacks to go out, and what is worth a look first, in the Invoices add-on's words. */

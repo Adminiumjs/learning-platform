@@ -195,6 +195,7 @@ export function sampleStaff(persona: Persona = "ines"): StaffPort {
     addOns: () => ["earnings"],
     invoicePaper: async () => null,
     invoiceCheck: async () => ({ reasons: [], hints: [] }),
+    unopened: async () => null,
     rows: async (ref, where) => {
       refuse(ref, "read");
       const own = ownReads.get(role)?.has(ref) === true ? reachOf(rowsOf, id) : null;

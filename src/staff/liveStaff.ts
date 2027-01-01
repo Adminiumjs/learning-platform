@@ -96,8 +96,14 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       for (let offset = 0; ; offset += PAGE) {
         const { data } = await transport.port.list<Row>(ref, { limit: PAGE, offset, order: "id.asc", ...(where === undefined ? {} : { where: { column: where.column, op: "eq", value: where.is } }) });
         out.push(...data.map((r) => heard(ref, normalise(ref, r))));
-        if (data.length < PAGE) return out;
+        // An account nobody has opened is no student: no list, no count and no picker of the school shows it.
+        if (data.length < PAGE) return ref === "people" ? out.filter((r) => (r["waiting_since"] ?? null) === null) : out;
       }
+    },
+    unopened: async (email) => {
+      const { data } = await transport.port.list<Row>("people", { limit: 1, offset: 0, where: { column: "email", op: "eq", value: email.trim().toLowerCase() } });
+      const row = data[0] === undefined ? null : normalise("people", data[0]);
+      return row === null || (row["waiting_since"] ?? null) === null ? null : row;
     },
     any: async (ref, column, values) => (await transport.port.list<Row>(ref, { limit: 1, offset: 0, where: { column, op: "in", value: [...values] } })).data.length > 0,
     create: async (ref, values) => heard(ref, normalise(ref, (await send<{ data?: Row }>(await dataPath(ref), "POST", { values })).data ?? {})),

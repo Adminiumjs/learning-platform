@@ -13,7 +13,7 @@ import SetUp, { ageDefault, currencyStays, saveStep, type StepInput } from "./Se
 const t = translator("en-US");
 const input = (over: Partial<StepInput> = {}): StepInput => ({
   parts: { creator: true, academy: true, school: true },
-  form: { name: "Tessera Languages", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimumAge: "16", ageOfMajority: "18" },
+  form: { name: "Tessera Languages", country: "PT", zone: "Europe/Lisbon", currency: "EUR", minimumAge: "16", ageOfMajority: "18", signUp: "anybody" },
   course: { title: "Business English Emails", kind: "recorded", way: "paid" },
   settings: null,
   made: null,

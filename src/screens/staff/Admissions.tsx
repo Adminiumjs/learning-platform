@@ -107,7 +107,7 @@ export async function enrol(port: StaffPort, d: AdmissionsData, input: EnrolInpu
   const amount = Number(input.amount);
   if (input.paid !== "none" && !(amount > 0)) throw new Error(t("o3.needAmount"));
   const now = new Date().toISOString();
-  if (person === undefined) person = await port.create("people", { name: input.name.trim(), email: input.email.trim(), state: "invited", invited_at: now, age_confirmed: false });
+  if (person === undefined) person = await invite(port, { name: input.name.trim(), email: input.email.trim().toLowerCase() }, now);
   const payment = input.paid === "none" ? null : await port.create("payments", { amount, currency: port.currency(), method: input.paid, paid_at: now });
   const enrolment = await port.create("enrolments", { person_id: person["id"], course_id: cls["course_id"], class_id: cls["id"], way: "office", written_by: "staff", starts_at: now, state: "active" });
   return { enrolment, person, payment };
@@ -149,6 +149,20 @@ export const maskEmail = (email: unknown) => {
   return host === undefined ? str(email) : `${(user ?? "").slice(0, 1)}…@${host}`;
 };
 
+/**
+ * A new student, invited: Adminium writes the invitation their e-mail is sent on. Where the address already has an
+ * account nobody opened, that one becomes the school's: what a stranger may have typed with it is replaced, and the
+ * invitation ends its week of waiting.
+ */
+export async function invite(port: StaffPort, who: { name: string; email: string; language?: string }, now: string): Promise<Row> {
+  const values = { name: who.name, ...(who.language === undefined || who.language === "" ? {} : { language: who.language }), state: "invited", invited_at: now, age_confirmed: false };
+  const waiting = await port.unopened(who.email);
+  if (waiting === null) return port.create("people", { ...values, email: who.email });
+  const person = await port.update("people", waiting["id"], { ...values, minor: false, certificate_name: "initials" });
+  await port.create("invitations", { person_id: waiting["id"] });
+  return person;
+}
+
 /** The heads a file of students and a file of what each owns are read by (any order, any case). */
 const PEOPLE_HEADS = { name: ["name", "student", "full name"], email: ["email", "e-mail", "mail"], language: ["language", "lang"] };
 const OWNS_HEADS = { email: ["email", "e-mail", "student"], course: ["course", "code", "course code"] };
@@ -189,12 +203,22 @@ export async function importStudents(port: StaffPort, students: string, owns: st
           // Its students are checked against the file of students only once they are here: run after them.
           { mode: "insert", run },
         );
-  // The students this file brought in, still invited: Adminium's import tells the outbox of each, so each is sent their
-  // sign-in link as one made at the desk is (LA66).
+  // The students this file brought in: a file of their invitations follows, and Adminium e-mails each their sign-in link
+  // as it does one added at the desk. An account nobody had opened becomes the school's, one by one.
   let invited = 0;
-  if (run && p?.done !== null && p !== null && (p.done?.inserted ?? 0) > 0) {
-    const emails = new Set(people.map((r) => r["email"]!.toLowerCase()).filter((e) => !before.has(e)));
-    invited = (await port.rows("people")).filter((r) => r["state"] === "invited" && emails.has(String(r["email"] ?? "").toLowerCase())).length;
+  if (run && p !== null && p.done !== null) {
+    const typed = new Map(people.map((r) => [r["email"]!.toLowerCase(), r]).filter(([e]) => !before.has(e as string)) as [string, Record<string, string>][]);
+    const here = new Set((await port.rows("people")).map((r) => String(r["email"] ?? "").toLowerCase()));
+    const brought = [...typed.keys()].filter((e) => here.has(e));
+    if (brought.length > 0) {
+      const sent = await port.importFile("invitations", toCsv([["student"], ...brought.map((e) => [e])]), [{ from: "student", to: "person_id", by: "email" }], { mode: "insert", run: true });
+      invited = sent.done?.inserted ?? 0;
+    }
+    for (const [email, r] of typed) {
+      if (here.has(email) || (await port.unopened(email)) === null) continue;
+      await invite(port, { name: r["name"] ?? "", email, language: r["language"] ?? "" }, now);
+      invited += 1;
+    }
   }
   return { people: p, owns: o, invited };
 }

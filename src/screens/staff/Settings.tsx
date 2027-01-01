@@ -20,7 +20,7 @@ import { goStaff, say, useStaff } from "../../staff/state.ts";
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /** The columns this screen edits, as the form holds them (text, so a half-typed number is kept as typed). */
-export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "fernusg_notice", "look", "accent", "announcement"] as const;
+export const EDITED = ["school_name", "zone", "minimum_age", "age_of_majority", "sign_up", "academy_pass", "school_pass", "release_day", "grace_days", "keep_signed_in_days", "idle_days", "keep_years", "recordings_keep_days", "affiliates_on", "affiliate_rate", "affiliate_hold_days", "fernusg_notice", "look", "accent", "announcement"] as const;
 /** Switches, kept as booleans in the form. */
 const BOOLS: readonly Key[] = ["fernusg_notice", "affiliates_on"];
 type Key = (typeof EDITED)[number];
@@ -43,7 +43,7 @@ const NUMBERS: Partial<Record<Key, [number, number]>> = {
 };
 
 export const formOf = (row: Row): SettingsForm =>
-  Object.fromEntries(EDITED.map((k) => [k, BOOLS.includes(k) ? row[k] === true : row[k] === null || row[k] === undefined ? "" : String(row[k])])) as SettingsForm;
+  Object.fromEntries(EDITED.map((k) => [k, BOOLS.includes(k) ? row[k] === true : k === "sign_up" ? (row[k] === "anybody" ? "anybody" : "school") : row[k] === null || row[k] === undefined ? "" : String(row[k])])) as SettingsForm;
 
 /** The form as a patch of what changed; the school's words for the first thing wrong, if any. */
 export function patchOf(before: Row, form: SettingsForm, t: T): { patch: Row; problem: string | null } {
@@ -58,6 +58,10 @@ export function patchOf(before: Row, form: SettingsForm, t: T): { patch: Row; pr
       const n = Number(String(v).replace(",", "."));
       if (v === "" || !Number.isFinite(n) || n <= 0 || n > 90 || Math.round(n * 100) !== n * 100) return { patch, problem: t("o9.rateRange") };
       if (n !== Number(before[k])) patch[k] = n;
+      continue;
+    }
+    if (k === "sign_up") {
+      if (v !== (before[k] === "anybody" ? "anybody" : "school")) patch[k] = v;
       continue;
     }
     const range = NUMBERS[k];
@@ -191,6 +195,12 @@ export default function Settings({ port, preload }: ScreenProps & { preload?: Ro
         <>
           {num("minimum_age", t("o9.minimumAgeHint"))}
           {num("age_of_majority", t("o9.majorityHint"))}
+          <Field id={`${id}-su`} label={t("o9.f.sign_up")} hint={t(form.sign_up === "anybody" ? "o9.signUp.anybodySub" : "o9.signUp.schoolSub")}>
+            <select id={`${id}-su`} className="in" value={String(form.sign_up)} aria-describedby={`${id}-su-h`} onChange={(e) => set("sign_up", e.target.value)}>
+              <option value="anybody">{t("o9.signUp.anybody")}</option>
+              <option value="school">{t("o9.signUp.school")}</option>
+            </select>
+          </Field>
         </>,
       )}
       <H3>{t("o9.scales")}</H3>
