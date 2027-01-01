@@ -85,6 +85,18 @@ async function signInMail(server: Server, email: string, after: number): Promise
   return { token: /\/c#([A-Za-z0-9_-]{20,})/.exec(mail.text)![1]!, code: /\b(\d{6})\b/.exec(mail.text)?.[1] ?? null };
 }
 
+/** One script plays many people from one address: what the page's limits hold back a moment is asked again after it. */
+export async function patiently<T>(ask: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await ask();
+    } catch (error) {
+      if (!(error instanceof PublicApiError) || attempt >= 4 || error.status !== 429) throw error;
+      await new Promise((resolve) => setTimeout(resolve, (Math.min(error.retryAfterSeconds ?? 30, 90) + 1) * 1_000));
+    }
+  }
+}
+
 /** A person on the school's page: a client of their own, signed in by the e-mailed link (or its code, kept signed in). */
 export async function signIn(at: Tessera, school: School, email: string, options: { remember?: boolean } = {}): Promise<Learner> {
   const client = createPublicClient({ baseUrl: at.server.base, publishableKey: school.key, fetch: school.fetch, humanCheck: { claim: true }, deviceStore: memoryStore() });

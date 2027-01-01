@@ -30,6 +30,8 @@ export interface EmptySchool {
   port(): Promise<StaffPort>;
   /** One member of staff in a role, signed in to the app's screens with their second factor. */
   staff(role: StaffKey): Promise<{ email: string; caller: Caller; port: () => Promise<StaffPort> }>;
+  /** The owner signs in again, as after a week away. */
+  signIn(): Promise<void>;
   /** Put this build in place of the release the school was installed from. */
   update(): Promise<void>;
   /** The publishable key the school's pages are served with. */
@@ -47,8 +49,8 @@ const portOf = async (caller: Caller): Promise<StaffPort> => {
   return liveStaff(await config(), async () => (await config()).csrfToken ?? null, caller.fetcher());
 };
 
-export async function emptySchool(engine: Engine, portBase: number, database: string, options: { app?: Bundle; setUp?: boolean } = {}): Promise<EmptySchool> {
-  const server = await boot(engine, portBase, database);
+export async function emptySchool(engine: Engine, portBase: number, database: string, options: { app?: Bundle; setUp?: boolean; env?: Record<string, string> } = {}): Promise<EmptySchool> {
+  const server = await boot(engine, portBase, database, options.env);
   try {
     const owner = new Caller(server.base, { origin: server.base });
     await owner.signIn(ADMIN.email, ADMIN.password);
@@ -89,6 +91,10 @@ export async function emptySchool(engine: Engine, portBase: number, database: st
         await caller.signInToScreens(email, password, KEY);
         await caller.setUpSecondFactor(password);
         return { email, caller, port: () => portOf(caller) };
+      },
+      signIn: async () => {
+        await owner.signIn(ADMIN.email, ADMIN.password);
+        screens = await signedIn();
       },
       update: async () => {
         await upload(appBundle());
@@ -169,7 +175,7 @@ export const mails = async (server: Server): Promise<Mail[]> => (await (await fe
 
 /** The code mailed to an address, after the first `after` messages. */
 export async function codeFor(server: Server, email: string, after = 0): Promise<string> {
-  const mail = await until(async () => (await mails(server)).slice(after).find((m) => m.to.some((to) => to.includes(email)) && m.text.includes("/c#")), `the code for ${email}`);
+  const mail = await until(async () => (await mails(server)).slice(after).find((m) => m.to.some((to) => to.includes(email)) && m.text.includes("/c#") && /\b\d{6}\b/.test(m.text)), `the code for ${email}`);
   return /\b(\d{6})\b/.exec(mail.text)![1]!;
 }
 
