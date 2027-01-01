@@ -551,7 +551,7 @@ describe.skipIf(why !== null)(`the Earnings add-on beside the app on a built Adm
         // The month is the completion's, on the school's calendar.
         const done = (await owner.rows("progress")).filter((p) => str(p["person_id"]) === member);
         const zone = finance.zone();
-        for (const r of counted) expect(monthOf(str(r["month"]))).toBe(monthOf(zonedDay(str(done[0]!["completed_at"]), zone)));
+        for (const r of counted) expect(monthOf(str(r["month"]))).toBe(monthOf(zonedDay(str(done[0]!["reached_at"]), zone)));
         expect(counted.every((r) => monthOf(str(r["month"])) === month)).toBe(true);
         expect(await linesOfMonth(owner, mm)).toEqual([]);
         // Finance closes the month: two thirds of the payment a sale of Kofi's course, one third of the other's.

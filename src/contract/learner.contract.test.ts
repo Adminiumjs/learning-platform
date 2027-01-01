@@ -27,9 +27,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DoorError, refFor } from "../data/doors.ts";
 import { afterSignIn } from "../screens/customer/signInFlow.ts";
 import { enrol, loadAdmissions } from "../screens/staff/Admissions.tsx";
+import { addVideoLink, loadLesson } from "../screens/staff/LessonEditor.tsx";
 import { loadRecordings, uploadRecording } from "../screens/staff/Recordings.tsx";
 import { translator } from "../i18n/index.tsx";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
+import { firstUnopenedGoes } from "../testing/emptySchool.ts";
 import { openSchool, reachable, signIn, type Learner, type School } from "../testing/learners.ts";
 import { payOnDemo } from "../testing/pay.ts";
 import { installTessera, type Tessera } from "../testing/staffInstall.ts";
@@ -155,6 +157,10 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           const mine = async () => (await aylin.client.list<Row>("progress", { limit: 200 })).data.find((p) => str(p["lesson_id"]) === str(lesson["id"]))!;
           const started = new Set((await aylin.client.list<Row>("progress", { limit: 200 })).data.map((p) => str(p["lesson_id"])));
           const lesson = lessonsOf("Spanish Starter").find((l) => (Number(l["minutes"]) || 0) > 0 && l["opens_at"] == null && !started.has(str(l["id"])))!;
+          // A film, as long as the school says: it is finished by watching it.
+          const school = await at.port("owner");
+          await addVideoLink(school, await loadLesson(school, lesson["id"]), "https://youtu.be/dQw4w9WgXcQ", translator("en-US"));
+          await school.update("lessons", lesson["id"], { minutes: lesson["minutes"] });
           const opened = Date.now();
           await aylin.port.savePosition(str(lesson["id"]), 30);
           const first = await mine();
@@ -179,6 +185,12 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await refusal(aylin.client.create("progress", { lesson_id: lessonsOf("Meetings in English")[0]!["id"], seconds: 5 }))).not.toBe("allowed");
         }, 180_000);
 
+        it("nobody of the sample waits for their account, also who made it alone", async () => {
+          const grace = (await (await at.port("owner")).rows("people")).find((p) => p["name"] === "Grace Kim")!;
+          expect(grace).toMatchObject({ came_by: "self", waiting_since: null });
+          expect(await firstUnopenedGoes(at.owner)).toBeNull();
+        }, 60_000);
+
         it("her notes on the lesson: added, edited, taken back", async () => {
           const aylin = await as("Aylin Demir");
           const lesson = str(lessonsOf("Spanish Starter")[0]!["id"]);
@@ -190,19 +202,18 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await aylin.port.notes(lesson)).toEqual([]);
         }, 120_000);
 
-        it("an enrolment counts its lessons watched enough (LA38, LA49); a certificate is made once when it completes (LA32)", async () => {
+        it("an enrolment counts its finished lessons (LA38, LA49); a certificate is made once when it completes (LA32)", async () => {
           const owner = await at.port("owner");
           const spanish = course("Spanish Starter");
           const people = await owner.rows("people");
           const aylinId = people.find((p) => p["name"] === "Aylin Demir")!["id"];
           const enrolment = (await owner.rows("enrolments")).find((e) => str(e["person_id"]) === str(aylinId) && str(e["course_id"]) === str(spanish["id"]))!;
           const mine = async () => (await owner.rows("progress")).filter((p) => str(p["person_id"]) === str(aylinId) && str(p["course_id"]) === str(spanish["id"]));
-          // Time the school counts on every lesson of the course: each row is linked to the enrolment by Adminium.
+          // Every lesson of the course she hasn't finished yet, ticked: each row is linked to the enrolment by Adminium.
+          const aylin = await as("Aylin Demir");
           for (const lesson of lessonsOf("Spanish Starter")) {
-            const seconds = Number(lesson["minutes"]) * 60;
             const row = (await mine()).find((p) => str(p["lesson_id"]) === str(lesson["id"]));
-            if (row === undefined) await owner.create("progress", { person_id: aylinId, lesson_id: lesson["id"], seconds });
-            else await owner.update("progress", row["id"], { seconds });
+            if (str(row?.["completed_at"]) === "") await aylin.port.markDone(str(lesson["id"]), true);
           }
           expect((await mine()).every((p) => str(p["enrolment_id"]) === str(enrolment["id"]))).toBe(true);
           const now = async () => (await owner.rows("enrolments")).find((e) => e["id"] === enrolment["id"])!;
@@ -219,11 +230,11 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           // Nobody writes the count: what a staff write says of it is not kept.
           await owner.update("enrolments", enrolment["id"], { lessons_done: 0 }).catch(() => undefined);
           expect(Number((await now())["lessons_done"])).toBe(lessonsOf("Spanish Starter").length);
-          // One lesson's time taken back, then given again: the count follows, and completing again makes none.
-          const first = (await mine())[0]!;
-          await owner.update("progress", first["id"], { seconds: 0 });
+          // One lesson's tick taken back, then given again: the count follows, and completing again makes none.
+          const first = (await mine()).find((p) => str(p["marked_done_at"]) !== "")!;
+          await aylin.port.markDone(str(first["lesson_id"]), false);
           expect(Number((await now())["lessons_done"])).toBe(lessonsOf("Spanish Starter").length - 1);
-          await owner.update("progress", first["id"], { seconds: 3600 });
+          await aylin.port.markDone(str(first["lesson_id"]), true);
           await new Promise((r) => setTimeout(r, 3_000));
           expect((await owner.rows("certificates")).filter((c) => str(c["enrolment_id"]) === str(enrolment["id"]))).toHaveLength(1);
         }, 240_000);

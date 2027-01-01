@@ -9,7 +9,7 @@ import { createPublicClient, type PublicClient } from "@adminiumjs/public-client
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 
 import { named, rawDoors, type RawDoors } from "../data/doors.ts";
-import { keepingFirstVisit } from "../data/keptSession.ts";
+import { keepingFirstVisit, keptSession } from "../data/keptSession.ts";
 import type { LearnerPort } from "../data/port.ts";
 import { publicSource } from "../data/publicSource.ts";
 import { translator } from "../i18n/index.tsx";
@@ -103,6 +103,21 @@ export async function emptySchool(engine: Engine, portBase: number, database: st
   }
 }
 
+/** What one tab keeps: give the same one again and the page was reloaded, or is back from the payment page. */
+export type Tab = Parameters<typeof keptSession>[1];
+export function newTab(): NonNullable<Tab> {
+  const kept = new Map<string, string>();
+  return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => void kept.set(k, v), removeItem: (k) => void kept.delete(k) };
+}
+
+/** When the first account nobody opened goes; null where none waits. */
+export async function firstUnopenedGoes(owner: Caller): Promise<string | null> {
+  const { classes } = ok(await owner.get<{ classes: { key: string; firstDue: string | null }[] }>("/api/v1/privacy/records/classes"));
+  const found = classes.find((c) => c.key === "never-opened");
+  if (found === undefined) throw new Error("no such record class: never-opened");
+  return found.firstDue;
+}
+
 /** A stranger's browser on the school's pages. */
 export interface Visitor {
   client: PublicClient;
@@ -112,7 +127,7 @@ export interface Visitor {
   sent: string[];
 }
 
-export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller): Visitor {
+export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller, tab?: Tab): Visitor {
   const sent: string[] = [];
   const page = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
@@ -123,7 +138,7 @@ export function visitor(at: Pick<EmptySchool, "server" | "key">, staff?: Caller)
     return fetch(input, { ...init, headers });
   }) as typeof fetch;
   let device: string | null = null;
-  const client = createPublicClient({ baseUrl: at.server.base, publishableKey: at.key, fetch: keepingFirstVisit(page), humanCheck: { claim: true }, deviceStore: { get: () => device, set: (next) => void (device = next) } });
+  const client = createPublicClient({ baseUrl: at.server.base, publishableKey: at.key, fetch: keepingFirstVisit(page), humanCheck: { claim: true }, ...(tab === undefined ? {} : keptSession(at.key, tab)), deviceStore: { get: () => device, set: (next) => void (device = next) } });
   if (client === null) throw new Error("no public client");
   const raw = rawDoors({ baseUrl: at.server.base, publishableKey: at.key, client, fetch: page });
   return { client: named(client), raw, port: publicSource(client, raw), sent };
@@ -159,8 +174,8 @@ export async function codeFor(server: Server, email: string, after = 0): Promise
 }
 
 /** Asks for an account, opens it with the mailed code, and says how old they are: a stranger's first minute. */
-export async function joins(at: Pick<EmptySchool, "server" | "key">, who: { name: string; email: string; seat?: string }, age: "adult" | "minor" | null = "adult", staff?: Caller): Promise<Visitor> {
-  const page = visitor(at, staff);
+export async function joins(at: Pick<EmptySchool, "server" | "key">, who: { name: string; email: string; seat?: string }, age: "adult" | "minor" | null = "adult", staff?: Caller, tab?: Tab): Promise<Visitor> {
+  const page = visitor(at, staff, tab);
   const after = (await mails(at.server)).length;
   await page.port.makeAccount({ ...who, language: "en-US" });
   await page.port.requestLink(who.email, "en-US");
