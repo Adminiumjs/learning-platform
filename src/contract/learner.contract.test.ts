@@ -507,7 +507,15 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
           expect(await (await as("Priyanka Rao")).port.rooms()).toEqual([]);
         }, 180_000);
 
+        /** The sample's work is due on its Thursday: from Friday to Monday it is closed, so it is given two more days from now. */
+        const stillOpen = async () => {
+          const owner = await at.port("owner");
+          const row = (await owner.rows("assignments")).find((x) => x["title"] === "A complaint e-mail")!;
+          await owner.update("assignments", row["id"], { due_at: new Date(Date.now() + 2 * 86_400_000).toISOString() });
+        };
+
         it("a holder's work: the brief, a draft saved, then handed in; the course is Adminium's copy; someone else reads no brief", async () => {
+          await stillOpen();
           const aylin = await as("Aylin Demir");
           const item = (await aylin.port.workList()).find((w) => w.kind === "work" && w.title === "A complaint e-mail")!;
           expect(item).toBeDefined();
@@ -557,6 +565,7 @@ describe.skipIf(why !== null)(`the school's pages on a built Adminium${why === n
         }, 180_000);
 
         it("a hand-in's files: uploaded, kept beside new ones, read back by their owner alone (LA50)", async () => {
+          await stillOpen();
           const aylin = await as("Aylin Demir");
           const item = (await aylin.port.workList()).find((w) => w.kind === "work" && w.title === "A complaint e-mail")!;
           const pdf = (name: string) => new File([`%PDF-1.4\n% ${name}\n`], name, { type: "application/pdf" });
