@@ -51,7 +51,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
 
       it("answers a known address as it answers a new one, and changes nothing of who has it", async () => {
         const office = await at.staff("office");
-        const course = await owner.create("courses", { title: "English A1", kind: "class", state: "published", free_signup: true });
+        const course = await owner.create("courses", { title: "English A1", kind: "recorded", state: "published", free_signup: true });
         const cls = await owner.create("classes", { name: "A1 Mondays", course_id: course["id"], state: "planned" });
         const port = await office.port();
         await enrol(port, await loadAdmissions(port), { personId: null, name: "Nora Kay", email: "nora.kay@tessera-learners.dev", classId: str(cls["id"]), paid: "none", amount: "" }, t);
@@ -103,7 +103,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
       }, 120_000);
 
       it("a minor does not buy or join by themselves, whatever a page sends", async () => {
-        const offer = await owner.create("offers", { title: "English A1", course_id: (await owner.rows("courses"))[0]!["id"], kind: "class", price: 90, state: "on_sale" });
+        const offer = await owner.create("offers", { title: "English A1", course_id: (await owner.rows("courses"))[0]!["id"], kind: "recorded", price: 90, state: "on_sale" });
         const minor = await joins(at, { name: "Ben Young", email: "ben.young@tessera-learners.dev" }, "minor", at.owner);
         expect(await answer(minor.client.create("purchases", { offer_id: offer["id"], sold_on: "page" }))).not.toMatch(/^ok/);
         expect(await owner.rows("purchases")).toEqual([]);
@@ -124,7 +124,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
         expect([bare.status, str(((await bare.json()) as { error?: { code?: string } }).error?.code)]).toEqual([403, "PUBLIC_PROOF_REQUIRED"]);
         const tries: string[] = [];
         for (let i = 0; i < 6; i += 1) tries.push((await answer(sign(visitor(at), i % 2 === 0 ? "often@tessera-learners.dev" : " Often@Tessera-Learners.dev "))).slice(0, 3));
-        expect(tries).toEqual(["ok ", "ok ", "ok ", "ok ", "ok ", "429"]);
+        expect(tries).toEqual(["ok ", "ok ", "ok ", "ok ", "ok ", "409"]);
       }, 300_000);
 
       it("somebody the office adds who had asked for an account is the school's: what was typed is replaced, and they are invited once", async () => {

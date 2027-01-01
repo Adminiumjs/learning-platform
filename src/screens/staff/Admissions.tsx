@@ -211,7 +211,7 @@ export async function importStudents(port: StaffPort, students: string, owns: st
     const here = new Set((await port.rows("people")).map((r) => String(r["email"] ?? "").toLowerCase()));
     const brought = [...typed.keys()].filter((e) => here.has(e));
     if (brought.length > 0) {
-      const sent = await port.importFile("invitations", toCsv([["student"], ...brought.map((e) => [e])]), [{ from: "student", to: "person_id", by: "email" }], { mode: "insert", run: true });
+      const sent = await port.importFile("invitations", toCsv([["student", "on"], ...brought.map((e) => [e, now])]), [{ from: "student", to: "person_id", by: "email" }, { from: "on", to: "created_at" }], { mode: "insert", run: true });
       invited = sent.done?.inserted ?? 0;
     }
     for (const [email, r] of typed) {
