@@ -893,6 +893,7 @@
   "g.approve": "Approuver et payer",
   "g.decline": "Refuser",
   "g.approved": "Approuvé. Le secrétariat confirme la place.",
+  "g.testMode": "Le mode test est actif. Votre accord créerait un véritable achat : il ne peut pas être essayé ici. Désactivez d'abord le mode test.",
   "g.declined": "Refusé. {name} voit votre réponse.",
   "g.attendance": "Présences ce trimestre",
   "g.noAbsence": "Aucune absence.",

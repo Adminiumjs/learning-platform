@@ -893,6 +893,7 @@
   "g.approve": "Schválit a zaplatit",
   "g.decline": "Odmítnout",
   "g.approved": "Schváleno. Místo potvrdí kancelář.",
+  "g.testMode": "Testovací režim je zapnutý. Váš souhlas by vytvořil skutečný nákup, proto ho zde nelze vyzkoušet. Nejdřív testovací režim vypněte.",
   "g.declined": "Odmítnuto. {name} uvidí vaši odpověď.",
   "g.attendance": "Docházka v tomto pololetí",
   "g.noAbsence": "Žádné absence.",

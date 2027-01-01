@@ -7,7 +7,7 @@
 import { useState, type ReactNode } from "react";
 
 import { CantReach, Loading, NothingYet } from "../components/States.tsx";
-import type { GuardianInvite, LearnerPort, School } from "../data/port.ts";
+import { NotInTestMode, type GuardianInvite, type LearnerPort, type School } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { openPaper } from "../lib/paper.ts";
 import { AbsenceNote, Invite, Student, Students, WardBand, Week, type InviteStep, type StudentTab } from "../screens/guardian/Guardian.tsx";
@@ -86,7 +86,7 @@ export function GuardianRoute({ port, school, view, rest }: { port: LearnerPort;
                 }
                 setTick((n) => n + 1);
                 app.set({ toast: yes ? "g.approved" : t("g.declined", { name: v.student.name.split(" ")[0] ?? "" }) });
-              }, failed)
+              }, (e: unknown) => (e instanceof NotInTestMode ? app.set({ toast: "g.testMode" }) : failed()))
               .finally(() => setSending(false));
           }}
           onAbsence={() => setAbsence(null)}

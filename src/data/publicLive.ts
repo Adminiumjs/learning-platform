@@ -13,7 +13,7 @@ import type { PublicClient } from "@adminiumjs/public-client";
 import type { Row } from "./catalogue.ts";
 import { DoorError, refFor, type RawDoors } from "./doors.ts";
 import type { Agenda, AgendaItem, CodeResult, DeviceView, GuardianInvite, GuardianLinkView, LearnerPort, LessonFilm, LessonNote, LessonStep, LessonView, LiveSession, OutlineModule, Places, TeamView, WardCard, WardView, WardWeek } from "./port.ts";
-import { WaitingDoor } from "./port.ts";
+import { NotInTestMode, WaitingDoor } from "./port.ts";
 import { myInvoices } from "./publicFees.ts";
 import { videoLink } from "../lib/lesson.ts";
 import { lastWeek, weekOf } from "../lib/week.ts";
@@ -119,6 +119,17 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
     }
   };
   const progressOf = async (lessonId: string): Promise<Row | undefined> => (await rows(client, "progress")).find((p) => id(p["lesson_id"]) === lessonId);
+  /** One row a lesson: where it was made a moment ago (the page opened it, another tab did), that one is written. */
+  const keep = async (lessonId: string, row: Row | undefined, values: (row: Row | undefined) => Row): Promise<Row> => {
+    if (row !== undefined) return client.update<Row>("progress", id(row["id"]), values(row));
+    try {
+      return await client.create<Row>("progress", { lesson_id: lessonId, ...values(undefined) });
+    } catch (e) {
+      const made = await progressOf(lessonId);
+      if (made === undefined) throw e;
+      return client.update<Row>("progress", id(made["id"]), values(made));
+    }
+  };
   // P2 A: the invitation's page, opened from its e-mail (`guardian/<link>`). The guardian proves the mailbox by the
   // school's ordinary sign-in code; Adminium stamps the proof on the link for that verified session (LA10). Before it,
   // nothing of the link is read: the page names no student to a stranger holding the address.
@@ -286,6 +297,8 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
       const ref = await r.ref("approvals", "update");
       const student = (await links(r)).following.find((l) => l.reaches)?.person.key;
       if (student === undefined) throw new DoorError(403, "PUBLIC_NOT_GUARDIAN", "No active link.");
+      // The purchase is made by the app's rule, for nobody who is trying anything: it would be real, and so would its pay page.
+      if (approve && (await client.payments.available().catch(() => null))?.test === true) throw new NotInTestMode();
       await r.send("PATCH", `/public/records/${ref}/${encodeURIComponent(approvalId)}`, { values: { state: approve ? "approved" : "refused" } }, { "x-adminium-public-for": student });
       if (!approve) return null;
       // The purchase is made after the save: asked for a little while, then paid on the pay page.
@@ -389,23 +402,18 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
     // The resume place and the time on it (D46): the time is asked for, and the server keeps no more than what passed
     // since it last counted (LA48); it stamps completion from that.
     savePosition: async (lessonId, seconds) => {
-      const row = await progressOf(lessonId);
       const at = Math.max(0, Math.min(86_400, Math.round(seconds)));
-      const values = { position: at, seconds: Math.max(num(row?.["seconds"]) ?? 0, at), seen_at: new Date(now()).toISOString() };
-      return isDone(row === undefined ? await client.create<Row>("progress", { lesson_id: lessonId, ...values }) : await client.update<Row>("progress", id(row["id"]), values));
+      return isDone(await keep(lessonId, await progressOf(lessonId), (row) => ({ position: at, seconds: Math.max(num(row?.["seconds"]) ?? 0, at), seen_at: new Date(now()).toISOString() })));
     },
     // A film on another site tells its place to nobody: the time it was open on the page counts, and the server keeps
     // no more of it than what passed (LA48).
     addTime: async (lessonId, seconds) => {
-      const row = await progressOf(lessonId);
-      const values = { seconds: Math.min(86_400, (num(row?.["seconds"]) ?? 0) + Math.max(0, Math.round(seconds))), seen_at: new Date(now()).toISOString() };
-      return isDone(row === undefined ? await client.create<Row>("progress", { lesson_id: lessonId, ...values }) : await client.update<Row>("progress", id(row["id"]), values));
+      const more = Math.max(0, Math.round(seconds));
+      return isDone(await keep(lessonId, await progressOf(lessonId), (row) => ({ seconds: Math.min(86_400, (num(row?.["seconds"]) ?? 0) + more), seen_at: new Date(now()).toISOString() })));
     },
     markDone: async (lessonId, isDone) => {
-      const row = await progressOf(lessonId);
       const stamp = isDone ? new Date(now()).toISOString() : null;
-      if (row === undefined) await client.create("progress", { lesson_id: lessonId, marked_done_at: stamp });
-      else await client.update("progress", id(row["id"]), { marked_done_at: stamp });
+      await keep(lessonId, await progressOf(lessonId), () => ({ marked_done_at: stamp }));
     },
     notes: async (lessonId): Promise<LessonNote[]> =>
       (await rows(client, "notes"))

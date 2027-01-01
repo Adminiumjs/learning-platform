@@ -1,7 +1,8 @@
 import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { describe, expect, it } from "vitest";
 
-import { SignInError, TooMany, WaitingDoor } from "./port.ts";
+import type { RawDoors } from "./doors.ts";
+import { NotInTestMode, SignInError, TooMany, WaitingDoor } from "./port.ts";
 import { listAll, planNamed, problemOf, publicSource } from "./publicSource.ts";
 
 /** A client that answers what S6 asks, and nothing else. */
@@ -262,6 +263,16 @@ describe("the public source's lesson and talk (slice 4)", () => {
     expect((await port.notes("86")).map((n) => n.body)).toEqual(["a", "b"]);
     await port.deleteNote("2");
     expect(calls[2]).toBe("update notes 2 removed_at");
+  });
+  it("in test mode a guardian's yes is not taken: the purchase it makes would be a real one", async () => {
+    const sent: string[] = [];
+    const raw = { ref: async (name: string) => name, file: async () => { throw new Error("no file"); }, send: async (method: string, path: string, body?: unknown) => (sent.push(`${method} ${path} ${JSON.stringify(body ?? null)}`), { data: { following: [{ id: "1", state: "active", reaches: true, person: { key: "k", name: "Leo" } }], followedBy: [] } }) } as unknown as RawDoors;
+    const at = (test: boolean) => publicSource(fakeClient({ payments: { available: async () => ({ online: true, test }), start: async () => ({ payUrl: "https://school.example/pay/x" }) } as unknown as PublicClient["payments"], list: (async (ref: string) => ({ data: ref === "purchases" ? [{ id: 4, approval_id: 9 }] : [] })) as PublicClient["list"] }), raw);
+    await expect(at(true).answerApproval("9", true, "en-US")).rejects.toBeInstanceOf(NotInTestMode);
+    expect(sent.filter((s) => s.startsWith("PATCH"))).toEqual([]);
+    expect(await at(true).answerApproval("9", false, "en-US")).toBeNull();
+    expect(await at(false).answerApproval("9", true, "en-US")).toBe("https://school.example/pay/x");
+    expect(sent.filter((s) => s.startsWith("PATCH"))).toHaveLength(2);
   });
   it("asks for a lesson changed since it was begun to be read again, and makes a check's row before the check", async () => {
     const calls: string[] = [];

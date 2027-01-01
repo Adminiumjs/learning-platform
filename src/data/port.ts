@@ -190,6 +190,8 @@ export interface CancelReceipt extends CancelForm {
 }
 /** Sent too often from one address or one place: nothing was kept. */
 export class TooMany extends Error {}
+/** In test mode a guardian's yes is not taken: the purchase Adminium makes of it is a real one. */
+export class NotInTestMode extends Error {}
 
 export class SignInError extends Error {
   readonly problem: SignInProblem;

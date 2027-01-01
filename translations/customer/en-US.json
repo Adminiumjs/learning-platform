@@ -893,6 +893,7 @@
   "g.approve": "Approve and pay",
   "g.decline": "Decline",
   "g.approved": "Approved. The office confirms the place.",
+  "g.testMode": "Test mode is on. Your yes would make a real purchase, so it can't be tried here. Turn test mode off first.",
   "g.declined": "Declined. {name} sees your answer.",
   "g.attendance": "Attendance this term",
   "g.noAbsence": "No absences.",

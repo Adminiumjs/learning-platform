@@ -893,6 +893,7 @@
   "g.approve": "核准並付款",
   "g.decline": "拒絕",
   "g.approved": "已核准。辦公室會確認名額。",
+  "g.testMode": "測試模式已開啟。您的同意會產生真實購買，因此無法在此試用。請先關閉測試模式。",
   "g.declined": "已拒絕。{name}會看到您的回覆。",
   "g.attendance": "本學期出缺勤",
   "g.noAbsence": "沒有缺席。",

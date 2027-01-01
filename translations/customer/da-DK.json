@@ -893,6 +893,7 @@
   "g.approve": "Godkend og betal",
   "g.decline": "Afvis",
   "g.approved": "Godkendt. Kontoret bekræfter pladsen.",
+  "g.testMode": "Testtilstand er slået til. Dit ja ville udløse et rigtigt køb og kan ikke prøves her. Slå testtilstand fra først.",
   "g.declined": "Afvist. {name} kan se dit svar.",
   "g.attendance": "Fremmøde dette semester",
   "g.noAbsence": "Intet fravær.",

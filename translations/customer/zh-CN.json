@@ -893,6 +893,7 @@
   "g.approve": "批准并付款",
   "g.decline": "拒绝",
   "g.approved": "已批准。教务处会确认名额。",
+  "g.testMode": "测试模式已开启。您的同意会产生真实购买，因此无法在此试用。请先关闭测试模式。",
   "g.declined": "已拒绝。{name} 会看到您的答复。",
   "g.attendance": "本学期出勤",
   "g.noAbsence": "没有缺勤。",

@@ -893,6 +893,7 @@
   "g.approve": "Zustimmen und bezahlen",
   "g.decline": "Ablehnen",
   "g.approved": "Zugestimmt. Das Sekretariat bestätigt den Platz.",
+  "g.testMode": "Der Testmodus ist an. Ihr Ja würde einen echten Kauf auslösen und lässt sich hier nicht ausprobieren. Schalten Sie den Testmodus zuerst aus.",
   "g.declined": "Abgelehnt. {name} sieht Ihre Antwort.",
   "g.attendance": "Anwesenheit in diesem Halbjahr",
   "g.noAbsence": "Keine Fehlzeiten.",

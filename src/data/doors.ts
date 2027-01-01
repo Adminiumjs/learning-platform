@@ -149,7 +149,7 @@ export class DoorError extends Error {
   }
 }
 
-export function rawDoors(options: { baseUrl: string; publishableKey: string; client: PublicClient; fetch?: typeof fetch }): RawDoors {
+export function rawDoors(options: { baseUrl: string; publishableKey: string; client: PublicClient; fetch?: typeof fetch; /** Somebody of the school trying the checkout in test mode: their writes say so, as the client's do. */ csrfToken?: string }): RawDoors {
   const go = options.fetch ?? globalThis.fetch.bind(globalThis);
   const base = options.baseUrl.replace(/\/+$/, "");
   const bearer = (): Record<string, string> => {
@@ -166,6 +166,7 @@ export function rawDoors(options: { baseUrl: string; publishableKey: string; cli
         method,
         headers: {
           ...bearer(),
+          ...(options.csrfToken === undefined || method === "GET" ? {} : { "x-adminium-csrf": options.csrfToken }),
           ...(body === undefined ? {} : { "content-type": "application/json" }),
           ...headers,
         },
