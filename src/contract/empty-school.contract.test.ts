@@ -6,7 +6,7 @@
  * demo payment service in test mode, comes back still signed in, finishes every lesson, and has a certificate whose code
  * somebody else checks. Then a second learner, under age, who can't buy by themselves.
  *
- * Runs where `contract.test.ts` runs; four ports an engine from `EMPTY_SCHOOL_PORT_BASE` (5421).
+ * Runs where `contract.test.ts` runs; four ports an engine from `EMPTY_SCHOOL_PORT_BASE` (5461).
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -22,7 +22,7 @@ import { payOnDemo } from "../testing/pay.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
-const PORT_BASE = Number(process.env["EMPTY_SCHOOL_PORT_BASE"] ?? 5421);
+const PORT_BASE = Number(process.env["EMPTY_SCHOOL_PORT_BASE"] ?? 5461);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const t = translator("en-US");
 const str = (v: unknown) => String(v ?? "");
