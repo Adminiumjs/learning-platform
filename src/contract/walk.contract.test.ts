@@ -31,6 +31,7 @@ import { loadLesson } from "../screens/staff/LessonEditor.tsx";
 import { loadLive } from "../screens/staff/LiveClass.tsx";
 import { loadMemberships } from "../screens/staff/Memberships.tsx";
 import { loadTalk } from "../screens/staff/Messages.tsx";
+import { loadNotices } from "../screens/staff/Notices.tsx";
 import { loadOutline } from "../screens/staff/Outline.tsx";
 import { loadPeer } from "../screens/staff/Peer.tsx";
 import { loadPeople } from "../screens/staff/People.tsx";
@@ -262,6 +263,7 @@ describe.skipIf(why !== null)(
               fees: async (p) => [await loadFees(p), await loadAffiliates(p)],
               earnings: loadEarnings,
               memberships: loadMemberships,
+              notices: loadNotices,
               reports: async (p) => {
                 const fees = await loadFees(p);
                 return [
