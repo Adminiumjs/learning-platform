@@ -10,11 +10,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { translator } from "../i18n/index.tsx";
-import { ALL_COURSES, dueFor, issueByHand, loadCertificates, mayIssue } from "../screens/staff/Certificates.tsx";
+import { ALL_COURSES, correctName, dueFor, issueByHand, loadCertificates, mayIssue } from "../screens/staff/Certificates.tsx";
 import { addVideoLink, loadLesson, saveLesson } from "../screens/staff/LessonEditor.tsx";
 import { addLesson, loadOutline } from "../screens/staff/Outline.tsx";
 import type { Row, StaffPort } from "../staff/port.ts";
 import { ENGINES, missing, ok, serverVersion, until } from "../testing/contract-harness.ts";
+import { patiently } from "../testing/learners.ts";
 import { emptySchool, joins, mails, publishedCourse, visitor, type EmptySchool, type Visitor } from "../testing/emptySchool.ts";
 
 const why = missing();
@@ -83,15 +84,15 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
 
       it("a text is finished by a tick and taken back; a film is not, until it has a length and was watched", async () => {
         const [hello, film] = lessons as [Row, Row, Row];
-        await ada.port.markDone(str(hello["id"]), true);
+        await patiently(() => ada.port.markDone(str(hello["id"]), true));
         expect(await counts()).toEqual([1, 3, 0, false]);
-        await ada.port.markDone(str(hello["id"]), false);
+        await patiently(() => ada.port.markDone(str(hello["id"]), false));
         expect(await counts()).toEqual([0, 3, 0, false]);
-        await ada.port.markDone(str(hello["id"]), true);
+        await patiently(() => ada.port.markDone(str(hello["id"]), true));
         // A film of another site, its length not known: a click finishes nothing.
         await addVideoLink(owner, await loadLesson(owner, film["id"]), "https://youtu.be/dQw4w9WgXcQ", t);
         expect(await ada.port.lesson(str(film["id"]))).toMatchObject({ finish: "watch", lacksLength: true, done: false });
-        await ada.port.markDone(str(film["id"]), true);
+        await patiently(() => ada.port.markDone(str(film["id"]), true));
         expect((await counts())[0]).toBe(1);
         expect(await ada.port.addTime(str(film["id"]), 30)).toBe(false);
         // The school says how long it is. What she has begun is read again when she opens it.
@@ -109,18 +110,18 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
       it("the last lesson brings one certificate and one e-mail; finished stays finished when a lesson is added", async () => {
         const before = (await mails(at.server)).length;
         const goodbye = lessons[2]!;
-        await ada.port.markDone(str(goodbye["id"]), true);
+        await patiently(() => ada.port.markDone(str(goodbye["id"]), true));
         expect(await counts()).toEqual([3, 3, 1, true]);
         const [made] = await until(async () => ((await ada.port.certificates()).length > 0 ? ada.port.certificates() : undefined), "her certificate", 60_000, 1_000);
         expect(made).toMatchObject({ title: "English A1", revoked: false });
         // Taken back and given again; a lesson more, and that one done too: no second certificate.
-        await ada.port.markDone(str(goodbye["id"]), false);
-        await ada.port.markDone(str(goodbye["id"]), true);
+        await patiently(() => ada.port.markDone(str(goodbye["id"]), false));
+        await patiently(() => ada.port.markDone(str(goodbye["id"]), true));
         const d = await loadOutline(owner, course["id"]);
         const more = await addLesson(owner, d, d.modules[0]!["id"], "One more");
         expect(await counts()).toEqual([3, 4, 0, true]);
         expect(await ada.port.holdings()).toMatchObject([{ lessonsDone: 3, lessonsOf: 4, finishedAt: expect.any(String) }]);
-        await ada.port.markDone(str(more["id"]), true);
+        await patiently(() => ada.port.markDone(str(more["id"]), true));
         expect((await counts()).slice(2)).toEqual([1, true]);
         await wait(5_000);
         expect(await certificates("Ada Stone")).toHaveLength(1);
@@ -140,7 +141,7 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
       it("who finished before the course gave certificates gets one by hand, and none by itself", async () => {
         const made = await publishedCourse(owner, "Knitting", ["Cast on"], { course: { free_signup: true, certificate_on: false } });
         await ada.port.enrol({ way: "free", courseId: str(made.course["id"]) });
-        await ada.port.markDone(str(made.lessons[0]!["id"]), true);
+        await patiently(() => ada.port.markDone(str(made.lessons[0]!["id"]), true));
         expect(await counts("Ada Stone", made.course["id"])).toEqual([1, 1, 1, true]);
         await wait(5_000);
         await owner.update("courses", made.course["id"], { certificate_on: true });
@@ -150,11 +151,80 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const due = dueFor(await loadCertificates(owner), owner.me(), ALL_COURSES).filter((x) => x.finished);
         expect(due.map((x) => [x.student, x.course])).toEqual([["Ada Stone", "Knitting"]]);
         await issueByHand(owner, due[0]!);
-        // The rule behind it waits a minute, as on every change made in Adminium: it can still be taken back.
         await until(async () => ((await knitting()).length > 0 ? true : undefined), "the certificate given by hand", 150_000, 1_000);
         expect(dueFor(await loadCertificates(owner), owner.me(), ALL_COURSES).filter((x) => x.course === "Knitting")).toEqual([]);
         await wait(3_000);
         expect(await knitting()).toHaveLength(1);
+      }, 240_000);
+
+      it("what the school changes on a course later sends nobody a certificate; who had one lesson left that goes is finished, and given theirs by hand", async () => {
+        const eve = await joins(at, { name: "Eve Moss", email: "eve@tessera-learners.dev" });
+        const old = await publishedCourse(owner, "Old songs", ["Only"], { course: { free_signup: true, certificate_on: false } });
+        const last = await publishedCourse(owner, "Two steps", ["First", "Second"], { course: { free_signup: true, certificate_on: true } });
+        for (const v of [ada, eve]) {
+          await v.port.enrol({ way: "free", courseId: str(old.course["id"]) });
+          await patiently(() => v.port.markDone(str(old.lessons[0]!["id"]), true));
+        }
+        await eve.port.enrol({ way: "free", courseId: str(last.course["id"]) });
+        await patiently(() => eve.port.markDone(str(last.lessons[0]!["id"]), true));
+        await wait(5_000);
+        const mark = (await mails(at.server)).length;
+        const certify = async (who: string, of: Row) => num((await enrolment(who, of["id"]))["certify"]);
+
+        // Certificates switched on, a check asked for and not, a lesson added and deleted, the course taken off and back.
+        await owner.update("courses", old.course["id"], { certificate_on: true });
+        await owner.update("courses", old.course["id"], { certificate_needs_check: true });
+        await owner.update("courses", old.course["id"], { certificate_needs_check: false });
+        const d = await loadOutline(owner, old.course["id"]);
+        const draft = await addLesson(owner, d, d.modules[0]!["id"], "Draft");
+        expect([await certify("Ada Stone", old.course), await certify("Eve Moss", old.course)]).toEqual([0, 0]);
+        await owner.remove("lessons", draft["id"]);
+        expect([await certify("Ada Stone", old.course), await certify("Eve Moss", old.course)]).toEqual([0, 0]);
+        await owner.update("courses", old.course["id"], { state: "retiring" });
+        await owner.update("courses", old.course["id"], { state: "published" });
+
+        // A lesson somebody began stays in its course, whoever asks; one nobody opened may go elsewhere, and finishes nobody.
+        expect(await owner.update("lessons", last.lessons[0]!["id"], { course_id: old.course["id"], module_id: null }).then(() => "allowed", (e: { status?: number }) => e.status)).toBe(403);
+        const spare = await addLesson(owner, await loadOutline(owner, last.course["id"]), last.lessons[0]!["module_id"], "Spare");
+        await owner.update("lessons", spare["id"], { course_id: old.course["id"], module_id: null });
+        await owner.remove("lessons", spare["id"]);
+
+        // The only lesson she had left is deleted: she has finished, and the school gives the certificate.
+        await owner.remove("lessons", last.lessons[1]!["id"]);
+        expect(await counts("Eve Moss", last.course["id"])).toEqual([1, 1, 1, true]);
+        // What a change made by the school causes comes after a minute: long enough for it.
+        await wait(80_000);
+        for (const who of ["Ada Stone", "Eve Moss"]) expect((await certificates(who)).map((c) => c["title"]).filter((title) => title === "Old songs" || title === "Two steps"), who).toEqual([]);
+        // (That each is in the course is mailed when they join.)
+        expect((await mails(at.server)).slice(mark).filter((m) => !m.subject.startsWith("You’re in: ")).map((m) => [m.to.join(), m.subject])).toEqual([]);
+        const due = dueFor(await loadCertificates(owner), owner.me(), ALL_COURSES).filter((x) => x.finished && ["Old songs", "Two steps"].includes(x.course));
+        expect(due.map((x) => `${x.student}: ${x.course}`).sort()).toEqual(["Ada Stone: Old songs", "Eve Moss: Old songs", "Eve Moss: Two steps"]);
+        await issueByHand(owner, due.find((x) => x.course === "Two steps")!);
+        await until(async () => ((await certificates("Eve Moss")).some((c) => c["title"] === "Two steps") ? true : undefined), "the certificate given by hand", 60_000, 1_000);
+        for (const made of [old, last]) await owner.update("courses", made.course["id"], { certificate_on: false });
+      }, 400_000);
+
+      it("a certificate keeps the name it was given with; its holder chooses initials or all of it, and only the school corrects it", async () => {
+        const made = await publishedCourse(owner, "Calligraphy", ["Ink"], { course: { free_signup: true, certificate_on: true } });
+        await ada.port.enrol({ way: "free", courseId: str(made.course["id"]) });
+        await patiently(() => ada.port.markDone(str(made.lessons[0]!["id"]), true));
+        const given = await until(async () => (await ada.port.certificates()).find((c) => c.title === "Calligraphy"), "her certificate", 60_000, 1_000);
+        const check = () => visitor(at).port.checkCertificate(given.code!);
+        const me = (await ada.port.me())!.id;
+        expect(await check()).toMatchObject({ name: "A. S.", initials: true });
+        await ada.client.update("people#details", me, { certificate_name: "full" });
+        expect(await check()).toMatchObject({ name: "Ada Stone", initials: false });
+        // Renamed since, in her own account: it still says who finished.
+        await ada.client.update("people#name", me, { name: "Somebody Else" });
+        expect(await check()).toMatchObject({ name: "Ada Stone" });
+        expect((await ada.port.certificates()).find((c) => c.title === "Calligraphy")).toMatchObject({ holder: "Ada Stone" });
+        await ada.client.update("people#name", me, { name: "Ada Stone" });
+        const row = (await certificates("Ada Stone")).find((c) => c["title"] === "Calligraphy")!;
+        expect(await ada.client.update("certificates", str(row["id"]), { full_name: "Dr Ada Stone" }).then(() => "allowed", () => "refused")).toBe("refused");
+        await correctName(owner, row, " Ada M. Stone ");
+        expect(await check()).toMatchObject({ name: "Ada M. Stone" });
+        await ada.client.update("people#details", me, { certificate_name: "initials" });
+        expect(((await check()) as { name: string }).name).not.toContain("Stone");
       }, 240_000);
 
       it("where the school checks somebody itself the certificate waits for it: finished is listed, and given by hand once", async () => {
@@ -162,10 +232,10 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const check = made.lessons[1]!;
         await owner.update("lessons", check["id"], { needs_check: true });
         await ada.port.enrol({ way: "free", courseId: str(made.course["id"]) });
-        await ada.port.markDone(str(made.lessons[0]!["id"]), true);
+        await patiently(() => ada.port.markDone(str(made.lessons[0]!["id"]), true));
         // A tick finishes no lesson that has a check.
         expect(await ada.port.lesson(str(check["id"]))).toMatchObject({ finish: "check", done: false });
-        await ada.port.markDone(str(check["id"]), true);
+        await patiently(() => ada.port.markDone(str(check["id"]), true));
         expect(await counts("Ada Stone", made.course["id"])).toEqual([1, 2, 0, false]);
         // The school takes the check off, and she opens the lesson again: her tick counts.
         await owner.update("lessons", check["id"], { needs_check: false });
@@ -175,7 +245,7 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         await wait(4_000);
         expect((await certificates("Ada Stone")).filter((c) => c["title"] === "First aid")).toEqual([]);
         const d = await loadCertificates(owner);
-        const due = dueFor(d, owner.me(), ALL_COURSES).filter((x) => x.finished);
+        const due = dueFor(d, owner.me(), ALL_COURSES).filter((x) => x.finished && x.course === "First aid");
         expect(due.map((x) => [x.student, x.course])).toEqual([["Ada Stone", "First aid"]]);
         await issueByHand(owner, due[0]!);
         await until(async () => ((await certificates("Ada Stone")).some((c) => c["title"] === "First aid") ? true : undefined), "the certificate given by hand", 60_000, 1_000);
@@ -207,10 +277,14 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         expect(await port.update("enrolments", theirs["id"], { certify_asked: true }).then(() => "allowed", () => "refused")).toBe("refused");
         expect(await port.update("enrolments", mine["id"], { state: "ended" }).then(() => "allowed", () => "refused")).toBe("refused");
         expect(await port.create("certificates", { person_id: mine["person_id"], course_id: course["id"], title: "English A1", issued_on: "2026-01-01" }).then(() => "allowed", () => "refused")).toBe("refused");
+        // Nor does the name on somebody else's: only on one of their own course's.
+        const foreign = (await owner.rows("certificates")).find((c) => str(c["course_id"]) === str(course["id"]))!;
+        expect(await correctName(port, foreign, "Nobody").then(() => "allowed", () => "refused")).toBe("refused");
         await issueByHand(port, { enrolment: mine });
         const made = await until(async () => (await certificates("Ben Dale"))[0], "the teacher's certificate", 60_000, 1_000);
         expect(made).toMatchObject({ title: "Pottery" });
         expect(str(made["issued_by"])).not.toBe("");
+        expect(await correctName(port, made, "Benjamin Dale")).toMatchObject({ full_name: "Benjamin Dale" });
         await wait(2_000);
         expect(await certificates("Ben Dale")).toHaveLength(1);
       }, 300_000);
@@ -219,7 +293,7 @@ describe.skipIf(why !== null)(`finishing a course on a built Adminium${why === n
         const made = await publishedCourse(owner, "Chess", ["Openings"], { course: { free_signup: true, certificate_on: false } });
         const before = (await mails(at.server)).length;
         await ada.port.enrol({ way: "free", courseId: str(made.course["id"]) });
-        await ada.port.markDone(str(made.lessons[0]!["id"]), true);
+        await patiently(() => ada.port.markDone(str(made.lessons[0]!["id"]), true));
         expect(await counts("Ada Stone", made.course["id"])).toEqual([1, 1, 1, true]);
         await wait(4_000);
         expect((await certificates("Ada Stone")).map((c) => c["title"])).not.toContain("Chess");
