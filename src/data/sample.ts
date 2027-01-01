@@ -352,6 +352,8 @@ export function buildSample(): SampleBundle {
         minor,
         state: "active",
         certificate_name: key === "aylin" ? "full" : "initials",
+        // Grace found a course and made her account by herself; the school added the others.
+        ...(key === "grace" ? { came_by: "self" } : {}),
         ...(key === "nuno" ? billingRow(nunoBilling()) : {}),
       };
     }).concat(
@@ -948,7 +950,7 @@ export function buildSample(): SampleBundle {
     c10.waiting!.map((name, i) => ({ created_at: wall("2026-09-20", `1${String(i)}:00`), course_id: ref("course:c10"), class_id: ref("class:c10"), person_id: personRef(name), state: "waiting" })),
   );
   // Progress the comps show: Aylin's three courses on the go and the one she finished; Tom's, kept after his credit closed (D35).
-  const progressRows = (person: string, courseId: string, count: number, from: string): SampleRow[] =>
+  const progressRows = (person: string, courseId: string, count: number, from: string, ticked = false): SampleRow[] =>
     Array.from({ length: count }, (_, i) => ({
       person_id: personRef(person),
       course_id: ref(`course:${courseId}`),
@@ -956,13 +958,14 @@ export function buildSample(): SampleBundle {
       seconds: 720,
       completed_at: wall(D.addDays(from, i) as string, "21:00"),
       completed_by: "time",
+      ...(ticked ? { marked_done_at: wall(D.addDays(from, i) as string, "21:00") } : {}),
       seen_at: wall(D.addDays(from, i) as string, "21:00"),
     }));
   put("progress", [
     // S8: Aylin stopped "Making polite requests" at 6:42.
     { person_id: personRef("aylin"), course_id: ref("course:c7"), lesson_id: ref(lessonLabel("c7", "Making polite requests", lessons)!), seconds: 402, position: 402, seen_at: wall("2026-10-12", "21:30") },
     ...progressRows("aylin", "c7", 9, "2026-09-14"),
-    ...progressRows("aylin", "c1", lessonsOf("c1"), "2026-06-03"), ...progressRows("aylin", "c2", 3, "2026-10-03"), ...progressRows("aylin", "c6", 3, "2026-09-21"), ...progressRows("tom", "c3", 4, "2026-09-04")]);
+    ...progressRows("aylin", "c1", lessonsOf("c1"), "2026-06-03", true), ...progressRows("aylin", "c2", 3, "2026-10-03"), ...progressRows("aylin", "c6", 3, "2026-09-21"), ...progressRows("tom", "c3", 4, "2026-09-04")]);
 
   put(
     "approvals",
