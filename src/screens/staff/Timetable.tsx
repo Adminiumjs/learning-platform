@@ -28,6 +28,7 @@ import {
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { currentTerm } from "../../staff/terms.ts";
 import { say } from "../../staff/state.ts";
+import { NoTerms } from "./NoTerms.tsx";
 
 export interface TimetableData {
   terms: Row[];
@@ -251,7 +252,7 @@ export default function Timetable({
       />
     );
   if (term === null)
-    return <Page title={title}>{<Note>{t("o8.noTerms")}</Note>}</Page>;
+    return <Page title={title}>{<NoTerms port={port} />}</Page>;
 
   const classes = d.classes.filter(
     (c) => str(c["term_id"]) === str(term["id"]),

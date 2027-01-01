@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider, translator } from "../../i18n/index.tsx";
 import { sampleStaff } from "../../staff/sampleStaff.ts";
 import { staff } from "../../staff/state.ts";
+import manifest from "../../../manifest.json" with { type: "json" };
+import { NoTerms, TERMS_PAGE } from "./NoTerms.tsx";
 import Timetable, { addChange, addHolidays, breaksOf, loadTimetable, parseHolidays, weeksOf } from "./Timetable.tsx";
 
 const t = translator("en-US");
@@ -68,5 +70,21 @@ describe("O2 board", () => {
     for (const s of ["Weekly slots", "B1 Evenings — Term 1", "Tue, Thu · ", "19:00–20:30", "online · ", "meet.example.com/tessera-b1", "Teen B1 — 2026/27", "Mon, Wed, Fri · ", "Room 2", "German A2 Intensive", "Sat · ", "10:00–13:00"]) expect(out).toContain(s);
     for (const s of ["One-off changes", "Add a change", "Wed 14 Oct", "Room 4, not Room 2", "Fri 16 Oct", "Tomás Reis teaches", "Students and guardians get an e-mail."]) expect(out).toContain(s);
     for (const s of ["Term 1 · 2026/27", "14 weeks", "Mon 14 Sep – Fri 18 Dec", "Winter break", "Mon 21 Dec – Sun 3 Jan", "Mon 5 Oct · Sun 1 Nov · Tue 1 Dec · Tue 8 Dec", "Paste the official list", "We keep the dates only."]) expect(out).toContain(s);
+  });
+});
+
+describe("no term yet", () => {
+  const draw = (can: boolean) =>
+    renderToStaticMarkup(
+      <I18nProvider>
+        <NoTerms port={{ me: () => ({ can: (table: string, action: string) => can && table === "terms" && action === "create" }) as never }} />
+      </I18nProvider>,
+    );
+  it("names Adminium's page, with a link for who may add one, and the office for everybody else", () => {
+    expect(draw(true)).toContain('href="/p/lp-terms"');
+    expect(draw(true)).not.toContain("Ask the school office");
+    expect(draw(false)).not.toContain("href=");
+    expect(draw(false)).toContain("Ask the school office to add one.");
+    expect(manifest.pages.some((p) => `/p/${p.ref}` === TERMS_PAGE)).toBe(true);
   });
 });

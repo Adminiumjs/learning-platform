@@ -15,6 +15,7 @@ import { loadFees, outstanding, type FeesBlock } from "../../staff/fees.ts";
 import { fmtMoney } from "../../staff/format.ts";
 import type { Row, StaffPort } from "../../staff/port.ts";
 import { currentTerm } from "../../staff/terms.ts";
+import { NoTerms } from "./NoTerms.tsx";
 
 export { currentTerm };
 
@@ -104,7 +105,7 @@ export default function Reports({ port, preload, figures: given }: ScreenProps &
         }}
       />
     );
-  if (term === null || scope === null) return <Page title={title}>{<p className="sub">{t("o8.noTerms")}</p>}</Page>;
+  if (term === null || scope === null) return <Page title={title}>{<NoTerms port={port} />}</Page>;
   if (figures === null) return <Page title={title} picker={picker}>{<Loading />}</Page>;
 
   return <ReportsBody port={port} data={data} term={term} scope={scope} figures={figures} picker={picker} title={title} onClass={setClassId} />;
