@@ -231,10 +231,13 @@ describe.skipIf(why !== null)(`the staff screens on a built Adminium${why === nu
           await decide(port, app!, "accepted");
           expect((await port.rows("applications")).find((a) => a["id"] === app!["id"])).toMatchObject({ state: "accepted" });
         });
-        it("finance may not confirm a link, nor read one (T19b A8)", async () => {
+        it("finance may not confirm a link, and reads only who is whose guardian", async () => {
           const port = await at.port("finance");
           const [link] = await (await at.port("owner")).rows("guardian_links");
-          await expect(port.rows("guardian_links")).rejects.toThrow();
+          // To bill one of them (`roles.ts`): the two people and whether it stands, and no more of it.
+          const seen = await port.rows("guardian_links");
+          expect(seen.length).toBeGreaterThan(0);
+          for (const row of seen) expect(Object.keys(row).filter((k) => row[k] !== undefined).sort()).toEqual(["guardian_id", "id", "state", "student_id"]);
           await expect(port.update("guardian_links", link!["id"], { state: "ended" })).rejects.toThrow();
         });
       });
