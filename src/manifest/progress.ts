@@ -14,7 +14,7 @@ export const LESSON_AGAIN_RULE = {
     version: 1,
     nodes: [
       { id: "t", kind: "trigger", title: "The lesson’s page found it changed" },
-      { id: "again", kind: "action", title: "Read the lesson again", action: { kind: "record.update", values: { finish_now: "{{lesson_id.finish}}", minutes_now: "{{lesson_id.minutes}}" } } },
+      { id: "again", kind: "action", title: "Read the lesson again", action: { kind: "record.update", values: { finish_now: "{{lesson_id.finish}}", minutes_now: "{{lesson_id.watch_minutes}}" } } },
     ],
   },
 };

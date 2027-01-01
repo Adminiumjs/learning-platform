@@ -392,6 +392,7 @@ CREATE TABLE learning_platform_lessons (
   "opens_at" TIMESTAMPTZ,
   "needs_check" BOOLEAN NOT NULL DEFAULT FALSE,
   "finish" INTEGER NOT NULL,
+  "watch_minutes" INTEGER NOT NULL DEFAULT 0,
   "course_open" BOOLEAN NOT NULL DEFAULT FALSE
 );
 

@@ -113,7 +113,7 @@ export function liveDoors(client: PublicClient, raw: RawDoors | null, now: () =>
         return;
       }
       const held = (now: string, first: string) => num(progress[now]) ?? num(progress[first]);
-      if (!isDone(progress) && (held("finish_now", "finish") !== num(lesson["finish"]) || held("minutes_now", "minutes") !== num(lesson["minutes"]))) await client.update("progress", id(progress["id"]), { facts_asked_at: seen });
+      if (!isDone(progress) && (held("finish_now", "finish") !== num(lesson["finish"]) || (held("minutes_now", "minutes") ?? 0) !== (num(lesson["minutes"]) ?? 0))) await client.update("progress", id(progress["id"]), { facts_asked_at: seen });
     } catch {
       // Asked again the next time the lesson is opened.
     }

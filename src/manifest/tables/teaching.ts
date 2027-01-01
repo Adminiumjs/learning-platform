@@ -267,6 +267,8 @@ export const LESSONS: Table = table(
     int("finish", "How it is finished", {
       rules: { formula: { if: [{ eq: ["needs_check", true] }, 2, { if: [{ and: [{ eq: ["kind", "video"] }, { gt: [{ coalesce: ["minutes", 1] }, 0] }] }, 1, 0] }] } },
     }),
+    // The length as a number that is always there, for the rule that reads it onto somebody's progress (`progress.ts`).
+    int("watch_minutes", "Minutes to watch", { default: 0, rules: { formula: { coalesce: ["minutes", 0] } } }),
     // An open course (S2c): read by anyone with no sign-in, kept in step with the course's own switch.
     bool("course_open", "Open course", false, { rules: { copy: { via: "course_id", from: "open", mode: "always", follow: true } } }),
   ],
