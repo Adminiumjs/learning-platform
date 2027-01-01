@@ -59,8 +59,10 @@ export function Card({ title, right, children, style }: { title?: ReactNode; rig
   return (
     <section className="s-card" style={style}>
       {title !== undefined ? (
-        <div className="row">
-          <h2 className="h3 grow">{title}</h2>
+        <div className="row wrap">
+          <h2 className="h3 grow" style={{ flexBasis: "auto" }}>
+            {title}
+          </h2>
           {right}
         </div>
       ) : null}

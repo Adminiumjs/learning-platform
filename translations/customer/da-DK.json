@@ -32,7 +32,7 @@
   "signin.make": "Opret min konto",
   "signin.errName": "Skriv dit navn.",
   "signin.ageAdult": "Jeg er {age} år eller ældre",
-  "signin.ageMinor": "Jeg er mellem {age} og {last} år",
+  "signin.ageMinor": "Jeg er {age} til {last} år",
   "signin.ageMinorSub": "Gratis kurser er åbne for dig. Vil du købe et, skal en forælder eller værge først godkende det.",
   "signin.ageUnder": "Jeg er under {age} år",
   "signin.refusedNewTitle": "Du kan ikke oprette en konto endnu",

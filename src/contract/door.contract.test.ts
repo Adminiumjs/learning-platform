@@ -33,6 +33,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
     describe.skipIf(!available)(`on ${engine}`, () => {
       let at: EmptySchool;
       let owner: StaffPort;
+      let quiet: Visitor;
       /** Adminium's own list, which hides nobody: the app's screens leave out who has not opened their account. */
       const everybody = async (): Promise<Row[]> => {
         const found: Row[] = [];
@@ -89,6 +90,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
         expect(await v.port.verifyCode(email, await codeFor(at.server, email, after))).toEqual({ ok: true });
         // Nothing more asked of the page: the tab may be closed now.
         expect(await owner.unopened(email)).toBeNull();
+        quiet = v;
         const me = (await owner.rows("people")).find((p) => p["email"] === email)!;
         expect(me).toMatchObject({ came_by: "self", waiting_since: null, age_confirmed: false });
         expect(await v.port.me()).toMatchObject({ name: "Ada Stone", ageConfirmed: false, minor: false });
@@ -175,11 +177,7 @@ describe.skipIf(why !== null)(`the school's door on a built Adminium${why === nu
           expect(await owner.unopened("not.kim@tessera-learners.dev")).toBeNull();
           const kim = await joins(at, { name: "Kim Hale", email: "kim.h@tessera-learners.dev", seat: code! });
           // Somebody else, signed in, can't take it with the link.
-          const nora = visitor(at);
-          const mark = (await mails(at.server)).length;
-          await nora.port.requestLink("nora.kay@tessera-learners.dev", "en-US");
-          await nora.port.verifyCode("nora.kay@tessera-learners.dev", await codeFor(at.server, "nora.kay@tessera-learners.dev", mark));
-          expect(await nora.port.takeSeat(id!)).toBe(false);
+          expect(await quiet.port.takeSeat(id!)).toBe(false);
           expect(await kim.port.takeSeat(id!)).toBe(true);
           const me = (await owner.rows("people")).find((p) => p["email"] === "kim.h@tessera-learners.dev")!;
           expect((await owner.rows("seat_holders")).find((h) => str(h["id"]) === id)).toMatchObject({ person_id: me["id"] });

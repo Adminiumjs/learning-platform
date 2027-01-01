@@ -32,7 +32,7 @@
   "signin.make": "أنشئ حسابي",
   "signin.errName": "اكتب اسمك.",
   "signin.ageAdult": "عمري {age} عامًا أو أكثر",
-  "signin.ageMinor": "عمري بين {age} و{last} عامًا",
+  "signin.ageMinor": "عمري من {age} إلى {last} عامًا",
   "signin.ageMinorSub": "الدورات المجانية متاحة لك. ولشراء دورة يوافق أحد والديك أو وليّ أمرك أولًا.",
   "signin.ageUnder": "عمري أقل من {age} عامًا",
   "signin.refusedNewTitle": "لا يمكنك إنشاء حساب بعد",

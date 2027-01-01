@@ -32,7 +32,7 @@
   "signin.make": "Créer mon compte",
   "signin.errName": "Saisissez votre nom.",
   "signin.ageAdult": "J'ai {age} ans ou plus",
-  "signin.ageMinor": "J'ai entre {age} et {last} ans",
+  "signin.ageMinor": "J'ai {age} à {last} ans",
   "signin.ageMinorSub": "Les cours gratuits vous sont ouverts. Pour en acheter un, un parent ou tuteur donne d'abord son accord.",
   "signin.ageUnder": "J'ai moins de {age} ans",
   "signin.refusedNewTitle": "Vous ne pouvez pas encore créer de compte",

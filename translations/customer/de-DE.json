@@ -32,7 +32,7 @@
   "signin.make": "Mein Konto anlegen",
   "signin.errName": "Geben Sie Ihren Namen ein.",
   "signin.ageAdult": "Ich bin {age} oder älter",
-  "signin.ageMinor": "Ich bin zwischen {age} und {last}",
+  "signin.ageMinor": "Ich bin {age} bis {last} Jahre alt",
   "signin.ageMinorSub": "Kostenlose Kurse stehen Ihnen offen. Einen Kauf muss zuerst ein Elternteil oder eine sorgeberechtigte Person genehmigen.",
   "signin.ageUnder": "Ich bin jünger als {age}",
   "signin.refusedNewTitle": "Sie können noch kein Konto anlegen",

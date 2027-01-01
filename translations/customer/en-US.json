@@ -32,7 +32,7 @@
   "signin.make": "Make my account",
   "signin.errName": "Type your name.",
   "signin.ageAdult": "I am {age} or older",
-  "signin.ageMinor": "I am between {age} and {last}",
+  "signin.ageMinor": "I am {age} to {last} years old",
   "signin.ageMinorSub": "Free courses are open to you. To buy one, a parent or guardian approves it first.",
   "signin.ageUnder": "I am younger than {age}",
   "signin.refusedNewTitle": "You can't make an account yet",

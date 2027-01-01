@@ -191,6 +191,15 @@ function owned(view: StaffView, body: ReactNode, persona: Persona = "ines") {
   );
 }
 
+/** Two who finished before certificates came by themselves: listed, each with its button. */
+const finishedPort = sampleStaff("head");
+{
+  const certified = new Set((await finishedPort.rows("courses")).filter((c) => c["certificate_on"] === true).map((c) => String(c["id"])));
+  const given = new Set((await finishedPort.rows("certificates")).map((c) => String(c["enrolment_id"])));
+  const open = (await finishedPort.rows("enrolments")).filter((e) => certified.has(String(e["course_id"])) && !given.has(String(e["id"])) && e["state"] === "active");
+  for (const e of open.slice(0, 2)) await finishedPort.update("enrolments", e["id"]!, { complete: 1, completed_at: "2026-10-09T18:05:00Z" });
+}
+
 const setUp = (n: number) => {
   const port = sampleStaff("ines");
   return owned("setup", <SetUp port={port} start={n} preload={{ settings: sampleRows()["settings"]![0]!, courses: [] }} />);
@@ -297,6 +306,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   // T18: E14 Certificates as the head (the comp's rows span two teachers' courses: a teacher sees only their own), its
   // revoke dialog (E14s), and a course picked for the look's expiry.
   e14: () => owned("certificates", <Certificates port={sampleStaff("head")} today="2026-10-13" />, "head"),
+  "e14-due": () => owned("certificates", <Certificates port={finishedPort} today="2026-10-13" />, "head"),
   "e14-revoke": () => owned("certificates", <Certificates port={sampleStaff("head")} today="2026-10-13" dialog />, "head"),
   "e14-course": () => owned("certificates", <Certificates port={sampleStaff("daniel")} today="2026-10-13" courseId={courseId("B1 Evenings — Term 1")} />, "daniel"),
   // T18: the peer review panels T15 mounts (E4's lesson kind, E8's context, who reviewed whom), shown here on their own.

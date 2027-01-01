@@ -386,6 +386,7 @@ const BOARDS: Record<string, () => ReactNode> = {
   // T17: P8 A, the school's announcement under the header (the slots a look fills).
   "p8-a": () => frame("academy", "Aylin Demir", "today", shellNote("academy"), false, true),
   "s6-email": () => signIn("email"),
+  "s6-make": () => signIn("make"),
   "s6-code": () => signIn("code"),
   "s6-age": () => signIn("age"),
   "s6-refused": () => signIn("refused"),
