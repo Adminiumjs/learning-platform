@@ -147,7 +147,7 @@ invited only when you press **Send again** in Admissions.
 
 **Smaller things**
 
-- Learners see their own certificates under **Grades** again. Until now the page stayed empty, also for one you had issued.
+- Learners see their own certificates under **Grades** again. Until now the page could stay empty.
 - A lesson's link, opened signed out, offers the sign-in and then opens the lesson.
 - In test mode a guardian's yes is refused, because the purchase it makes would be a real one.
 - Finance sees who a minor's parents and guardians are, to bill one of them, and nothing else of the link.
