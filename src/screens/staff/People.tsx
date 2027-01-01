@@ -120,6 +120,9 @@ export function recordCourses(d: PeopleData, me: StaffMe): Set<string> | null {
   return teaches(me) ? new Set(myCourses(d, me).map((c) => str(c["id"]))) : null;
 }
 
+/** An account the school made, whose holder signed in and said they are under the school's minimum age. */
+export const saysTooYoung = (person: Row): boolean => person["too_young"] === true && person["age_confirmed"] !== true && person["state"] !== "blocked";
+
 export function People({ port, d, classId, record: startRecord = null }: { port: StaffPort; d: PeopleData; classId: unknown; record?: string | null }) {
   const { t } = useI18n();
   const [record, setRecord] = useState<string | null>(startRecord);
@@ -157,7 +160,11 @@ export function People({ port, d, classId, record: startRecord = null }: { port:
                 </span>
               ),
               <Mono>{String(l.late)}</Mono>,
-              l.behind ? (
+              saysTooYoung(l.person) ? (
+                <Chip tone="t-danger" icon="circle-alert">
+                  {t("e11.tooYoung")}
+                </Chip>
+              ) : l.behind ? (
                 <Chip tone="t-warn" icon="circle-alert">
                   {t("e11.behind")}
                 </Chip>
@@ -303,6 +310,11 @@ export function Record({ port, d, person, onBack }: { port: StaffPort; d: People
         ) : null}
         <h2 className="h2 grow">{name}</h2>
         {minor ? <Chip>{t("e12.minor")}</Chip> : null}
+        {saysTooYoung(person) ? (
+          <Chip tone="t-danger" icon="circle-alert">
+            {t("e11.tooYoung")}
+          </Chip>
+        ) : null}
       </div>
       <p className="tiny">
         {since !== null ? t("e12.since", { month: fmtDate(since, zone).replace(/^\d+ /, "") }) : ""}

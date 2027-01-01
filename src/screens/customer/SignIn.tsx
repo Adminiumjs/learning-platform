@@ -51,6 +51,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
   const [wish, setWish] = useState<Wish | null>(null);
   // Too young: refused before anything was sent, or after a sign-in, which is then ended.
   const [never, setNever] = useState(false);
+  const [gone, setGone] = useState<"erased" | "told">("told");
   const canMake = seat !== undefined || school.signUp;
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -187,7 +188,8 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
           await port.confirmAge(age);
           onSignedIn(wish);
         } else {
-          await port.signOut();
+          // Their own account goes with its name and address; one the school made stays, and the school is told.
+          setGone(await port.tooYoung());
           setStep("refused");
         }
       } catch (e3) {
@@ -214,7 +216,7 @@ export default function SignIn({ port, school, link, onLinkTaken, onSignedIn, on
     return (
       <div className="narrow">
         <h1 className="h1">{t(never ? "signin.refusedNewTitle" : "signin.refusedTitle")}</h1>
-        <p className="sub">{t(never ? "signin.refusedNew" : "signin.refusedSub", { school: school.name, age: minAge })}</p>
+        <p className="sub">{t(never ? "signin.refusedNew" : gone === "erased" ? "signin.refusedErased" : "signin.refusedTold", { school: school.name, age: minAge })}</p>
         {school.email !== null ? <p className="tiny">{t("signin.refusedAsk", { email: school.email })}</p> : null}
         <Btn onClick={onBack}>{t("signin.back")}</Btn>
       </div>

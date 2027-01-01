@@ -99,6 +99,17 @@ describe("O3 board", () => {
     for (const s of ["Offline enrolment", "Person", "Class", "Outside Adminium · bank transfer", "Shown as “Recorded by the office · bank transfer”.", "The age gate applies: 16 or over."]) expect(out).toContain(s);
     expect(out.indexOf("Waiting for the office")).toBeLessThan(out.indexOf("Waiting for Joana"));
   });
+  it("names who signed in and said they are too young, until the school has decided", async () => {
+    const port = sampleStaff("rui");
+    const d = await loadAdmissions(port);
+    const draw = () => renderToStaticMarkup(<I18nProvider><Admissions port={port} preload={d} /></I18nProvider>);
+    expect(draw()).not.toContain("said they are younger");
+    const kid = d.people.find((p) => p["name"] === "Leo Santos")!;
+    Object.assign(kid, { too_young: true, age_confirmed: false });
+    expect(draw()).toMatch(/said they are younger[^<]*Leo Santos/);
+    kid["state"] = "blocked";
+    expect(draw()).not.toContain("said they are younger");
+  });
   it("the import tab takes a file of students and a file of what each owns (LA11)", async () => {
     const out = await draw("import");
     for (const s of ["Import students", "Students", "What each owns", "Check the files"]) expect(out).toContain(s);

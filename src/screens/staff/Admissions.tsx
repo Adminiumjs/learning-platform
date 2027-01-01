@@ -14,6 +14,7 @@ import type { MessageKey } from "../../i18n/messages.ts";
 import { Page, Picker } from "../../staff/Frame.tsx";
 import { fmtDay, fmtMoney } from "../../staff/format.ts";
 import { Avatar, Btn, Card, Chip, Failed, Field, Loading, Note, NotYet, Sheet, Table, Tabs } from "../../staff/parts.tsx";
+import { saysTooYoung } from "./People.tsx";
 import { parseCsv, toCsv } from "../../staff/csv.ts";
 import type { ImportResult, Row, StaffPort } from "../../staff/port.ts";
 import { currentTerm } from "../../staff/terms.ts";
@@ -410,6 +411,8 @@ export default function Admissions({ port, preload, tab: start = "applications",
     </Card>
   );
 
+  const tooYoung = d.people.filter(saysTooYoung);
+
   const body: Record<Tab, ReactNode> = {
     applications: (
       <div className="s-cols r15">
@@ -434,6 +437,11 @@ export default function Admissions({ port, preload, tab: start = "applications",
       {...(terms.length > 0 ? { picker: <Picker label={t("o8.term")} value={termId} options={terms.map((x) => ({ key: str(x["id"]), label: `${str(x["school_year"])} · ${str(x["name"])}` }))} onPick={setTerm} /> } : {})}
     >
       <Tabs label={title} tabs={TABS.map((k) => ({ key: k, label: t(`o3.tab.${k}` as MessageKey) }))} selected={tab} onSelect={setTab} />
+      {tooYoung.length > 0 ? (
+        <Note tone="t-danger" icon="circle-alert">
+          {t("o3.tooYoung", { names: tooYoung.map((p) => str(p["name"])).join(", ") })}
+        </Note>
+      ) : null}
       {body[tab]}
       {confirmRow !== undefined ? (
         <ConfirmLink
