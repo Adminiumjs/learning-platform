@@ -100,7 +100,8 @@ and leaves anything else in the database as it was.
 ## Updating to 0.2.8
 
 Update Adminium to 0.4.33 or later first, then the Invoices add-on to 1.0.70 or later if you use it, then
-this app.
+this app. Adminium asks you to allow more on the learners' pages: everybody can then read and change the details
+their own invoices are made out to, and erasing an account deletes them.
 
 **An invoice names whom it is made out to.** Until now it carried only the person's name. From 0.2.8 on:
 
