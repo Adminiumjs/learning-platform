@@ -161,6 +161,8 @@ it back, with everything they had done. Until now they could pay and the course 
 
 - It is theirs as long as that payment holds. If you give the money back, or the payment is withdrawn or disputed, the
   course closes again and brings no certificate. Somebody whose place from you was still running keeps it.
+- **Look at your unpaid sales once after the update.** If somebody pays one that was made before it, for a course that is
+  shut for them, the course stays shut: set their enrolment to **Ended** and then to **Active**.
 - To give a place you had closed again without a payment, set the enrolment to **Ended** and then to **Active**. If the
   enrolment itself came from a purchase, take that purchase out of it too.
 - A last day that had passed shows a date ten years on. The day it was before is kept beside it, and counts again when
